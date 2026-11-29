@@ -7,6 +7,11 @@ analyzer:
     # comes back on the next run. The generator's output is reviewed by
     # regenerating, not by linting.
     - lib/src/data/ffi/**
+    # cargokit 的构建工具：vendored 第三方代码，自带 pubspec 与 assets，只被
+    # 构建脚本调用，不参与应用编译。它的依赖在跑过 `pub get` 后才可解析，
+    # CI 检出时没有，analyzer 会报一串 uri_does_not_exist（package:github /
+    # hex / toml / http…）。与上面 ffi/** 同口径：第三方构建工具不靠 lint 评审。
+    - cargokit/**
     - build/**
     - android/**
     - ios/**

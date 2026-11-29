@@ -71,6 +71,12 @@ analyzer:
     # Independent analyzer plugin package; analyzed via `dart test` in
     # tool/luminous_lints, not with the app's analyzer context.
     - tool/luminous_lints/**
+    # cargokit 的构建工具（vendored 第三方代码，随 llama_native 一起入库）。
+    # 它是给构建脚本用的独立 Flutter/Dart 工具（自带 pubspec + assets），
+    # 不参与应用编译；它的依赖只在跑过 `pub get` 后才可解析，CI 检出时没有，
+    # analyzer 会报一串 uri_does_not_exist（package:github、hex、toml…）。
+    # 与 tool/luminous_lints/** 同一口径：第三方构建工具不做代码级豁免，整体排除。
+    - pkgs/llama_native/cargokit/**
     - build/**
     - android/**
     - ios/**
