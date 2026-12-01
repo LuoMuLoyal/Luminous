@@ -32,7 +32,7 @@ docs/ 的唯一索引:只回答「去哪找什么」。阅读规则与文档规�
 - [Localization](reference/localization.md) — l10n 工作流与分片划分
 - [OpenAPI Client](reference/openapi-client.md) — API 客户端合同规则
 - [Glossary](reference/Glossary.md) — 术语表
-- [ADR](reference/adr/README.md) — 架构决策记录,存量只读
+- [ADR](reference/adr/README.md) — 架构决策记录,可改写、被取代则冻结
 - generated/ — 机器生成清单(design tokens / routes / features),禁手编,变更由 CI diff 校验
 
 ## 怎么做（howto/）

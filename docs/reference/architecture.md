@@ -71,19 +71,21 @@ lib/
 │   ├── domain/            # failure 词汇（failure.dart）、语义枚举（semantic.dart）
 │   └── design/            # 跨 feature 共用的视图令牌（medicine workspace / review dashboard）
 │
-├── features/              # Business feature modules (17)
+├── features/              # Business feature modules (19)
 │   ├── assistant/         # AI health assistant chat
 │   ├── auth/              # Login, register, OAuth (WeChat, Apple, QQ, Google)
+│   ├── customizer/        # Surface customizer: layout draft, reorder, width tier
+│   ├── generative/        # Experimental A2UI generative surface slot (off by default)
 │   ├── health_context/    # User health profile (onboarding, allergies, conditions)
 │   ├── health_data/       # Health platform data import and sync
-│   ├── health_event/      # User-confirmed health event lifecycle and daily outcomes
+│   ├── health_event/      # User-confirmed health observation lifecycle and daily outcomes
 │   ├── legal/             # Legal document list and detail (terms/privacy)
 │   ├── medicine/          # Medicine box, dose logs, reminders, medicine detail
 │   ├── mine/              # User profile dashboard, health context summary
 │   ├── notification/      # In-app notification list
 │   ├── record/            # Daily record logging (symptoms, water, sleep, quick entry, NLP intake)
 │   ├── review/            # Review tab: 纵向洞察 + agent 报告摘要（事件与周期组件并存）
-│   ├── scan/              # Barcode/QR medicine scanning
+│   ├── scan/              # Barcode/QR medicine scanning and box photo recognition
 │   ├── search/            # Global medicine search
 │   ├── settings/          # App settings (preferences, account, help, sleep reminder)
 │   ├── shell/             # 主 tab 外壳（底部导航、桌面侧栏），presentation-only
@@ -140,18 +142,19 @@ lib/features/<feature>/
 禁止目录（`forbidden_directory`）：`presentation/services/`、`data/providers/`、
 `presentation/flows/`。
 
-**四层齐全**（application + data + domain + presentation）：`record`、`settings`、`today`
+**四层齐全**（application + data + domain + presentation）：`customizer`、`generative`、`record`、
+`settings`、`today`
 
 **标准**（data + domain + presentation）：`assistant`、`auth`、`health_data`、`health_event`、
-`legal`、`medicine`、`mine`、`notification`、`review`、`scan`、`search`
+`legal`、`medicine`、`mine`、`notification`、`review`、`scan`、`search`、`shell`
 
-**仅 data + domain**：`health_context`、`support`
+**无 presentation**（只对外提供数据与领域接口，由 `lib/app/composition/` 装配）：`health_context`、
+`support`
 
-**仅 presentation**：`shell`
-
-`application/` 是逐 feature 推广中的层：目前只有 `record`、`settings`、`today` 有 use case，
-其余 feature 的编排仍在 `presentation/providers/` 里；推广范围见
-`plans/2026-10-21-ddd-refactor-frontend.md`。
+`application/` 是逐 feature 推广中的层：目前只有 `customizer`、`generative`、`record`、`settings`、
+`today` 有 use case / orchestrator，其余 feature 的编排仍在 `presentation/providers/` 里；推广范围见
+`plans/2026-10-21-ddd-refactor-frontend.md`。可编排表面的机制见
+[Composable Surfaces](../explanation/composable-surfaces.md)。
 
 ### Presentation → Data 的接缝
 
