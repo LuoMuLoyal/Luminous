@@ -1,12 +1,12 @@
 ---
 status: active
 owner: frontend
-updated: 2026-08-31
+updated: 2026-12-01
 ---
 
 # Forui 参考（项目版）
 
-> 版本：`forui: 0.26.0`，`forui_hooks: 0.26.0`。
+> 版本以 `pubspec.yaml` 为准（当前 `forui 0.27.x` / `forui_hooks 0.27.x`）。
 > **上游是真相**：文档站 https://forui.dev/docs ，API 文档 https://pub.dev/documentation/forui ；
 > 本地镜像 `forui-docs/llms-full.txt`（聚合官方文档与示例，查组件用法首选）；查 API 签名/默认样式看
 > Pub/Cache 源码。本文只记录本地约定，不复述上游 API。

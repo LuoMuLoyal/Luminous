@@ -1,7 +1,7 @@
 ---
 status: active
 owner: frontend
-updated: 2026-08-31
+updated: 2026-12-01
 ---
 
 # How-To: 添加本地化文案
@@ -21,9 +21,9 @@ updated: 2026-08-31
 
 ### 2. 编辑分片文件
 
-分片位于 `lib/l10n/src/`（12 分片 × 2 locale：common / network / record /
+分片位于 `lib/l10n/src/`（13 分片 × 2 locale：common / network / record /
 medicine / today / review / settings / auth / mine / assistant / notification /
-health_sync）。在对应分片的 zh / en 文件中同时添加：
+health_sync / generative）。在对应分片的 zh / en 文件中同时添加：
 
 ```json
 "today.suggestion.feedbackLabel": "这条建议有帮助吗？",

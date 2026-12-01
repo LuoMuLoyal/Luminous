@@ -54,7 +54,7 @@ failing check is understood rather than silenced.
 | Check | Workflow | What it covers | Blocking |
 | ----- | -------- | -------------- | -------- |
 | CodeQL | `.github/workflows/codeql.yml` | Data-flow analysis of the TS/JS parts: generated client, lint tooling, scripts. **Dart is not covered** — CodeQL does not support it | No — reports to Security tab |
-| OSV-Scanner | `.github/workflows/osv-scanner.yml` | Known vulnerabilities across the four `pubspec` trees, including transitive packages | No — PR scan reports new findings only |
+| OSV-Scanner | `.github/workflows/osv-scanner.yml` | Known vulnerabilities across every `pubspec` tree (root app, `generated/lucent_api`, and the `pkgs/*` local packages), including transitive packages | No — PR scan reports new findings only |
 | Scorecard | `.github/workflows/scorecard.yml` | Supply-chain hygiene: branch protection, pinned actions, review requirements | No — score only |
 | Dependabot | `.github/dependabot.yml` | Dependency updates (monthly, grouped) | Opens PRs |
 
@@ -63,8 +63,8 @@ backlog, and a check that fails on day one gets ignored rather than fixed. The p
 to observe, clear or consciously waive the findings, then turn each into a gate.
 
 Dart business code is covered instead by `flutter analyze`, the eight custom rules in
-`tool/luminous_lints`, and the error-level analyzer settings — see `AGENTS.md`. Do not
-read the CodeQL result as a clean bill of health for `lib/`.
+`tool/luminous_lints`, the R1–R9 layering gate, and the error-level analyzer settings — see
+`AGENTS.md`. Do not read the CodeQL result as a clean bill of health for `lib/`.
 
 ## Security Features
 
@@ -72,6 +72,9 @@ Luminous implements the following security measures:
 
 - Token storage prefers secure storage (`flutter_secure_storage`) with
   desktop/web fallback
+- The local database is encrypted on native platforms (SQLCipher, key in platform secure storage).
+  Web has no file-level encryption and instead keeps session tokens in memory and an httpOnly
+  cookie, so a token is never readable by page scripts
 - WeChat OAuth desktop login verifies the returned `state` parameter before
   completing login
 - Security PIN with biometric elevation for sensitive in-app operations

@@ -27,8 +27,10 @@ checkout.
 | Component | Used for | Licence |
 | --- | --- | --- |
 | [Drift](https://drift.simonbinder.eu) (`drift`, `drift_dev`) + [sqlite3_flutter_libs](https://pub.dev/packages/sqlite3_flutter_libs) | Local database, cache-first reads and the pending-sync queue | MIT |
+| SQLCipher (via `sqlite3_flutter_libs`) | Encryption of the local database on native platforms; the key lives in platform secure storage | BSD-style (Zetetic) |
 | [Dio](https://pub.dev/packages/dio) | HTTP client | MIT |
 | [shared_preferences](https://pub.dev/packages/shared_preferences) | Non-sensitive local preferences | BSD-3-Clause |
+| [hive_ce](https://pub.dev/packages/hive_ce) | Key-value preference store (`lib/core/storage/kv_store.dart`) | Apache-2.0 |
 | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) | Secure token storage | BSD-3-Clause |
 | [path_provider](https://pub.dev/packages/path_provider) | Platform directories | BSD-3-Clause |
 | [connectivity_plus](https://pub.dev/packages/connectivity_plus) | Connectivity state | BSD-3-Clause |
@@ -55,6 +57,14 @@ checkout.
 | [intl](https://pub.dev/packages/intl) | Date, number and locale formatting | BSD-3-Clause |
 | [email_validator](https://pub.dev/packages/email_validator) | Email format validation | MIT |
 | [units_converter](https://pub.dev/packages/units_converter) | Unit conversion | MIT |
+| [graphview](https://pub.dev/packages/graphview) | Layered (Sugiyama) layout for the pharmacological relation graph | MIT |
+| [flutter_gen_ai_chat_ui](https://pub.dev/packages/flutter_gen_ai_chat_ui) | Chat transcript rendering in the assistant | MIT |
+| [a2ui_core](https://pub.dev/packages/a2ui_core) / [a2ui_flutter](https://pub.dev/packages/a2ui_flutter) | A2UI message protocol and rendering for the experimental generative surface slot | Apache-2.0 |
+| [flutter_reorderable_grid_view](https://pub.dev/packages/flutter_reorderable_grid_view) | Drag-to-reorder in the surface customizer | MIT |
+| [photo_view](https://pub.dev/packages/photo_view) | Zoomable image viewing for report and scan images | MIT |
+| [fluid_adaptive](https://pub.dev/packages/fluid_adaptive) | Material 3 window size classes driving page padding, card density and max width | MIT |
+| [animations](https://pub.dev/packages/animations) | Shared motion transitions across pages | BSD-3-Clause |
+| [cupertino_ui](https://pub.dev/packages/cupertino_ui) | Cupertino primitives on iOS where Forui does not cover the surface | BSD-3-Clause |
 
 ## Device capabilities
 
@@ -72,6 +82,11 @@ checkout.
 | [share_plus](https://pub.dev/packages/share_plus) | System share sheet | BSD-3-Clause |
 | [window_manager](https://pub.dev/packages/window_manager) | Desktop window sizing for the desktop target | MIT |
 | [package_info_plus](https://pub.dev/packages/package_info_plus) | App version metadata | BSD-3-Clause |
+| [workmanager](https://pub.dev/packages/workmanager) | Background task registration for deferred sync work | MIT |
+| [add_2_calendar](https://pub.dev/packages/add_2_calendar) | Adding reminder schedules to the system calendar | MIT |
+| [app_links](https://pub.dev/packages/app_links) | Universal / app link delivery for OAuth callbacks | BSD-3-Clause |
+| [webview_flutter](https://pub.dev/packages/webview_flutter) | Embedded WebView for in-app OAuth authorisation | BSD-3-Clause |
+| `llama_native` (local package under `pkgs/`) | On-device model runtime behind the experimental local assistant | MIT |
 
 ## Authentication
 
@@ -101,13 +116,20 @@ checkout.
 | [flutter_lints](https://pub.dev/packages/flutter_lints) | Lint rule set | BSD-3-Clause |
 | [flutter_launcher_icons](https://pub.dev/packages/flutter_launcher_icons) / [flutter_native_splash](https://pub.dev/packages/flutter_native_splash) | Icon and splash generation | MIT |
 | [device_info_plus](https://pub.dev/packages/device_info_plus) | Device metadata in tooling and diagnostics | BSD-3-Clause |
+| [dart_pubspec_licenses](https://pub.dev/packages/dart_pubspec_licenses) | Generating the in-app third-party licence list | BSD-3-Clause |
+| [arch_guard](https://pub.dev/packages/arch_guard) | Architecture conformance checks | MIT |
 
 ## Platform runtimes
 
 | Component | Used for | Licence |
 | --- | --- | --- |
 | [Android SDK / AndroidX](https://developer.android.com) | Target platform (minSdk 26) and platform libraries | Apache-2.0 |
+| [Kotlin](https://kotlinlang.org) / [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) | Shared platform layer in `native/` (step counting, baseline arithmetic, day splitting) and its Android/iOS bridge | Apache-2.0 |
+| HarmonyOS ArkTS shell (`ohos/`) | HarmonyOS delivery surface; embeds the Web artifact behind an ArkTS shell | Huawei HarmonyOS SDK terms; not redistributed by this repository |
 | WeChat Open SDK (Android / iOS) | WeChat OAuth on mobile, reached through `fluwx` | WeChat Open Platform terms; not redistributed by this repository |
+
+The Wear OS companion app is a separate project under `../Luminous-watch` (Kotlin + Compose for Wear
+OS, Apache-2.0 for Kotlin/Compose) with its own notice file; it is not built from this repository.
 
 ## Generated API client
 

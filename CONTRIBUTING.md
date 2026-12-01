@@ -43,9 +43,19 @@ avoid slowing down your workflow:
 - **`commit-msg`**: validates Conventional Commits format — type enum,
   scope must not be empty, subject length ≤ 100, header length ≤ 120.
 - **`pre-commit`**: runs `dart format` on staged `.dart` files and `flutter analyze`.
-- **`pre-push`**: runs `flutter analyze` and `dart format --set-exit-if-changed`.
+- **`pre-push`**: runs `flutter analyze`, `dart format --set-exit-if-changed`, and the docs gate
+  `dart run scripts/docs/verify.dart --verify` (link integrity, front-matter, freshness,
+  readership, feature README coverage).
 
 For a full local check, run `dart run scripts/workflows/daily.dart`.
+
+### Platforms
+
+The client ships six delivery surfaces from one Flutter + KMP codebase: Android, iOS, HarmonyOS
+(`ohos/` embeds the Web artifact behind an ArkTS shell), Web, Windows and Linux. The Wear OS watch
+app is a separate Kotlin + Compose project under `../Luminous-watch` and is not built by this repo.
+Change business logic in shared code, not per platform; platform differences belong in the shared
+layer's ports or in platform implementations.
 
 ---
 
