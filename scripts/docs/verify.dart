@@ -342,6 +342,20 @@ Future<void> _runVerify(ToolContext context) async {
     );
   }
 
+  // (h) The dependency-licence appendix is generated from pubspec.lock; it must
+  // match the current resolution, or a review is reading a stale dependency set.
+  final thirdParty = Process.runSync(Platform.resolvedExecutable, [
+    'run',
+    'scripts/docs/third_party.dart',
+    '--check',
+  ], workingDirectory: context.repoRoot.path);
+  if (thirdParty.exitCode != 0) {
+    problems.add(
+      'THIRD_PARTY_NOTICES.md: appendix is stale — '
+      'run `dart run scripts/docs/third_party.dart`',
+    );
+  }
+
   if (problems.isNotEmpty) {
     stderr.writeln('Doc verification failed:');
     for (final problem in problems) {

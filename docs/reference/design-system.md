@@ -91,7 +91,7 @@ updated: 2026-09-13
 ## 间距与布局
 
 - 间距使用 `Spacing` token（语义名 `xs`~`xl8`；全量值见生成的 [token 清单](generated/design-tokens.md)）。
-- **上半档位已收紧**（2026-10-13 起）：`xl` 20→**16**（卡片内边距）、`xl2` 28→**20**（卡片间距）、`xl3` 36→**24**（区块分隔）、`xl4` 44→**32**。依据是对齐成熟 App 的实测密度——Material 卡片内边距 16dp，微信/美团卡片内部约 16px、卡片间 8–12px。下半档（`xs`~`lg`，即行内节奏与控件内边距）未动，`xl5`+ 是页面级/hero 留白，不属密度范畴。**新增布局优先复用现有档位，不要内联新的像素值。**
+- **上半档位已收紧**（2026-10-13 起）：`xl`（卡片内边距）、`xl2`（卡片间距）、`xl3`（区块分隔）、`xl4`（页面级留白）四档按实测密度下调；**当前值以生成的 [token 清单](generated/design-tokens.md) 为准**，本文不复述数值。依据是对齐成熟 App 的实测密度——Material 卡片内边距 16dp，微信/美团卡片内部约 16px、卡片间 8–12px。下半档（`xs`~`lg`，即行内节奏与控件内边距）未动，`xl5`+ 是页面级/hero 留白，不属密度范畴。**新增布局优先复用现有档位，不要内联新的像素值。**
 - 标题与其内容的间距全应用统一走 `context.titleContentGap`（`TitleContentGapTokens`）：值取自 Forui 主题
   `context.theme.style.borderRadius.lg`（14px，与 `Spacing.lg` 同值），覆盖区块标题/分组标签 →
   其直接统领的内容（`TodaySection`、`ReviewSectionCard`、各设置页 `SettingsSectionLabel` 调用点等）；
@@ -100,8 +100,7 @@ updated: 2026-09-13
 - 断点引用 `Breakpoints` 常量；不出现硬编码 `600`。
 - 响应式尺寸 helper 位于 `lib/core/design/layout/responsive_sizing.dart`，用于卡宽、sidebar 宽、grid 高、可缩放 hero/chart
    尺寸。
-- 对话框宽度 token 位于 `lib/core/design/layout/layout_scale.dart`：`LayoutScaleResolver.dialogMaxWidth` (360)、
-  `wideDialogMaxWidth` (420)、`dialogStandardMaxWidth` (440)。快速记录选择/确认类弹窗统一使用
+- 对话框宽度 token 位于 `lib/core/design/layout/layout_scale.dart`：`LayoutScaleResolver.dialogMaxWidth`、`wideDialogMaxWidth`、`dialogStandardMaxWidth`（具体值以代码为准）。快速记录选择/确认类弹窗统一使用
   `dialogStandardMaxWidth`，避免 `maxWidth: 440` 硬编码分散在多处。
 
 ## 组件基线
