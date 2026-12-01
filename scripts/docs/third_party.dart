@@ -42,6 +42,7 @@ Future<void> main(List<String> args) async {
   final cacheRoot = _pubCacheRoot();
   final rows = <String>[];
   final unknown = <String>[];
+  final byLicense = <String, List<String>>{};
 
   for (final entry
       in packages.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) {
@@ -55,16 +56,50 @@ Future<void> main(List<String> args) async {
       source: sources[name] ?? 'hosted',
     );
     if (license == 'unknown') unknown.add('$name $version');
+    (byLicense[license] ??= <String>[]).add(name);
     rows.add(
       '| [`$name`](https://pub.dev/packages/$name) | $version | $license |',
     );
   }
 
+  // Licence census first: the question an audit actually asks is "is there any
+  // copyleft in this build", and a 300-row table does not answer it.
+  final census =
+      (byLicense.entries.toList()
+            ..sort((a, b) => b.value.length.compareTo(a.value.length)))
+          .map((e) => '${e.key} ${e.value.length}')
+          .join(' · ');
+  // Copyleft is split by obligation, not lumped into one scary word:
+  // strong copyleft reaches the whole distributed binary, MPL only reaches the
+  // files it ships.
+  final strongCopyleft = <String>[
+    for (final kind in ['AGPL', 'GPL', 'LGPL'])
+      if (byLicense.containsKey(kind))
+        '$kind: ${(byLicense[kind]!..sort()).join(', ')}',
+  ];
+  final weakCopyleft = <String>[
+    if (byLicense.containsKey('MPL-2.0'))
+      'MPL-2.0: ${(byLicense['MPL-2.0']!..sort()).join(', ')}',
+  ];
+
   final block = [
     _start,
     '',
     '本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。',
-    '共 ${packages.length} 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什麼、什么许可」。',
+    '共 ${packages.length} 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。',
+    '',
+    '许可分布：$census。',
+    '',
+    strongCopyleft.isEmpty
+        ? '**强 copyleft（AGPL / GPL / LGPL）：无。**'
+        : '**强 copyleft（AGPL / GPL / LGPL，会波及分发产物，须先决策）：** '
+              '${strongCopyleft.join('；')}。',
+    '',
+    weakCopyleft.isEmpty
+        ? '**按文件 copyleft（MPL-2.0）：无。**'
+        : '**按文件 copyleft（MPL-2.0）：** ${weakCopyleft.join('；')}。'
+              '义务只覆盖这些包自身的源文件：不修改它们即无需公开本项目代码，'
+              '分发时保留其许可声明即可。改动其文件则须公开被改文件。',
     '',
     '| 包 | 版本 | 许可 |',
     '| --- | --- | --- |',

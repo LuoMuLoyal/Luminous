@@ -147,7 +147,13 @@ an issue. Licence corrections are treated as documentation defects.
 <!-- gen:third-party:start -->
 
 本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。
-共 304 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什麼、什么许可」。
+共 304 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
+
+许可分布：BSD-3-Clause 158 · MIT 98 · Apache-2.0 27 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 3 · MPL-2.0 2。
+
+**强 copyleft（AGPL / GPL / LGPL）：无。**
+
+**按文件 copyleft（MPL-2.0）：** MPL-2.0: dbus, nm。义务只覆盖这些包自身的源文件：不修改它们即无需公开本项目代码，分发时保留其许可声明即可。改动其文件则须公开被改文件。
 
 | 包 | 版本 | 许可 |
 | --- | --- | --- |

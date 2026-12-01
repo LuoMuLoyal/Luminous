@@ -62,7 +62,8 @@ Future<void> runFullstackChecks(
     context.repoRoot,
     options.defineFile,
   );
-  final healthUri = Uri.parse('http://127.0.0.1:3000/api/v1/health');
+  // 等依赖就绪再跑全栈测试，所以用 ready 而非 live。
+  final healthUri = Uri.parse('http://127.0.0.1:3000/api/v1/health/ready');
   const tests = <String>[
     'integration_test/auth/fullstack_auth_smoke_test.dart',
     'integration_test/record/fullstack_record_lane_test.dart',
