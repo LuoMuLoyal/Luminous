@@ -47,7 +47,7 @@
 
 - 端点解析集中在 `client/base_url.dart` 的 `LucentBaseUrl.normalize`:编译期 define、
   开发者设置里存的地址、用户手输的地址**都要过这一层**再进 Dio。没有 scheme 的
-  `host:port`(`122.9.102.50:3000`)会让 `BaseOptions` 抛
+  `host:port`(`203.0.113.10:3000`)会让 `BaseOptions` 抛
   `FormatException: Scheme not starting with alphabetic character`,而它发生在
   `lucentDioClient` provider 的构建里,异常会把整棵 provider 图打成 error 态(红屏
   `ProviderException`),不是一次普通的请求失败。归一化同时补 `http://`、裁掉尾部
