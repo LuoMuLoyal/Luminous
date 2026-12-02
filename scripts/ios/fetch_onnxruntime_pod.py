@@ -94,20 +94,21 @@ def safe_members(archive: zipfile.ZipFile, prefix: str) -> list[zipfile.ZipInfo]
 
 def already_fetched(version: str) -> bool:
     marker = DEST / ".version"
-    binary = (
+    required = [
         DEST
         / "onnxruntime.xcframework"
         / "ios-arm64"
         / "onnxruntime.framework"
-        / "onnxruntime"
-    )
-    coreml = DEST / "Headers" / "coreml_provider_factory.h"
+        / "onnxruntime",
+        DEST / "Headers" / "onnxruntime_c_api.h",
+        DEST / "Headers" / "onnxruntime_cxx_api.h",
+        DEST / "Headers" / "coreml_provider_factory.h",
+        DEST / "LICENSE",
+    ]
     return (
         marker.is_file()
         and marker.read_text(encoding="utf-8").strip() == version
-        and binary.is_file()
-        and coreml.is_file()
-        and (DEST / "LICENSE").is_file()
+        and all(path.is_file() for path in required)
     )
 
 
@@ -120,6 +121,11 @@ def install(version: str, payload: bytes) -> None:
 
     framework_root = DEST / "onnxruntime.xcframework"
     headers_root = DEST / "Headers"
+    # Drop the completion marker before replacing files. A crash mid-extract
+    # must not leave the previous marker in place next to a half-written tree.
+    marker = DEST / ".version"
+    if marker.exists():
+        marker.unlink()
     if framework_root.exists():
         shutil.rmtree(framework_root)
     if headers_root.exists():
