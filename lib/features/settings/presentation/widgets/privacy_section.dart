@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
+import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/health_data/presentation/providers/health_auto_sync.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/features/settings/presentation/widgets/navigation_tile.dart';
-import 'package:luminous/features/settings/presentation/widgets/shared/section_label.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Privacy settings section: AI, data sharing consent, and data export.
 class PrivacySection extends ConsumerWidget {
@@ -45,7 +45,7 @@ class PrivacySection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SettingsSectionLabel(label: l10n.settingsPrivacySectionTitle),
+        SectionLabel(label: l10n.settingsPrivacySectionTitle),
         SizedBox(height: context.titleContentGap),
         FTileGroup(
           physics: const NeverScrollableScrollPhysics(),
@@ -53,15 +53,15 @@ class PrivacySection extends ConsumerWidget {
           children: [
             SettingsNavigationTile(
               tileKey: const Key('settings-row-ai'),
-              icon: SemanticIcons.aiEntry,
-              title: l10n.settingsAiTitle,
-              subtitle: l10n.settingsAiSubtitle,
+              icon: SemanticIcons.assistantEntry,
+              title: l10n.settingsAssistantBackendTitle,
+              subtitle: l10n.settingsAssistantBackendSubtitle,
               onTap: () {
                 if (!signedIn) {
                   unawaited(pushAuthRequiredRoute(context, Routes.settings));
                   return;
                 }
-                unawaited(context.push(Routes.settingsAi));
+                unawaited(context.push(Routes.settingsAssistantBackend));
               },
             ),
             FTile(

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
@@ -6,6 +5,7 @@ import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/ui_formatters.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// F-10 能力详情面板入口:桌面用对话框、移动端用底部 sheet(与 report 特征
 /// 的 share 管理入口一致),内容为 [AssistantCapabilitiesPanel]。
@@ -97,17 +97,17 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
             const SizedBox(height: Spacing.sm),
             _SummaryRow(
               label: l10n.assistantSettingsEnableTitle,
-              icon: SemanticIcons.aiEntry,
+              icon: SemanticIcons.assistantEntry,
               enabled: capabilities.assistantEnabled,
             ),
             _SummaryRow(
               label: l10n.assistantSettingsMemoryTitle,
-              icon: SemanticIcons.aiMemory,
+              icon: SemanticIcons.assistantMemory,
               enabled: capabilities.assistantMemoryEnabled,
             ),
             _SummaryRow(
               label: l10n.assistantCapabilitiesRagLabel,
-              icon: SemanticIcons.aiKnowledge,
+              icon: SemanticIcons.assistantKnowledge,
               enabled: capabilities.ragEnabled,
             ),
             const SizedBox(height: Spacing.lg),
@@ -233,7 +233,7 @@ class _ToolRow extends StatelessWidget {
               // 工具行前缀用「工具调用」语义图标,状态(可用/原因)在
               // 右侧文本表达;不再用 check/lock 重复状态符号。
               Icon(
-                SemanticIcons.aiToolCalling,
+                SemanticIcons.assistantToolCalling,
                 size: 14,
                 color: tool.enabled
                     ? SemanticColor.primary.solid(context)

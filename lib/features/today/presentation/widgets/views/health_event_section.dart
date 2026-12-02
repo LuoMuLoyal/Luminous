@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
+import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/utils/date_format.dart';
@@ -10,13 +9,12 @@ import 'package:luminous/core/utils/local_date.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/health_event/domain/entities/health_event.dart';
 import 'package:luminous/features/health_event/presentation/providers/active_event.dart';
-import 'package:luminous/features/health_event/presentation/widgets/sheets/check_in.dart';
-import 'package:luminous/features/health_event/presentation/widgets/sheets/end_event.dart';
-import 'package:luminous/features/health_event/presentation/widgets/sheets/start_event.dart';
+import 'package:luminous/features/health_event/presentation/providers/sheets.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/today/presentation/providers/user_timezone.dart';
 import 'package:luminous/features/today/presentation/widgets/shared/section.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HealthEventSection extends ConsumerWidget {
   const HealthEventSection({super.key});

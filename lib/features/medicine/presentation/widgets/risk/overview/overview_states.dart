@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Stale banner (LLM only, when data is stale).
 class StaleBanner extends StatelessWidget {
@@ -67,7 +67,7 @@ class LlmEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              SemanticIcons.aiEmptyAnalysis,
+              SemanticIcons.briefingEmpty,
               size: IconSizeTokens.xl2,
               color: SemanticColor.neutral.solid(context),
             ),

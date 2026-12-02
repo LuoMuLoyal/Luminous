@@ -1,6 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -27,7 +26,7 @@ import 'package:luminous/features/settings/domain/repositories/notification_pref
 import 'package:luminous/features/settings/presentation/pages/about/about.dart';
 import 'package:luminous/features/settings/presentation/pages/about/help.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/advanced.dart';
-import 'package:luminous/features/settings/presentation/pages/advanced/ai.dart';
+import 'package:luminous/features/settings/presentation/pages/advanced/assistant_backend.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/language.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/theme.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/notification.dart';
@@ -38,6 +37,7 @@ import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart'
     as mui
     show MaterialApp, ThemeMode;
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/kv_test_store.dart';
 
@@ -375,7 +375,7 @@ class _FakeSettingsProfileRemoteDataSource
   Object? lastUnitSystem = settingsProfileNoChange;
 
   @override
-  Future<HealthContextResponse> updatePreferences({
+  Future<ContextResponse> updatePreferences({
     Object? locale = settingsProfileNoChange,
     Object? timezone = settingsProfileNoChange,
     Object? unitSystem = settingsProfileNoChange,
@@ -383,8 +383,8 @@ class _FakeSettingsProfileRemoteDataSource
     lastLocale = locale;
     lastTimezone = timezone;
     lastUnitSystem = unitSystem;
-    return HealthContextResponse(
-      summary: HealthContextResponseSummary(
+    return ContextResponse(
+      summary: ContextResponseSummary(
         age: null,
         onboardingCompleted: false,
         activeAllergyCount: 0,
@@ -392,10 +392,9 @@ class _FakeSettingsProfileRemoteDataSource
         currentMedicineCount: 0,
         missingCoreProfileFields: [],
       ),
-      profile: HealthContextResponseProfile(
+      profile: ContextResponseProfile(
         birthDate: null,
-        sexAtBirth:
-            HealthContextResponseProfileSexAtBirthEnum.unknownDefaultOpenApi,
+        sexAtBirth: ContextResponseProfileSexAtBirthEnum.unknownDefaultOpenApi,
         heightCm: null,
         weightKg: null,
         activityLevel: null,
@@ -407,10 +406,9 @@ class _FakeSettingsProfileRemoteDataSource
             ? null
             : timezone as String?,
         unitSystem: identical(unitSystem, settingsProfileNoChange)
-            ? HealthContextResponseProfileUnitSystemEnum.unknownDefaultOpenApi
-            : (unitSystem as HealthContextResponseProfileUnitSystemEnum?) ??
-                  HealthContextResponseProfileUnitSystemEnum
-                      .unknownDefaultOpenApi,
+            ? ContextResponseProfileUnitSystemEnum.unknownDefaultOpenApi
+            : (unitSystem as ContextResponseProfileUnitSystemEnum?) ??
+                  ContextResponseProfileUnitSystemEnum.unknownDefaultOpenApi,
         onboardingCompletedAt: null,
         extras: const <String, Object>{},
       ),
@@ -455,8 +453,8 @@ GoRouter _buildSettingsTestRouter() {
         builder: (context, state) => const SleepReminderSettingsPage(),
       ),
       GoRoute(
-        path: '/settings/ai',
-        builder: (context, state) => const AiSettingsPage(),
+        path: '/settings/assistant-backend',
+        builder: (context, state) => const AssistantBackendSettingsPage(),
       ),
       GoRoute(
         path: '/settings/export',

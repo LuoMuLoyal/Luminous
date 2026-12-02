@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucent_api/lucent_api.dart';
@@ -12,6 +11,7 @@ import 'package:luminous/features/auth/domain/entities/oauth_authorize.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/domain/entities/verification_code.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_forui_app.dart';
 
@@ -324,7 +324,7 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
   }
 
   @override
-  TaskEither<LucentFailure, DataExportRequestData> requestDataExport({
+  TaskEither<LucentFailure, ExportRequestData> requestDataExport({
     required CreateRequestRequestKindEnum kind,
     required CreateRequestRequestFormatEnum format,
     required CreateRequestRequestRangeEnum range,
@@ -337,12 +337,12 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
       password: password,
     );
     return TaskEither.right(
-      DataExportRequestData(
+      ExportRequestData(
         id: 'export-1',
-        kind: DataExportRequestDataKindEnum.hospital,
-        format: DataExportRequestDataFormatEnum.pdf,
-        range: DataExportRequestDataRangeEnum.last7Days,
-        status: DataExportRequestDataStatusEnum.requested,
+        kind: ExportRequestDataKindEnum.hospital,
+        format: ExportRequestDataFormatEnum.pdf,
+        range: ExportRequestDataRangeEnum.last7Days,
+        status: ExportRequestDataStatusEnum.requested,
         requestedAt: DateTime.now().toUtc().toIso8601String(),
         completedAt: null,
         downloadUrl: null,

@@ -2,12 +2,12 @@
 status: active
 owner: frontend
 quadrant: reference
-updated: 2026-10-30
+updated: 2026-11-27
 ---
 
 # Luminous TODO
 
-Last updated: 2026-10-30
+Last updated: 2026-11-27
 
 本文件记录仍缺失或被故意门控的工作。当前实现状态以代码与 `flutter test` 为准；规划以 `plans/` 为准。
 
@@ -345,3 +345,21 @@ Product Loop Program 的延后项如下。
   放宽「不得改生成物」并调整 drift 生成布局。
 - 新引入循环由 `scripts/arch/guard.dart` 直接拦截；修完一组后 `dart run arch_guard --update-baseline` 收窄冻结清单
 
+## 2026-11-27 端侧 LLM（`lib/features/settings` + `pkgs/llama_native`）
+
+模型来源、原生库打包、app 接线三件事已完成，`flutter analyze` 与两侧测试都通过。
+**但仍没有一次真实推理**，且 release 里还没有 `manifest.json`。以下按依赖顺序。
+
+- **发布 `manifest.json`**（当前阻塞点）：`ModelRelease` 指向
+  `flespark/luminous-models` 的 `v1` tag，该 release 与清单都还不存在。清单格式见
+  `ModelManifest.decode` 的文档注释；`sha256` 与 `sizeBytes` 必须与实际要分发的字节
+  完全一致——**不要在代码里手填哈希**，它只能从上传的那份文件算出。
+- **真机验证**：Desktop 上 crate 编译通过、DLL 已生成，但模型从未被加载过。
+  `contextLength`、`gpuLayers`、`threads` 的实际表现全部来自文档而非实测，
+  第一次加载很可能要调这组参数。
+- **GBNF 语法生成**：结构化输出应由 grammar 约束而非提示词祈祷。llama.cpp 原生支持
+  GBNF，`GenerationOptions.grammar` 已能透传，但还没有 Schema → GBNF 的生成器。
+- **设备可用性探测**：内存 + ABI 探测，决定能否加载以及用多小的 `contextLength`；
+  不可用时降级到 Lucent 后端而不是崩溃。
+- **settings 里的「端侧运行时」开关仍是空壳**：只存 SharedPreferences 并显示，
+  没有任何代码读它去决定是否使用 `LocalAssistant`。接线前它对用户无效。

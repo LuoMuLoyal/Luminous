@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -19,6 +18,7 @@ import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/review/review.dart'
     show reviewRepositoryProvider;
 import 'package:luminous/app/composition/settings/notification_permission.dart';
+import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/app/composition/snapshot/legal.dart';
 import 'package:luminous/app/composition/snapshot/record.dart';
 import 'package:luminous/app/composition/today/today_suggestion.dart';
@@ -47,7 +47,7 @@ import 'package:luminous/features/legal/domain/repositories/documents.dart';
 import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
 import 'package:luminous/features/medicine/data/repositories/risk_check.dart'
     show medicineRiskCheckRepositoryProvider;
-import 'package:luminous/features/medicine/domain/entities/risk_check.dart';
+import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
@@ -65,16 +65,17 @@ import 'package:luminous/features/search/presentation/providers/data_access.dart
     show medicineSearchRepositoryProvider;
 import 'package:luminous/features/settings/data/datasources/notification_permission.dart';
 import 'package:luminous/features/settings/domain/entities/notification_permission_state.dart';
+import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/presentation/tab.dart';
 import 'package:luminous/features/today/domain/entities/suggestion.dart';
 import 'package:luminous/features/today/domain/repositories/dashboard.dart';
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../test/helpers/feature_mocks.dart';
 import '../../test/helpers/kv_test_store.dart';
 
-export 'package:flutter/material.dart';
 export 'package:flutter_test/flutter_test.dart';
 export 'package:forui/forui.dart';
 export 'package:luminous/app/auth_session_adapter.dart'
@@ -93,6 +94,7 @@ export 'package:luminous/features/record/domain/entities/inputs.dart'
 export 'package:luminous/features/record/domain/entities/record.dart'
     show DailyRecordKind;
 export 'package:luminous/features/settings/data/datasources/notification_permission.dart';
+export 'package:material_ui/material_ui.dart';
 
 export '../../test/helpers/feature_mocks.dart'
     show MockReviewDashboardRepository;
@@ -261,10 +263,10 @@ Future<void> openTab(WidgetTester tester, String label) async {
 
 Future<void> openShellTab(
   WidgetTester tester,
-  ShellTab tab, {
+  TabId tab, {
   Duration timeout = const Duration(seconds: 5),
 }) async {
-  final tabFinder = find.byKey(tab.testKey());
+  final tabFinder = find.byKey(shellTabKey(tab));
   await pumpUntilFound(tester, tabFinder, timeout: timeout);
   await tester.ensureVisible(tabFinder);
   await settleE2e(tester);
@@ -273,7 +275,7 @@ Future<void> openShellTab(
 }
 
 Future<void> openSettings(WidgetTester tester) async {
-  await openShellTab(tester, ShellTab.mine);
+  await openShellTab(tester, TabId.mine);
   await tester.tap(find.byKey(const Key('mine-settings-action')));
   await settleE2e(tester);
   expect(find.text('设置'), findsWidgets);
@@ -292,7 +294,7 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> openLoginFromSignedOutMine(WidgetTester tester) async {
-  await openShellTab(tester, ShellTab.mine);
+  await openShellTab(tester, TabId.mine);
 
   final loginAction = find.byKey(const Key('mine-readiness-action'));
   await tapVisible(tester, loginAction);
@@ -331,7 +333,7 @@ bool readSwitchValue(WidgetTester tester, Finder finder) {
 }
 
 Future<void> openMineProfileEntry(WidgetTester tester, String label) async {
-  await openShellTab(tester, ShellTab.mine);
+  await openShellTab(tester, TabId.mine);
   final archiveSection = find.byKey(const Key('mine-archive-section'));
   await pumpUntilFound(tester, archiveSection);
   expect(archiveSection, findsOneWidget);
@@ -340,13 +342,13 @@ Future<void> openMineProfileEntry(WidgetTester tester, String label) async {
   await tapVisible(tester, entry);
 }
 
-ShellTab? _shellTabForLabel(String label) {
+TabId? _shellTabForLabel(String label) {
   return switch (label.trim().toLowerCase()) {
-    'today' || '今天' || '今日' => ShellTab.today,
-    'record' || '记录' => ShellTab.record,
-    'medicine' || '用药' => ShellTab.medicine,
-    'report' || '报告' => ShellTab.review,
-    'mine' || '我的' || 'account' => ShellTab.mine,
+    'today' || '今天' || '今日' => TabId.today,
+    'record' || '记录' => TabId.record,
+    'medicine' || '用药' => TabId.medicine,
+    'report' || '报告' => TabId.review,
+    'mine' || '我的' || 'account' => TabId.mine,
     _ => null,
   };
 }
@@ -642,7 +644,7 @@ class E2eLucentAuthRepository extends LucentAuthRepository {
   }
 
   @override
-  TaskEither<LucentFailure, DataExportRequestData> requestDataExport({
+  TaskEither<LucentFailure, ExportRequestData> requestDataExport({
     required CreateRequestRequestKindEnum kind,
     required CreateRequestRequestFormatEnum format,
     required CreateRequestRequestRangeEnum range,
@@ -670,12 +672,12 @@ class E2eLucentAuthRepository extends LucentAuthRepository {
       }
     }
     return TaskEither.right(
-      DataExportRequestData(
+      ExportRequestData(
         id: 'e2e-export-1',
-        kind: DataExportRequestDataKindEnum.hospital,
-        format: DataExportRequestDataFormatEnum.pdf,
-        range: DataExportRequestDataRangeEnum.last7Days,
-        status: DataExportRequestDataStatusEnum.requested,
+        kind: ExportRequestDataKindEnum.hospital,
+        format: ExportRequestDataFormatEnum.pdf,
+        range: ExportRequestDataRangeEnum.last7Days,
+        status: ExportRequestDataStatusEnum.requested,
         requestedAt: DateTime.now().toUtc().toIso8601String(),
         // Regenerated client marks the nullable trailing fields as required
         // constructor params; the fake's export is only just created.
@@ -764,7 +766,7 @@ class E2eMedicineRiskCheckRepository implements MedicineRiskCheckRepository {
         ),
         riskScore: 0,
         riskLevel: MedicineRiskLevel.safe,
-        stale: false,
+        isStale: false,
         createdAt: DateTime.fromMillisecondsSinceEpoch(0),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
       ),
@@ -1005,17 +1007,17 @@ class E2eMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
           items: [
             MedicinePlanItem(
               color: SemanticColor.primary,
-              nameKey: MedicineCopyKey.genericName,
-              dosageKey: MedicineCopyKey.genericDosage,
-              scheduleKey: MedicineCopyKey.genericSchedule,
+              nameKey: MedicineCopy.genericName,
+              dosageKey: MedicineCopy.genericDosage,
+              scheduleKey: MedicineCopy.genericSchedule,
               slots: [
                 MedicineDoseSlot(
                   rawTime: '08:00',
-                  statusKey: MedicineCopyKey.doseStatusPending,
+                  statusKey: MedicineCopy.doseStatusPending,
                   status: MedicineDoseStatus.pending,
                 ),
               ],
-              stateKey: MedicineCopyKey.statusStable,
+              stateKey: MedicineCopy.statusStable,
               stateColor: SemanticColor.primary,
               rawName: 'E2E medicine',
               rawDosage: '1 tablet',

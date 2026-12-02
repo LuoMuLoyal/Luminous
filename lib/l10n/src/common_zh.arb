@@ -12,6 +12,51 @@
   "desktopSidebarGroupToday": "日常",
   "desktopSidebarGroupKnowledge": "知识",
   "desktopSidebarGroupAccount": "账户",
+  "shellNavCustomizeTitle": "底部导航",
+  "shellNavCustomizeDescription": "选择显示哪些 tab，以及它们的顺序、名称和图标。",
+  "shellNavRestoreDefaults": "恢复默认",
+  "shellNavLabelFieldLabel": "tab 名称",
+  "shellNavLabelHint": "留空则使用默认名称",
+  "shellNavIconFieldLabel": "图标",
+  "shellNavVisibilityLabel": "在导航中显示",
+  "shellNavErrorEmpty": "请输入名称",
+  "shellNavErrorTooLong": "最多 {max} 个字符",
+  "@shellNavErrorTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shellNavErrorForbiddenCharacters": "名称含不可见或改变书写方向的字符",
+  "shellNavErrorTooFewVisible": "至少保留 {min} 个可见 tab",
+  "@shellNavErrorTooFewVisible": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "shellNavErrorHomeHidden": "首页 tab 不可隐藏",
+  "shellNavSectionTabs": "tab",
+  "shellNavMoveUp": "上移",
+  "shellNavMoveDown": "下移",
+  "shellNavResetConfirmTitle": "恢复默认导航？",
+  "shellNavResetConfirmMessage": "顺序、自定义名称和图标都会还原。",
+  "shellNavResetConfirmAction": "恢复默认",
+  "shellNavCancelAction": "取消",
+  "shellNavDoneAction": "完成",
+  "shellNavTabCountSummary": "{visible} / {total} 个可见",
+  "@shellNavTabCountSummary": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "commonBack": "返回",
   "commandPaletteSearchHint": "搜索命令或页面…",
   "commandPaletteEmpty": "未找到匹配的命令",
@@ -104,7 +149,7 @@
   "componentNameOverviewNextStep": "下一步",
   "componentNameTrendSingle": "趋势图",
   "componentNameHistoryReview": "事件历史",
-  "componentNameAiSummaryEvent": "AI 摘要",
+  "componentNameDigestEvent": "AI 摘要",
   "componentNamePreviewOverview": "未登录预览",
   "componentNamePreviewNoEventNote": "记录后可看到",
   "componentNameStatusStaleBanner": "刷新失败提示",
@@ -117,7 +162,7 @@
   "componentNameAccountSecurity": "账号安全",
   "componentNameReadinessPeriod": "周期准备度",
   "componentNameFindingsPeriod": "周期发现",
-  "componentNameAiSummaryPeriod": "周期 AI 摘要",
+  "componentNameDigestPeriod": "周期 AI 摘要",
   "componentNamePatternsPeriod": "周期规律",
   "componentNameSuggestionHistory": "建议历史",
   "customizerSizeLabel": "组件宽度",

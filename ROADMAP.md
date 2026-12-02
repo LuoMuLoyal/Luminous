@@ -1,79 +1,71 @@
 # Luminous Roadmap
 
-This document describes the planned evolution of the Luminous Flutter client. It is a living
-document, and directions shift as the product and community grow.
+This document describes the planned evolution of the Luminous client. It is a living document, and
+directions shift as the product and community grow.
+
+Task-level deferred work lives in [`docs/TODO.md`](docs/TODO.md); this file carries the direction
+that ledger serves.
 
 ## Status
 
-Luminous is at `0.1.0-dev`. The five-tab mobile experience is functional, but no stable release
-has shipped. The product direction was re-baselined around a long-term health companion:
-low-burden sparse records, inspectable personal context, coverage-aware daily / weekly / monthly
-insights, proactive suggestions, and contextual AI answers. Food, water, sleep, mood, symptoms,
-activity, and medicine are peer domains. The event-led loop is implemented and remains a useful
-high-intensity mode, but it no longer defines the whole product or its north-star metric. The
-five-tab structure is the current runtime; changing it waits on user-value research.
+Luminous is at `0.1.0-dev`. Six delivery surfaces exist — Android, HarmonyOS, Web, Windows, Linux
+and the Wear OS watch companion — and the app is deployed and reachable from outside. No stable
+release has shipped, and the product direction is a long-term health agent: low-burden sparse
+records, inspectable personal context, coverage-aware daily / weekly / monthly insights, proactive
+suggestions, and contextual AI answers. Food, water, sleep, mood, symptoms, activity and medicine
+are peer domains.
 
 **What works today**
 
-- Five-tab shell: Today / Record / Medicine / Review / Mine
-- Authentication: credential login, WeChat OAuth (mobile SDK and desktop browser), Apple Sign-In,
-  QQ OAuth, Security PIN, and account deletion via email verification code
-- Daily records across water, meal, vital, mood, symptom, activity, note, and sleep, with
-  quick-add, calendar navigation, and filtering
-- Medicine: current medicines list, safety preview with three-tier risk display (confirmed risk /
-  confirmed safe / uncovered-uncertain), dose logs, and reminders backed by local notifications
-- AI assistant: SSE streaming chat, proposed actions (create / update / delete records, update
-  settings), conversation history, context source controls, and Markdown rendering
-- Health events: user-confirmed start and end, per-day check-ins, related symptoms / medicines /
-  records, and an improved / unchanged / worsened result
-- Review tab: event-first review with four sections (what happened / key changes / completed
-  actions / next step), history filtering, and a More actions entry for visit summary, PDF, and
-  print exports. The older dashboard stays reachable as a compatibility page
-- Visit summary: field-level privacy selection (free-text notes off by default), revocable
-  seven-day shares storing only a token hash, share management (access count / revocation), and a
-  public share page
-- Closed-loop measurement: client-reported success-boundary events (suggestion impression, review
-  opened, visit summary previewed and exported) on an offline queue with idempotent retry,
-  server-authoritative lifecycle events, and an admin-only funnel endpoint that separates the core
-  loop from optional exports and suppresses small samples
-- Settings: theme (mode and family), locale, accessibility, notifications, data storage, AI
-  context, security PIN, and debug-only developer options
-- Design system: Forui-based, full zh / en i18n with ARB fragment splitting, shimmer skeletons,
-  responsive layout (mobile bottom nav and desktop sidebar), and a semantic colour system
-- Offline support: Drift local database with cache-first repositories, `SyncWorker` replay with
-  exponential backoff, a pending-sync queue, data-retention cleanup, and Web (WASM SQLite) support
-- Error reporting: Sentry integration with a Talker bridge, plus `runZonedGuarded` and
-  `FlutterError.onError` crash capture
-- Testing: unit and widget tests, integration tests under `integration_test/`, golden tests
-  (skipped in CI)
-- Legal compliance: in-app document browser (terms / privacy / disclaimer / minor-protection /
-  sdk-list / permissions / account-cancellation) with remote-first loading and an asset fallback
+- Five composable surfaces: Today / Record / Medicine / Review / Mine, plus a full-screen Assistant.
+  Every surface is assembled from registered components; users choose which appear, in what order
+  and at what width tier.
+- Six delivery surfaces: Android, iOS, HarmonyOS (`ohos/` Web shell), Web, Windows, Linux, plus the
+  independent Wear OS companion app under `../Luminous-watch`.
+- Authentication: email password / code login, QQ and Google OAuth, WeChat OAuth (mobile SDK,
+  desktop loopback callback, Web callback), account deletion via verification code, device-session
+  management with remote revocation, login throttling and password re-authentication for sensitive
+  operations. Cloudflare Turnstile gates registration and, on demand, sign-in.
+- Daily records: water, meal, vital, mood, symptom, activity, note and sleep, with quick entry
+  (single tap records, long press opens settings), undo, calendar navigation, timeline filtering,
+  meal photo analysis, and natural-language candidate records confirmed by the user.
+- Medicine: medicine box, dose schedules and dose logs (taken / skipped, only on real schedule
+  slots), risk check, barcode scanning, box photo recognition (on-device OCR and cloud paths),
+  dual-source search, and a pharmacological relation network with list and graph variants.
+- Proactive suggestions: server-side rule engine materialised at write time, one primary card plus
+  at most two secondary cards, with four feedback actions (done / later / not applicable / never
+  show again) that genuinely participate in filtering.
+- Assistant: streaming chat with multi-intent routing, source-split retrieval, source expansion with
+  coverage and uncertainty, proposal-based writes requiring explicit confirmation, conversation
+  list, regenerate, and a capability panel.
+- Health observation: user-confirmed start and end, per-day check-ins (better / same / worse),
+  related causes and medicines, and a four-part review on completion.
+- Review: week / month switch, coverage overview that jumps to the matching trend card, single
+  dimension trends with coverage footnotes, an explicit abstain state when evidence is thin, a cold
+  start recording guide, and visit-summary preview / PDF export / revocable share.
+- Visit summary privacy: field-level selection (free-text notes off by default), one filter view
+  shared by preview, PDF and share link, shares storing only a token hash, owner-visible access
+  counts, and revocation.
+- Settings: theme, language, accessibility (four font steps, high contrast, reduce motion),
+  notification preferences and do-not-disturb, AI context switches per data source, data export,
+  offline retention and image quality, storage management, help and about, and seven compliance
+  document categories readable while signed out.
+- Offline: Drift local database with cache-first repositories, `SyncWorker` replay with backoff, a
+  pending-sync queue, and data-retention cleanup. Native platforms encrypt the local database
+  (SQLCipher); Web keeps tokens in memory and an httpOnly cookie.
+- Observability: W3C trace context injected per request, `traceId` persisted on failed offline
+  entries, and Sentry reporting on the same identifier. Log sinks fall back to a local Talker.
 
-Capability-level state, constraints, and invariants live with the code: each feature's
-`README.md` states what that feature owns and what it guarantees, and the tests carry the
-behavioural assertions.
+Capability-level state, constraints and invariants live with the code: each feature's `README.md`
+states what that feature owns and what it guarantees, and the tests carry the behavioural
+assertions.
 
 **What's missing**
 
-- Stable release: still in development
-- Proactive coverage for ordinary food, water, sleep, and mood records. These already reach
-  context, but they do not yet consistently trigger bounded analysis, and the coverage-aware
-  daily / weekly / monthly insight contract is still unwritten
-- Deferred polish: assistant session rename and delete, Markdown template upgrade, visit-summary
-  templating, and the symptom-medicine timeline
-- The legacy report surfaces. Generic AI summaries and composite-style trends persist only on a
-  compatibility page pending deletion; data export and suggestion history are real. New
-  longitudinal insights must use explicit sources and coverage rather than the legacy report
-  semantics
-
-The Flutter desktop and authenticated Web surfaces are frozen for the current release. They are
-not treated as permanently discarded product directions either. A separate study has to validate
-the large-screen job first (reading and comparing longitudinal health information that is awkward
-to inspect on a phone) and the Next.js + Tauri 2 candidate route. Feature parity, distribution,
-and productization are not commitments for this release. `Luminous-website` remains the
-product/competition site.
-
----
+- Stable release: still in development.
+- App-store distribution: signing certificates, provisioning profiles and TestFlight are not wired
+  up. The iOS lane produces an unsigned IPA that must be re-signed locally.
+- The full-stack emulator lane is local-only; hosted CI does not run it.
 
 ## Directions
 
@@ -82,82 +74,60 @@ Current priorities follow [Product Vision](docs/product/product-vision.md) and
 [ADR-0007](docs/reference/adr/0007-event-led-sparse-record-product-loop.md) is retained as the
 superseded historical decision for the already implemented event-loop program.
 
-### Current Release → `0.1.0`
+### Current release → `0.1.0`
 
-Finish integration, verification, and release of the existing runtime.
+Finish integration, verification and release of the existing runtime.
 
-- Fix only the defects that block current integration or release
-- Run the full mobile and full-stack release gates
-- Keep the Review and Today surfaces consistent with their feature documentation
+- Fix only the defects that block current integration or release.
+- Run the full mobile and full-stack release gates.
+- Keep the Review and Today surfaces consistent with their feature documentation.
 
-### Completed Event-Loop Program
+### User-value validation
 
-The former event-led product-loop program (ADR-0007) is **complete**. Workstream 1 (Review
-Experience: event-first review, the legacy compatibility route, removal of the composite score,
-exports moved into More) and Workstream 2 (Visit Summary and Measurement: revocable
-field-level-privacy shares, problem-oriented summary, privacy-minimal product events with the
-core loop measured separately from exports, admin funnel) are both shipped and verified. The
-plan files have been deleted (实施完毕文件已删); remaining work is tracked in
-[`docs/TODO.md`](docs/TODO.md) and the P2/P3 sections below. Completing this program is an
-implementation fact, not evidence that users want an event-centred product.
-
-### User-Value Validation
-
-Before changing the five tabs or committing to desktop/Web productization, validate six questions
-with real users: low-burden input choice, minimum useful fields, helpful versus annoying proactive
+Validate six questions with real users before changing the five surfaces or committing to further
+platform work: low-burden input choice, minimum useful fields, helpful versus annoying proactive
 advice, contextual AI versus a generic model, value during non-sick weeks, and trust in
-cross-day/month data access. The research material prepared so far, including its adversarial
-review of tab-restructuring proposals, is in
+cross-day/month data access. The research material prepared so far, including its adversarial review
+of surface-restructuring proposals, is in
 [`research/01-用户价值调研/record-review-assistant-纵向洞察归属与Tab验证.md`](research/01-用户价值调研/record-review-assistant-纵向洞察归属与Tab验证.md).
-That document is input and a hypothesis list, not a decision: the long-term responsibility and
-naming of the five tabs, whether the assistant becomes a top-level entry point, and how
-longitudinal insight is carried all wait on this validation.
+That document is input and a hypothesis list, not a decision.
 
-### P2 → Long-Term Companion Core
+### P2 → Long-term companion core
 
 Build only the capabilities required to test the companion hypothesis on the stable foundation.
 
-- **Low-Burden Inputs**: compare photo, natural language, one-tap, and verified passive sources
-  per domain; do not require one universal input method
-- **Coverage-Aware Insight Contract**: daily / weekly / monthly facts, source coverage, limited
-  patterns, and an explicit abstain state; no composite score or generic AI report
-- **Proactive Companion Triggering**: allow ordinary lifestyle records to trigger bounded
-  analysis when evidence and action value are sufficient
-- **Health Context and Memory Controls**: separate chat memory from health memory and make cited
-  records inspectable, correctable, revocable, and deletable
-- **Contextual AI Evaluation**: blind-test structured personal context against no context and
-  user-written background before claiming differentiation
+- **Low-burden inputs**: compare photo, natural language, one-tap and verified passive sources per
+  domain; do not require one universal input method.
+- **Coverage-aware insight contract**: daily / weekly / monthly facts, source coverage, limited
+  patterns and an explicit abstain state; no composite score or generic AI report.
+- **Proactive companion triggering**: allow ordinary lifestyle records to trigger bounded analysis
+  when evidence and action value are sufficient.
+- **Health context and memory controls**: separate chat memory from health memory; make cited records
+  inspectable, correctable, revocable and deletable.
+- **Contextual AI evaluation**: blind-test structured personal context against no context and
+  user-written background before claiming differentiation.
 
-### P3 → Adaptive Companion and Platform Research
+### P3 → Adaptive companion
 
-Extend product capabilities.
+- **Suggestion adaptation**: calibrate timing, frequency, suppression and feedback through
+  controlled experiments; do not optimise only for clicks.
+- **Red-flag rules**: fixed, reviewed rules for high-risk symptom patterns with static safety copy
+  and professional-help boundaries.
+- **Smart reminder priority**: context-aware reminder scheduling based on recording patterns and
+  confirmation latency (requires Lucent rule extension).
+- **Verified health bridge**: optional read-only integration only for verified devices, regions,
+  services and developer access; never a core data prerequisite.
+- **Quick-entry widget**: Android home screen and iOS Lock Screen widgets for one-tap water logging
+  and medication status.
+- **Embedded assistant**: inline AI entry points in Today / Medicine / Review instead of
+  standalone-only access.
 
-- **Suggestion Adaptation**: calibrate timing, frequency, suppression, and feedback through
-  controlled experiments; do not optimize only for clicks
-- **Red-Flag Rules**: fixed, reviewed rules for high-risk symptom patterns with static safety
-  copy and professional-help boundaries
-- **Smart Reminder Priority**: context-aware reminder scheduling based on recording patterns and
-  confirmation latency (requires Lucent rule extension)
-- **Verified Health Bridge**: optional read-only integration only for verified devices, regions,
-  services, and developer access; never a core data prerequisite
-- **Quick-Entry Widget**: Android home screen and iOS Lock Screen widgets for one-tap water
-  logging and medication status
-- **Embedded Assistant**: inline AI entry points in Today / Medicine / Review instead of
-  standalone-only access
-- **Large-Screen Job Study**: validate whether users open Web/desktop to read and compare
-  longitudinal information that is awkward to inspect on a phone; Next.js + Tauri 2 remains a
-  candidate, not a committed architecture
+### Scale & platform → `2.0.0`
 
-### Scale & Platform → `2.0.0`
-
-Broaden platform reach and prepare for larger scale.
-
-- **Family Profiles**: multi-user household management, dependent care
-- **Wearable**: Wear OS / watchOS companion for quick logging
-- **Internationalization**: additional locales, timezone-aware scheduling, region-specific
-  health guidelines
-
----
+- **Family profiles**: multi-user household management, dependent care.
+- **Additional wearable surfaces** beyond the current Wear OS companion.
+- **Internationalization**: additional locales, timezone-aware scheduling, region-specific health
+  guidelines.
 
 ## Versioning
 
@@ -173,11 +143,6 @@ Broaden platform reach and prepare for larger scale.
 
 Releases follow [Semantic Versioning](https://semver.org/). Each release passes the full
 `flutter analyze` + `flutter test` + `dart run scripts/workflows/daily.dart` gate before publish.
-
-Current product direction and rationale: see
-[Product Vision](docs/product/product-vision.md),
-[MVP Scope](docs/product/product-mvp-scope.md), and
-[Safety & Privacy](docs/product/product-safety-privacy.md).
 
 ## Contributing
 

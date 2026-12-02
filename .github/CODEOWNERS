@@ -1,14 +1,23 @@
 # Default owner — all paths not explicitly listed below
 * @LuoMuLoyal
 
-# Authentication and security-sensitive areas
-/lib/features/auth/           @LuoMuLoyal
-/lib/core/network/session_store.dart  @LuoMuLoyal
-SECURITY.md                   @LuoMuLoyal
+# Documentation surface: prose, the ADR set and the governance scripts share one
+# owner so a docs-only change still routes to a reviewer who knows the rules.
+/docs/                        @LuoMuLoyal
+/docs/reference/adr/          @LuoMuLoyal
+/scripts/docs/                @LuoMuLoyal
 
-# AI assistant and local AI runtime
+# Authentication and security-sensitive areas
+/lib/features/auth/                     @LuoMuLoyal
+/lib/core/network/client/session_store.dart  @LuoMuLoyal
+/lib/core/auth/                         @LuoMuLoyal
+SECURITY.md                             @LuoMuLoyal
+
+# Assistant and local model runtime (the seam moved from lib/core/ai/ to
+# lib/core/experiments/ during the AI→assistant rename)
 /lib/features/assistant/      @LuoMuLoyal
-/lib/core/ai/                 @LuoMuLoyal
+/lib/core/experiments/        @LuoMuLoyal
+/pkgs/llama_native/           @LuoMuLoyal
 
 # Generated API client (contract-sync sensitive)
 /generated/lucent_api/        @LuoMuLoyal
@@ -22,6 +31,10 @@ SECURITY.md                   @LuoMuLoyal
 
 # i18n / localization
 /lib/l10n/                    @LuoMuLoyal
+
+# Native platform layer (KMP + vendored OCR)
+/native/                      @LuoMuLoyal
+/pkgs/luminous_native_bridge/ @LuoMuLoyal
 
 # CI/CD
 /.github/workflows/           @LuoMuLoyal

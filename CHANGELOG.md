@@ -15,6 +15,23 @@ file names unchanged.
 
 ### Added
 
+- HarmonyOS delivery surface: `ohos/` embeds the Web artifact behind an ArkTS shell, with its own
+  build lane (`deploy-harmonyos.yml` builds the Web artifact; the HAP is produced locally).
+- Windows and Linux release lanes, alongside the existing Android / iOS / Web ones.
+- Composable surfaces: every tab is assembled from registered components, with a customizer page for
+  order, width tier and visibility, and a versioned layout document whose authoritative copy lives in
+  Lucent. Editing is optimistic-concurrency based; a version conflict returns 409 with the current
+  document.
+- Pharmacological relation network in the medicine workspace: mechanism paths, shared targets,
+  multi-hop cascades, shortest path, enzyme competition, transport routes and substitution, each with
+  a list variant and a Sugiyama-layered graph variant. Empty and unavailable are rendered as two
+  different cards.
+- Coverage as a first-class state: every conclusion carries `observedCount` / `expectedCount`, and
+  thin evidence produces an explicit abstention instead of a weaker claim.
+- Field-level privacy for the visit summary with one filter view shared by preview, PDF and share
+  link; shares store only a token hash and are revocable.
+- Accessibility: four font scale steps, high contrast and reduce-motion, with font scaling driving
+  the whole typographic scale.
 - Developer options: API endpoint switching (local / staging / production / custom), log level
   control (verbose / info / warning / error / none), and a feature flags page (on-device AI
   runtime, GenUI, streaming mode, barcode scan, PDF export). Debug-only and gated behind
@@ -29,6 +46,18 @@ file names unchanged.
 
 ### Changed
 
+- Platform scope is stated as six delivery surfaces (Android, iOS, HarmonyOS, Web, Windows, Linux)
+  plus the independent Wear OS companion. Desktop is an equal platform, not a secondary adaptation
+  target.
+- Product documentation is split so each file owns one subject:
+  `product-differentiation.md` (defects, innovation points, comparison with alternatives),
+  `explanation/coverage-and-abstention.md`, `explanation/retrieval-and-knowledge-bases.md` and
+  `explanation/composable-surfaces.md` are new; `product-vision.md`, `product-mvp-scope.md`,
+  `product-information-architecture.md` and `product-safety-privacy.md` were narrowed to their own
+  subject.
+- Local database encryption is stated explicitly: native platforms use SQLCipher with the key in
+  platform secure storage; Web has no file-level encryption and instead keeps tokens in memory and
+  an httpOnly cookie.
 - `lucentBaseUrlProvider` now responds to `developerSettingsControllerProvider` in debug mode, so
   the endpoint can be switched at runtime with an automatic Dio client rebuild.
 - `aiRuntimeEnabled` was renamed to `onDeviceAiRuntime` in `FeatureFlagsState` to distinguish it

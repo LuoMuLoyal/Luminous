@@ -210,15 +210,15 @@ lib/core/composition/
   layout/
     cache.dart       本地缓存（drift `ui_layouts` 表，cache-first）
     remote.dart      `GET/PUT /layouts/:surface`（生成客户端，错误走 LucentFailure）
-    sync.dart        乐观写入 + `pending_sync_queue`（entityType `ui_layout`/`tab_chrome`）
+    sync.dart        乐观写入 + `pending_sync_queue`（entityType `ui_layout`/`tab`）
     store.dart       SurfaceLayoutStore：读缓存立即返回 → 后台拉远端 → 差异则更新
-  chrome.dart        TabChromeConfig { tabId, customLabel?, iconName?, orderIndex, visible }
+  chrome.dart        TabConfig { tabId, customLabel?, iconName?, orderIndex, visible }
   host.dart          ComponentHost：按 placement 顺序取 builder + 统一间距 + 未知 id 容错
   data_scope.dart    DataScope：每个 surface 可访问数据的类型化声明（A7 提示词来源）
   catalog/           各 feature 的目录装配清单（只写 id，不写 builder）
   customizer/        编排 UI（A2，Forui 原语）
   genui/             genui 适配层，唯一允许 import genui 的地方（A7）
-  tab_chrome/        tab 配置与图标选择（A6，Forui 原语）
+  tab/        tab 配置与图标选择（A6，Forui 原语）
 ```
 
 ### 2.1 三个互相独立的维度（这是与旧版本最关键的差别）
@@ -357,7 +357,7 @@ Grafana 是 `/dashboards/:uid`、Notion 是 `/blocks/:id`、`/pages/:id`，业�
 `/daily-records`、`/medicine-reminders` 这类扁平资源名，`/ui/layouts` 会同时偏离
 业内惯例与自身风格。
 
-- `surface` 取值：`today` / `record` / `medicine` / `review` / `mine` / `tab_chrome`。
+- `surface` 取值：`today` / `record` / `medicine` / `review` / `mine` / `tab`。
   **tab 配置与页面布局共用资源**，只是 payload 结构不同（少一套端点）
 - 服务端**不解释** `payload`，只校验 `schemaVersion` 在支持区间、`version` 单调递增；
   语义解析全在客户端——契约演进时后端不需要跟着改
@@ -377,7 +377,7 @@ Grafana 是 `/dashboards/:uid`、Notion 是 `/blocks/:id`、`/pages/:id`，业�
 #### 写路径（乐观写入 + 待同步队列）
 
 1. 用户在编辑器里确认 → **立即写本地缓存并刷新 UI**（不等待网络）
-2. 同一份变更入 `pending_sync_queue`：`entityType = 'ui_layout'`（或 `'tab_chrome'`），
+2. 同一份变更入 `pending_sync_queue`：`entityType = 'ui_layout'`（或 `'tab'`），
    `operation = 'upsert'`，`payload = { surface, ifVersion, doc }`
 3. `SyncWorker` 重放 → 成功则更新缓存里的 `version`；失败按既有指数退避重试
    （`backoffForRetryCount`），`permanent` 才提示用户
@@ -410,7 +410,7 @@ Grafana 是 `/dashboards/:uid`、Notion 是 `/blocks/:id`、`/pages/:id`，业�
 | A3 尺寸档 | 响应式三档完成；组件内 sealed 变体未做 |
 | A4 跨表面挂载 | 完成 |
 | A5 各 tab 补组件 | A5-1 用药已完成（10 端点 + 10 组件）；A5-2/3/4 未开始 |
-| A6 底部 tab 可配 | 未开始 |
+| A6 底部 tab 可配 | **完成**（`features/shell` 数据化 tab chrome：序号 / 名称 / 图标 / 显隐 + `/customize/nav` 编排 UI + 远端同步） |
 | A7 生成式 UI | 未开始 |
 
 | 表面 | 组件数 | 默认布局 | 备注 |
@@ -558,7 +558,7 @@ Grafana 是 `/dashboards/:uid`、Notion 是 `/blocks/:id`、`/pages/:id`，业�
   - `ownedBy(surface)`（原 `availableOf`）：这个 surface 自己 feature 提供的组件，
     只决定默认顺序与面板分组，**不是**权限表；
   - `mountableOn(surface, id)`：挂载许可。**任何已注册组件都能挂到任何页面**，
-    只排除不存在的 surface 与 `tabChrome`。
+    只排除不存在的 surface 与 `tab`。
 - `SurfaceDefinition.available` 字段同步改名 `owned`，避免继续被当成权限表读。
 - 跨 tab 面板按来源 tab 分组列出全部候选，用户可以把 Record / Review / Mine 的组件
   加到 Today（已在模拟器上实测 `calendar.strip`、`archive.summary`）。
@@ -638,25 +638,20 @@ GET /daily-records/month-overview?month=YYYY-MM&kind=<可选>
 
 ### A6 底部 tab 全可配（图标 / 名称 / 顺序）
 
-> 需求第 10 条：图标、名称、顺序全部可自定义。这是 shell + router 的结构改造。
+> 需求第 10 条。**已落地（2026-11-16）**：留在 `go_router`，靠一层
+> `可见位置 → branchIndex` 映射实现顺序 / 名称 / 图标 / 显隐全可配，
+> 代码在 `lib/features/shell/`（见该 feature 的 README）。
+> 原方案曾主张全仓迁移 `auto_route`，理由是「`go_router` 的编译期固定分支只能
+> 做到「改名 / 换图标 / 组内换序」」。**该判断已推翻**——`StatefulShellRoute`
+> 的 `branches` 是运行期可构造的普通列表，且 Material 底栏上限 5、本仓恰好占满，
+> 「运行期增删 tab」不通往任何产品形态。
+> 本节仅保留原始需求描述。
 
-- `ShellTab` 从 enum 降级为**数据**：`ShellTabDescriptor { ShellTabId id, String? customLabel, IconData icon }`；
-  `ShellTabId` 保留 enum（tab **身份**不变，只是展示可配），`ShellTabConfig` 持久化到
-  `chrome.tab.<id>`（登记进 `pref_keys.dart`）
-- **不能新增 tab**：Material 导航栏上限 5 个，当前正好 5 个（§0.4.1）。只支持改名/换图标/换顺序/隐藏，
-  且可见数保持 ≥3
-- 名称约束：中文 8 / 拉丁 12 字符，超出截断 + 实时计数；空串/纯空白回退 ARB 默认；
-  禁 RTL/LTR 覆盖字符与零宽字符（`\u202A-\u202E`、`\u200B-\u200F`）；提供「恢复默认」
-- 顺序：`ShellTabId` 映射到 branch index，**顺序变化不改路由 path**（深链稳定）。
-  现有 `test/shell/tab_test.dart` 断言 `ShellTab.values` 顺序与 label，按「默认无自定义」路径保留，
-  新增「自定义后」独立用例
-- **持久化复用 §2.7 同一资源**：`surface = 'tab_chrome'`，`LayoutDoc.payload` 存
-  `[{tabId, customLabel?, iconName, orderIndex, visible}]`；离线走 `pending_sync_queue`
-- 估：8–10 天
+- 需求：底部 tab 的图标、名称、顺序全可自定义。
+- `Lumos` 未发版，因此**不设兼容约束**：旧路径、旧 API、旧断言一律删除。
 
-**排期约束**：A6 与 A1–A5 无代码耦合，但动 `shell/` + `router.dart` + `app.dart`，
-与任何阶段的文件冲突面都大，**需要独占时间窗**。A3 已收口、A5 尚未开始的空档是
-合适窗口。
+**排期约束**：A6 动 `shell/` + `router.dart` + `bootstrap.dart`，与任何阶段的文件冲突面都大，
+**需要独占时间窗**。该时间窗在新计划里以 N0（路由迁移）单独占位。
 
 ### A7 生成式 UI + 轻量 AI 会话
 

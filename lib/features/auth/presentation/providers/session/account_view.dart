@@ -1,4 +1,4 @@
-import 'package:luminous/app/auth_session_adapter.dart';
+import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 
 /// Typed access to the account entity carried by [AuthSessionState].

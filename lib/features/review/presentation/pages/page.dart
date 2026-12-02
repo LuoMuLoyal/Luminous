@@ -1,16 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/instrumentation.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/surface_title_button.dart';
 import 'package:luminous/core/widgets/common/feedback/refresh_indicator.dart';
@@ -26,6 +25,7 @@ import 'package:luminous/features/review/presentation/widgets/views/review_view.
 import 'package:luminous/features/shell/presentation/deferred_content.dart';
 import 'package:luminous/features/shell/presentation/desktop_tab_shell.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 第五 Tab 的 Review 页：以纵向洞察为主单位的洞察优先回顾首屏。
 ///
@@ -235,7 +235,7 @@ class _ReviewTopBar extends ConsumerWidget {
             size: FButtonSizeVariant.sm,
             // 图标按钮无可见文字：给 TalkBack/VoiceOver 显式 label。
             semanticsLabel: l10n.assistantEntryTitle,
-            child: const Icon(SemanticIcons.aiEntry),
+            child: const Icon(SemanticIcons.assistantEntry),
           ),
         ),
         FTooltip(

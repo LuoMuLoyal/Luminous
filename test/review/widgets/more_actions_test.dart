@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,9 +7,9 @@ import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
-import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/review/review.dart';
+import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/providers/session/sensitive_action_password.dart';
 import 'package:luminous/core/providers/session/sensitive_action_resolver.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
@@ -28,6 +27,7 @@ import 'package:luminous/features/settings/presentation/providers/data_export.da
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/kv_test_store.dart';
 import '../../helpers/test_forui_app.dart';
@@ -393,7 +393,7 @@ class _FakeUserSettingsController extends UserSettingsController {
   @override
   Future<UserSettings> build() async {
     return const UserSettings(
-      aiSummariesEnabled: false,
+      digestEnabled: false,
       dataSharingConsent: false,
       assistantEnabled: false,
       assistantMemoryEnabled: false,
@@ -437,10 +437,10 @@ class _ThrowingDataExportController extends DataExportController {
   DataExportRequestInput? lastInput;
 
   @override
-  Future<DataExportRequestData?> build() async => null;
+  Future<ExportRequestData?> build() async => null;
 
   @override
-  Future<DataExportRequestData?> requestExport(
+  Future<ExportRequestData?> requestExport(
     DataExportRequestInput input, {
     required String password,
   }) async {

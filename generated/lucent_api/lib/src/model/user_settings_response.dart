@@ -19,13 +19,15 @@ part 'user_settings_response.g.dart';
 class UserSettingsResponse {
   /// Returns a new [UserSettingsResponse] instance.
   UserSettingsResponse({
-    required this.aiSummariesEnabled,
+    required this.digestEnabled,
 
     required this.dataSharingConsent,
 
     required this.assistantEnabled,
 
     required this.assistantMemoryEnabled,
+
+    required this.assistantAgentMode,
 
     required this.waterTargetCount,
 
@@ -37,8 +39,8 @@ class UserSettingsResponse {
   });
 
   /// Allow AI-generated summaries and advice.
-  @JsonKey(name: r'aiSummariesEnabled', required: true, includeIfNull: false)
-  final bool aiSummariesEnabled;
+  @JsonKey(name: r'digestEnabled', required: true, includeIfNull: false)
+  final bool digestEnabled;
 
   /// Consent to share anonymized data for research.
   @JsonKey(name: r'dataSharingConsent', required: true, includeIfNull: false)
@@ -55,6 +57,16 @@ class UserSettingsResponse {
     includeIfNull: false,
   )
   final bool assistantMemoryEnabled;
+
+  /// Agent backend in effect for this user: \"default\" follows the server operator setting.
+  @JsonKey(
+    name: r'assistantAgentMode',
+    required: true,
+    includeIfNull: false,
+    unknownEnumValue:
+        UserSettingsResponseAssistantAgentModeEnum.unknownDefaultOpenApi,
+  )
+  final UserSettingsResponseAssistantAgentModeEnum assistantAgentMode;
 
   /// Daily water intake target (number of glasses).
   @JsonKey(name: r'waterTargetCount', required: true, includeIfNull: false)
@@ -79,10 +91,11 @@ class UserSettingsResponse {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is UserSettingsResponse &&
-          other.aiSummariesEnabled == aiSummariesEnabled &&
+          other.digestEnabled == digestEnabled &&
           other.dataSharingConsent == dataSharingConsent &&
           other.assistantEnabled == assistantEnabled &&
           other.assistantMemoryEnabled == assistantMemoryEnabled &&
+          other.assistantAgentMode == assistantAgentMode &&
           other.waterTargetCount == waterTargetCount &&
           other.assistantContext == assistantContext &&
           other.updatedAt == updatedAt &&
@@ -91,10 +104,11 @@ class UserSettingsResponse {
 
   @override
   int get hashCode =>
-      aiSummariesEnabled.hashCode +
+      digestEnabled.hashCode +
       dataSharingConsent.hashCode +
       assistantEnabled.hashCode +
       assistantMemoryEnabled.hashCode +
+      assistantAgentMode.hashCode +
       waterTargetCount.hashCode +
       assistantContext.hashCode +
       (updatedAt == null ? 0 : updatedAt.hashCode) +
@@ -109,4 +123,23 @@ class UserSettingsResponse {
   String toString() {
     return toJson().toString();
   }
+}
+
+/// Agent backend in effect for this user: \"default\" follows the server operator setting.
+enum UserSettingsResponseAssistantAgentModeEnum {
+  @JsonValue(r'default')
+  default_(r'default'),
+  @JsonValue(r'graph')
+  graph(r'graph'),
+  @JsonValue(r'deepagents')
+  deepagents(r'deepagents'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const UserSettingsResponseAssistantAgentModeEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
 }

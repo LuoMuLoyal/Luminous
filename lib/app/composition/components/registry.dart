@@ -8,10 +8,12 @@ import 'package:luminous/features/customizer/presentation/providers/layout_store
     show storedSurfaceLayoutProvider;
 import 'package:luminous/features/customizer/presentation/widgets/title/entry.dart'
     show openSurfaceCustomizer;
+import 'package:luminous/features/generative/design/ids.dart'
+    show generativeSurfaceComponentId;
 import 'package:luminous/features/generative/presentation/components/catalog.dart'
-    show generativeSurfaceComponentId, registerGenerativeComponents;
+    show registerGenerativeComponents;
 import 'package:luminous/features/generative/presentation/providers/surface_state.dart'
-    show generativeCatalogProvider;
+    show generativeCatalogLocaleProvider, generativeCatalogProvider;
 import 'package:luminous/features/medicine/presentation/components/catalog.dart';
 import 'package:luminous/features/mine/presentation/components/catalog.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
@@ -77,7 +79,7 @@ SurfaceCatalog buildSurfaceCatalog({bool registerGenerative = false}) {
         surface: base.surface,
         owned: [
           ...base.owned,
-          if (base.surface != SurfaceId.tabChrome)
+          if (base.surface != SurfaceId.tab)
             generativeSurfaceComponentId(base.surface),
         ],
         defaultLayout: base.defaultLayout,
@@ -131,6 +133,11 @@ List<Override> compositionProviderOverrides() {
     // receives the key, so one entry covers all surfaces (tab chrome included —
     // it never renders a generative component, and an empty catalog is the
     // correct answer there anyway).
-    catalog.overrideWith((ref, surface) => buildGenerativeCatalog(surface)),
+    catalog.overrideWith(
+      (ref, surface) => buildGenerativeCatalog(
+        surface,
+        locale: ref.watch(generativeCatalogLocaleProvider),
+      ),
+    ),
   ];
 }

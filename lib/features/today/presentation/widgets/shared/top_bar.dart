@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/surface_title_button.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Today page top bar.
 ///
@@ -67,7 +67,7 @@ class _AssistantEntryButton extends ConsumerWidget {
         size: FButtonSizeVariant.sm,
         mainAxisSize: MainAxisSize.min,
         prefix: const Icon(
-          SemanticIcons.aiEntryTopBar,
+          SemanticIcons.assistantEntryTopBar,
           size: IconSizeTokens.md,
         ),
         child: Text(l10n.assistantEntryTitle),

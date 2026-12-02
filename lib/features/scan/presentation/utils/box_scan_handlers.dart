@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,6 +14,7 @@ import 'package:luminous/features/scan/domain/services/candidate_search.dart';
 import 'package:luminous/features/scan/domain/services/medicine_ocr_extractor.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Processes a captured photo through OCR or AI recognition and returns
 /// matched medicine candidates.
@@ -65,8 +65,8 @@ Future<List<MedicineMatchResult>> processPhoto(
     if (name.isEmpty && approvalNumber.isEmpty) return [];
 
     final query = approvalNumber.isNotEmpty ? approvalNumber : name;
-    final aiSearchResult = await repo.search(query).run();
-    final items = aiSearchResult.fold(
+    final assistantSearchResult = await repo.search(query).run();
+    final items = assistantSearchResult.fold(
       (failure) => throw failure,
       (items) => items,
     );

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -14,7 +13,7 @@ import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/health_context/domain/entities/write_inputs.dart';
 import 'package:luminous/features/health_context/domain/repositories/snapshot.dart';
 import 'package:luminous/features/medicine/data/repositories/risk_check.dart';
-import 'package:luminous/features/medicine/domain/entities/risk_check.dart';
+import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
 import 'package:luminous/features/medicine/presentation/providers/workspace.dart';
@@ -24,6 +23,7 @@ import 'package:luminous/features/search/presentation/pages/page.dart';
 import 'package:luminous/features/search/presentation/providers/data_access.dart';
 import 'package:luminous/features/search/presentation/widgets/views/content.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../auth/test_helpers.dart';
 // `show` keeps this import from clashing with the `SignedInAuthSessionNotifier`
@@ -937,7 +937,7 @@ class _FakeMedicineRiskCheckRepository implements MedicineRiskCheckRepository {
           result: result,
           riskScore: 0,
           riskLevel: result.overallRiskLevel,
-          stale: false,
+          isStale: false,
           createdAt: DateTime(2026, 7, 27),
           updatedAt: DateTime(2026, 7, 27),
         ),
@@ -955,7 +955,7 @@ class _FakeMedicineRiskCheckRepository implements MedicineRiskCheckRepository {
         result: result,
         riskScore: 0,
         riskLevel: result.overallRiskLevel,
-        stale: false,
+        isStale: false,
         createdAt: DateTime(2026, 7, 27),
         updatedAt: DateTime(2026, 7, 27),
       ),

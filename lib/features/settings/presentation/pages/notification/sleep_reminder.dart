@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/presentation/providers/notification/notification.dart';
-import 'package:luminous/features/settings/presentation/widgets/shared/subpage_tile_group_style.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SleepReminderSettingsPage extends ConsumerWidget {
   const SleepReminderSettingsPage({super.key});
@@ -36,7 +36,7 @@ class SleepReminderSettingsPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FTileGroup(
-                  style: settingsSubpageTileGroupStyle(context.theme),
+                  style: settingsTileGroup(context.theme),
                   children: [
                     FTile(
                       title: Text(l10n.settingsNotificationsSleepReminderTitle),
@@ -46,11 +46,11 @@ class SleepReminderSettingsPage extends ConsumerWidget {
                       enabled: !settingsAsync.isLoading,
                       onPress: !settingsAsync.isLoading
                           ? () => controller.setSleepReminderEnabled(
-                              !settings.sleepReminderEnabled,
+                              !settings.isSleepReminderEnabled,
                             )
                           : null,
                       suffix: FSwitch(
-                        value: settings.sleepReminderEnabled,
+                        value: settings.isSleepReminderEnabled,
                         enabled: !settingsAsync.isLoading,
                         onChange: settingsAsync.isLoading
                             ? null
@@ -61,7 +61,7 @@ class SleepReminderSettingsPage extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: Spacing.xl),
-                if (settings.sleepReminderEnabled)
+                if (settings.isSleepReminderEnabled)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

@@ -211,7 +211,7 @@ abstract class TodaySuggestionCard with _$TodaySuggestionCard {
     required TodaySuggestionTriggerType triggerType,
     required TodaySuggestionLifecycleState lifecycleState,
     List<TodaySuggestionAction>? secondaryActions,
-    bool? notificationEligible,
+    bool? isNotificationEligible,
     List<TodaySuggestionFeedback>? feedbackOptions,
     String? subtype,
   }) = _TodaySuggestionCard;
@@ -240,7 +240,7 @@ abstract class TodaySuggestionExplanation with _$TodaySuggestionExplanation {
     required String suggestionId,
     required String reason,
     required String boundary,
-    required bool aiGenerated,
+    required bool briefingGenerated,
     String? locale,
   }) = _TodaySuggestionExplanation;
 }

@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -9,10 +8,11 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
-import 'package:luminous/features/scan/presentation/pages/box_scan.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';
+import 'package:luminous/features/scan/presentation/providers/entry.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../auth/test_helpers.dart';
@@ -210,7 +210,7 @@ void main() {
 
       expect(find.text(l10n.scanMethodPickerTitle), findsOneWidget);
       expect(find.text(l10n.scanMethodOcrTitle), findsOneWidget);
-      expect(find.text(l10n.scanMethodAiTitle), findsOneWidget);
+      expect(find.text(l10n.scanMethodAssistantTitle), findsOneWidget);
     });
   });
 
@@ -461,7 +461,7 @@ void main() {
           authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
         ],
       );
-      await tester.tap(find.text(l10n.scanMethodAiTitle));
+      await tester.tap(find.text(l10n.scanMethodAssistantTitle));
       await flushAsync(tester);
 
       expect(fakePicker.pickCalls, 1);
@@ -484,7 +484,7 @@ void main() {
         ],
       );
 
-      await tester.tap(find.text(l10n.scanMethodAiTitle));
+      await tester.tap(find.text(l10n.scanMethodAssistantTitle));
       await flushAsync(tester);
 
       expect(find.byKey(const Key('auth-required-dialog')), findsOneWidget);

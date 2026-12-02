@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/back_button.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -17,6 +16,7 @@ import 'package:luminous/features/assistant/presentation/widgets/chat_surface.da
 import 'package:luminous/features/assistant/presentation/widgets/dialogs/capabilities_panel.dart';
 import 'package:luminous/features/assistant/presentation/widgets/shared/loading_view.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The main body of the assistant page. It watches the assistant controller
 /// state directly so the parent [AssistantPage] only has to manage input/scroll
@@ -144,7 +144,8 @@ class AssistantPageBody extends ConsumerWidget {
             variant: FButtonVariant.ghost,
             onPress: !session.canAccessProtectedData
                 ? null
-                : () => unawaited(context.push(Routes.settingsAi)),
+                : () =>
+                      unawaited(context.push(Routes.settingsAssistantBackend)),
             child: const Icon(SemanticIcons.actionSettings),
           ),
         ),

@@ -31,6 +31,19 @@
 
 ## 不变量
 
+- **不良反应区块是「说明书声称」，不是发生率**。数据源是 OnSIDES（第三个知识源，
+  key 是 RxNorm 成分 CUI + MedDRA 术语，与 DrugBank 详情无关）。
+  - `labelCount` = 有多少份说明书这样声称，`confidence` = 抽取模型对「这条读数正确」
+    的把握，两者都**不是**患者发生该反应的概率。
+  - 原始分数（`pred1`，未归一化对数几率 3.26–6.07）**不离开 mapper**：`data/mappers/
+    adverse_reaction.dart` 把它分档成 `ReactionConfidence`，任何 widget 都拿不到数字，
+    因此不可能被误渲染成概率。
+  - 分档阈值来自全量 670 万行分布的四分位（p25 = 4.58、p50 = 5.36），不是凑整数字。
+  - **`null` 分数是 `unscored`，不是 `low`**：源数据在某些行不给分数，把它说成
+    「证据有限」是凭空造判断。这类行不渲染徽标。
+- **「没有桥」是 404，映射成 `Right(null)` 而不是 `Left`**：DrugBank 只有 8.2% 的条目带
+  RxCUI，`GET /medicines/drugs/:id/reactions` 对多数药返回 404 是常态。渲染成错误态会
+  给一个「重试也没用」的条件配一个重试按钮。只有真正的传输失败才是 `Left`。
 - repository 边界:可恢复失败一律 `TaskEither` Left(`LucentErrorMapper`),合法空集为
   Right;provider 层 Left 投影为 `AsyncValue.error`(ADR-0005)。
 - 药箱单一事实源:列表派生自 health_context `currentMedicines(isCurrent)`,medicine 不
@@ -120,6 +133,18 @@
   - 测试锚点:`test/medicine/graph_components_test.dart`(降级三态、覆盖度、
     「已注册但不在默认布局」)、`graph_drug_set_test.dart`、
     `medicine_relations_mapper_test.dart`。
+- **安全提示组件 `safety.tip_card`**(`presentation/components/catalog.dart`,
+  `presentation/widgets/sections/safety_tip.dart`)。接的是
+  `GET /api/v1/medicines/safety-tips` 这条一直没消费方的链路:
+  - 进 `owned`、**不进默认布局**——它是一条可选提示,不是页面主干;用户在编排页
+    自己挂,可挂到任意 surface。
+  - 卡片只有正文一行块(17pt body、16pt 内边距、无图标无次级文字),类别与来源
+    不上屏;文本由服务端按语言下发,客户端不留文案。
+  - `build` 返回 `null` 的三态:加载中、失败、后端没有更多提示。宿主的语义是
+    「连间距一起移除」,这里要的正是这个——空壳卡片比没有卡片更糟。这与关系图
+    组件「失败必须显式否定」相反,别照抄那边的降级形态。
+  - 测试锚点:`test/medicine/safety_tip_component_test.dart`(正文渲染、类别不上屏、
+    无提示整块跳过)。
 
 ## 依赖禁区
 

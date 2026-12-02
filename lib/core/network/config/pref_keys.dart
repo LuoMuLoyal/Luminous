@@ -39,6 +39,21 @@ abstract final class PrefKeys {
       'featureFlags.medicineBarcodeScan';
   static const featureFlagsReportExportPdf = 'featureFlags.reportExportPdf';
 
+  // ── 端侧模型 ────────────────────────────────────────────────────────────
+
+  /// 用户选中的端侧模型 id（`ModelSource.id`，形如 `owner/repo/file.gguf`）。
+  ///
+  /// 只存 id，不存解析后的描述符：摘要与大小每次运行都从 host 重新读，
+  /// 存下来会把一个本该跟随实际文件的値冻结住。
+  static const localModelId = 'localModel.id';
+
+  // ── Shell / Navigation ─────────────────────────────────────────────────
+
+  /// 底部导航的用户配置（`NavConfig.toJson()`）。
+  ///
+  /// 键不存在 = 全部跟随注册表默认；存在即整份快照，不是补丁。
+  static const shellNavConfig = 'shell.navConfig';
+
   // ── Medicine ───────────────────────────────────────────────────────────
 
   static const medicineReminderSound = 'medicine.reminder.sound';
@@ -91,7 +106,7 @@ abstract final class PrefKeys {
   static const settingsNotificationsSleepReminders =
       'settings.notifications.sleepReminders';
   static const settingsNotificationsSleepReminderEnabled =
-      'settings.notifications.sleepReminderEnabled';
+      'settings.notifications.isSleepReminderEnabled';
   static const settingsNotificationsSleepBedtime =
       'settings.notifications.sleepBedtime';
   static const settingsNotificationsSleepWakeTime =

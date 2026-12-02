@@ -44,7 +44,10 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
+# `**/` rather than `/`: a sub-package under `pkgs/` produces its own `build/`
+# when tested in place, and an anchored pattern silently lets those artifacts
+# into a commit.
+**/build/
 /coverage/
 lib/l10n/app_localizations.dart
 lib/l10n/app_localizations_*.dart
@@ -112,3 +115,6 @@ dart_devtools_*.json
 
 # Windows null-device artifact (Bash writes to "nul" as a file)
 nul
+
+# graphify 代码结构图谱（本机生成，不入库）
+graphify-out/

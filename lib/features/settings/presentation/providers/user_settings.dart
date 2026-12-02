@@ -25,9 +25,9 @@ class UserSettingsController extends AsyncNotifier<UserSettings> {
     );
   }
 
-  Future<void> setAiSummariesEnabled(bool enabled) async {
+  Future<void> setDigestEnabled(bool enabled) async {
     final current = state.value!;
-    await _patch(aiSummariesEnabled: enabled, current: current);
+    await _patch(digestEnabled: enabled, current: current);
   }
 
   Future<void> setAssistantEnabled(bool enabled) async {
@@ -45,28 +45,35 @@ class UserSettingsController extends AsyncNotifier<UserSettings> {
     await _patch(assistantContext: patch, current: current);
   }
 
+  Future<void> setAssistantAgentMode(AssistantAgentMode mode) async {
+    final current = state.value!;
+    await _patch(assistantAgentMode: mode, current: current);
+  }
+
   Future<void> setDataSharingConsent(bool consent) async {
     final current = state.value!;
     await _patch(dataSharingConsent: consent, current: current);
   }
 
   Future<void> applySettingsPatch({
-    required bool aiSummariesEnabled,
+    required bool digestEnabled,
     required bool dataSharingConsent,
     required bool assistantEnabled,
     required bool assistantMemoryEnabled,
     required int waterTargetCount,
     required AssistantContextPatch assistantContext,
+    required AssistantAgentMode assistantAgentMode,
   }) async {
     final repo = ref.read(userSettingsRepositoryProvider);
     final result = await repo
         .updateSettings(
-          aiSummariesEnabled: aiSummariesEnabled,
+          digestEnabled: digestEnabled,
           dataSharingConsent: dataSharingConsent,
           assistantEnabled: assistantEnabled,
           assistantMemoryEnabled: assistantMemoryEnabled,
           waterTargetCount: waterTargetCount,
           assistantContext: assistantContext,
+          assistantAgentMode: assistantAgentMode,
         )
         .run();
     final updated = result.fold((failure) => throw failure, (value) => value);
@@ -75,10 +82,11 @@ class UserSettingsController extends AsyncNotifier<UserSettings> {
   }
 
   Future<void> _patch({
-    bool? aiSummariesEnabled,
+    bool? digestEnabled,
     bool? dataSharingConsent,
     bool? assistantEnabled,
     bool? assistantMemoryEnabled,
+    AssistantAgentMode? assistantAgentMode,
     AssistantContextPatch? assistantContext,
     required UserSettings current,
   }) async {
@@ -91,11 +99,12 @@ class UserSettingsController extends AsyncNotifier<UserSettings> {
     // the previous value and flash a skeleton).
     final result = await repo
         .updateSettings(
-          aiSummariesEnabled: aiSummariesEnabled ?? current.aiSummariesEnabled,
+          digestEnabled: digestEnabled ?? current.digestEnabled,
           dataSharingConsent: dataSharingConsent ?? current.dataSharingConsent,
           assistantEnabled: assistantEnabled ?? current.assistantEnabled,
           assistantMemoryEnabled:
               assistantMemoryEnabled ?? current.assistantMemoryEnabled,
+          assistantAgentMode: assistantAgentMode ?? current.assistantAgentMode,
           waterTargetCount: current.waterTargetCount,
           assistantContext:
               assistantContext ??

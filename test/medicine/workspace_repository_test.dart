@@ -10,9 +10,9 @@ import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/health_context/domain/entities/write_inputs.dart';
 import 'package:luminous/features/health_context/domain/repositories/snapshot.dart';
 import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
-import 'package:luminous/features/medicine/data/datasources/reminder_remote.dart';
+import 'package:luminous/features/medicine/data/datasources/reminder/remote.dart';
 import 'package:luminous/features/medicine/data/repositories/lucent_workspace.dart';
-import 'package:luminous/features/medicine/domain/entities/risk_check.dart';
+import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -46,10 +46,7 @@ void main() {
       expect(workspace.plan.items[0].slots, hasLength(1));
       expect(workspace.plan.items[0].slots.single.rawTime, '07:45');
       expect(workspace.plan.items[0].slots.single.isOverdue, isFalse);
-      expect(
-        workspace.plan.items[0].stateKey,
-        MedicineCopyKey.doseStatusPending,
-      );
+      expect(workspace.plan.items[0].stateKey, MedicineCopy.doseStatusPending);
     },
   );
 
@@ -87,10 +84,7 @@ void main() {
       expect(workspace.hero.metricNextDose, '19:00');
       expect(workspace.plan.items, hasLength(1));
       expect(workspace.plan.items[0].todayStatus, MedicineDoseStatus.pending);
-      expect(
-        workspace.plan.items[0].stateKey,
-        MedicineCopyKey.doseStatusPending,
-      );
+      expect(workspace.plan.items[0].stateKey, MedicineCopy.doseStatusPending);
       expect(workspace.plan.items[0].slots, hasLength(2));
       expect(workspace.plan.items[0].slots[0].reminderId, 'reminder-1');
       expect(workspace.plan.items[0].slots[0].scheduledTime, '07:45');
@@ -270,7 +264,7 @@ void main() {
 
     expect(workspace.hero.metricAdherence, '0%');
     expect(workspace.hero.metricNextDose, '--');
-    expect(workspace.plan.items[0].stateKey, MedicineCopyKey.doseStatusSkipped);
+    expect(workspace.plan.items[0].stateKey, MedicineCopy.doseStatusSkipped);
     expect(workspace.plan.items[0].todayStatus, MedicineDoseStatus.skipped);
     expect(
       workspace.plan.items[0].slots.single.status,
@@ -466,7 +460,7 @@ class _FakeRiskCheckRepository implements MedicineRiskCheckRepository {
         ),
         riskScore: 0,
         riskLevel: MedicineRiskLevel.safe,
-        stale: false,
+        isStale: false,
         createdAt: DateTime(2026, 7, 27),
         updatedAt: DateTime(2026, 7, 27),
       ),

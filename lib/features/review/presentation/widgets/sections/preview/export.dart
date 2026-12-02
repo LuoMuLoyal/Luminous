@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
@@ -7,6 +6,7 @@ import 'package:luminous/features/review/presentation/utils/icons.dart';
 import 'package:luminous/features/review/presentation/widgets/shared/section_models.dart';
 import 'package:luminous/features/settings/presentation/providers/data_export.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ReviewExportSection extends StatelessWidget {
   const ReviewExportSection({
@@ -21,7 +21,7 @@ class ReviewExportSection extends StatelessWidget {
   });
 
   final List<ReviewExportAction> actions;
-  final DataExportRequestData? latestRequest;
+  final ExportRequestData? latestRequest;
   final DataExportRequestInFlightState requestInFlight;
   final AppLocalizations l10n;
   final Future<void> Function(ReviewExportKind kind)? onActionTap;
@@ -92,7 +92,7 @@ class _ExportCard extends StatelessWidget {
   });
 
   final ReviewExportAction action;
-  final DataExportRequestData? latestRequest;
+  final ExportRequestData? latestRequest;
   final DataExportRequestInFlightState requestInFlight;
   final AppLocalizations l10n;
   final Future<void> Function(ReviewExportKind kind)? onTap;
@@ -112,7 +112,7 @@ class _ExportCard extends StatelessWidget {
         ? clinicShareInFlight
         : requestInFlight.inFlight;
     final trailingIcon = showProgress
-        ? SemanticIcons.aiAnalyzing
+        ? SemanticIcons.briefingAnalyzing
         : enabled && !anyInFlight
         ? SemanticIcons.actionNext
         : SemanticIcons.statusBlocked;

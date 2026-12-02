@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart'
     show MedicineDoseLogsApi, MedicineRemindersApi;
-import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/medicine/workspace.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
@@ -15,7 +14,7 @@ import 'package:luminous/core/database/database.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/medicine/data/datasources/dose_log_cached.dart';
 import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
-import 'package:luminous/features/medicine/data/datasources/reminder_remote.dart';
+import 'package:luminous/features/medicine/data/datasources/reminder/remote.dart';
 import 'package:luminous/features/notification/data/repositories/lucent.dart';
 import 'package:luminous/features/notification/domain/entities/notification.dart';
 import 'package:luminous/features/notification/domain/repositories/notification.dart';
@@ -522,7 +521,7 @@ class _FakeUserSettingsRepository implements UserSettingsRepository {
   @override
   TaskEither<LucentFailure, UserSettings> getSettings() => TaskEither.right(
     const UserSettings(
-      aiSummariesEnabled: true,
+      digestEnabled: true,
       dataSharingConsent: false,
       assistantEnabled: true,
       assistantMemoryEnabled: false,
@@ -538,12 +537,13 @@ class _FakeUserSettingsRepository implements UserSettingsRepository {
 
   @override
   TaskEither<LucentFailure, UserSettings> updateSettings({
-    required bool aiSummariesEnabled,
+    required bool digestEnabled,
     required bool dataSharingConsent,
     required bool assistantEnabled,
     required bool assistantMemoryEnabled,
     required int waterTargetCount,
     required AssistantContextPatch assistantContext,
+    required AssistantAgentMode assistantAgentMode,
   }) => getSettings();
 }
 

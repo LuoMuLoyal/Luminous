@@ -88,27 +88,29 @@ class LucentUserSettingsRepository implements UserSettingsRepository {
 
   @override
   TaskEither<LucentFailure, UserSettings> updateSettings({
-    required bool aiSummariesEnabled,
+    required bool digestEnabled,
     required bool dataSharingConsent,
     required bool assistantEnabled,
     required bool assistantMemoryEnabled,
     required int waterTargetCount,
     required AssistantContextPatch assistantContext,
+    required AssistantAgentMode assistantAgentMode,
   }) {
     return TaskEither.tryCatch(() async {
       final response = await api.updateSettings(
         updateSettingsRequest: UpdateSettingsRequest(
-          aiSummariesEnabled: aiSummariesEnabled,
+          digestEnabled: digestEnabled,
           dataSharingConsent: dataSharingConsent,
           assistantEnabled: assistantEnabled,
           assistantMemoryEnabled: assistantMemoryEnabled,
           waterTargetCount: waterTargetCount,
           assistantContext: UpdateSettingsRequestAssistantContext(
             healthProfile: assistantContext.healthProfile,
-            dailyRecords: assistantContext.dailyRecords,
+            records: assistantContext.dailyRecords,
             sleepRecords: assistantContext.sleepRecords,
             currentMedicines: assistantContext.currentMedicines,
           ),
+          assistantAgentMode: _toWireAgentMode(assistantAgentMode),
         ),
       );
       final settings = _mapSettings(
@@ -137,19 +139,39 @@ class LucentUserSettingsRepository implements UserSettingsRepository {
 
   UserSettings _mapSettings(UserSettingsResponse dto) {
     return UserSettings(
-      aiSummariesEnabled: dto.aiSummariesEnabled,
+      digestEnabled: dto.digestEnabled,
       dataSharingConsent: dto.dataSharingConsent,
       assistantEnabled: dto.assistantEnabled,
       assistantMemoryEnabled: dto.assistantMemoryEnabled,
+      assistantAgentMode: AssistantAgentMode.fromWireValue(
+        dto.assistantAgentMode.value,
+      ),
       waterTargetCount: dto.waterTargetCount.toInt(),
       assistantContext: AssistantContextSettings(
         healthProfile: dto.assistantContext.healthProfile,
-        dailyRecords: dto.assistantContext.dailyRecords,
+        dailyRecords: dto.assistantContext.records,
         sleepRecords: dto.assistantContext.sleepRecords,
         currentMedicines: dto.assistantContext.currentMedicines,
       ),
       updatedAt: dto.updatedAt,
       passwordReauthenticationRequired: dto.passwordReauthenticationRequired,
     );
+  }
+
+  /// Translates the domain mode into the generated enum.
+  ///
+  /// The maps are explicit rather than `byName` lookups so a new domain value
+  /// fails to compile here instead of silently sending an unknown string.
+  UpdateSettingsRequestAssistantAgentModeEnum _toWireAgentMode(
+    AssistantAgentMode mode,
+  ) {
+    return switch (mode) {
+      AssistantAgentMode.followOperator =>
+        UpdateSettingsRequestAssistantAgentModeEnum.default_,
+      AssistantAgentMode.graph =>
+        UpdateSettingsRequestAssistantAgentModeEnum.graph,
+      AssistantAgentMode.deepAgents =>
+        UpdateSettingsRequestAssistantAgentModeEnum.deepagents,
+    };
   }
 }

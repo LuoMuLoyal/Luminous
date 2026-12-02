@@ -66,6 +66,7 @@
   "assistantToolSleepByRange": "睡眠概况",
   "assistantToolResolveDrugbankEntity": "DrugBank 实体定位",
   "assistantToolSearchDrugbankPassages": "DrugBank 片段检索",
+  "assistantToolSearchAdverseReactions": "不良反应检索",
   "assistantToolReasonOverOntology": "DrugBank 本体推理",
   "assistantToolReasonOverRules": "DrugBank 规则推导",
   "assistantToolProposeCreateRecord": "保存建议",
@@ -162,5 +163,11 @@
   "assistantToolDrugbankDetail": "DrugBank 详情",
   "assistantSourceDataAsOfLabel": "数据截至",
   "assistantSourceVersionLabel": "版本",
-  "assistantSourceCitationsLabel": "溯源引用"
+  "assistantSourceCitationsLabel": "溯源引用",
+  "assistantEnginePillSemantics": "助手引擎：{mode}。点击切换。",
+  "@assistantEnginePillSemantics": {
+    "placeholders": {
+      "mode": { "type": "String" }
+    }
+  }
 }

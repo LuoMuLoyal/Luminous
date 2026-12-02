@@ -1,15 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
-import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/mine/mine.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
+import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/daos/mine/mine_dashboard.dart';
 import 'package:luminous/core/design/color/semantic_color.dart';
@@ -25,6 +24,7 @@ import 'package:luminous/features/mine/presentation/widgets/views/skeleton_view.
 import 'package:luminous/features/settings/presentation/providers/notification/notification.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/composition.dart';
 import '../helpers/feature_mocks.dart';
@@ -54,7 +54,7 @@ void main() {
     expect(find.text(l10n.mineCompletionTitle), findsOneWidget);
     expect(find.text(l10n.mineProfileTitle), findsOneWidget);
     expect(find.text(l10n.mineSettingsAccountTitle), findsWidgets);
-    expect(find.text(l10n.settingsAiTitle), findsOneWidget);
+    expect(find.text(l10n.settingsAssistantBackendTitle), findsOneWidget);
     expect(
       find.text(l10n.mineNotificationReminderSectionTitle),
       findsOneWidget,
@@ -110,7 +110,7 @@ void main() {
               const NotificationSettingsState(
                 medicationReminders: true,
                 waterReminders: true,
-                sleepReminderEnabled: true,
+                isSleepReminderEnabled: true,
                 sleepBedtime: TimeOfDay(hour: 23, minute: 0),
                 sleepWakeTime: TimeOfDay(hour: 7, minute: 0),
                 dndEnabled: true,

@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/core/composition/composition.dart';
-import 'package:luminous/features/generative/presentation/components/catalog.dart'
-    show generativeSurfaces;
+import 'package:luminous/features/generative/presentation/gates/surfaces.dart';
 
 /// Contract checks for the component system.
 ///
@@ -18,12 +17,12 @@ void main() {
   /// Ids exempt from the "first segment is never a surface" rule.
   ///
   /// `generative.<surface>` is the one deliberate exception (plan
-  /// `2026-10-31-a2ui-generative.md` §7 answer 2): a generated surface is
-  /// **per-surface by definition** — its result is stored under
-  /// `genui.<surface>.surface` and it is rendered by that surface's own
-  /// `GenerativeTransport`. Pretending it is a reusable component would mean
-  /// one engine instance serving several pages, and "which page does this
-  /// result belong to" would become a runtime question.
+  /// `2026-11-25-a2ui-1.0.md`): a generated surface is **per-surface by
+  /// definition** — its result is stored under `a2ui.<surface>.document` and it
+  /// is rendered by that surface's own `GenerativeTransport`. Pretending it is
+  /// a reusable component would mean one engine instance serving several pages,
+  /// and "which page does this result belong to" would become a runtime
+  /// question.
   ///
   /// Keeping the id self-describing is the point: `generative.today` tells you
   /// both that it is a generative slot and which surface it belongs to.
@@ -110,7 +109,7 @@ void main() {
         if (isSurfaceScopedGenerativeId(component.id)) continue;
         final domain = component.id.value.split('.').first;
         expect(
-          {'today', 'record', 'medicine', 'review', 'mine', 'tab_chrome'},
+          {'today', 'record', 'medicine', 'review', 'mine', 'tab'},
           isNot(contains(domain)),
           reason:
               '${component.id}: the first segment names what the component '
@@ -152,7 +151,7 @@ void main() {
         reason: '默认构建里不应出现 generative.<surface>',
       );
 
-      // 打开开关后必须完整出现：五个可生成 surface 各一个（tab_chrome 除外）。
+      // 打开开关后必须完整出现：五个可生成 surface 各一个（tab 除外）。
       final enabled = buildComponentRegistry(registerGenerative: true);
       final generativeIds = {
         for (final c in enabled.components)

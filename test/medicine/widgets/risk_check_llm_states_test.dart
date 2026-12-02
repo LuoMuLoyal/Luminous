@@ -15,18 +15,18 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/core/errors/network_error_l10n.dart';
 import 'package:luminous/features/medicine/data/repositories/risk_check.dart';
-import 'package:luminous/features/medicine/domain/entities/risk_check.dart';
+import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
 import 'package:luminous/features/medicine/presentation/pages/risk_check.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/kv_test_store.dart';
 import '../../helpers/test_forui_app.dart';
@@ -76,7 +76,7 @@ class _PendingRecordsRepository implements MedicineRiskCheckRepository {
       result: const MedicineRiskCheckResult(),
       riskScore: 0,
       riskLevel: MedicineRiskLevel.safe,
-      stale: false,
+      isStale: false,
       createdAt: DateTime(2026, 7, 27),
       updatedAt: DateTime(2026, 7, 27),
     ),
@@ -110,7 +110,7 @@ class _FailingRecordsRepository implements MedicineRiskCheckRepository {
       result: const MedicineRiskCheckResult(),
       riskScore: 0,
       riskLevel: MedicineRiskLevel.safe,
-      stale: false,
+      isStale: false,
       createdAt: DateTime(2026, 7, 27),
       updatedAt: DateTime(2026, 7, 27),
     ),

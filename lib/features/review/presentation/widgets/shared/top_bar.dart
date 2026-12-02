@@ -8,12 +8,13 @@
 // Task 8 把导出迁入 More 后评估删除。
 // ═══════════════════════════════════════════════════════════════════════════
 import 'dart:async';
-import 'package:flutter/material.dart';
+
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/widgets/dialogs/range_picker_dialog.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A popover-based range selector for the report page.
 ///
@@ -160,8 +161,8 @@ class ReviewActionBar extends StatelessWidget {
             onPress: isGenerating ? null : onGenerate,
             prefix: Icon(
               isGenerating
-                  ? SemanticIcons.aiAnalyzing
-                  : SemanticIcons.aiGenerate,
+                  ? SemanticIcons.briefingAnalyzing
+                  : SemanticIcons.briefingGenerate,
               size: 16,
             ),
             child: Text(
@@ -183,7 +184,7 @@ class ReviewActionBar extends StatelessWidget {
               onPress: isSyncing ? null : onSync,
               child: Icon(
                 isSyncing
-                    ? SemanticIcons.aiAnalyzing
+                    ? SemanticIcons.briefingAnalyzing
                     : SemanticIcons.actionRefresh,
                 size: 16,
               ),

@@ -1,36 +1,58 @@
 ---
 status: active
 owner: frontend
-updated: 2026-08-31
+updated: 2026-12-01
 ---
 
 # Glossary
 
-工程与运行时术语单一来源。产品领域语言见 [`../product/product-vision.md`](../product/product-vision.md)。
+工程与运行时术语单一来源。产品领域语言见 [Product Vision](../product/product-vision.md)。
 
-- **Lucent** — 活跃 NestJS 后端，Luminous 的 API 提供方。
-- **Luminous** — 活跃 Flutter 客户端。
-- **Luminous-website** — Nuxt 竞赛/产品展示站点，不做签入式产品壳。
+## 仓库与运行时
+
+- **Lucent** — 后端 + Web monorepo（NestJS API、文档站、Lumine、推理 sidecar）。API 提供方。
+- **Luminous** — Flutter + KMP 客户端，本仓库。
+- **Lumine** — 药品知识工作台（Tauri 2 + TanStack Start），与本站同源自 Lucent 的 `apps/lumine`。
+- **Luminous-watch** — 独立的 Kotlin + Compose for Wear OS 伴侣应用。
+
+## 客户端技术
+
 - **Forui** — Flutter UI 库，项目当前根主题来源。参见 [Forui Reference](forui-reference.md)。
-- **Riverpod** — Flutter 状态管理方案。参见 [Architecture](architecture.md)。
-- **GoRouter** — Flutter 路由方案，使用 `StatefulShellRoute`。参见 [Architecture](architecture.md)。
+- **Riverpod** — 状态管理方案。参见 [State Management](state-management.md)。
+- **GoRouter** — 路由方案，使用 `StatefulShellRoute`。参见 [Routing](routing.md)。
+- **KMP** — Kotlin Multiplatform 共享层（`native/`），承载步数、基线差值、跨日切分等平台无关逻辑。
 - **OpenAPI Client** — 从 Lucent `openapi.json` 生成的 Dart 客户端。参见 [OpenAPI Client](openapi-client.md)。
-- **ADR** — Architecture Decision Record，见 [README](adr/README.md)。
-- **P0–P3 优先级体系** — 跨项目产品优先级框架，定义于 [Product_Brainstorm_2026 07 07](../archive/product/Product_Brainstorm_2026-07-07.md)（已归档）。P0 为发布前必做项，P1 为首发版本内，P2 为 1.1.0 候选，P3 为 1.2.0+ 候选。
-- **Clinic Summary** — 当前后端对就诊摘要的实现名，含 Redis 24h 分享链接与 PDF；产品名称和边界见 [`../product/product-vision.md`](../product/product-vision.md)。
+- **Surface（表面）** — 一个可编排的页面单位，由已注册组件装配。参见
+  [Composable Surfaces](../explanation/composable-surfaces.md)。
+- **Component（组件）** — 以领域标识注册（如 `summary.metrics`）的展示单元，可挂到多个表面。
+- **ADR** — Architecture Decision Record，见 [adr/](adr/README.md)。
+
+## 产品与数据语义
+
+- **覆盖率高（coverage）** — 「已观测数 / 应观测数」。缺失表示未知，不以零代替。参见
+  [Coverage and Abstention](../explanation/coverage-and-abstention.md)。
+- **弃权（abstain）** — 证据不足、证据冲突或无法落到明确动作时的第四类输出，与结论并列。
+- **健康观察（observation）** — 有起止的观察期，期间每日确认变化，结束生成分段回顾。
+- **观察槽位（slot-aware dose log）** — 用药打卡合同：单条 dose log 携带提醒标识与计划时刻，
+  幂等标记，区分同一天内多个提醒；未确认不等于漏服。
+- **提案式写入（proposal）** — 助手产出带有效期的草案，用户确认后才原子落库。
+- **可引用 / 推导待复核 / 结合记录** — 三类结论标注，证据强度不同，不得同形呈现。
+- **双图谱** — 中文说明书图谱（GraphRAG）与英文本体图（OAG），各自建图、各自溯源、不合并。
+- **就诊摘要（visit summary）** — 按字段导出的就诊材料，可预览、导出 PDF、生成可撤销分享链接。
+
+## 设计 token
+
 - **SemanticColor** — 二维语义颜色枚举（6 色 × 10 tone），数据/领域层使用，widget 处解析。
-- **Spacing** — 项目间距 token，语义别名 `xs`/`sm`/`md`/`lg`/`xl`/`xl2`… 为主命名（`level1`–`level12` 为向后兼容别名）。
+- **Spacing** — 间距 token，语义别名 `xs`/`sm`/`md`/`lg`/`xl`/`xl2`… 为主命名
+  （`level1`–`level12` 为向后兼容别名）。
 - **DurationTokens** — 动画时长 token，路由过渡 + widget 动画。
-- **Breakpoints** — 响应式布局断点。
+- **Breakpoints** — 响应式布局断点（600 / 840 / 1200）。
 - **ResponsiveSizing** — 响应式尺寸 helper（卡宽 / sidebar 宽 / grid 列数）。
 - **LayoutScale** / **LayoutScaleResolver** — 响应式布局刻度值对象 + 解析器。
-- **NestJS** — Lucent 后端框架。
-- **Prisma** — Lucent ORM 与 schema 工具。
-- **AI Pipeline** — Lucent 三层 AI 架构：Context / Generation / Policy & Persistence。
-- **Meal Analysis** — 餐食图片异步写入时分析管道。
-- **Data Export** — 报告/摘要 PDF 导出请求，支持 BullMQ 异步与内联 fallback。
-- **AdminJS** — Lucent `/admin` 管理面板，基于 Prisma schema 自动生成资源。
-- **BullMQ** — Lucent 任务队列，用于邮件发送、报告导出等异步任务。
-- **Talker** — `talker_flutter` 日志基础设施，替代 `debugPrint`，支持运行时级别过滤与 Release 静默。
-- **Slot-aware Dose Log** — 用药打卡槽位合同：单条 dose log 携带 `reminderId` + `scheduledTime`，
-  幂等 `POST /mark` 按提醒槽位标记，区分同一天内多个提醒。
+
+## 可观测性
+
+- **Talker** — `talker_flutter` 日志基础设施，替代 `debugPrint`，支持运行时级别过滤与 Release
+  静默；无外部 sink 时的兜底出口。
+- **traceId** — W3C Trace Context 的追踪标识；客户端注入 `traceparent`，服务端回写
+  `traceresponse`，失败条目持久化该标识以便事后回溯。

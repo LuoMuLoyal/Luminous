@@ -2,12 +2,20 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/push/event_handlers.dart';
 import 'package:luminous/core/push/jpush_gateway.dart';
+import 'package:luminous/core/router/app_routes.dart';
 
 export 'package:luminous/core/push/event_handlers.dart';
+
+/// 推送跳转动作。默认空实现（不跳），由组合根
+/// （`lib/app/push_handlers.dart`）覆盖成真正的 `appRouterProvider.go`。
+///
+/// 这样 `core/` 不必反向 import `lib/app/router.dart`——那是主依赖环上的一条边。
+final pushNavigateProvider = Provider<void Function(String route)>(
+  (ref) => (_) {},
+);
 
 /// Maps a remote notification to the existing in-app destination.
 String routeForPushEvent(Map<String, dynamic> event) {
@@ -15,7 +23,7 @@ String routeForPushEvent(Map<String, dynamic> event) {
   // destinations without changing the coordinator or gateway contracts.
   final action = pushActionOf(event);
   switch (action) {
-    case PushAction.aiTodaySummary:
+    case PushAction.todayBriefing:
       return Routes.home;
     case PushAction.medicineReminder:
     default:
@@ -53,7 +61,7 @@ class PushMessageHandler {
 
   void _handleReceiveEvent(Map<String, dynamic> event) {
     handlers.onReceive(event);
-    if (pushActionOf(event) == PushAction.aiTodaySummary) {
+    if (pushActionOf(event) == PushAction.todayBriefing) {
       emitAiSummary(event);
     }
   }
@@ -81,8 +89,8 @@ final pushMessageHandlerProvider = Provider<PushMessageHandler>((ref) {
   final handler = PushMessageHandler(
     gateway: ref.watch(jpushGatewayProvider),
     handlers: ref.watch(pushEventHandlersProvider),
-    emitAiSummary: (event) => ref.read(aiSummarySinkProvider).add(event),
-    navigate: (route) => ref.read(appRouterProvider).go(route),
+    emitAiSummary: (event) => ref.read(digestSinkProvider).add(event),
+    navigate: (route) => ref.read(pushNavigateProvider)(route),
   );
   handler.start();
   ref.onDispose(handler.dispose);
@@ -90,10 +98,8 @@ final pushMessageHandlerProvider = Provider<PushMessageHandler>((ref) {
 });
 
 /// Foreground push events with action `ai_today_summary`.
-final aiTodaySummaryPushEventsProvider = StreamProvider<Map<String, dynamic>>((
-  ref,
-) {
-  final sink = ref.watch(aiSummarySinkProvider);
+final briefingPushEventsProvider = StreamProvider<Map<String, dynamic>>((ref) {
+  final sink = ref.watch(digestSinkProvider);
   final controller = StreamController<Map<String, dynamic>>.broadcast();
   sink.attach(controller.add);
   ref.onDispose(controller.close);
@@ -116,9 +122,9 @@ final localNotificationRouterProvider = Provider<void>((ref) {
     if (decoded is! Map<String, dynamic>) return;
 
     final action = decoded['action'];
-    if (action == PushAction.aiTodaySummary) {
+    if (action == PushAction.todayBriefing) {
       ref.read(pushEventHandlersProvider).onOpen(decoded);
-      ref.read(appRouterProvider).go(Routes.home);
+      ref.read(pushNavigateProvider)(Routes.home);
     }
   });
 

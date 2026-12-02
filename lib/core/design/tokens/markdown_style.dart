@@ -1,7 +1,11 @@
-import 'package:flutter/material.dart';
+// flutter_markdown_plus 尚未迁移 material_ui：`MarkdownStyleSheet.fromTheme`
+// 期望 framework `ThemeData`，本工厂把 Forui token 翻译成该类型，属预期内豁免。
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' show BuildContext, Theme;
+// ignore: deprecated_member_use
+import 'package:flutter/widgets.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:forui/forui.dart';
-
 import 'package:luminous/core/design/color/semantic_color.dart';
 import 'package:luminous/core/design/tokens/spacing.dart';
 
@@ -95,7 +99,7 @@ abstract final class MarkdownStyle {
   /// - 引用块 primary 4px 左侧色条 + primary subtle 底色。
   /// - 代码块保持库默认的横向滚动（库把 `pre` 硬编码为横向 ScrollView，样式表无
   ///   折行开关；折行会破坏代码缩进，故不硬造自定义 builder，记为限制）。
-  static MarkdownStyleSheet ai(
+  static MarkdownStyleSheet assistantGenerated(
     BuildContext context, {
     Color? background,
     FontWeight? paragraphWeight,

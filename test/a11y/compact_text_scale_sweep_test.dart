@@ -15,19 +15,18 @@
 //
 // Only ever asserts on the collector — it never edits `lib/**`.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
-import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/medicine/workspace.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/review/review.dart';
 import 'package:luminous/app/composition/settings/notification_permission.dart';
+import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/app/composition/snapshot/record.dart';
 import 'package:luminous/app/composition/support/resources.dart';
 import 'package:luminous/app/composition/today/today_suggestion.dart';
@@ -81,7 +80,7 @@ import 'package:luminous/features/settings/domain/entities/user_settings.dart';
 import 'package:luminous/features/settings/presentation/pages/about/about.dart';
 import 'package:luminous/features/settings/presentation/pages/about/help.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/advanced.dart';
-import 'package:luminous/features/settings/presentation/pages/advanced/ai.dart';
+import 'package:luminous/features/settings/presentation/pages/advanced/assistant_backend.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/feature_flags.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/accessibility.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/language.dart';
@@ -102,6 +101,7 @@ import 'package:luminous/features/today/presentation/pages/page.dart' as today;
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -271,7 +271,7 @@ const List<_SweepCase> _sweepCases = <_SweepCase>[
   _SweepCase('DndSettingsPage', _pumpDnd),
   _SweepCase('SleepReminderSettingsPage', _pumpSleepReminder),
   _SweepCase('FeatureFlagsSettingsPage', _pumpFeatureFlags),
-  _SweepCase('AiSettingsPage', _pumpAiSettings),
+  _SweepCase('AssistantBackendSettingsPage', _pumpAiSettings),
   _SweepCase('DataExportPage', _pumpDataExport),
 ];
 
@@ -497,7 +497,7 @@ Future<void> _pumpAssistant(WidgetTester tester, double scale) {
                   const Scaffold(body: Text('login-page')),
             ),
             GoRoute(
-              path: '/settings/ai',
+              path: '/settings/assistant-backend',
               builder: (context, state) => const Scaffold(body: Text('ai')),
             ),
           ],
@@ -930,7 +930,7 @@ Future<void> _pumpAiSettings(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiApp(
-        home: scaledForTextScale(const AiSettingsPage(), scale),
+        home: scaledForTextScale(const AssistantBackendSettingsPage(), scale),
       ),
     ),
   );
@@ -1133,7 +1133,7 @@ class _ReadyUserSettingsController extends UserSettingsController {
   @override
   Future<UserSettings> build() async {
     return const UserSettings(
-      aiSummariesEnabled: true,
+      digestEnabled: true,
       dataSharingConsent: false,
       assistantEnabled: true,
       assistantMemoryEnabled: false,
@@ -1151,7 +1151,7 @@ class _ReadyUserSettingsController extends UserSettingsController {
 
 class _StubExportController extends DataExportController {
   @override
-  Future<DataExportRequestData?> build() async => null;
+  Future<ExportRequestData?> build() async => null;
 }
 
 class _FakeNotificationPermissionService extends NotificationPermissionService {

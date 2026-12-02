@@ -4,7 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/health_context/domain/entities/write_inputs.dart';
 import 'package:luminous/features/health_context/domain/repositories/snapshot.dart';
-import 'package:luminous/features/medicine/domain/entities/risk_check.dart';
+import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
@@ -190,7 +190,7 @@ class FakeMedicineRiskCheckRepository implements MedicineRiskCheckRepository {
           result: result,
           riskScore: 0,
           riskLevel: result.overallRiskLevel,
-          stale: false,
+          isStale: false,
           createdAt: DateTime(2026, 7, 27),
           updatedAt: DateTime(2026, 7, 27),
         ),
@@ -208,7 +208,7 @@ class FakeMedicineRiskCheckRepository implements MedicineRiskCheckRepository {
         result: result,
         riskScore: 0,
         riskLevel: result.overallRiskLevel,
-        stale: false,
+        isStale: false,
         createdAt: DateTime(2026, 7, 27),
         updatedAt: DateTime(2026, 7, 27),
       ),

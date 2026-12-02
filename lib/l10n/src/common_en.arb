@@ -12,6 +12,51 @@
   "desktopSidebarGroupToday": "Daily",
   "desktopSidebarGroupKnowledge": "Knowledge",
   "desktopSidebarGroupAccount": "Account",
+  "shellNavCustomizeTitle": "Bottom navigation",
+  "shellNavCustomizeDescription": "Choose which tabs to show, their order, names and icons.",
+  "shellNavRestoreDefaults": "Restore defaults",
+  "shellNavLabelFieldLabel": "Tab name",
+  "shellNavLabelHint": "Leave blank to use the default name",
+  "shellNavIconFieldLabel": "Icon",
+  "shellNavVisibilityLabel": "Show in navigation",
+  "shellNavErrorEmpty": "Enter a name",
+  "shellNavErrorTooLong": "Use at most {max} characters",
+  "@shellNavErrorTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shellNavErrorForbiddenCharacters": "Name contains invisible or direction-changing characters",
+  "shellNavErrorTooFewVisible": "Keep at least {min} tabs visible",
+  "@shellNavErrorTooFewVisible": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "shellNavErrorHomeHidden": "The home tab cannot be hidden",
+  "shellNavSectionTabs": "Tabs",
+  "shellNavMoveUp": "Move up",
+  "shellNavMoveDown": "Move down",
+  "shellNavResetConfirmTitle": "Restore default navigation?",
+  "shellNavResetConfirmMessage": "Order, custom names and icons will all be reset.",
+  "shellNavResetConfirmAction": "Restore defaults",
+  "shellNavCancelAction": "Cancel",
+  "shellNavDoneAction": "Done",
+  "shellNavTabCountSummary": "{visible} of {total} visible",
+  "@shellNavTabCountSummary": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "commonBack": "Back",
   "commandPaletteSearchHint": "Search commands or pages…",
   "commandPaletteEmpty": "No matching commands",
@@ -104,7 +149,7 @@
   "componentNameOverviewNextStep": "Next step",
   "componentNameTrendSingle": "Trend",
   "componentNameHistoryReview": "Event history",
-  "componentNameAiSummaryEvent": "AI summary",
+  "componentNameDigestEvent": "AI summary",
   "componentNamePreviewOverview": "Signed-out preview",
   "componentNamePreviewNoEventNote": "What you will see",
   "componentNameStatusStaleBanner": "Refresh failed",
@@ -117,7 +162,7 @@
   "componentNameAccountSecurity": "Account security",
   "componentNameReadinessPeriod": "Period readiness",
   "componentNameFindingsPeriod": "Period findings",
-  "componentNameAiSummaryPeriod": "Period AI summary",
+  "componentNameDigestPeriod": "Period AI summary",
   "componentNamePatternsPeriod": "Period patterns",
   "componentNameSuggestionHistory": "Suggestion history",
   "customizerSizeLabel": "Width",

@@ -311,7 +311,7 @@ void main() {
       expect(card.type, TodaySuggestionType.compliance);
       expect(card.confidence, TodaySuggestionConfidence.high);
       expect(card.secondaryActions, isNull);
-      expect(card.notificationEligible, isNull);
+      expect(card.isNotificationEligible, isNull);
       expect(card.feedbackOptions, isNull);
       expect(card.subtype, isNull);
     });
@@ -330,11 +330,11 @@ void main() {
         suggestionId: 's1',
         reason: 'Because...',
         boundary: 'Only when...',
-        aiGenerated: true,
+        briefingGenerated: true,
       );
 
       expect(explanation.suggestionId, 's1');
-      expect(explanation.aiGenerated, isTrue);
+      expect(explanation.briefingGenerated, isTrue);
       expect(explanation.locale, isNull);
     });
 

@@ -105,6 +105,10 @@ dependencies:
   health: ^13.3.2
   luminous_native_bridge:
     path: pkgs/luminous_native_bridge
+  # 端侧 LLM 推理：llama.cpp 核心在 Rust，经 flutter_rust_bridge 调用。
+  # 原生库由 cargokit 在构建期按目标平台编译，不提交二进制。
+  llama_native:
+    path: pkgs/llama_native
 
   # 深链：OAuth 回调 / 推送跳转 / 分享链接
   app_links: ^7.2.2
@@ -125,10 +129,13 @@ dependencies:
   forui_lucide: ^0.27.0
   forui_phosphor: ^0.27.0
   material_ui: ^1.6.0
+  cupertino_ui: ^1.0.1
   timeline_tile: ^2.0.0
   flutter_slidable: ^4.0.3
   clock: ^1.1.3
   crypto: ^3.0.6
+  # 端侧模型选择需要设备总内存，用来判断模型能否装得下。
+  device_info_plus: ^13.0.0
   talker_flutter: ^5.1.20
   sentry: ^9.0.0
   sentry_flutter: ^9.0.0
@@ -144,11 +151,13 @@ dependencies:
   flutter_gen_ai_chat_ui: ^2.20.0
   workmanager: ^0.10.10
   hive_ce: ^2.22.0
-  genui: ^0.10.4
   flutter_reorderable_grid_view: ^5.7.0
-  a2ui_core: ^0.1.1
-  # 生成式 UI 的 catalog item schema（`S.object` / `S.string`）。`genui` 自己
-  # 也依赖它；这里显式声明是因为组合根直接构造 `CatalogItem.dataSchema`。
+  # A2UI 1.0：渲染 + 协议核心。`genui` 已 discontinued（官方指向这两个包）。
+  # 协议版本 1.0 与 pub 包版本无关——包仍是 0.x。
+  a2ui_flutter: ^0.5.0
+  a2ui_core: ^0.9.0
+  # 生成式 UI 的组件 schema（`Schema.object` / `S.string`）。组合根直接构造
+  # `ComponentImplementation.schema`。
   json_schema_builder: ^0.1.7
   graphview: ^1.5.1
   fluid_adaptive: ^2.0.0

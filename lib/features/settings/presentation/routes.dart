@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/router_helpers.dart';
 import 'package:luminous/features/settings/presentation/pages/about/about.dart';
 import 'package:luminous/features/settings/presentation/pages/about/help.dart';
 import 'package:luminous/features/settings/presentation/pages/about/oss_licenses.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/advanced.dart';
-import 'package:luminous/features/settings/presentation/pages/advanced/ai.dart';
+import 'package:luminous/features/settings/presentation/pages/advanced/assistant_backend.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/feature_flags.dart';
+import 'package:luminous/features/settings/presentation/pages/advanced/local_model.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/accessibility.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/language.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/theme.dart';
@@ -17,6 +17,7 @@ import 'package:luminous/features/settings/presentation/pages/page.dart';
 import 'package:luminous/features/settings/presentation/pages/profile.dart';
 import 'package:luminous/features/settings/presentation/pages/storage/data_export.dart';
 import 'package:luminous/features/settings/presentation/pages/storage/data_storage.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'routes.g.dart';
 
@@ -37,7 +38,10 @@ part 'routes.g.dart';
       ],
     ),
     TypedGoRoute<SettingsAccessibilityRoute>(path: 'accessibility'),
-    TypedGoRoute<SettingsAiRoute>(path: 'ai'),
+    TypedGoRoute<SettingsAssistantBackendRoute>(
+      path: 'ai',
+      routes: [TypedGoRoute<SettingsLocalModelRoute>(path: 'local-model')],
+    ),
     TypedGoRoute<SettingsExportRoute>(path: 'export'),
     TypedGoRoute<SettingsHelpRoute>(path: 'help'),
     TypedGoRoute<SettingsAboutRoute>(
@@ -150,12 +154,26 @@ class SettingsAccessibilityRoute extends GoRouteData
   }
 }
 
-class SettingsAiRoute extends GoRouteData with $SettingsAiRoute {
-  const SettingsAiRoute();
+class SettingsAssistantBackendRoute extends GoRouteData
+    with $SettingsAssistantBackendRoute {
+  const SettingsAssistantBackendRoute();
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const AiSettingsPage());
+    return slidePage(
+      key: state.pageKey,
+      child: const AssistantBackendSettingsPage(),
+    );
+  }
+}
+
+class SettingsLocalModelRoute extends GoRouteData
+    with $SettingsLocalModelRoute {
+  const SettingsLocalModelRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(key: state.pageKey, child: const LocalModelPage());
   }
 }
 

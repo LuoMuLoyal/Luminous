@@ -1,6 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' as f;
+// gen_ai 的 composer 建立在 framework material 上，finder 必须对着 framework
+// `TextField` 找（见下方 _assistantInputTextField 注释）。
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as fw;
 import 'package:flutter/services.dart';
 import 'package:flutter_gen_ai_chat_ui/flutter_gen_ai_chat_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +27,7 @@ import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
 import 'package:luminous/features/settings/domain/entities/user_settings.dart';
-import 'package:luminous/features/settings/presentation/pages/advanced/ai.dart';
+import 'package:luminous/features/settings/presentation/pages/advanced/assistant_backend.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +40,7 @@ import '../helpers/test_forui_app.dart';
 // lookups below are typed against the framework so they match the composer.
 Finder _assistantInputTextField() => find.descendant(
   of: find.byKey(const Key('assistant-chat-surface')),
-  matching: find.byType(f.TextField),
+  matching: find.byType(fw.TextField),
 );
 
 // Tapping must hit the enabled control: gen_ai's `AnimatedSwitcher` keeps the
@@ -643,7 +646,7 @@ void main() {
     await tester.tap(_assistantSendButton());
     await tester.pumpAndSettle();
 
-    final textField = tester.widget<f.TextField>(_assistantInputTextField());
+    final textField = tester.widget<fw.TextField>(_assistantInputTextField());
     expect(textField.controller?.text, isEmpty);
     expect(repository.sentMessageBatches, hasLength(1));
     expect(repository.sentMessageBatches.single.single.content, '帮我看看睡眠');
@@ -690,7 +693,7 @@ void main() {
     // gen_ai's composer is a framework TextField whose Enter handling is
     // driven by `InputOptions.sendOnEnter` (package default: Enter sends,
     // Shift+Enter makes a newline).
-    final textField = tester.widget<f.TextField>(_assistantInputTextField());
+    final textField = tester.widget<fw.TextField>(_assistantInputTextField());
     expect(textField.maxLines, 5);
     expect(textField.decoration?.hintText, '问问你的健康数据…');
     expect(_assistantSendControl(), findsWidgets);
@@ -775,7 +778,7 @@ void main() {
     const starterPrompt = '总结我今天的记录';
     await tester.tap(find.text(starterPrompt));
     await tester.pump();
-    final composerTextField = tester.widget<f.TextField>(
+    final composerTextField = tester.widget<fw.TextField>(
       _assistantInputTextField(),
     );
     expect(composerTextField.controller?.text, starterPrompt);
@@ -811,6 +814,36 @@ void main() {
     expect(find.text('对话会被提炼为要点用于后续会话，可在设置中关闭'), findsOneWidget);
   });
 
+  // The engine capsule expands the choices in place, above the input. This
+  // pins the two properties that matter: the options are absent until tapped,
+  // and tapping does not open a route or a sheet (a modal would cover the text
+  // the user is typing).
+  testWidgets('engine capsule expands the options inline, without a sheet', (
+    tester,
+  ) async {
+    KvTestStore.install(seed: const <String, Object>{});
+
+    await tester.pumpWidget(
+      _buildTestApp(repository: _MemoryEnabledAssistantRepository()),
+    );
+    await tester.pumpAndSettle();
+
+    final pill = find.byKey(const Key('assistant-engine-pill'));
+    expect(pill, findsOneWidget);
+    // Collapsed: the "Advanced" caption exists only inside the options row, so
+    // finding it now would mean the options were rendered without a tap.
+    expect(find.text('增强'), findsNothing);
+
+    await tester.tap(pill);
+    await tester.pumpAndSettle();
+
+    // Expanded in place: all three options are on screen. The pill itself also
+    // renders one of these captions, hence `findsWidgets` for that one.
+    expect(find.text('增强'), findsOneWidget);
+    expect(find.text('标准'), findsOneWidget);
+    expect(find.text('服务端默认'), findsWidgets);
+  });
+
   testWidgets('AssistantPage scopes one chat theme bridge below MaterialApp', (
     tester,
   ) async {
@@ -824,10 +857,10 @@ void main() {
     // The gen_ai surface must receive a framework Theme carrying the
     // CustomThemeExtension that maps Forui tokens onto the package widgets.
     final chatThemes = tester
-        .widgetList<f.Theme>(
+        .widgetList<fw.Theme>(
           find.ancestor(
             of: find.byKey(const Key('assistant-chat-surface')),
-            matching: find.byType(f.Theme),
+            matching: find.byType(fw.Theme),
           ),
         )
         .where((theme) => theme.data.extension<CustomThemeExtension>() != null)
@@ -1085,8 +1118,8 @@ Widget _buildTestApp({
                 const Scaffold(body: Text('login-page')),
           ),
           GoRoute(
-            path: '/settings/ai',
-            builder: (context, state) => const AiSettingsPage(),
+            path: '/settings/assistant-backend',
+            builder: (context, state) => const AssistantBackendSettingsPage(),
           ),
         ],
       ),
@@ -1098,7 +1131,7 @@ class _ReadyUserSettingsController extends UserSettingsController {
   @override
   Future<UserSettings> build() async {
     return const UserSettings(
-      aiSummariesEnabled: false,
+      digestEnabled: false,
       dataSharingConsent: false,
       assistantEnabled: true,
       assistantMemoryEnabled: false,
@@ -1116,7 +1149,7 @@ class _ReadyUserSettingsController extends UserSettingsController {
 
 class _TrackingUserSettingsController extends _ReadyUserSettingsController {
   ({
-    bool aiSummariesEnabled,
+    bool digestEnabled,
     bool dataSharingConsent,
     bool assistantEnabled,
     bool assistantMemoryEnabled,
@@ -1127,15 +1160,16 @@ class _TrackingUserSettingsController extends _ReadyUserSettingsController {
 
   @override
   Future<void> applySettingsPatch({
-    required bool aiSummariesEnabled,
+    required bool digestEnabled,
     required bool dataSharingConsent,
     required bool assistantEnabled,
     required bool assistantMemoryEnabled,
     required int waterTargetCount,
     required AssistantContextPatch assistantContext,
+    required AssistantAgentMode assistantAgentMode,
   }) async {
     lastPatch = (
-      aiSummariesEnabled: aiSummariesEnabled,
+      digestEnabled: digestEnabled,
       dataSharingConsent: dataSharingConsent,
       assistantEnabled: assistantEnabled,
       assistantMemoryEnabled: assistantMemoryEnabled,
@@ -1561,7 +1595,7 @@ class _RestoredConversationAssistantRepository
             role: AssistantMessageRole.assistant,
             content: '我看到你最近有睡眠记录，可以先从作息规律开始看。',
             createdAt: DateTime.parse('2026-06-18T01:01:00Z'),
-            usedTools: const <String>['get_sleep_summary_by_range'],
+            usedTools: const <String>['get_sleep_summary'],
           ),
         ],
         lastMessageAt: DateTime.parse('2026-06-18T01:01:00Z'),

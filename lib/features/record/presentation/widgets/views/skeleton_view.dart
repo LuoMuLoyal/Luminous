@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Skeleton placeholder for the Record tab loading state.
 ///
@@ -34,7 +34,7 @@ class _MobileRecordSkeleton extends StatelessWidget {
       children: [
         _DateBarPlaceholder(),
         SizedBox(height: Spacing.lg),
-        _AiInputPlaceholder(),
+        _BriefingInputPlaceholder(),
         SizedBox(height: Spacing.lg),
         _QuickEntryPlaceholder(),
         SizedBox(height: Spacing.lg),
@@ -126,8 +126,8 @@ class _DateBarPlaceholder extends StatelessWidget {
   }
 }
 
-class _AiInputPlaceholder extends StatelessWidget {
-  const _AiInputPlaceholder();
+class _BriefingInputPlaceholder extends StatelessWidget {
+  const _BriefingInputPlaceholder();
 
   @override
   Widget build(BuildContext context) {

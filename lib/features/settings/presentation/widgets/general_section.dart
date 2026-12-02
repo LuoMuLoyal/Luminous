@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/i18n/locale.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/theme/family.dart';
 import 'package:luminous/core/theme/preference.dart';
+import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/notification/notification.dart';
 import 'package:luminous/features/settings/presentation/widgets/navigation_tile.dart';
-import 'package:luminous/features/settings/presentation/widgets/shared/section_label.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// General settings section: theme, language, data storage, advanced,
 /// accessibility, and notifications.
@@ -34,7 +34,7 @@ class GeneralSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SettingsSectionLabel(label: l10n.settingsGeneralSectionTitle),
+        SectionLabel(label: l10n.settingsGeneralSectionTitle),
         SizedBox(height: context.titleContentGap),
         FTileGroup(
           physics: const NeverScrollableScrollPhysics(),
@@ -46,6 +46,13 @@ class GeneralSection extends ConsumerWidget {
               title: l10n.mineSettingsThemeTitle,
               value: _themeSummaryLabel(l10n, currentTheme, currentFamily),
               onTap: () => context.push(Routes.settingsTheme),
+            ),
+            SettingsNavigationTile(
+              tileKey: const Key('settings-row-nav'),
+              icon: SemanticIcons.actionBottomNavigation,
+              title: l10n.shellNavCustomizeTitle,
+              subtitle: l10n.shellNavCustomizeDescription,
+              onTap: () => context.push(Routes.customizeNav),
             ),
             SettingsNavigationTile(
               tileKey: const Key('settings-row-language'),
@@ -96,7 +103,7 @@ class GeneralSection extends ConsumerWidget {
     final enabledCount = [
       settings.medicationReminders,
       settings.waterReminders,
-      settings.sleepReminderEnabled,
+      settings.isSleepReminderEnabled,
       settings.healthAlerts,
       settings.weeklySummary,
     ].where((v) => v).length;

@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/logger/log_level.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/features/auth/presentation/controllers/oauth_webview.dart';
 import 'package:luminous/features/auth/presentation/pages/oauth/oauth_navigation.dart';
@@ -11,6 +10,7 @@ import 'package:luminous/features/auth/presentation/providers/oauth/oauth_login.
 import 'package:luminous/features/auth/presentation/widgets/shared/oauth_callback_parser.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/oauth_deep_link.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 // =========================

@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/customizer/domain/entities/edit.dart';
 import 'package:luminous/features/customizer/presentation/providers/draft.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 组件展示名。
 ///
@@ -54,7 +53,7 @@ String componentDisplayName(AppLocalizations l10n, ComponentId id) {
     'overview.next_step' => l10n.componentNameOverviewNextStep,
     'trend.single' => l10n.componentNameTrendSingle,
     'history.review' => l10n.componentNameHistoryReview,
-    'ai_summary.event' => l10n.componentNameAiSummaryEvent,
+    'digest.event' => l10n.componentNameDigestEvent,
     'preview.overview' => l10n.componentNamePreviewOverview,
     'preview.no_event_note' => l10n.componentNamePreviewNoEventNote,
     'status.stale_banner' => l10n.componentNameStatusStaleBanner,
@@ -67,7 +66,7 @@ String componentDisplayName(AppLocalizations l10n, ComponentId id) {
     'account.security' => l10n.componentNameAccountSecurity,
     'readiness.period' => l10n.componentNameReadinessPeriod,
     'findings.period' => l10n.componentNameFindingsPeriod,
-    'ai_summary.period' => l10n.componentNameAiSummaryPeriod,
+    'digest.period' => l10n.componentNameDigestPeriod,
     'patterns.period' => l10n.componentNamePatternsPeriod,
     'history.suggestion' => l10n.componentNameSuggestionHistory,
     _ => id.value,
@@ -110,7 +109,7 @@ class CustomizerPalette extends ConsumerWidget {
     // 每个 surface 可挂、当前还没挂上的组件——这就是跨 tab 的候选集。
     final groups = <SurfaceId, List<ComponentId>>{};
     for (final definition in catalog.definitions) {
-      if (definition.surface == SurfaceId.tabChrome) continue;
+      if (definition.surface == SurfaceId.tab) continue;
       final ids = [
         for (final id in definition.owned)
           if (!mounted.contains(id)) id,
@@ -187,7 +186,7 @@ String surfaceTitle(AppLocalizations l10n, SurfaceId surface) {
     SurfaceId.medicine => l10n.tabMedicine,
     SurfaceId.review => l10n.tabReview,
     SurfaceId.mine => l10n.tabMine,
-    SurfaceId.tabChrome => l10n.customizerTitle,
+    SurfaceId.tab => l10n.customizerTitle,
   };
 }
 

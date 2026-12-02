@@ -101,7 +101,7 @@ void main() {
             'ruleVersion': 'v1',
             'triggerType': 'timer',
             'lifecycleState': 'active',
-            'notificationEligible': true,
+            'isNotificationEligible': true,
             'feedbackOptions': ['accepted', 'later'],
             'subtype': null,
           },
@@ -186,7 +186,7 @@ void main() {
               'ruleVersion': '',
               'triggerType': 'event',
               'lifecycleState': 'active',
-              'notificationEligible': null,
+              'isNotificationEligible': null,
               'feedbackOptions': null,
               'subtype': null,
             },
@@ -208,7 +208,7 @@ void main() {
               'ruleVersion': '',
               'triggerType': 'timer',
               'lifecycleState': 'generated',
-              'notificationEligible': false,
+              'isNotificationEligible': false,
               'feedbackOptions': null,
               'subtype': 'custom',
             },
@@ -272,7 +272,7 @@ void main() {
             'ruleVersion': '',
             'triggerType': 'event',
             'lifecycleState': 'active',
-            'notificationEligible': null,
+            'isNotificationEligible': null,
             'feedbackOptions': null,
             'subtype': null,
           },
@@ -351,7 +351,7 @@ void main() {
           'suggestionId': 's1',
           'reason': '基于您的用药记录和血压数据',
           'boundary': '本建议仅供参考',
-          'aiGenerated': true,
+          'briefingGenerated': true,
           'locale': 'zh-CN',
         },
       );
@@ -365,7 +365,7 @@ void main() {
       expect(result.suggestionId, 's1');
       expect(result.reason, '基于您的用药记录和血压数据');
       expect(result.boundary, '本建议仅供参考');
-      expect(result.aiGenerated, isTrue);
+      expect(result.briefingGenerated, isTrue);
       expect(result.locale, 'zh-CN');
     });
   });
@@ -478,7 +478,7 @@ void main() {
             'ruleVersion': '',
             'triggerType': 'unknown',
             'lifecycleState': 'unknown',
-            'notificationEligible': null,
+            'isNotificationEligible': null,
             'feedbackOptions': null,
             'subtype': null,
           },
@@ -524,9 +524,7 @@ void main() {
     test('network timeout maps to a network connectivity Left', () async {
       final adapter = _JsonAdapter(
         error: DioException(
-          requestOptions: RequestOptions(
-            path: '/api/v1/user/today/suggestions',
-          ),
+          requestOptions: RequestOptions(path: '/api/v1/user/suggestion'),
           type: DioExceptionType.connectionTimeout,
         ),
       );

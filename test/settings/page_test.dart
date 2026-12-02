@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -18,6 +17,7 @@ import 'package:luminous/features/settings/domain/entities/user_settings.dart';
 import 'package:luminous/features/settings/presentation/pages/page.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
@@ -78,7 +78,7 @@ void main() {
     expect(find.text(l10n.mineSettingsLanguageTitle), findsOneWidget);
     expect(find.text(l10n.settingsQuickEntrySection), findsWidgets);
     expect(find.text(l10n.minePrivacyReportTitle), findsOneWidget);
-    expect(find.text(l10n.settingsAiTitle), findsOneWidget);
+    expect(find.text(l10n.settingsAssistantBackendTitle), findsOneWidget);
     expect(find.text(l10n.mineSettingsNotificationsTitle), findsOneWidget);
     expect(find.text(l10n.mineSettingExportTitle), findsOneWidget);
     expect(find.text(l10n.mineSettingHelpTitle), findsOneWidget);
@@ -362,7 +362,7 @@ void main() {
             builder: (context, state) => const SettingsPage(),
           ),
           GoRoute(
-            path: '/settings/ai',
+            path: '/settings/assistant-backend',
             builder: (context, state) =>
                 const Scaffold(body: Text('ai-settings-page')),
           ),
@@ -617,7 +617,7 @@ class _FakeUserSettingsController extends UserSettingsController {
   @override
   Future<UserSettings> build() async {
     return const UserSettings(
-      aiSummariesEnabled: false,
+      digestEnabled: false,
       dataSharingConsent: false,
       assistantEnabled: false,
       assistantMemoryEnabled: false,
@@ -637,7 +637,7 @@ class _FakeUserSettingsController extends UserSettingsController {
     lastDataSharingConsent = consent;
     state = AsyncData(
       UserSettings(
-        aiSummariesEnabled: false,
+        digestEnabled: false,
         dataSharingConsent: consent,
         assistantEnabled: false,
         assistantMemoryEnabled: false,

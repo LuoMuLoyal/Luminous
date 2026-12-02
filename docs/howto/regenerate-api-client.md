@@ -1,7 +1,7 @@
 ---
 status: active
 owner: frontend
-updated: 2026-08-31
+updated: 2026-12-01
 ---
 
 # How-To: 再生 Lucent API 客户端

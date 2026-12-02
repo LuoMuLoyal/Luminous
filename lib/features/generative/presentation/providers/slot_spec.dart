@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:luminous/features/generative/data/datasources/slot_cache.dart';
+import 'package:luminous/app/composition/generative/generation_repository.dart';
 import 'package:luminous/features/generative/domain/entities/slot_spec.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 
@@ -19,9 +19,15 @@ class GenerativeSlotSpecController extends Notifier<GenerativeSlotSpec?> {
 
   final SurfaceId surface;
 
+  /// 首次读取把声明从本地读出来：KV 是同步接口，首帧就能决定标题与入口是否
+  /// 显示，不需要异步状态。仓储把坏数据收敛成 `Right(null)`，读失败与
+  /// 「没配过」在这里是同一种结果。
   @override
-  GenerativeSlotSpec? build() =>
-      ref.watch(generativeSlotCacheProvider).read(surface);
+  GenerativeSlotSpec? build() => ref
+      .watch(slotSpecRepositoryProvider)
+      .read(surface)
+      .getRight()
+      .toNullable();
 
   /// 保存（或覆盖）声明。
   ///
@@ -30,7 +36,7 @@ class GenerativeSlotSpecController extends Notifier<GenerativeSlotSpec?> {
   /// LLM 调用藏进写操作里，失败时用户看到的是「保存失败」而不是「生成失败」，
   /// 语义就混了。
   Future<void> save(GenerativeSlotSpec spec) async {
-    await ref.read(generativeSlotCacheProvider).write(surface, spec);
+    await ref.read(slotSpecRepositoryProvider).write(surface, spec);
     state = spec;
   }
 
@@ -39,7 +45,7 @@ class GenerativeSlotSpecController extends Notifier<GenerativeSlotSpec?> {
   /// 结果一并清掉是有意的：没有声明的结果是一块**无主**的区块——编排页上
   /// 它没有名字，用户也没法再生成一次，留着只会让人困惑。
   Future<void> clear() async {
-    await ref.read(generativeSlotCacheProvider).clear(surface);
+    await ref.read(slotSpecRepositoryProvider).clear(surface);
     state = null;
   }
 }

@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucent_api/lucent_api.dart';
-import 'package:luminous/features/medicine/data/datasources/risk_check_remote.dart';
+import 'package:luminous/features/medicine/data/datasources/risk/check_remote.dart';
 import 'package:luminous/features/medicine/data/mappers/risk_check.dart';
 import 'package:luminous/features/medicine/data/repositories/risk_check.dart';
-import 'package:luminous/features/medicine/domain/entities/risk_check.dart';
+import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -31,7 +31,7 @@ MedicineRiskCheckRecordResponse _record() {
     result: _recordResult(),
     riskScore: 0,
     riskLevel: MedicineRiskCheckRecordResponseRiskLevelEnum.safe,
-    stale: false,
+    isStale: false,
     createdAt: DateTime(2026, 7, 1),
     updatedAt: DateTime(2026, 7, 1),
   );
@@ -323,7 +323,7 @@ void main() {
         repository.runCheck(MedicineRiskCheckType.static_),
       );
       expect(record.riskScore, 0);
-      expect(record.stale, isFalse);
+      expect(record.isStale, isFalse);
     });
 
     test('runPrecheck delegates to the data source', () async {

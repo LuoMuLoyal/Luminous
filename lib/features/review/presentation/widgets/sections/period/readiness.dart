@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum ReviewReadinessStatus { signedOut, insufficient, ready }
 
@@ -220,7 +220,7 @@ class _PrimaryAction extends StatelessWidget {
                 height: Spacing.xl,
                 child: FCircularProgress(),
               )
-            : const Icon(SemanticIcons.aiEntry, size: IconSizeTokens.lg),
+            : const Icon(SemanticIcons.assistantEntry, size: IconSizeTokens.lg),
         child: Text(section.l10n.reviewGenerateAction),
       ),
     };

@@ -1,8 +1,9 @@
 import 'dart:io';
 
-import 'links.dart';
-import 'coverage.dart';
 import '../support.dart';
+import 'coverage.dart';
+import 'governance.dart';
+import 'links.dart';
 
 /// Documentation governance check for Luminous.
 ///
@@ -301,6 +302,60 @@ Future<void> _runVerify(ToolContext context) async {
     );
   }
 
+  // (f) ADR index — the one place a new ADR can go missing.
+  final adrDir = Directory(
+    '${context.repoRoot.path}${Platform.pathSeparator}docs'
+    '${Platform.pathSeparator}reference${Platform.pathSeparator}adr',
+  );
+  if (adrDir.existsSync()) {
+    final adrNames = adrDir
+        .listSync()
+        .whereType<File>()
+        .map((f) => f.path.split(Platform.pathSeparator).last)
+        .toList(growable: false);
+    final indexFile = File('${adrDir.path}${Platform.pathSeparator}README.md');
+    problems.addAll(
+      findAdrIndexProblems(
+        adrNames,
+        indexFile.existsSync() ? indexFile.readAsStringSync() : null,
+      ),
+    );
+  }
+
+  // (g) CODEOWNERS — a rule pointing at a moved path is silently dead.
+  final codeOwners = File(
+    '${context.repoRoot.path}${Platform.pathSeparator}.github'
+    '${Platform.pathSeparator}CODEOWNERS',
+  );
+  if (codeOwners.existsSync()) {
+    problems.addAll(
+      findCodeOwnersProblems(
+        codeOwners.readAsStringSync(),
+        requireDocsOwnership: true,
+        pathExists: (rel) =>
+            FileSystemEntity.typeSync(
+              '${context.repoRoot.path}${Platform.pathSeparator}'
+              '${rel.replaceAll('/', Platform.pathSeparator)}',
+            ) !=
+            FileSystemEntityType.notFound,
+      ),
+    );
+  }
+
+  // (h) The dependency-licence appendix is generated from pubspec.lock; it must
+  // match the current resolution, or a review is reading a stale dependency set.
+  final thirdParty = Process.runSync(Platform.resolvedExecutable, [
+    'run',
+    'scripts/docs/third_party.dart',
+    '--check',
+  ], workingDirectory: context.repoRoot.path);
+  if (thirdParty.exitCode != 0) {
+    problems.add(
+      'THIRD_PARTY_NOTICES.md: appendix is stale — '
+      'run `dart run scripts/docs/third_party.dart`',
+    );
+  }
+
   if (problems.isNotEmpty) {
     stderr.writeln('Doc verification failed:');
     for (final problem in problems) {
@@ -311,7 +366,7 @@ Future<void> _runVerify(ToolContext context) async {
   }
   stdout.writeln(
     'Doc verification passed (link integrity, front-matter, freshness, '
-    'readership, feature README coverage).',
+    'readership, feature README coverage, ADR index, CODEOWNERS).',
   );
 }
 
