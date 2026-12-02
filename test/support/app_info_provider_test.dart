@@ -54,7 +54,7 @@ void main() {
       addTearDown(container.dispose);
 
       // Listen to keep the autoDispose provider alive and observe state changes.
-      container.listen(appInfoProvider, (_, __) {}, fireImmediately: true);
+      container.listen(appInfoProvider, (_, _) {}, fireImmediately: true);
 
       // Pump microtasks to let the future settle.
       await Future<void>.delayed(const Duration(milliseconds: 10));

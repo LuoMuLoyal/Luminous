@@ -62,7 +62,7 @@ class RecordDetailPage extends ConsumerWidget {
               detail.when(
                 data: (record) => RecordDetailBody(record: record),
                 loading: () => const RecordDetailLoading(),
-                error: (_, __) => StateErrorView(
+                error: (_, _) => StateErrorView(
                   title: l10n.recordDetailErrorTitle,
                   description: l10n.recordErrorDescription,
                   icon: SemanticIcons.statusError,

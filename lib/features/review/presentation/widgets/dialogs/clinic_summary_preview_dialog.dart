@@ -39,7 +39,7 @@ Future<void> showClinicSummaryPreviewDialog(BuildContext context) {
   if (isDesktop) {
     return showFDialog<void>(
       context: context,
-      builder: (dialogContext, _, __) => DialogShell(
+      builder: (dialogContext, _, _) => DialogShell(
         maxWidth: LayoutScaleResolver.wideDialogMaxWidthFor(
           MediaQuery.sizeOf(context).width,
         ),

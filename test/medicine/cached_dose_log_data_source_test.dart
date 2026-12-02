@@ -119,8 +119,8 @@ class _FakeDoseLogRemote extends DoseLogRemoteDataSource {
           'currentMedicineId': currentMedicineId,
           'status': status,
           'scheduledFor': date,
-          if (reminderId != null) 'reminderId': reminderId,
-          if (scheduledTime != null) 'scheduledTime': scheduledTime,
+          'reminderId': ?reminderId,
+          'scheduledTime': ?scheduledTime,
         },
       );
     }

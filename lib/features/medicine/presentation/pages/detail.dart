@@ -40,7 +40,7 @@ class MedicineDetailPage extends ConsumerWidget {
       child: detailAsync.when(
         data: (detail) => MedicineDetailContent(detail: detail, source: source),
         loading: () => const MedicineDetailLoading(),
-        error: (_, __) => StateErrorView(
+        error: (_, _) => StateErrorView(
           title: l10n.medicineDetailErrorTitle,
           description: l10n.medicineDetailErrorDescription,
           icon: SemanticIcons.statusError,

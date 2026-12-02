@@ -118,11 +118,11 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordEditPage(recordId: 'test-id'),
+                builder: (_, _) => const RecordEditPage(recordId: 'test-id'),
               ),
               GoRoute(
                 path: '/home',
-                builder: (_, __) => const Scaffold(body: Text('Home')),
+                builder: (_, _) => const Scaffold(body: Text('Home')),
               ),
             ],
           ),
@@ -178,7 +178,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, __) => const Scaffold(body: Text('Home')),
+          builder: (_, _) => const Scaffold(body: Text('Home')),
         ),
         GoRoute(
           path: '/record/:id/edit',

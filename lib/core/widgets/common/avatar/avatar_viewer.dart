@@ -87,7 +87,7 @@ class AvatarViewer extends StatelessWidget {
             ),
           ),
           FTooltip(
-            tipBuilder: (_, __) => Text(l10n.commonClose),
+            tipBuilder: (_, _) => Text(l10n.commonClose),
             child: FButton.icon(
               variant: FButtonVariant.ghost,
               onPress: () => Navigator.of(context).pop(),

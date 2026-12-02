@@ -182,7 +182,7 @@ void main() {
     }) => {
       'status': status,
       'analysis': analysis,
-      if (jobId != null) 'jobId': jobId,
+      'jobId': ?jobId,
       'sourceVersion': 1,
       'computedVersion': 1,
       'computedAt': '2026-07-11T08:00:00.000Z',

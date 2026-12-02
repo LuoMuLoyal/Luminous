@@ -53,7 +53,7 @@ class MealDishEditorSection extends StatelessWidget {
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 56),
                 child: FTooltip(
-                  tipBuilder: (_, __) => Text(l10n.recordMealDishRemoveAction),
+                  tipBuilder: (_, _) => Text(l10n.recordMealDishRemoveAction),
                   child: FButton.icon(
                     key: Key('meal-dish-remove-$index'),
                     onPress: enabled ? () => onDishRemoved(index) : null,

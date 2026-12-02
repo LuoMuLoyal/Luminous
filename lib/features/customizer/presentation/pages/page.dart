@@ -567,7 +567,7 @@ class _PlacementTile extends ConsumerWidget {
               sizePicker,
               const SizedBox(width: Spacing.sm),
             ],
-            if (editSlotButton != null) editSlotButton,
+            ?editSlotButton,
             // 开关与删除是**固定宽度的尾部操作**：宽度由控件自身决定，
             // 不参与 flex 分配，所以每一行的两个按钮横向位置一致。
             // 行宽不够时由名称 `Expanded` 先让位（它已经带省略号）。

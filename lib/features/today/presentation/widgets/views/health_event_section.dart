@@ -28,7 +28,7 @@ class HealthEventSection extends ConsumerWidget {
       title: l10n.todayHealthEventSectionTitle,
       child: event.when(
         loading: () => const HealthEventCard(child: Center(child: FProgress())),
-        error: (_, __) => HealthEventCard(
+        error: (_, _) => HealthEventCard(
           child: Row(
             children: [
               Expanded(

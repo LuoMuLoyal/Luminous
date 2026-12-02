@@ -30,7 +30,7 @@ class LegalListPage extends ConsumerWidget {
             StateSkeletonBlock(height: 56, widthFactor: 1),
           ],
         ),
-        error: (_, __) => StateErrorView(
+        error: (_, _) => StateErrorView(
           title: l10n.legalLoadErrorTitle,
           description: l10n.legalLoadErrorDescription,
           icon: SemanticIcons.statusError,

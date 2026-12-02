@@ -133,7 +133,7 @@ List<ReviewDataKind> _parseKinds(ComponentProps props) {
   if (single != null) return [single];
   return [
     for (final entry in props.list('kinds'))
-      if (_parseKind(entry) case final kind?) kind,
+      ?_parseKind(entry),
   ];
 }
 

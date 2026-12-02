@@ -353,7 +353,7 @@ void main() {
       await container.read(activeHealthEventProvider.future);
       final subscription = container.listen(
         activeHealthEventProvider,
-        (_, __) {},
+        (_, _) {},
       );
       addTearDown(subscription.close);
       container.read(authSessionProvider.notifier).state =

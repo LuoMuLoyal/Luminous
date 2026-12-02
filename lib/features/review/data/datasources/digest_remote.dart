@@ -40,8 +40,8 @@ class ReviewDigestRemoteDataSource {
 
     final body = <String, Object?>{
       'range': dtoRange,
-      if (startDate != null) 'startDate': startDate,
-      if (endDate != null) 'endDate': endDate,
+      'startDate': ?startDate,
+      'endDate': ?endDate,
     };
 
     final sse = LucentSseClient(dio: dio);

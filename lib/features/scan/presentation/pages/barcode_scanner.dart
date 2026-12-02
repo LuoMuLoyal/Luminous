@@ -246,7 +246,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
                     bottom: MediaQuery.paddingOf(ctx).bottom + Spacing.lg,
                   ),
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const AppDivider(),
+                  separatorBuilder: (_, _) => const AppDivider(),
                   itemBuilder: (_, i) {
                     final item = items[i];
                     return FTappable(

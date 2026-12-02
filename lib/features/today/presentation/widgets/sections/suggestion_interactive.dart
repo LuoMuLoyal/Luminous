@@ -203,7 +203,7 @@ class _SuggestionExplainButtonState
           ),
         ],
       ),
-      error: (_, __) {
+      error: (_, _) {
         if (_retryCount >= _maxRetries) {
           return SuggestionExplanationUnavailable(l10n: l10n);
         }

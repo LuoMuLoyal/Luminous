@@ -148,7 +148,7 @@ class _PaneHeader extends StatelessWidget {
             ),
           ),
           FTooltip(
-            tipBuilder: (_, __) =>
+            tipBuilder: (_, _) =>
                 Text(AppLocalizations.of(context)!.commonClose),
             child: FButton.icon(
               variant: FButtonVariant.ghost,
@@ -193,7 +193,7 @@ class _MedicineDetail extends ConsumerWidget {
       data: (detail) =>
           MedicineDetailContent(detail: detail, source: target.source),
       loading: () => const MedicineDetailLoading(),
-      error: (_, __) => StateErrorView(
+      error: (_, _) => StateErrorView(
         title: l10n.medicineDetailErrorTitle,
         description: l10n.medicineDetailErrorDescription,
         icon: SemanticIcons.statusError,

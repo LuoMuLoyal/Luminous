@@ -203,7 +203,7 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
                       vertical: Spacing.sm,
                     ),
                     itemCount: records.length,
-                    separatorBuilder: (_, __) => const AppDivider(),
+                    separatorBuilder: (_, _) => const AppDivider(),
                     itemBuilder: (context, index) {
                       final record = records[index];
                       return ArchiveRecordListTile(

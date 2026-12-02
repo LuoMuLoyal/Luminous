@@ -49,7 +49,7 @@ class LegalDetailPage extends ConsumerWidget {
       title: pageTitle,
       child: asyncDoc.when(
         loading: () => const _LegalDetailSkeleton(),
-        error: (_, __) => StateErrorView(
+        error: (_, _) => StateErrorView(
           title: l10n.legalLoadErrorTitle,
           description: l10n.legalLoadErrorDescription,
           icon: SemanticIcons.statusError,

@@ -72,7 +72,7 @@ class TodayPrimarySuggestionSection extends ConsumerWidget {
           );
         },
         loading: () => const SuggestionSkeleton(),
-        error: (_, __) => SuggestionErrorState(
+        error: (_, _) => SuggestionErrorState(
           l10n: l10n,
           onRetry: () => ref.invalidate(todaySuggestionProvider),
         ),
@@ -172,7 +172,7 @@ class TodaySecondarySuggestionsSection extends ConsumerWidget {
         );
       },
       loading: () => const SecondarySuggestionSkeleton(),
-      error: (_, __) => SecondarySuggestionErrorState(
+      error: (_, _) => SecondarySuggestionErrorState(
         onRetry: () => ref.invalidate(todaySuggestionProvider),
       ),
     );

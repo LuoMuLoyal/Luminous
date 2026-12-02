@@ -242,7 +242,7 @@ class ProfilePage extends HookConsumerWidget {
                       unawaited(Toast.show(context, l10n.mineEditSavedToast)),
                 ),
                 loading: () => const ProfilePageLoading(),
-                error: (_, __) => StateErrorView(
+                error: (_, _) => StateErrorView(
                   title: l10n.mineErrorTitle,
                   description: l10n.mineErrorDescription,
                   icon: SemanticIcons.statusError,

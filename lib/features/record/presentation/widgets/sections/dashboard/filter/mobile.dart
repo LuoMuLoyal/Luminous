@@ -102,7 +102,7 @@ class RecordMobileFilter extends StatelessWidget {
               // so it is not flush against (and visually clipped by) it.
               padding: const EdgeInsets.only(right: Spacing.md),
               itemCount: filters.length + (allSelected ? 0 : 1),
-              separatorBuilder: (_, __) => const SizedBox(width: Spacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(width: Spacing.sm),
               itemBuilder: (context, index) {
                 // When a filter is active, prepend a "全部" chip.
                 if (!allSelected && index == 0) {
