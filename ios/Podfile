@@ -35,6 +35,14 @@ flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks! :linkage => :static
+
+  # download.onnxruntime.ai 的证书 SAN 是 *.azureedge.net，归档本身也已 404。
+  # C 库由 scripts/ios/fetch_onnxruntime_pod.py 从官方 NuGet 包取出；
+  # ObjC 绑定随仓库提交。版本钉在 1.25.0，满足 paddle_ocr_native 的
+  # `onnxruntime-objc ~> 1.24`。
+  pod 'onnxruntime-c', :path => 'vendor/onnxruntime-c'
+  pod 'onnxruntime-objc', :path => 'vendor/onnxruntime-objc'
+
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 
   target 'RunnerTests' do

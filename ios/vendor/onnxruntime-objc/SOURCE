@@ -1,0 +1,4 @@
+https://github.com/fs-eire/onnxruntime c86a05a3e78e46bbf87e376eaddbb9b4c3096852
+VERSION_NUMBER 1.25.0
+Core sources only; the training API is not included.
+MIT License, Copyright Microsoft Corporation. See LICENSE.
