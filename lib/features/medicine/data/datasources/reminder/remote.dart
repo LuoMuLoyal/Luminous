@@ -64,10 +64,7 @@ class MedicineReminderRemoteDataSource implements ReminderRepository {
     return TaskEither.tryCatch(() async {
       final response = await dio.request<Object>(
         LucentApiPaths.reminderDeliveries,
-        queryParameters: <String, Object?>{
-          'date': ?date,
-          'limit': limit,
-        },
+        queryParameters: <String, Object?>{'date': ?date, 'limit': limit},
         options: Options(method: 'GET'),
       );
       return _responseItems(

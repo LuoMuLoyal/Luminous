@@ -169,9 +169,7 @@ class _StartEventSheetState extends State<StartEventSheet> {
               _AssociationOptions(
                 label: widget.reasonRecordLabel ?? '',
                 options: widget.reasonRecordOptions,
-                selectedIds: {
-                  ?_selectedReasonRecordId,
-                },
+                selectedIds: {?_selectedReasonRecordId},
                 loadFailed: widget.reasonRecordOptionsLoadFailed,
                 onRetry: widget.onRetryLoadOptions,
                 retryKey: const Key('health-event-options-retry-reason-record'),

@@ -55,9 +55,6 @@ class SentryTalkerObserver extends TalkerObserver {
       }
     }
     traceId ??= TraceContext.lastTraceId;
-    return Hint.withMap({
-      'talker_message': message,
-      'trace_id': ?traceId,
-    });
+    return Hint.withMap({'talker_message': message, 'trace_id': ?traceId});
   }
 }

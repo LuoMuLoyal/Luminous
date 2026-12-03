@@ -131,10 +131,7 @@ ComponentImplementation _findingItem() => ComponentImplementation(
 List<ReviewDataKind> _parseKinds(ComponentProps props) {
   final single = _parseKind(props.string('kind'));
   if (single != null) return [single];
-  return [
-    for (final entry in props.list('kinds'))
-      ?_parseKind(entry),
-  ];
+  return [for (final entry in props.list('kinds')) ?_parseKind(entry)];
 }
 
 ReviewDataKind? _parseKind(Object? raw) {
