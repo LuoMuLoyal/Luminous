@@ -65,10 +65,10 @@ void main() {
           router: GoRouter(
             initialLocation: '/',
             routes: [
-              GoRoute(path: '/', builder: (_, __) => const RecordCreatePage()),
+              GoRoute(path: '/', builder: (_, _) => const RecordCreatePage()),
               GoRoute(
                 path: '/home',
-                builder: (_, __) => const Scaffold(body: Text('Home')),
+                builder: (_, _) => const Scaffold(body: Text('Home')),
               ),
             ],
           ),

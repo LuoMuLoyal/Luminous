@@ -70,7 +70,7 @@ String encodeRawPayload({
     'schemaVersion': schemaVersion,
     // 已经是 JSON 文本，原样放进信封；解码侧统一按字符串取出。
     'payload': payload,
-    if (ifVersion != null) 'ifVersion': ifVersion,
+    'ifVersion': ?ifVersion,
   });
 }
 

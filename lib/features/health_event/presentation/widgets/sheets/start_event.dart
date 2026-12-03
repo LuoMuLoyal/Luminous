@@ -170,7 +170,7 @@ class _StartEventSheetState extends State<StartEventSheet> {
                 label: widget.reasonRecordLabel ?? '',
                 options: widget.reasonRecordOptions,
                 selectedIds: {
-                  if (_selectedReasonRecordId != null) _selectedReasonRecordId!,
+                  ?_selectedReasonRecordId,
                 },
                 loadFailed: widget.reasonRecordOptionsLoadFailed,
                 onRetry: widget.onRetryLoadOptions,

@@ -46,7 +46,7 @@ void main() {
       // Listen to keep the autoDispose provider alive and observe state changes.
       container.listen(
         legalDocumentsProvider,
-        (_, __) {},
+        (_, _) {},
         fireImmediately: true,
       );
 
@@ -104,7 +104,7 @@ void main() {
 
       container.listen(
         legalDocumentProvider(LegalDocType.terms),
-        (_, __) {},
+        (_, _) {},
         fireImmediately: true,
       );
 

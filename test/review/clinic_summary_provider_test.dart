@@ -147,7 +147,7 @@ Map<String, dynamic> _summaryJson({
       'currentMedicines': [
         {'displayName': '阿莫西林', 'doseText': '0.5g 每日一次'},
       ],
-    if (findings != null) 'findings': findings,
+    'findings': ?findings,
     'disclaimer': '本摘要仅供参考，不构成医疗建议',
   };
 }
@@ -413,7 +413,7 @@ void main() {
       // Keep the autoDispose provider alive while the error propagates.
       final sub = c.listen<AsyncValue<ClinicSummaryResponse>>(
         clinicSummaryPreviewProvider(kClinicSummaryDefaultFields),
-        (_, __) {},
+        (_, _) {},
       );
       addTearDown(sub.close);
 
@@ -533,7 +533,7 @@ void main() {
       // Keep the autoDispose provider alive while the error propagates.
       final sub = c.listen<AsyncValue<ClinicSummaryResponse>>(
         clinicSummarySharedProvider('abc123'),
-        (_, __) {},
+        (_, _) {},
       );
       addTearDown(sub.close);
 
@@ -576,7 +576,7 @@ void main() {
 
       final c = makeContainer();
       final notifier = c.read(clinicSummaryShareListProvider.notifier);
-      final sub = c.listen(clinicSummaryShareListProvider, (_, __) {});
+      final sub = c.listen(clinicSummaryShareListProvider, (_, _) {});
       addTearDown(sub.close);
 
       await c.read(clinicSummaryShareListProvider.future);
@@ -1077,7 +1077,7 @@ void main() {
         var notifications = 0;
         final sub = container.listen(
           clinicSummaryShareListProvider,
-          (_, __) => notifications += 1,
+          (_, _) => notifications += 1,
         );
         addTearDown(sub.close);
         await container.read(clinicSummaryShareListProvider.future);

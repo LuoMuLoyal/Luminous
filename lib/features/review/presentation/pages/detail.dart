@@ -44,7 +44,7 @@ class ReviewDetailPage extends ConsumerWidget {
         // ReviewSkeletonView 是 Review 页骨架屏，内容高度超过一屏，需放在
         // 可滚动容器内复用（与 ReviewView 的骨架屏展示语义一致）。
         loading: () => const SingleChildScrollView(child: ReviewSkeletonView()),
-        error: (_, __) => StateErrorView(
+        error: (_, _) => StateErrorView(
           title: l10n.reviewReviewErrorTitle,
           description: l10n.reviewReviewErrorDescription,
           icon: SemanticIcons.statusError,

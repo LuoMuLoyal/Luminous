@@ -278,11 +278,11 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'test-id'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'test-id'),
               ),
               GoRoute(
                 path: '/home',
-                builder: (_, __) => const Scaffold(body: Text('Home')),
+                builder: (_, _) => const Scaffold(body: Text('Home')),
               ),
             ],
           ),
@@ -321,7 +321,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'water-2'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'water-2'),
               ),
               GoRoute(
                 path: '/record/:id',
@@ -385,7 +385,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'water-2'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'water-2'),
               ),
               GoRoute(
                 path: '/record/:id',
@@ -434,7 +434,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'water-2'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'water-2'),
               ),
               GoRoute(
                 path: '/record/:id',
@@ -480,7 +480,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'water-2'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'water-2'),
               ),
               GoRoute(
                 path: '/record/:id',
@@ -531,7 +531,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'water-2'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'water-2'),
               ),
               GoRoute(
                 path: '/record/:id',
@@ -575,11 +575,11 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'test-id'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'test-id'),
               ),
               GoRoute(
                 path: '/home',
-                builder: (_, __) => const Scaffold(body: Text('Home')),
+                builder: (_, _) => const Scaffold(body: Text('Home')),
               ),
             ],
           ),
@@ -643,11 +643,11 @@ void main() {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (_, __) => const RecordDetailPage(recordId: 'test-id'),
+                builder: (_, _) => const RecordDetailPage(recordId: 'test-id'),
               ),
               GoRoute(
                 path: '/home',
-                builder: (_, __) => const Scaffold(body: Text('Home')),
+                builder: (_, _) => const Scaffold(body: Text('Home')),
               ),
             ],
           ),

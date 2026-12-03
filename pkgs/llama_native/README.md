@@ -59,7 +59,13 @@ cd rust; cargo build       # 首次要编译 llama.cpp 本体，数分钟
 ```bash
 cd pkgs/llama_native
 flutter_rust_bridge_codegen generate
+dart run build_runner build --delete-conflicting-outputs
 ```
+
+`error.dart` 带 `part 'error.freezed.dart'`，而 `*.freezed.dart` 被 gitignore。
+codegen 只重写 `error.dart`，freezed part 要再跑一次 build_runner（或仓库根的
+`dart run scripts/contract/bootstrap.dart`）才会出现。缺了它，web / 移动端编译
+会在 `part 'error.freezed.dart'` 处失败。
 
 **生成后必须手动修 `rust/src/lib.rs`**：生成器把 `mod frb_generated;` 注入到文件最顶端，
 即 `//!` 文档注释之前，Rust 会报 `E0753`。把它移到 `pub mod` 那一组里。这个位置每次都会

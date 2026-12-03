@@ -15,15 +15,15 @@ Widget _appShell(Widget child) {
     routes: [
       GoRoute(
         path: '/test',
-        builder: (_, __) => Scaffold(body: child),
+        builder: (_, _) => Scaffold(body: child),
       ),
       GoRoute(
         path: '/',
-        builder: (_, __) => const Scaffold(body: Text('Home fallback')),
+        builder: (_, _) => const Scaffold(body: Text('Home fallback')),
       ),
       GoRoute(
         path: '/other',
-        builder: (_, __) => const Scaffold(body: Text('Other page')),
+        builder: (_, _) => const Scaffold(body: Text('Other page')),
       ),
     ],
   );

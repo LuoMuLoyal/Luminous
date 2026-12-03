@@ -27,7 +27,7 @@ abstract final class MedicineRoutes {
   /// `/medicine/reminders/new`，可带 `medicineId` 查询参数。
   static String newReminder({String? medicineId}) {
     final query = Uri(
-      queryParameters: {if (medicineId != null) 'medicineId': medicineId},
+      queryParameters: {'medicineId': ?medicineId},
     ).query;
     return query.isEmpty
         ? '/medicine/reminders/new'

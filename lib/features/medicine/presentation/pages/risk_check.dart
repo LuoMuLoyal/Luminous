@@ -139,7 +139,7 @@ class _MedicineRiskCheckPageState extends ConsumerState<MedicineRiskCheckPage> {
           llmUnavailable: _llmUnavailable,
         ),
         loading: () => const MedicineRiskCheckLoading(),
-        error: (_, __) => StateErrorView(
+        error: (_, _) => StateErrorView(
           title: l10n.medicineErrorTitle,
           description: l10n.medicineErrorDescription,
           icon: SemanticIcons.safetyCaution,

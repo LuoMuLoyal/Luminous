@@ -46,7 +46,7 @@ class TodayBriefingRemoteDataSource {
   Future<lucent.AnalysisReadResponse> refresh({String? date}) async {
     final response = await dio.post<Object>(
       LucentApiPaths.todayAnalysisRefresh,
-      data: <String, Object?>{if (date != null) 'date': date},
+      data: <String, Object?>{'date': ?date},
     );
 
     final data = response.data;
@@ -121,7 +121,7 @@ class TodayBriefingRemoteDataSource {
 
     await for (final event in sse.postJson(
       LucentApiPaths.todayAnalysisGenerateStream,
-      body: <String, Object?>{if (date != null) 'date': date},
+      body: <String, Object?>{'date': ?date},
     )) {
       switch (event.event) {
         case 'summary':

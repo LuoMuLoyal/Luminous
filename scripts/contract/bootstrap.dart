@@ -522,6 +522,35 @@ Future<void> _buildAppCodegen(ToolContext context) async {
     workingDirectory: context.repoRoot,
     stepName: 'dart run build_runner build --delete-conflicting-outputs',
   );
+  stdout.writeln('');
+
+  await _buildLlamaNativeCodegen(context);
+}
+
+/// `pkgs/llama_native` 的 `error.dart` 由 flutter_rust_bridge 生成，并声明
+/// `part 'error.freezed.dart'`。`*.freezed.dart` 被 gitignore，根包的
+/// build_runner 也不会给 path 依赖生成这份 part。web / android / ios 一旦编译到
+/// 该库（`lib/main.dart` 会进到它）就因找不到 part 失败。
+Future<void> _buildLlamaNativeCodegen(ToolContext context) async {
+  final packageRoot = Directory(
+    '${context.repoRoot.path}${Platform.pathSeparator}pkgs'
+    '${Platform.pathSeparator}llama_native',
+  );
+  await runLoggedCommand(
+    'flutter',
+    ['pub', 'get'],
+    workingDirectory: packageRoot,
+    stepName: 'flutter pub get (pkgs/llama_native)',
+  );
+  stdout.writeln('');
+  await runLoggedCommand(
+    'dart',
+    ['run', 'build_runner', 'build', '--delete-conflicting-outputs'],
+    workingDirectory: packageRoot,
+    stepName:
+        'dart run build_runner build --delete-conflicting-outputs '
+        '(pkgs/llama_native)',
+  );
 }
 
 /// 删掉根构建资产图里属于子包（`generated/lucent_api`）的记录。
@@ -624,7 +653,8 @@ Options:
   --openapi <path>        Use an explicit Lucent OpenAPI file path.
   --skip-client           Skip generated/lucent_api pub get + build_runner.
   --skip-pub-get          Skip root flutter pub get.
-  --skip-app-codegen      Skip flutter gen-l10n and root build_runner.
+  --skip-app-codegen      Skip flutter gen-l10n, root build_runner, and
+                          pkgs/llama_native freezed generation.
   --help                  Show this help text.
 ''';
 

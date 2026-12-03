@@ -284,7 +284,7 @@ class _HoverActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FTooltip(
-      tipBuilder: (_, __) => Text(tooltip),
+      tipBuilder: (_, _) => Text(tooltip),
       child: FButton.icon(
         variant: FButtonVariant.ghost,
         size: FButtonSizeVariant.sm,

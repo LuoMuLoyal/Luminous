@@ -33,8 +33,36 @@ require File.expand_path(
 
 flutter_ios_podfile_setup
 
+# The xcframework is gitignored. CI runs scripts/ios/fetch_onnxruntime_pod.py
+# before this file is evaluated; a local `flutter build ios` does not.
+# Fail here so a clean checkout does not die later inside the podspec.
+onnx_vendor = File.expand_path('vendor/onnxruntime-c', __dir__)
+onnx_required = [
+  'onnxruntime.xcframework/ios-arm64/onnxruntime.framework/onnxruntime',
+  'Headers/onnxruntime_c_api.h',
+  'Headers/onnxruntime_cxx_api.h',
+  'Headers/coreml_provider_factory.h',
+  'LICENSE',
+]
+missing_onnx = onnx_required.reject { |relative| File.exist?(File.join(onnx_vendor, relative)) }
+unless missing_onnx.empty?
+  raise <<~MSG
+    ios/vendor/onnxruntime-c is missing #{missing_onnx.join(', ')}.
+    The xcframework is not committed. From the repo root run:
+      python3 scripts/ios/fetch_onnxruntime_pod.py
+  MSG
+end
+
 target 'Runner' do
   use_frameworks! :linkage => :static
+
+  # download.onnxruntime.ai 的证书 SAN 是 *.azureedge.net，归档本身也已 404。
+  # C 库由 scripts/ios/fetch_onnxruntime_pod.py 从官方 NuGet 包取出；
+  # ObjC 绑定随仓库提交。版本钉在 1.25.0，满足 paddle_ocr_native 的
+  # `onnxruntime-objc ~> 1.24`。
+  pod 'onnxruntime-c', :path => 'vendor/onnxruntime-c'
+  pod 'onnxruntime-objc', :path => 'vendor/onnxruntime-objc'
+
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 
   target 'RunnerTests' do

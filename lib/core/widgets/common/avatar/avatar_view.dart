@@ -60,8 +60,8 @@ class AvatarView extends StatelessWidget {
               width: size,
               height: size,
               fit: BoxFit.cover,
-              placeholder: (_, __) => _FallbackIcon(size: iconSize),
-              errorWidget: (_, __, ___) => _FallbackIcon(size: iconSize),
+              placeholder: (_, _) => _FallbackIcon(size: iconSize),
+              errorWidget: (_, _, _) => _FallbackIcon(size: iconSize),
             ),
     );
 

@@ -199,7 +199,7 @@ class _ReviewHistorySectionState extends ConsumerState<ReviewHistorySection> {
                 padding: EdgeInsets.symmetric(vertical: Spacing.md),
                 child: Center(child: FProgress()),
               ),
-              error: (_, __) => Row(
+              error: (_, _) => Row(
                 children: [
                   Expanded(
                     child: Text(

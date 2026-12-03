@@ -22,7 +22,7 @@ Future<void> showAssistantCapabilitiesSheet(
   if (isDesktop) {
     return showFDialog<void>(
       context: context,
-      builder: (dialogContext, _, __) => DialogShell(
+      builder: (dialogContext, _, _) => DialogShell(
         maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,
         builder: (_) => AssistantCapabilitiesPanel(capabilities: capabilities),
       ),
@@ -251,7 +251,7 @@ class _ToolRow extends StatelessWidget {
               const SizedBox(width: Spacing.sm),
               Flexible(
                 child: FTooltip(
-                  tipBuilder: (_, __) => Text(status),
+                  tipBuilder: (_, _) => Text(status),
                   child: Text(
                     status,
                     maxLines: 1,

@@ -352,7 +352,7 @@ class _DesktopSearchLayoutState extends ConsumerState<_DesktopSearchLayout> {
   Widget build(BuildContext context) {
     // 搜索提交后 notifier 会把第一条结果设为选中；选中必须在右栏有可见结果，
     // 否则「选中」就只是个没有下文的状态。
-    ref.listen(medicineSearchNotifierProvider, (_, __) {
+    ref.listen(medicineSearchNotifierProvider, (_, _) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _syncDetailPane());
     });
 

@@ -67,7 +67,7 @@ class TodayObservationSection extends ConsumerWidget {
             );
           },
           loading: () => const _ObservationLoadingState(),
-          error: (_, __) => _ObservationErrorState(
+          error: (_, _) => _ObservationErrorState(
             onRetry: () => ref.invalidate(todaySuggestionProvider),
           ),
         ),

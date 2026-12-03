@@ -163,7 +163,7 @@ Map<String, dynamic>? buildSleepPayload({
     'endedAt': window.endedAt.toUtc().toIso8601String(),
     'durationMinutes': window.durationMinutes,
     'sleepType': kind.wireValue,
-    if (quality != null) 'quality': quality,
+    'quality': ?quality,
     if (deepMinutes != null && deepMinutes > 0) 'deepMinutes': deepMinutes,
     if (lightMinutes != null && lightMinutes > 0) 'lightMinutes': lightMinutes,
     if (remMinutes != null && remMinutes > 0) 'remMinutes': remMinutes,

@@ -118,3 +118,10 @@ nul
 
 # graphify 代码结构图谱（本机生成，不入库）
 graphify-out/
+
+# ONNX Runtime iOS xcframework，由 scripts/ios/fetch_onnxruntime_pod.py
+# 从官方 NuGet 包解出。podspec 入库，二进制不入库。
+ios/vendor/onnxruntime-c/onnxruntime.xcframework/
+ios/vendor/onnxruntime-c/Headers/
+ios/vendor/onnxruntime-c/LICENSE
+ios/vendor/onnxruntime-c/.version

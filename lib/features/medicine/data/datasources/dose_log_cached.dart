@@ -211,7 +211,7 @@ class CachedDoseLogDataSource implements DoseLogRepository {
       'method': options.method,
       'path': options.path,
       if (body is Map<String, dynamic>) 'body': body,
-      if (date != null) 'date': date,
+      'date': ?date,
     });
   }
 

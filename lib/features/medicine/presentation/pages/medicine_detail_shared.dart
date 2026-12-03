@@ -96,7 +96,7 @@ class _MetaLine extends StatelessWidget {
             ),
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
 

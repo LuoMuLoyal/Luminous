@@ -48,11 +48,9 @@ PODS:
   - mobile_scanner (7.0.0):
     - Flutter
     - FlutterMacOS
-  - onnxruntime-c (1.30.0)
-  - onnxruntime-objc (1.30.0):
-    - onnxruntime-objc/Core (= 1.30.0)
-  - onnxruntime-objc/Core (1.30.0):
-    - onnxruntime-c (= 1.30.0)
+  - onnxruntime-c (1.25.0)
+  - onnxruntime-objc (1.25.0):
+    - onnxruntime-c (= 1.25.0)
   - OpenCV (4.3.0)
   - package_info_plus (0.4.5):
     - Flutter
@@ -128,6 +126,8 @@ DEPENDENCIES:
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - jpush_flutter (from `.symlinks/plugins/jpush_flutter/ios`)
   - mobile_scanner (from `.symlinks/plugins/mobile_scanner/darwin`)
+  - onnxruntime-c (from `vendor/onnxruntime-c`)
+  - onnxruntime-objc (from `vendor/onnxruntime-objc`)
   - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
   - paddle_ocr_native (from `.symlinks/plugins/paddle_ocr_native/ios`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
@@ -145,8 +145,6 @@ SPEC REPOS:
     - JPush
     - libwebp
     - Mantle
-    - onnxruntime-c
-    - onnxruntime-objc
     - OpenCV
     - SDWebImage
     - SDWebImageWebPCoder
@@ -180,6 +178,10 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/jpush_flutter/ios"
   mobile_scanner:
     :path: ".symlinks/plugins/mobile_scanner/darwin"
+  onnxruntime-c:
+    :path: "vendor/onnxruntime-c"
+  onnxruntime-objc:
+    :path: "vendor/onnxruntime-objc"
   package_info_plus:
     :path: ".symlinks/plugins/package_info_plus/ios"
   paddle_ocr_native:
@@ -238,6 +240,6 @@ SPEC CHECKSUMS:
   WechatOpenSDK-XCFramework: 996f8fe4f5ca9d75529546f7246da459ef31aa0d
   Yams: e10dae147f517ed57ecae37c5e8681bdf8fcab65
 
-PODFILE CHECKSUM: f2b03fc8f2a79e206f6bfbd124aa02e3e647969a
+PODFILE CHECKSUM: 9558113227649e4f3884cc993b7bd4015f1809cc
 
 COCOAPODS: 1.17.0

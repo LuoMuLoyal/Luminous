@@ -119,6 +119,11 @@ jobs:
           dart run build_runner build --delete-conflicting-outputs
           cd ../..
 
+      # download.onnxruntime.ai 证书与归档都已失效，pod install 会在编译前失败。
+      # 脚本从 NuGet 官方包取出与 vendored ObjC 绑定同版本的 xcframework。
+      - name: Fetch ONNX Runtime iOS pod
+        run: python3 scripts/ios/fetch_onnxruntime_pod.py
+
       # ios/Flutter/Wechat.xcconfig 被 gitignore（含真实 AppId 的文件不入库），
       # 但 Info.plist 的 CFBundleURLSchemes 引用 $(WECHAT_MOBILE_APP_ID)：
       # 变量未定义时 URL Scheme 会展开成空串。没有 secret 就用示例占位值，

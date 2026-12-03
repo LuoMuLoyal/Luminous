@@ -27,7 +27,7 @@ Future<void> showSuggestionHistoryDetailSheet(
   if (isDesktop) {
     return showFDialog<void>(
       context: context,
-      builder: (_, __, ___) => DialogShell(
+      builder: (_, _, _) => DialogShell(
         maxWidth: LayoutScaleResolver.wideDialogMaxWidthFor(
           MediaQuery.sizeOf(context).width,
         ),

@@ -125,8 +125,7 @@ final class LucentGenerationRemote implements GenerationRemote {
         'messages': turn.messages,
         'document': {
           'messages': turn.document.messages,
-          if (turn.document.dataModel case final dataModel?)
-            'dataModel': dataModel,
+          'dataModel': ?turn.document.dataModel,
         },
         if (turn.capabilities.isNotEmpty) 'capabilities': turn.capabilities,
       },

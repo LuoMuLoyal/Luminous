@@ -157,11 +157,11 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, __) => const Scaffold(body: Center(child: Text('home'))),
+          builder: (_, _) => const Scaffold(body: Center(child: Text('home'))),
           routes: [
             GoRoute(
               path: 'dialog',
-              builder: (_, __) => Scaffold(
+              builder: (_, _) => Scaffold(
                 body: MedicineRecognizeDialog(
                   imagePath: tempImagePath,
                   method: method,

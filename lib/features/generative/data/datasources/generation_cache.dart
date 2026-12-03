@@ -76,7 +76,7 @@ final class GenerativeMessageCache {
       _key(document.surface),
       jsonEncode({
         'messages': document.messages,
-        if (document.dataModel case final dataModel?) 'dataModel': dataModel,
+        'dataModel': ?document.dataModel,
       }),
     );
     return const Right(unit);

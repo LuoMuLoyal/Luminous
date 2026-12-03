@@ -25,7 +25,8 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "9.1.0" apply false
+    // Flutter 3.50 在应用 flutter-gradle-plugin 时拒绝低于 9.1.1 的 AGP。
+    id("com.android.application") version "9.1.1" apply false
     // KGP 仅钉版本提供 classpath（Flutter 插件要求 Kotlin >= 2.2.20，3.47 验证矩阵为 2.4.0）；
     // 各插件自行 apply，app 模块不应用。
     id("org.jetbrains.kotlin.android") version "2.4.0" apply false
