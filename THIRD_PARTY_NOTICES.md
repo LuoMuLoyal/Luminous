@@ -193,7 +193,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`code_assets`](https://pub.dev/packages/code_assets) | 1.2.1 | BSD-3-Clause |
 | [`code_builder`](https://pub.dev/packages/code_builder) | 4.11.1 | BSD-3-Clause |
 | [`collection`](https://pub.dev/packages/collection) | 1.19.1 | BSD-3-Clause |
-| [`connectivity_plus`](https://pub.dev/packages/connectivity_plus) | 6.1.5 | BSD-3-Clause |
+| [`connectivity_plus`](https://pub.dev/packages/connectivity_plus) | 7.3.2 | BSD-3-Clause |
 | [`connectivity_plus_platform_interface`](https://pub.dev/packages/connectivity_plus_platform_interface) | 2.1.0 | BSD-3-Clause |
 | [`convert`](https://pub.dev/packages/convert) | 3.1.2 | BSD-3-Clause |
 | [`copy_with_extension`](https://pub.dev/packages/copy_with_extension) | 7.1.0 | MIT |
@@ -204,7 +204,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) | 1.0.1 | BSD-3-Clause |
 | [`dart_pubspec_licenses`](https://pub.dev/packages/dart_pubspec_licenses) | 3.0.12 | MIT |
 | [`dart_style`](https://pub.dev/packages/dart_style) | 3.1.13 | BSD-3-Clause |
-| [`dbus`](https://pub.dev/packages/dbus) | 0.7.14 | MPL-2.0 |
+| [`dbus`](https://pub.dev/packages/dbus) | 0.8.1 | MPL-2.0 |
 | [`decimal`](https://pub.dev/packages/decimal) | 3.2.6 | Apache-2.0 |
 | [`device_info_plus`](https://pub.dev/packages/device_info_plus) | 13.2.0 | BSD-3-Clause |
 | [`device_info_plus_platform_interface`](https://pub.dev/packages/device_info_plus_platform_interface) | 8.1.0 | BSD-3-Clause |
@@ -238,7 +238,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`flutter_image_compress_platform_interface`](https://pub.dev/packages/flutter_image_compress_platform_interface) | 1.1.0 | MIT |
 | [`flutter_image_compress_web`](https://pub.dev/packages/flutter_image_compress_web) | 0.1.5+1 | MIT |
 | [`flutter_launcher_icons`](https://pub.dev/packages/flutter_launcher_icons) | 0.14.4 | MIT |
-| [`flutter_lints`](https://pub.dev/packages/flutter_lints) | 5.0.0 | BSD-3-Clause |
+| [`flutter_lints`](https://pub.dev/packages/flutter_lints) | 6.0.0 | BSD-3-Clause |
 | [`flutter_local_notifications`](https://pub.dev/packages/flutter_local_notifications) | 22.3.2 | BSD-3-Clause |
 | [`flutter_local_notifications_linux`](https://pub.dev/packages/flutter_local_notifications_linux) | 8.0.2 | BSD-3-Clause |
 | [`flutter_local_notifications_platform_interface`](https://pub.dev/packages/flutter_local_notifications_platform_interface) | 12.2.0 | BSD-3-Clause |
@@ -252,10 +252,10 @@ an issue. Licence corrections are treated as documentation defects.
 | [`flutter_reorderable_grid_view`](https://pub.dev/packages/flutter_reorderable_grid_view) | 5.7.0 | BSD-3-Clause |
 | [`flutter_riverpod`](https://pub.dev/packages/flutter_riverpod) | 3.4.3 | MIT |
 | [`flutter_rust_bridge`](https://pub.dev/packages/flutter_rust_bridge) | 2.11.1 | MIT |
-| [`flutter_secure_storage`](https://pub.dev/packages/flutter_secure_storage) | 10.3.1 | BSD-3-Clause |
-| [`flutter_secure_storage_darwin`](https://pub.dev/packages/flutter_secure_storage_darwin) | 0.3.2 | BSD-3-Clause |
+| [`flutter_secure_storage`](https://pub.dev/packages/flutter_secure_storage) | 11.2.0 | BSD-3-Clause |
+| [`flutter_secure_storage_darwin`](https://pub.dev/packages/flutter_secure_storage_darwin) | 0.4.3 | BSD-3-Clause |
 | [`flutter_secure_storage_linux`](https://pub.dev/packages/flutter_secure_storage_linux) | 3.0.1 | BSD-3-Clause |
-| [`flutter_secure_storage_platform_interface`](https://pub.dev/packages/flutter_secure_storage_platform_interface) | 2.0.1 | BSD-3-Clause |
+| [`flutter_secure_storage_platform_interface`](https://pub.dev/packages/flutter_secure_storage_platform_interface) | 2.1.1 | BSD-3-Clause |
 | [`flutter_secure_storage_web`](https://pub.dev/packages/flutter_secure_storage_web) | 2.1.1 | BSD-3-Clause |
 | [`flutter_secure_storage_windows`](https://pub.dev/packages/flutter_secure_storage_windows) | 4.2.2 | BSD-3-Clause |
 | [`flutter_shaders`](https://pub.dev/packages/flutter_shaders) | 0.1.3 | BSD-3-Clause |
@@ -310,7 +310,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`leak_tracker`](https://pub.dev/packages/leak_tracker) | 11.0.2 | BSD-3-Clause |
 | [`leak_tracker_flutter_testing`](https://pub.dev/packages/leak_tracker_flutter_testing) | 3.0.10 | BSD-3-Clause |
 | [`leak_tracker_testing`](https://pub.dev/packages/leak_tracker_testing) | 3.0.2 | BSD-3-Clause |
-| [`lints`](https://pub.dev/packages/lints) | 5.1.1 | BSD-3-Clause |
+| [`lints`](https://pub.dev/packages/lints) | 6.1.0 | BSD-3-Clause |
 | [`listen`](https://pub.dev/packages/listen) | 1.0.1 | BSD-3-Clause |
 | [`llama_native`](https://pub.dev/packages/llama_native) | 0.2.0 | 项目内包（本仓） |
 | [`logging`](https://pub.dev/packages/logging) | 1.3.0 | BSD-3-Clause |
@@ -328,7 +328,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`native_toolchain_c`](https://pub.dev/packages/native_toolchain_c) | 0.19.2 | BSD-3-Clause |
 | [`nested`](https://pub.dev/packages/nested) | 1.0.0 | MIT |
 | [`network_image_mock`](https://pub.dev/packages/network_image_mock) | 2.1.1 | BSD-3-Clause |
-| [`nm`](https://pub.dev/packages/nm) | 0.5.0 | MPL-2.0 |
+| [`nm`](https://pub.dev/packages/nm) | 0.6.0 | MPL-2.0 |
 | [`objective_c`](https://pub.dev/packages/objective_c) | 9.4.1 | BSD-3-Clause |
 | [`octo_image`](https://pub.dev/packages/octo_image) | 2.1.0 | MIT |
 | [`package_config`](https://pub.dev/packages/package_config) | 2.2.0 | BSD-3-Clause |
@@ -343,12 +343,12 @@ an issue. Licence corrections are treated as documentation defects.
 | [`path_provider_linux`](https://pub.dev/packages/path_provider_linux) | 2.2.1 | BSD-3-Clause |
 | [`path_provider_platform_interface`](https://pub.dev/packages/path_provider_platform_interface) | 2.1.3 | BSD-3-Clause |
 | [`path_provider_windows`](https://pub.dev/packages/path_provider_windows) | 2.3.0 | BSD-3-Clause |
-| [`permission_handler`](https://pub.dev/packages/permission_handler) | 12.0.3 | MIT |
-| [`permission_handler_android`](https://pub.dev/packages/permission_handler_android) | 13.0.1 | MIT |
-| [`permission_handler_apple`](https://pub.dev/packages/permission_handler_apple) | 9.4.10 | MIT |
-| [`permission_handler_html`](https://pub.dev/packages/permission_handler_html) | 0.1.3+5 | MIT |
+| [`permission_handler`](https://pub.dev/packages/permission_handler) | 13.0.2 | MIT |
+| [`permission_handler_android`](https://pub.dev/packages/permission_handler_android) | 14.1.1 | MIT |
+| [`permission_handler_apple`](https://pub.dev/packages/permission_handler_apple) | 9.6.5 | MIT |
+| [`permission_handler_html`](https://pub.dev/packages/permission_handler_html) | 0.1.4+1 | MIT |
 | [`permission_handler_platform_interface`](https://pub.dev/packages/permission_handler_platform_interface) | 4.4.1 | MIT |
-| [`permission_handler_windows`](https://pub.dev/packages/permission_handler_windows) | 0.2.1 | MIT |
+| [`permission_handler_windows`](https://pub.dev/packages/permission_handler_windows) | 0.2.4 | MIT |
 | [`petitparser`](https://pub.dev/packages/petitparser) | 7.0.2 | MIT |
 | [`photo_view`](https://pub.dev/packages/photo_view) | 0.15.0 | MIT |
 | [`platform`](https://pub.dev/packages/platform) | 3.1.6 | BSD-3-Clause |
@@ -380,7 +380,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`share_plus_platform_interface`](https://pub.dev/packages/share_plus_platform_interface) | 7.2.0 | BSD-3-Clause |
 | [`shelf`](https://pub.dev/packages/shelf) | 1.4.2 | BSD-3-Clause |
 | [`shelf_web_socket`](https://pub.dev/packages/shelf_web_socket) | 3.0.0 | BSD-3-Clause |
-| [`shimmer`](https://pub.dev/packages/shimmer) | 3.0.0 | BSD-3-Clause |
+| [`shimmer`](https://pub.dev/packages/shimmer) | 4.0.0 | BSD-3-Clause |
 | [`sign_in_with_apple`](https://pub.dev/packages/sign_in_with_apple) | 8.2.0 | MIT |
 | [`sign_in_with_apple_platform_interface`](https://pub.dev/packages/sign_in_with_apple_platform_interface) | 2.0.0 | MIT |
 | [`sign_in_with_apple_web`](https://pub.dev/packages/sign_in_with_apple_web) | 3.0.0 | MIT |
