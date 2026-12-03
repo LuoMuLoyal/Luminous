@@ -15,6 +15,12 @@ class CargoKitExtension {
 
 abstract class CargoKitBuildTask extends DefaultTask {
 
+    // Gradle 9 removed `Project.exec`; processes must go through an injected
+    // ExecOperations service instead. The task class is already abstract, so
+    // service injection is just an abstract getter.
+    @javax.inject.Inject
+    abstract org.gradle.process.ExecOperations getExecOperations()
+
     @Input
     String buildMode
 
@@ -60,12 +66,12 @@ abstract class CargoKitBuildTask extends DefaultTask {
         def rootProjectDir = project.rootProject.projectDir
 
         if (!Os.isFamily(Os.FAMILY_WINDOWS)) {
-            project.exec {
+            execOperations.exec {
                 commandLine 'chmod', '+x', path
             }
         }
 
-        project.exec {
+        execOperations.exec {
             executable path
             args "build-gradle"
             environment "CARGOKIT_ROOT_PROJECT_DIR", rootProjectDir
@@ -160,7 +166,13 @@ class CargoKitPlugin implements Plugin<Project> {
                     ndkVersion = plugin.project.android.ndkVersion
                     sdkDirectory = plugin.project.android.sdkDirectory
                     minSdkVersion = plugin.project.android.defaultConfig.minSdkVersion.apiLevel as int
-                    compileSdkVersion = plugin.project.android.compileSdkVersion.substring(8) as int
+                    // `android.compileSdkVersion` is the platform *directory* name, and
+                    // Android 37 ships as `android-37.0` rather than `android-37`. The
+                    // upstream `substring(8) as int` throws NumberFormatException on the
+                    // minor component, so take the major part only — the value is a
+                    // single env var (CARGOKIT_COMPILE_SDK_VERSION) for the Rust build.
+                    compileSdkVersion = (plugin.project.android.compileSdkVersion
+                        .substring(8).split('\\.')[0]) as int
                     targetPlatforms = platforms
                     pluginFile = CargoKitPlugin.file
                 }

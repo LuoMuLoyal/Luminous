@@ -31,7 +31,14 @@ android {
 
     // Bumping the plugin compileSdkVersion requires all clients of this plugin
     // to bump the version in their app.
-    compileSdkVersion 33
+    //
+    // 37, not 33: AGP resolves the *app's* dependencies into this library's
+    // AAR-metadata check, and androidx.exifinterface:1.4.1 (pulled in by the
+    // app) requires compileSdk >= 34. `android-33` therefore fails
+    // `:llama_native:checkReleaseAarMetadata`. 37 matches the app's own
+    // compileSdk (see android/app/build.gradle.kts) and the permission_handler
+    // floor. This is a vendored plugin, so bumping it is safe.
+    compileSdkVersion 37
 
     // Use the NDK version
     // declared in /android/app/build.gradle file of the Flutter project.

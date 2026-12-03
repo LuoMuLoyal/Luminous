@@ -39,7 +39,11 @@ val deepLinkScheme = providers.gradleProperty("DEEP_LINK_SCHEME")
 
 android {
     namespace = "com.devluo.luminous"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 13.x 的 AAR 声明了 minCompileSdk=37，低于它的
+    // 直接失败（:app:checkReleaseAarMetadata）。Flutter 3.50 的默认值是 36，
+    // 所以取两者较大值：插件再往上抬也不用再改这里，Flutter 升到 37+ 后本行
+    // 自然失效于 maxOf 的另一侧。
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
