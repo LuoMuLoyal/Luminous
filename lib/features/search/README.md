@@ -1,3 +1,12 @@
+---
+id: luminous-feature-search
+type: module-design
+title: 药品搜索 search
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/search — 药品搜索
 
 一句话:药品库搜索(cn/drugbank 双源)+ "加入药箱"预检闭环;页面路由注册在 medicine 下,加箱闭环被 scan 复用。

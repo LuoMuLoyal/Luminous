@@ -1,3 +1,12 @@
+---
+id: luminous-core-errors
+type: module-design
+title: 失败类型 core/errors
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/errors — 失败类型与用户消息归一
 
 目录持有三件事:`LucentFailure`(repository 边界的失败类型)、`NetworkErrorL10n`(网络错误码

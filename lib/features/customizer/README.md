@@ -1,3 +1,12 @@
+---
+id: luminous-feature-customizer
+type: module-design
+title: 表面编排 customizer
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/customizer — 表面编排
 
 用户编辑「某个 tab 挂哪些组件、什么顺序、每张卡多宽」的编辑器。组件跨 tab 挂载

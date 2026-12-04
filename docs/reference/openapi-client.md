@@ -1,4 +1,8 @@
 ---
+id: luminous-contract-generation
+type: architecture-design
+title: OpenAPI 客户端与契约生成
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-09-15

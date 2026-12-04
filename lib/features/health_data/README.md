@@ -1,3 +1,12 @@
+---
+id: luminous-feature-health_data
+type: module-design
+title: 健康平台同步 health_data
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/health_data — 健康平台同步
 
 读取 iOS HealthKit / Android Health Connect 的健康指标并写入 daily record 的同步

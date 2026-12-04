@@ -1,4 +1,8 @@
 ---
+id: luminous-motion
+type: architecture-design
+title: 动画分级体系
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-10-18

@@ -1,3 +1,12 @@
+---
+id: luminous-feature-legal
+type: module-design
+title: 法律与合规文档 legal
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/legal — 法律与合规文档
 
 一句话:7 类合规文档(terms/privacy/disclaimer/minor-protection/sdk-list/permissions/account-cancellation)的列表与详情页,未登录可访问。

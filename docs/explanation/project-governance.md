@@ -1,4 +1,8 @@
 ---
+id: luminous-governance
+type: architecture-design
+title: 项目治理
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-10-03
@@ -23,10 +27,12 @@ updated: 2026-10-03
 
 ## 仓库布局
 
-- 三个子仓库：`Lucent`（NestJS 后端）、`Luminous`（Flutter 客户端）、`Luminous-site`（Nuxt 竞赛/营销站）。
-- 它们位于非 git 的工作区根目录下，各自有 `package.json` / `pubspec.yaml`、`node_modules` 和 git 历史。
-- 跨项目合同由 Lucent 的 OpenAPI spec 持有。
-- `Luminous/backend` — 遗留参考，不再使用。
+- 工作区根（非 git）下并列两个主仓库：`Lucent`（NestJS 后端 + Web monorepo，成员含
+  `apps/monolith`、`apps/site`、`apps/lumine` 等）与 `Luminous`（Flutter 客户端）；另有独立的
+  `Luminous-watch`（Wear OS 伴侣）与只读的数据/运维目录。
+- 两个仓库各自有 `package.json` / `pubspec.yaml`、`node_modules` 和 git 历史；跨仓库契约由 Lucent 的
+  OpenAPI spec 持有。
+- 曾经的 `Luminous-site` 已并入 Lucent 的 `apps/site`；`Luminary` 与 `Luminous/backend` 均已不存在。
 - `DrugDataBase/` — 本地药品数据集，非源码。
 
 ## 产品表面
@@ -34,7 +40,7 @@ updated: 2026-10-03
 - 移动端、桌面端与手表端均为已实现表面；**桌面端与手机端地位平等**，共用同一套 Flutter + KMP 客户端、设计语言与业务语义，差异体现在布局与密度（见 [ADR-0008](../reference/adr/0008-desktop-independent-web-product-route.md)）；手表端是独立的 Wear OS 应用（`../Luminous-watch`）。
 - 底部 tab 为 `today / record / medicine / review / mine` 五个运行时入口；`report` 的用户任务和名称已改为「回顾」（review，`lib/features/review/`、`Routes.review`），`/report` 保留为兼容路由。
 - 现有 Flutter Web 应用保持当前维护边界。
-- `Luminous-site` 当前是竞赛/营销首页，不做签入式报告预览。
+- 网站（Lucent `apps/site`）当前是竞赛/营销首页，不做签入式报告预览。
 - 桌面端与手机端共用同一个 Flutter + KMP 客户端与 Lucent 后端；桌面专属的布局与交互在 `lib/features/shell/` 承载。任一端的改动需同时覆盖另一端，两端互不阻塞发布。
 
 ## 工作阶段总纲

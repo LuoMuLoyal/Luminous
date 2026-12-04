@@ -1,3 +1,12 @@
+---
+id: luminous-feature-auth
+type: module-design
+title: 认证与账号 auth
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/auth — 认证与账号
 
 一句话:登录/注册/找回密码/账号设置/设备会话管理,并经 core 桥接提供全 app 的会话事实来源。

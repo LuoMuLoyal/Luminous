@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0001
+type: architecture-design
+title: Riverpod State Management
+parent: luminous-architecture
+status: active
+---
+
 # ADR-0001: Riverpod State Management
 
 - **Status**: accepted

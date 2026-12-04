@@ -1,3 +1,12 @@
+---
+id: luminous-feature-generative
+type: module-design
+title: 生成式 UI generative
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/generative — 生成式 UI
 
 agent 按用户的文字指示**现场拼装**展示性界面。与 `features/customizer` 同构但

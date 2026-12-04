@@ -1,4 +1,8 @@
 ---
+id: luminous-product-ia
+type: goal-and-requirements
+title: 表面信息架构
+parent: luminous-goal
 status: active
 owner: frontend
 updated: 2026-12-01

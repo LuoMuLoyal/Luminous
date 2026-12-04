@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0008
+type: architecture-design
+title: 桌面端独立 Web 产品路线
+parent: luminous-architecture
+status: active
+---
+
 # ADR-0008: 桌面端采用独立 Web 产品路线
 
 - **Status**: accepted (amended 2026-09-27: 客户端代码归属曾规划为独立前端仓库；后端合同仍由 Lucent 提供；amended 2026-12-01: 该规划仓库 Luminary 已退役，其 site/lumine/sync 并入 Lucent，Luminous 客户端代码始终留在本仓库；amended 2026-11-01: Flutter 桌面端恢复为一等客户端；amended 2026-11-02: 桌面端与手机端地位平等，不再使用「在产平台目标」这一表述，第 4/7 条被取代)

@@ -1,4 +1,7 @@
 ---
+id: luminous-goal
+type: goal-and-requirements
+title: Luminous 产品定位与目标
 status: active
 owner: frontend
 updated: 2026-12-01

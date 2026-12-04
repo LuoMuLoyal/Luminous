@@ -1,4 +1,8 @@
 ---
+id: luminous-design-system
+type: architecture-design
+title: 设计系统
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-09-13

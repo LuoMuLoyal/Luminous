@@ -1,3 +1,12 @@
+---
+id: luminous-feature-support
+type: module-design
+title: 应用元数据 support
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/support — 应用元数据
 
 一句话:从后端公开端点拉取 app 元数据(最低/最新版本、下载链接、支持邮箱),供 About/Help 页消费。

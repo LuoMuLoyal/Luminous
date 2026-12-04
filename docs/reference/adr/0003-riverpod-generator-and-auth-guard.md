@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0003
+type: architecture-design
+title: riverpod_generator 与 Auth-Guarded Provider 工厂
+parent: luminous-architecture
+status: active
+---
+
 # ADR-0003: riverpod_generator 与 Auth-Guarded Provider 工厂
 
 - **Status**: accepted

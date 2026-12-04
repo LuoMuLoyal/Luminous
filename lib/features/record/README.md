@@ -1,3 +1,12 @@
+---
+id: luminous-feature-record
+type: module-design
+title: 记录 record
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/record — 记录 tab(日常记录)
 
 五 tab 中的第二个 tab(`Routes.record` = `/record`):以"稀疏事件记录"(ADR-0007)为语义的日常记录录入与

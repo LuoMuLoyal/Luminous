@@ -1,3 +1,12 @@
+---
+id: luminous-core-feedback
+type: module-design
+title: Toast 反馈 core/feedback
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/feedback — 轻量 Toast 反馈
 
 单文件目录(`toast.dart`):`Toast` 全静态工具,封装 Forui `showFToast` 的单实例轻量提示。

@@ -1,3 +1,12 @@
+---
+id: luminous-feature-settings
+type: module-design
+title: 设置 settings
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/settings — 设置
 
 一句话:偏好与配置聚合(语言/主题/通知/勿扰/AI/导出/存储等),混合远程 UserSettings 与本地 SharedPreferences 两类状态。

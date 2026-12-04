@@ -1,3 +1,12 @@
+---
+id: luminous-feature-medicine
+type: module-design
+title: 药箱与服药计划 medicine
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/medicine — 药箱与服药计划
 
 第三个 tab(`Routes.medicine`,`/medicine`):药箱工作台、服药计划(reminder)、服药打卡

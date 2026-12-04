@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0007
+type: architecture-design
+title: 事件期优先与稀疏记录产品闭环
+parent: luminous-architecture
+status: deprecated
+---
+
 # ADR-0007: 事件期优先且允许稀疏记录的产品闭环
 
 - **Status**: superseded

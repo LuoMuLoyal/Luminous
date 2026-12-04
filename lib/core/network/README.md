@@ -1,3 +1,12 @@
+---
+id: luminous-core-network
+type: module-design
+title: 网络层 core/network
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/network — Lucent HTTP / SSE 网络层
 
 所有 Lucent 后端请求的唯一出口:`generated/lucent_api` 生成客户端 + Dio 装配与拦截器链

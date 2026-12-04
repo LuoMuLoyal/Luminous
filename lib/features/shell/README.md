@@ -1,3 +1,12 @@
+---
+id: luminous-feature-shell
+type: module-design
+title: 五 Tab 应用壳 shell
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/shell — 五 Tab 应用壳
 
 `StatefulShellRoute` 的 chrome 层:移动端渲染 `FBottomNavigationBar`、桌面端渲染

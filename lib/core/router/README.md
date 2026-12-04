@@ -1,3 +1,12 @@
+---
+id: luminous-core-router
+type: module-design
+title: 路由辅助 core/router
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/router — 路由辅助(常量 / 动作映射 / 外链 / 深链)
 
 core 层的路由小工具:与 typed routes 保持同步的路径常量、后端动作 token → GoRouter

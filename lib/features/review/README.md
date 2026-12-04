@@ -1,3 +1,12 @@
+---
+id: luminous-feature-review
+type: module-design
+title: 回顾 review
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # review
 
 一句话：五 tab shell 中的"回顾"tab（`Routes.review`）有双重职责。面向用户，它是"洞察优先"的纵向回顾：周/月周期开关 + 覆盖率概览 + 值得注意（或弃权）+ 单维与多维趋势 + 被动的事件回顾。面向 agent，它是长期记忆的承载面：周期摘要持久化为周报 / 月报，agent 通过报告摘要工具按区间或最近若干份读取，不必逐日重扫原始记录。事件动作已收口 Today；就诊摘要预览、PDF 导出与可撤销分享仍保留在「更多」。

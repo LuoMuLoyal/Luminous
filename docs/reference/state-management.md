@@ -1,4 +1,8 @@
 ---
+id: luminous-state-management
+type: architecture-design
+title: 状态管理 Riverpod
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-12-01

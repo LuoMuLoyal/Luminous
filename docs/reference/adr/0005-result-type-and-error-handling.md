@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0005
+type: architecture-design
+title: Result 类型与统一错误处理
+parent: luminous-architecture
+status: active
+---
+
 # ADR-0005: Result 类型与统一错误处理
 
 - **Status**: accepted (amended 2026-08-18; previous self-built Result decision superseded; implemented 2026-08-23)

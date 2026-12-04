@@ -1,4 +1,8 @@
 ---
+id: luminous-architecture
+type: architecture-design
+title: Luminous 架构
+parent: luminous-goal
 status: active
 owner: frontend
 updated: 2026-11-02
@@ -40,7 +44,7 @@ lib/
 │
 ├── core/                  # 横切基础设施（不得 import lib/features/**）
 │   ├── accessibility/     # Accessibility settings (font size, reduce animations, high contrast)
-│   ├── ai/                # AI runtime config and providers (experiment seam)
+│   ├── experiments/       # 实验性 runtime 开关（runtime/：enabled / provider / genUi，默认关闭；不持有模型调用）
 │   ├── analytics/         # Usage analytics
 │   ├── auth/              # 会话状态与鉴权守卫（feature-free 值模型）
 │   ├── config/            # Developer settings, feature flags, env keys, pref keys

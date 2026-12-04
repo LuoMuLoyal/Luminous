@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0006
+type: architecture-design
+title: 本地持久化与离线策略 Drift
+parent: luminous-architecture
+status: active
+---
+
 # ADR-0006: 本地持久化与离线策略 — Drift
 
 - **Status**: accepted

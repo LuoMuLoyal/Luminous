@@ -1,4 +1,8 @@
 ---
+id: luminous-product-differentiation
+type: goal-and-requirements
+title: 产品差异与创新点
+parent: luminous-goal
 status: active
 owner: frontend
 updated: 2026-12-01

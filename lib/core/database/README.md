@@ -1,3 +1,12 @@
+---
+id: luminous-core-database
+type: module-design
+title: 本地持久化 core/database
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/database — Drift 本地持久化
 
 cache-first / offline-first 的存储底座：`AppDatabase` 单例 + 缓存表与 DAO +

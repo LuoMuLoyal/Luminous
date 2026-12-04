@@ -1,3 +1,12 @@
+---
+id: luminous-core-notifications
+type: module-design
+title: 本地通知网关 core/notifications
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/notifications — 本地通知平台网关
 
 单文件目录(`local_notification_gateway.dart`,`local_notification_gateway.g.dart` 为生成物):

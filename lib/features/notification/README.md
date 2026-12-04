@@ -1,3 +1,12 @@
+---
+id: luminous-feature-notification
+type: module-design
+title: 通知中心 notification
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/notification — 通知中心
 
 服务端用户通知的 inbox:分页列表、详情、已读/未读/删除,以及跨 feature 消费的

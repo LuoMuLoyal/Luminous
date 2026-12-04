@@ -1,3 +1,12 @@
+---
+id: luminous-feature-today
+type: module-design
+title: 今日看板 today
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/today — 今日看板
 
 ## Summary

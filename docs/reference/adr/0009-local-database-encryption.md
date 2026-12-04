@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0009
+type: architecture-design
+title: 本地数据库静态加密
+parent: luminous-architecture
+status: draft
+---
+
 # ADR-0009: 本地数据库静态加密 — 引入时机与目标路线
 
 - **Status**: proposed

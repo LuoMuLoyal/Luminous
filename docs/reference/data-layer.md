@@ -1,4 +1,8 @@
 ---
+id: luminous-data-layer
+type: architecture-design
+title: 数据层
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-10-29

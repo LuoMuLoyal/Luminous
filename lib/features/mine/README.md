@@ -1,3 +1,12 @@
+---
+id: luminous-feature-mine
+type: module-design
+title: 我的 mine
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # mine
 
 一句话:五 tab shell 的"我的"tab(`Routes.mine`):聚合账号、健康档案完成度、状态提醒与归档入口,并承载健康档案(profile/过敏/疾病/当前用药)的编辑 UI。

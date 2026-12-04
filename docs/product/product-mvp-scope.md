@@ -1,4 +1,8 @@
 ---
+id: luminous-product-scope
+type: goal-and-requirements
+title: 0.1.0 范围与 AI 能力边界
+parent: luminous-goal
 status: active
 owner: frontend
 updated: 2026-12-01

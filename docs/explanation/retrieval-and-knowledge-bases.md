@@ -1,4 +1,8 @@
 ---
+id: luminous-retrieval
+type: architecture-design
+title: 检索与知识底座
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-12-01

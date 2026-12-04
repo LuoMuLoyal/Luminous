@@ -1,4 +1,8 @@
 ---
+id: luminous-glossary
+type: goal-and-requirements
+title: 术语表
+parent: luminous-goal
 status: active
 owner: frontend
 updated: 2026-12-01

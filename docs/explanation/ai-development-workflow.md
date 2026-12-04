@@ -1,4 +1,8 @@
 ---
+id: luminous-ai-workflow
+type: architecture-design
+title: AI 开发工作流
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-10-03
@@ -33,7 +37,7 @@ updated: 2026-10-03
 - assistant conversation UI state
 - report AI summary transport
 
-`runtime_config.dart` / `runtime_providers.dart` 文件头保留标记
+`config.dart` / `providers.dart` 文件头保留标记
 `// Experimental dev seam — not part of the shipping assistant path.`；保持实验 seam、默认关闭的语义。未来任何 model SDK 或 Firebase 绑定先落到该 seam，再考虑接入产品流程。
 
 ## Experimental Runtime Flags
@@ -84,7 +88,7 @@ flutter run \
 
 改动 AI workflow 文档或 `lib/core/experiments/runtime/` 时:
 
-- `flutter test test/core/ai`
+- `flutter test test/core/experiments/runtime`
 - `flutter analyze`
 - 改动 token / 路由 / feature 目录结构后运行 `dart run scripts/docs/generate.dart` 再生成清单(见 AGENTS.md Commands;`--check` 已接入 scripts/workflows/daily.dart 与 CI)
 - 追加 `docs/logs/migration-log/YYYY-MM-DD.md` 条目

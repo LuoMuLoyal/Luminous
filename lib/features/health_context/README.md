@@ -1,3 +1,12 @@
+---
+id: luminous-feature-health_context
+type: module-design
+title: 健康档案上下文 health_context
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/health_context — 健康档案上下文
 
 ## Summary

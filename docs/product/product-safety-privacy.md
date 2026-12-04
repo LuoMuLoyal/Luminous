@@ -1,4 +1,8 @@
 ---
+id: luminous-product-safety-privacy
+type: goal-and-requirements
+title: 用药安全与隐私边界
+parent: luminous-goal
 status: active
 owner: frontend
 updated: 2026-12-01

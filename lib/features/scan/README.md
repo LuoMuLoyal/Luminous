@@ -1,3 +1,12 @@
+---
+id: luminous-feature-scan
+type: module-design
+title: 药盒扫码与识别 scan
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/scan — 药盒扫码与拍照识别
 
 无 tab 归属的工具型 feature:条码扫描(`/scan/barcode`)与药盒拍照识别

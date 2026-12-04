@@ -1,4 +1,8 @@
 ---
+id: luminous-composable-surfaces
+type: architecture-design
+title: 可编排表面
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-12-01

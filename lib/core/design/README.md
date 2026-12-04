@@ -1,3 +1,12 @@
+---
+id: luminous-core-design
+type: module-design
+title: 设计 token core/design
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/design — 设计 token 与设计系统执行层
 
 ## Summary

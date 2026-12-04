@@ -1,3 +1,11 @@
+---
+id: luminous-adr-0002
+type: architecture-design
+title: GoRouter Navigation
+parent: luminous-architecture
+status: active
+---
+
 # ADR-0002: GoRouter Navigation
 
 - **Status**: accepted

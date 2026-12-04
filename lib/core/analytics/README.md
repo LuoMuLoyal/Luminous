@@ -1,3 +1,12 @@
+---
+id: luminous-core-analytics
+type: module-design
+title: 产品事件 core/analytics
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/analytics — 产品测量事件(封闭上报)
 
 目录实现隐私最小化的客户端产品事件:`product_event.dart` 定义封闭 `sealed` union,

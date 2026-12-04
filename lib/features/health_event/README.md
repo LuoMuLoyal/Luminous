@@ -1,3 +1,12 @@
+---
+id: luminous-feature-health_event
+type: module-design
+title: 健康事件 health_event
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/features/health_event — 健康事件
 
 有起止的健康观察期(症状/短期用药/换药)实体与数据:活动事件状态 + 开始/check-in/

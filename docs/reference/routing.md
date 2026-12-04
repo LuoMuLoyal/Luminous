@@ -1,4 +1,8 @@
 ---
+id: luminous-routing
+type: architecture-design
+title: 路由 GoRouter
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-09-12

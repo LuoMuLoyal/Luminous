@@ -1,4 +1,8 @@
 ---
+id: luminous-coverage-abstention
+type: architecture-design
+title: 覆盖率与弃权
+parent: luminous-architecture
 status: active
 owner: frontend
 updated: 2026-12-01

@@ -1,3 +1,12 @@
+---
+id: luminous-core-auth
+type: module-design
+title: UI 会话状态 core/auth
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/auth — UI 会话状态
 
 目录持有 UI 侧会话状态机:`session_provider.dart`(`AuthSessionNotifier` +

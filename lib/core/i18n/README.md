@@ -1,3 +1,12 @@
+---
+id: luminous-core-i18n
+type: module-design
+title: 语言区域 core/i18n
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+
 # lib/core/i18n — 语言区域选择与持久化
 
 单文件目录(`locale.dart`):`AppLocale` 枚举 + `LocaleController`,是"用户选了哪种语言"的唯一事实源。
