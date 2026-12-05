@@ -14,8 +14,8 @@ import 'links.dart';
 /// doc rules.
 ///
 /// `--verify` runs the full governance check on the whole docs tree:
-/// doc link integrity, front-matter completeness, 90-day freshness
-/// (`status: frozen` exempt), doc readership (every `status: active` doc
+/// doc link integrity, OKF front-matter completeness, freshness (`stale_after`,
+/// else 90-day `generated.at` age), doc readership (every current concept
 /// must be linked from another doc), and `lib/features/*` README coverage.
 /// Exit(1) on any problem.
 ///
@@ -43,14 +43,14 @@ Future<void> main(List<String> args) async {
     );
     if (freshness.hasWarnings) {
       stdout.writeln('Doc freshness warnings:');
-      for (final path in freshness.staleActiveDocs) {
+      for (final path in freshness.staleConcepts) {
         stdout.writeln(
-          '  - $path: stale (>$staleDocThresholdDays days without update — '
-          'review or archive)',
+          '  - $path: stale (`stale_after` passed, or >$staleDocThresholdDays '
+          'days since `generated.at` — review or archive)',
         );
       }
-      for (final path in freshness.staleStatusDocs) {
-        stdout.writeln('  - $path: marked status: stale — archive it');
+      for (final path in freshness.deprecatedNotArchived) {
+        stdout.writeln('  - $path: marked status: deprecated — archive it');
       }
       stdout.writeln('');
     }
@@ -117,13 +117,14 @@ blocks. The code→docs coverage mapping (doc-map.yaml) was retired on
 
 Options:
   --warning-only      Alias of the default advisory mode.
-  --verify            Verify doc link integrity, front-matter metadata,
-                      stale active docs, doc readership (every
-                      'status: active' doc linked from another doc), and
-                      feature README coverage (every lib/features/* dir
-                      must ship a README). Docs marked 'status: frozen'
-                      are exempt from the freshness checks; exit(1) on
-                      problems.
+  --verify            Verify doc link integrity, OKF front-matter
+                      metadata (type / status / generated), freshness
+                      (`stale_after`, else 90-day `generated.at` age),
+                      doc readership (every current concept linked from
+                      another doc), and feature README coverage (every
+                      lib/features/* dir must ship a README). Concepts
+                      marked status: deprecated must be archived; exit(1)
+                      on problems.
   --help              Show this help text.
 ''';
 
@@ -238,28 +239,29 @@ Future<void> _runVerify(ToolContext context) async {
   problems.addAll(
     findDocsMissingFrontMatter(activeDocs, contentByPath).map(
       (path) =>
-          '$path: missing/incomplete front-matter (need status / owner / updated)',
+          '$path: missing/incomplete front-matter (need type / status / generated.by / generated.at)',
     ),
   );
 
-  // (c) Freshness — front-matter `updated` staleness and `status: stale`
-  // archiving, scoped to active docs (archive/ and migration logs are not
-  // active, so an archived doc is never told to archive itself). `status:
-  // frozen` docs are exempt via [isFrozenDoc].
+  // (c) Freshness — `stale_after` when declared, else the age of
+  // `generated.at`; plus `status: deprecated` concepts still on the active
+  // tree (archive/ and migration logs are not active, so an archived doc is
+  // never told to archive itself).
   final freshness = analyzeDocFreshness(
     contentByPath: contentByPath,
     today: _todayIso(),
   );
   problems.addAll(
-    freshness.staleActiveDocs.map(
+    freshness.staleConcepts.map(
       (path) =>
-          '$path: stale (>$staleDocThresholdDays days without update — '
-          'review or archive)',
+          '$path: stale (`stale_after` passed, or >$staleDocThresholdDays days '
+          'since `generated.at` — review or archive)',
     ),
   );
   problems.addAll(
-    freshness.staleStatusDocs.map(
-      (path) => '$path: status=stale but not archived — move to docs/archive/',
+    freshness.deprecatedNotArchived.map(
+      (path) =>
+          '$path: status=deprecated but not archived — move to docs/archive/',
     ),
   );
 

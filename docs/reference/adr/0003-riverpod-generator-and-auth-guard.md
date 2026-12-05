@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0003
 type: architecture-design
 title: riverpod_generator 与 Auth-Guarded Provider 工厂
-parent: luminous-architecture
-status: active
+description: 决定用 riverpod_generator 生成 provider，并以 auth-guarded 工厂收口鉴权。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0003
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0003: riverpod_generator 与 Auth-Guarded Provider 工厂

@@ -1,11 +1,14 @@
 ---
-id: luminous-motion
 type: architecture-design
 title: 动画分级体系
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-10-18
+description: 动效分层与降级。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-10-18T00:00:00Z"
+x-luminous-id: luminous-motion
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # 动画体系调研与选型:全局分级动画(Motion Hierarchy)

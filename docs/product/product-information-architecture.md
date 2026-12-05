@@ -1,11 +1,14 @@
 ---
-id: luminous-product-ia
 type: goal-and-requirements
 title: 表面信息架构
-parent: luminous-goal
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 表面清单、默认装配、禁放语义与 Today 首屏裁决。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-product-ia
+x-luminous-owner: frontend
+x-luminous-parent: /product/product-vision.md
 ---
 
 # Product Information Architecture

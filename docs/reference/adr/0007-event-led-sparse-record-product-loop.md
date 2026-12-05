@@ -1,9 +1,15 @@
 ---
-id: luminous-adr-0007
 type: architecture-design
 title: 事件期优先与稀疏记录产品闭环
-parent: luminous-architecture
+description: 决定以事件期优先与稀疏记录支撑产品闭环。
 status: deprecated
+superseded_by: /product/product-vision.md
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0007
+x-luminous-parent: /reference/architecture.md
+x-luminous-owner: frontend
 ---
 
 # ADR-0007: 事件期优先且允许稀疏记录的产品闭环

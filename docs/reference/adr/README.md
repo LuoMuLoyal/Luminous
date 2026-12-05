@@ -13,11 +13,12 @@ the way it is.
 An ADR is a **living document about a decision**. The rules:
 
 - **The decision still holds but the text no longer matches the code** → correct it in place and
-  move the front-matter `updated` to the current date. A stale explanation is a bug, not history.
+  move `generated.at` to the current date. A stale explanation is a bug, not history.
 - **A later ADR replaces this decision** → add `Status: superseded by NNNN` at the top and set the
-  front-matter to `status: frozen`. A frozen ADR is a historical conclusion and is exempt from the
-  freshness check; the new ADR carries the current decision.
-- **A new decision** → new file, next number.
+  front-matter to `status: deprecated` plus `superseded_by: /reference/adr/NNNN-....md` (OKF §5.4).
+  A superseded ADR stays at its path so links and history keep working; it is the one place where a
+  deprecated concept does not move to `docs/archive/`.
+- **A new decision** → new file, next number, `status: draft` until it is agreed.
 
 Do not write "kept verbatim under the append-only rule" style notes: a decision is either corrected
 or frozen.

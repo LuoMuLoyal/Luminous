@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0001
 type: architecture-design
 title: Riverpod State Management
-parent: luminous-architecture
-status: active
+description: 决定以 Riverpod 作为唯一状态管理方案。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0001
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0001: Riverpod State Management

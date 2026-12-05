@@ -1,11 +1,14 @@
 ---
-id: luminous-design-system
 type: architecture-design
 title: 设计系统
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-09-13
+description: token 体系与组件规范。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-09-13T00:00:00Z"
+x-luminous-id: luminous-design-system
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # Design System

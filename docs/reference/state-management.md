@@ -1,11 +1,14 @@
 ---
-id: luminous-state-management
 type: architecture-design
 title: 状态管理 Riverpod
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-12-01
+description: Riverpod 约定与 DataChangeBus。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-state-management
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # State Management (Riverpod)

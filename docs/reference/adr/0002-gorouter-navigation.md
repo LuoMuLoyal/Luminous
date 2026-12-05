@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0002
 type: architecture-design
 title: GoRouter Navigation
-parent: luminous-architecture
-status: active
+description: 决定以 GoRouter 作为唯一路由导航入口。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0002
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0002: GoRouter Navigation

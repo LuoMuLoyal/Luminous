@@ -1,11 +1,14 @@
 ---
-id: luminous-routing
 type: architecture-design
 title: 路由 GoRouter
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-09-12
+description: GoRouter 路由约定。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-09-12T00:00:00Z"
+x-luminous-id: luminous-routing
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # Routing (GoRouter)

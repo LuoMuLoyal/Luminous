@@ -1,8 +1,11 @@
 ---
-status: active
-owner: frontend
-quadrant: reference
-updated: 2026-11-27
+type: reference
+description: 延后项与缺口跟踪；完成即删行。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-11-27T00:00:00Z"
+x-luminous-owner: frontend
 ---
 
 # Luminous TODO

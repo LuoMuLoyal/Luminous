@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0008
 type: architecture-design
 title: 桌面端独立 Web 产品路线
-parent: luminous-architecture
-status: active
+description: 决定桌面端走独立 Web 产品路线。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0008
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0008: 桌面端采用独立 Web 产品路线

@@ -1,7 +1,11 @@
 ---
-status: active
-owner: frontend
-updated: 2026-12-01
+type: how-to
+description: 新建 feature 的目录与分层约定。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-owner: frontend
 ---
 
 # How-To: 新增 Feature 模块

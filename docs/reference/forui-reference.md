@@ -1,7 +1,11 @@
 ---
-status: active
-owner: frontend
-updated: 2026-12-01
+type: reference
+description: Forui 本地约定。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-owner: frontend
 ---
 
 # Forui 参考（项目版）

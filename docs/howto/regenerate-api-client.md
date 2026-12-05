@@ -1,7 +1,11 @@
 ---
-status: active
-owner: frontend
-updated: 2026-12-01
+type: how-to
+description: 后端契约变更后再生 API 客户端。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-owner: frontend
 ---
 
 # How-To: 再生 Lucent API 客户端

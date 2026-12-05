@@ -1,11 +1,14 @@
 ---
-id: luminous-coverage-abstention
 type: architecture-design
 title: 覆盖率与弃权
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 缺失如何表示、覆盖率如何传递、何时弃权。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-coverage-abstention
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # Coverage and Abstention

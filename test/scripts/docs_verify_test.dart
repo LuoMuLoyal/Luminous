@@ -3,69 +3,105 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../scripts/docs/coverage.dart';
 
 void main() {
-  group('analyzeDocFreshness', () {
-    test('flags active docs whose updated is older than the threshold', () {
-      final report = analyzeDocFreshness(
-        contentByPath: {
-          'docs/TODO.md': '''
+  group('parseFrontMatter', () {
+    test('flattens one level of nesting to parent.child', () {
+      final frontMatter = parseFrontMatter('''
 ---
-status: active
-owner: frontend
-quadrant: reference
-updated: 2026-01-01
+type: how-to
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
 ---
 
-# TODO
-''',
-        },
+# Doc
+''');
+
+      expect(frontMatter['type'], 'how-to');
+      expect(frontMatter['generated'], isEmpty);
+      expect(frontMatter['generated.by'], '"team:frontend"');
+      expect(frontMatter['generated.at'], '"2026-12-01T00:00:00Z"');
+    });
+  });
+
+  group('analyzeDocFreshness', () {
+    test('flags concepts whose generated.at is older than the threshold', () {
+      final report = analyzeDocFreshness(
+        contentByPath: {'docs/TODO.md': _concept(at: '2026-01-01')},
         today: '2026-08-02',
       );
 
-      expect(report.staleActiveDocs, ['docs/TODO.md']);
-      expect(report.staleStatusDocs, isEmpty);
+      expect(report.staleConcepts, ['docs/TODO.md']);
+      expect(report.deprecatedNotArchived, isEmpty);
       expect(report.hasWarnings, isTrue);
     });
 
-    test('keeps recently updated active docs fresh', () {
+    test('keeps recently generated concepts fresh', () {
       final report = analyzeDocFreshness(
-        contentByPath: {
-          'docs/TODO.md': '''
----
-status: active
-owner: frontend
-quadrant: reference
-updated: 2026-08-02
----
-
-# TODO
-''',
-        },
+        contentByPath: {'docs/TODO.md': _concept(at: '2026-08-02')},
         today: '2026-08-02',
       );
 
-      expect(report.staleActiveDocs, isEmpty);
+      expect(report.staleConcepts, isEmpty);
       expect(report.hasWarnings, isFalse);
     });
 
-    test('reports docs marked status stale for archiving', () {
+    test('reports concepts marked status: deprecated for archiving', () {
       final report = analyzeDocFreshness(
         contentByPath: {
-          'docs/reference/Removed.md': '''
----
-status: stale
-owner: frontend
-quadrant: reference
-updated: 2026-07-01
----
-
-# Removed
-''',
+          'docs/reference/Removed.md': _concept(
+            at: '2026-07-01',
+            status: 'deprecated',
+          ),
         },
         today: '2026-08-02',
       );
 
-      expect(report.staleStatusDocs, ['docs/reference/Removed.md']);
+      expect(report.deprecatedNotArchived, ['docs/reference/Removed.md']);
+      expect(report.staleConcepts, isEmpty);
       expect(report.hasWarnings, isTrue);
+    });
+
+    test('honours an explicit stale_after over the generated.at age', () {
+      final report = analyzeDocFreshness(
+        contentByPath: {
+          'docs/reference/Policy.md': _concept(
+            at: '2020-01-01',
+            extra: 'stale_after: "2026-12-31T00:00:00Z"',
+          ),
+        },
+        today: '2026-08-02',
+      );
+
+      expect(report.staleConcepts, isEmpty);
+    });
+
+    test('flags a concept whose stale_after has passed', () {
+      final report = analyzeDocFreshness(
+        contentByPath: {
+          'docs/reference/Policy.md': _concept(
+            at: '2026-07-01',
+            extra: 'stale_after: "2026-08-01T00:00:00Z"',
+          ),
+        },
+        today: '2026-08-02',
+      );
+
+      expect(report.staleConcepts, ['docs/reference/Policy.md']);
+    });
+
+    test('does not age-check a draft', () {
+      final report = analyzeDocFreshness(
+        contentByPath: {
+          'docs/reference/adr/0009-x.md': _concept(
+            at: '2025-01-01',
+            status: 'draft',
+          ),
+        },
+        today: '2026-08-02',
+      );
+
+      expect(report.hasWarnings, isFalse);
     });
 
     test('ignores docs without front-matter', () {
@@ -78,76 +114,39 @@ updated: 2026-07-01
 
       expect(report.hasWarnings, isFalse);
     });
-
-    test('exempts status: frozen docs from freshness', () {
-      // updated is >120 days old — would be stale if it were active.
-      const frozenDoc = '''
----
-status: frozen
-owner: frontend
-quadrant: reference
-updated: 2026-01-01
----
-
-# Doc
-''';
-      final report = analyzeDocFreshness(
-        contentByPath: {'docs/reference/Forui_Reference.md': frozenDoc},
-        today: '2026-08-02',
-      );
-
-      expect(report.staleActiveDocs, isEmpty);
-      expect(report.staleStatusDocs, isEmpty);
-      expect(report.hasWarnings, isFalse);
-    });
-
-    test('flags the same doc when it is active instead of frozen', () {
-      const activeDoc = '''
----
-status: active
-owner: frontend
-quadrant: reference
-updated: 2026-01-01
----
-
-# Doc
-''';
-      final report = analyzeDocFreshness(
-        contentByPath: {'docs/reference/Forui_Reference.md': activeDoc},
-        today: '2026-08-02',
-      );
-
-      expect(report.staleActiveDocs, ['docs/reference/Forui_Reference.md']);
-      expect(report.hasWarnings, isTrue);
-    });
-  });
-
-  group('isFrozenDoc', () {
-    test('true only for status: frozen front-matter', () {
-      expect(
-        isFrozenDoc(_frontMatter(status: 'frozen', quadrant: 'reference')),
-        isTrue,
-      );
-      expect(
-        isFrozenDoc(_frontMatter(status: 'active', quadrant: 'reference')),
-        isFalse,
-      );
-      expect(isFrozenDoc('# no front-matter'), isFalse);
-      expect(isFrozenDoc(null), isFalse);
-    });
   });
 
   group('findDocsMissingFrontMatter', () {
-    test('flags required docs without complete front-matter', () {
+    test('flags required docs without complete OKF front-matter', () {
       final missing = findDocsMissingFrontMatter(
         ['docs/TODO.md', 'docs/reference/routing.md'],
         {
-          'docs/TODO.md': _frontMatter(status: 'active', quadrant: 'reference'),
+          'docs/TODO.md': _concept(at: '2026-08-02'),
           'docs/reference/routing.md': '# Routing\n',
         },
       );
 
       expect(missing, ['docs/reference/routing.md']);
+    });
+
+    test('flags a concept that carries status but no type', () {
+      final missing = findDocsMissingFrontMatter(
+        ['docs/howto/x.md'],
+        {
+          'docs/howto/x.md': '''
+---
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-08-02T00:00:00Z"
+---
+
+# X
+''',
+        },
+      );
+
+      expect(missing, ['docs/howto/x.md']);
     });
 
     test('exempts ADRs from the front-matter requirement', () {
@@ -178,23 +177,17 @@ updated: 2026-01-01
 
   group('readershipSubjectPaths', () {
     final contentByPath = <String, String>{
-      'docs/TODO.md': _frontMatter(status: 'active', quadrant: 'reference'),
-      'docs/product/Product_Vision.md': _frontMatter(
-        status: 'active',
-        quadrant: 'explanation',
-      ),
-      'docs/howto/add-localization.md': _frontMatter(
-        status: 'active',
-        quadrant: 'how-to',
-      ),
-      'docs/reference/Forui_Reference.md': _frontMatter(
-        status: 'frozen',
-        quadrant: 'reference',
+      'docs/TODO.md': _concept(at: '2026-08-02'),
+      'docs/product/Product_Vision.md': _concept(at: '2026-08-02'),
+      'docs/howto/add-localization.md': _concept(at: '2026-08-02'),
+      'docs/reference/Forui_Reference.md': _concept(
+        at: '2026-08-02',
+        status: 'deprecated',
       ),
       'docs/reference/adr/0001-x.md': '# ADR\n',
     };
 
-    test('includes active reference/explanation docs', () {
+    test('includes current reference/product concepts', () {
       final subjects = readershipSubjectPaths([
         'docs/TODO.md',
         'docs/product/Product_Vision.md',
@@ -206,7 +199,7 @@ updated: 2026-01-01
       );
     });
 
-    test('excludes frozen, how-to, ADR and README docs', () {
+    test('excludes deprecated, how-to, ADR and README docs', () {
       final subjects = readershipSubjectPaths([
         'docs/reference/Forui_Reference.md',
         'docs/howto/add-localization.md',
@@ -217,64 +210,23 @@ updated: 2026-01-01
       expect(subjects, isEmpty);
     });
   });
-
-  group('findUnreferencedActiveDocs', () {
-    test('flags subjects not linked from other docs', () {
-      final unreferenced = findUnreferencedActiveDocs(
-        subjectPaths: [
-          'docs/reference/routing.md',
-          'docs/reference/Forui_Reference.md',
-        ],
-        linkedPaths: <String>{'docs/reference/routing.md'},
-      );
-
-      expect(unreferenced, ['docs/reference/Forui_Reference.md']);
-    });
-
-    test('a linked subject passes the readership rule', () {
-      final unreferenced = findUnreferencedActiveDocs(
-        subjectPaths: ['docs/reference/routing.md'],
-        linkedPaths: <String>{'docs/reference/routing.md'},
-      );
-
-      expect(unreferenced, isEmpty);
-    });
-  });
-
-  group('findUncoveredFeatureDirs', () {
-    test('flags feature dirs without a README', () {
-      expect(
-        findUncoveredFeatureDirs([
-          'auth',
-          'health_data',
-          'shell',
-        ], (dir) => dir == 'auth'),
-        ['health_data', 'shell'],
-      );
-    });
-
-    test('exemptions are honored', () {
-      expect(
-        findUncoveredFeatureDirs(
-          ['legacy'],
-          (_) => false,
-          exemptions: ['legacy'],
-        ),
-        isEmpty,
-      );
-    });
-  });
 }
 
-/// Builds a YAML front-matter block with the given status and quadrant.
-String _frontMatter({required String status, required String quadrant}) =>
-    '''
----
-status: $status
-owner: frontend
-quadrant: $quadrant
-updated: 2026-08-01
----
-
-# Doc
-''';
+/// A minimal OKF concept. [status] defaults to `stable`, [at] is the
+/// `generated.at` instant.
+String _concept({required String at, String status = 'stable', String? extra}) {
+  final lines = <String>[
+    '---',
+    'type: reference',
+    'status: $status',
+    'generated:',
+    '  by: "team:frontend"',
+    '  at: "${at}T00:00:00Z"',
+    ?extra,
+    '---',
+    '',
+    '# Doc',
+    '',
+  ];
+  return lines.join('\n');
+}

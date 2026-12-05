@@ -1,11 +1,14 @@
 ---
-id: luminous-composable-surfaces
 type: architecture-design
 title: 可编排表面
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 组件注册、布局持久化、乐观并发与生成式准入。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-composable-surfaces
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # Composable Surfaces

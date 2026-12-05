@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0009
 type: architecture-design
 title: 本地数据库静态加密
-parent: luminous-architecture
+description: 决定本地数据库静态加密（原生 SQLCipher，Web 不加密）。
 status: draft
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0009
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0009: 本地数据库静态加密 — 引入时机与目标路线

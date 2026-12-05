@@ -1,11 +1,14 @@
 ---
-id: luminous-product-differentiation
 type: goal-and-requirements
 title: 产品差异与创新点
-parent: luminous-goal
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 结构性缺陷、创新点与检索方案的横向对比。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-product-differentiation
+x-luminous-owner: frontend
+x-luminous-parent: /product/product-vision.md
 ---
 
 # Product Differentiation

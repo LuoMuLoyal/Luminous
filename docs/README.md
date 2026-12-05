@@ -1,6 +1,9 @@
 # Luminous Docs
 
-docs/ 的唯一索引:只回答「去哪找什么」。阅读规则与文档规则以仓库根 `AGENTS.md` 为准。
+`docs/` 是一个 **Open Knowledge Format v0.3 bundle**：每个概念一篇 Markdown，开头是 YAML
+front-matter，概念之间用相对链接连成图。`index.md` 是 bundle 根（带 `okf_version`），
+面向 agent 的渐进式披露入口；本文件是给人用的导航。阅读规则与文档规则以仓库根
+`AGENTS.md` 为准。
 
 ## 产品事实（product/）
 
@@ -60,5 +63,6 @@ docs/ 的唯一索引:只回答「去哪找什么」。阅读规则与文档规�
   跨文档只放链接，不复述另一篇的结论。
 - 不新增手写「现状叙事」文档(`Active_*` / `*_Snapshot` 式);断言进测试,约束进
   feature README,决策进 adr/,过程进 plans/。
-- 新增文档必须放对目录并带 front-matter(`status` / `owner` / `updated`);读完没有
-  行动价值的文档不值得存在。
+- 新增文档必须放对目录并带 OKF front-matter（`type` / `status` / `generated` /
+  `description`，owner 与图关系用 `x-luminous-*` 扩展键）；读完没有行动价值的文档不值得
+  存在。

@@ -1,11 +1,14 @@
 ---
-id: luminous-product-safety-privacy
 type: goal-and-requirements
 title: 用药安全与隐私边界
-parent: luminous-goal
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 用药安全、知识来源边界、隐私控制点与分享口径。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-product-safety-privacy
+x-luminous-owner: frontend
+x-luminous-parent: /product/product-vision.md
 ---
 
 # Product Safety And Privacy

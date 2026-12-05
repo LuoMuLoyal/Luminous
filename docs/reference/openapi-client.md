@@ -1,11 +1,14 @@
 ---
-id: luminous-contract-generation
 type: architecture-design
 title: OpenAPI 客户端与契约生成
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-09-15
+description: API 客户端合同规则。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-09-15T00:00:00Z"
+x-luminous-id: luminous-contract-generation
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # Lucent OpenAPI Client

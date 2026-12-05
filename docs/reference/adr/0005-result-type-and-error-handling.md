@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0005
 type: architecture-design
 title: Result 类型与统一错误处理
-parent: luminous-architecture
-status: active
+description: 决定以 Result 类型承载可失败结果与统一错误处理。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0005
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0005: Result 类型与统一错误处理

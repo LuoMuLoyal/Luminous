@@ -1,11 +1,14 @@
 ---
-id: luminous-data-layer
 type: architecture-design
 title: 数据层
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-10-29
+description: 网络栈、错误映射与本地持久化。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-10-29T00:00:00Z"
+x-luminous-id: luminous-data-layer
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # Data Layer

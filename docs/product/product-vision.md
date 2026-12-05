@@ -1,10 +1,13 @@
 ---
-id: luminous-goal
 type: goal-and-requirements
 title: Luminous 产品定位与目标
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 产品定位、主张、目标用户、核心交付面与平台策略。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-goal
+x-luminous-owner: frontend
 ---
 
 # Product Vision

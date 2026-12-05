@@ -1,7 +1,11 @@
 ---
-status: active
-owner: frontend
-updated: 2026-10-17
+type: reference
+description: l10n 工作流与分片划分。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-10-17T00:00:00Z"
+x-luminous-owner: frontend
 ---
 
 # Localization

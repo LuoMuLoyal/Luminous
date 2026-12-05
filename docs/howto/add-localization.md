@@ -1,7 +1,11 @@
 ---
-status: active
-owner: frontend
-updated: 2026-12-01
+type: how-to
+description: 新增用户可见文案的 ARB 分片流程。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-owner: frontend
 ---
 
 # How-To: 添加本地化文案

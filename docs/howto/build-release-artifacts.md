@@ -1,7 +1,11 @@
 ---
-status: active
-owner: frontend
-updated: 2026-11-04
+type: how-to
+description: 各平台发布包的构建与排错。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-11-04T00:00:00Z"
+x-luminous-owner: frontend
 ---
 
 # How-To: 构建发布包（Android / iOS / Web / HarmonyOS）

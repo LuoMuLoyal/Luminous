@@ -2,15 +2,16 @@
 
 ## Documentation Rules
 
-The doc-freshness advisory `dart run scripts/docs/verify.dart` prints stale
-`status: active` docs (front-matter `updated` >90 days, unarchived
-`status: stale`) and never blocks. The code→docs coverage mapping
-(doc-map.yaml and the pre-commit doc-touch report) was retired on
-2026-09-15 after its two-week observation window (tracked in `docs/TODO.md`).
-Structural guarantees live in `--verify` (pre-push / daily): doc link
-integrity, front-matter completeness, 90-day freshness, doc readership, and
-`lib/features/*` README coverage. The migration-log overwrite check in
-pre-commit still blocks.
+`docs/` is an **Open Knowledge Format v0.3 bundle** (`docs/index.md` carries
+`okf_version`): one concept per Markdown file, YAML front-matter, links between
+concepts. The doc-freshness advisory `dart run scripts/docs/verify.dart` prints
+concepts that are stale (a passed `stale_after`, or `generated.at` older than
+90 days) and never blocks. The code→docs coverage mapping (doc-map.yaml and the
+pre-commit doc-touch report) was retired on 2026-09-15 after its two-week
+observation window (tracked in `docs/TODO.md`). Structural guarantees live in
+`--verify` (pre-push / daily): doc link integrity, front-matter completeness,
+freshness, doc readership, and `lib/features/*` README coverage. The
+migration-log overwrite check in pre-commit still blocks.
 
 ### Standing rules
 
@@ -27,16 +28,19 @@ pre-commit still blocks.
   （冻结新增手写"现状叙事"文档：断言进测试，约束进 feature README。）
 - **Closing a TODO**: delete the line from `docs/TODO.md`.
 - **Finishing a plan**: delete the entire section from `plans/*.md`.
-- **Doc lifecycle**: active docs older than 90 days without updates, or not
-  linked from any other doc, are flagged by `dart run scripts/docs/verify.dart --verify`
-  — review, update, or archive them to `docs/archive/`. Docs marked `status: frozen` are
-  exempt from the 90-day freshness checks.
-- **Front-matter**: every active content doc must carry YAML front-matter
-  (`status: active|frozen` / `owner: frontend` / `updated: YYYY-MM-DD`);
-  `--verify` flags missing blocks, stale `updated`, and `status: stale` docs not yet archived.
-  `status: frozen` marks a doc intentionally frozen (desktop/Web-freeze, feature-freeze) —
-  exempt from the freshness checks but still must carry valid front-matter; `status: stale`
-  means the doc should be archived, not frozen.
+- **Doc lifecycle**: concepts whose `stale_after` has passed, whose `generated.at`
+  is older than 90 days, or that no other doc links to, are flagged by
+  `dart run scripts/docs/verify.dart --verify` — review, update, or archive them
+  to `docs/archive/`. Omitting `stale_after` is correct when no review date is
+  known: do not invent one.
+- **Front-matter**: every content concept carries OKF front-matter —
+  `type` (required), `description` (one line), `status: draft|stable|deprecated`,
+  and `generated: { by, at }` with an actor and an RFC 3339 instant. Ownership and
+  graph edges use producer extension keys, not invented standard ones:
+  `x-luminous-owner`, `x-luminous-id`, `x-luminous-parent` (a bundle-rooted path).
+  `status: draft` is knowingly incomplete and is not age-checked; `status: deprecated`
+  means the concept is kept for links and history — archive it to `docs/archive/`.
+  A superseded ADR keeps `status: deprecated` in place on purpose.
 - **Visible text/l10n change**: sync `docs/reference/localization.md`.
 - Completed items are **deleted** outright — no markers.
 

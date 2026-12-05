@@ -1,11 +1,14 @@
 ---
-id: luminous-product-scope
 type: goal-and-requirements
 title: 0.1.0 范围与 AI 能力边界
-parent: luminous-goal
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 0.1.0 范围、不包含项、AI 能力边界与成功标准。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-product-scope
+x-luminous-owner: frontend
+x-luminous-parent: /product/product-vision.md
 ---
 
 # Product MVP Scope

@@ -1,11 +1,14 @@
 ---
-id: luminous-architecture
 type: architecture-design
 title: Luminous 架构
-parent: luminous-goal
-status: active
-owner: frontend
-updated: 2026-11-02
+description: 目录与分层。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-11-02T00:00:00Z"
+x-luminous-id: luminous-architecture
+x-luminous-owner: frontend
+x-luminous-parent: /product/product-vision.md
 ---
 
 # Luminous Architecture

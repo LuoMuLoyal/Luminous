@@ -1,11 +1,14 @@
 ---
-id: luminous-retrieval
 type: architecture-design
 title: 检索与知识底座
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 双图谱、检索范式、确定性入图与命题级溯源。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-retrieval
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # Retrieval and Knowledge Bases

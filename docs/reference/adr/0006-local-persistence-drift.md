@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0006
 type: architecture-design
 title: 本地持久化与离线策略 Drift
-parent: luminous-architecture
-status: active
+description: 决定本地持久化用 drift，并按 cache-first 读写。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0006
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0006: 本地持久化与离线策略 — Drift

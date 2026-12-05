@@ -1,11 +1,14 @@
 ---
-id: luminous-glossary
-type: goal-and-requirements
+type: reference
 title: 术语表
-parent: luminous-goal
-status: active
-owner: frontend
-updated: 2026-12-01
+description: 术语表。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-01T00:00:00Z"
+x-luminous-id: luminous-glossary
+x-luminous-owner: frontend
+x-luminous-parent: /product/product-vision.md
 ---
 
 # Glossary

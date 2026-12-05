@@ -1,11 +1,14 @@
 ---
-id: luminous-ai-workflow
 type: architecture-design
 title: AI 开发工作流
-parent: luminous-architecture
-status: active
-owner: frontend
-updated: 2026-10-03
+description: MCP、app-side AI seam、flag 与 CI env 的工作流。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-10-03T00:00:00Z"
+x-luminous-id: luminous-ai-workflow
+x-luminous-owner: frontend
+x-luminous-parent: /reference/architecture.md
 ---
 
 # AI Development Workflow

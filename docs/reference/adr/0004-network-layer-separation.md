@@ -1,9 +1,13 @@
 ---
-id: luminous-adr-0004
 type: architecture-design
 title: 网络层职责分离
-parent: luminous-architecture
-status: active
+description: 决定网络层职责分离：传输、错误映射与调用方边界。
+status: stable
+generated:
+  by: "team:frontend"
+  at: "2026-12-04T00:00:00Z"
+x-luminous-id: luminous-adr-0004
+x-luminous-parent: /reference/architecture.md
 ---
 
 # ADR-0004: 网络层职责分离 — LucentDioClient 拆分与 API 访问简化
