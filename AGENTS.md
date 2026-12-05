@@ -44,6 +44,14 @@ migration-log overwrite check in pre-commit still blocks.
 - **Visible text/l10n change**: sync `docs/reference/localization.md`.
 - Completed items are **deleted** outright — no markers.
 
+## Commits
+
+Conventional Commits with a Chinese summary: `type(scope): 中文摘要`. A body is written
+**only** for a breaking change or a behavior change incompatible with prior versions.
+Everything else stays a single-line summary — "this rewrote a lot of files" is not a
+reason for a body. Details of what changed and how it was verified belong in the
+migration log, not in the commit message.
+
 ## Stack
 
 - Flutter, Riverpod (not GetX), GoRouter (not `Navigator.push(MaterialPageRoute(...))`).
