@@ -3,8 +3,10 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:lucent_api/src/model/assistant_capabilities_response_external_servers.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_tools.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_assistant_context.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_skills.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -43,6 +45,10 @@ class AssistantCapabilitiesResponse {
     required this.ragEnabled,
 
     required this.tools,
+
+    required this.externalServers,
+
+    required this.skills,
 
     required this.updatedAt,
   });
@@ -114,6 +120,14 @@ class AssistantCapabilitiesResponse {
   @JsonKey(name: r'tools', required: true, includeIfNull: false)
   final List<AssistantCapabilitiesResponseTools> tools;
 
+  /// Connectors attached for this user, including the builtin map server when configured.
+  @JsonKey(name: r'externalServers', required: true, includeIfNull: false)
+  final List<AssistantCapabilitiesResponseExternalServers> externalServers;
+
+  /// Skills installed for this user.
+  @JsonKey(name: r'skills', required: true, includeIfNull: false)
+  final List<AssistantCapabilitiesResponseSkills> skills;
+
   /// ISO-8601 timestamp of the latest related settings update.
   @JsonKey(name: r'updatedAt', required: true, includeIfNull: true)
   final String? updatedAt;
@@ -134,6 +148,8 @@ class AssistantCapabilitiesResponse {
           other.markdownRenderingRecommended == markdownRenderingRecommended &&
           other.ragEnabled == ragEnabled &&
           other.tools == tools &&
+          other.externalServers == externalServers &&
+          other.skills == skills &&
           other.updatedAt == updatedAt;
 
   @override
@@ -150,6 +166,8 @@ class AssistantCapabilitiesResponse {
       markdownRenderingRecommended.hashCode +
       ragEnabled.hashCode +
       tools.hashCode +
+      externalServers.hashCode +
+      skills.hashCode +
       (updatedAt == null ? 0 : updatedAt.hashCode);
 
   factory AssistantCapabilitiesResponse.fromJson(Map<String, dynamic> json) =>

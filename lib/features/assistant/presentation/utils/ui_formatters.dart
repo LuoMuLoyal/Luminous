@@ -26,6 +26,7 @@ String localizeToolName(String toolId, BuildContext context) {
     'search_adverse_reactions' => l10n.assistantToolSearchAdverseReactions,
     'reason_ontology' => l10n.assistantToolReasonOverOntology,
     'reason_rules' => l10n.assistantToolReasonOverRules,
+    'query_hypergraph' => l10n.assistantToolQueryHypergraph,
     'search_cn_products' => l10n.assistantToolSearchCnMedicineProducts,
     'search_cn_knowledge' => l10n.assistantToolSearchCnMedicineKnowledge,
     'get_cn_product_detail' => l10n.assistantToolCnMedicineDetail,

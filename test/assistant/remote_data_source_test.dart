@@ -66,6 +66,8 @@ void main() {
         'markdownRenderingRecommended': true,
         'ragEnabled': false,
         'tools': [],
+        'externalServers': [],
+        'skills': [],
         'updatedAt': '2026-07-11T08:00:00.000Z',
       };
 

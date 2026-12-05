@@ -149,6 +149,8 @@ enum AssistantCapabilitiesResponseToolsNameEnum {
   reasonOntology(r'reason_ontology'),
   @JsonValue(r'reason_rules')
   reasonRules(r'reason_rules'),
+  @JsonValue(r'query_hypergraph')
+  queryHypergraph(r'query_hypergraph'),
   @JsonValue(r'create_record_draft')
   createRecordDraft(r'create_record_draft'),
   @JsonValue(r'update_record_draft')
@@ -202,6 +204,10 @@ enum AssistantCapabilitiesResponseToolsDisabledReasonEnum {
   notImplemented(r'not_implemented'),
   @JsonValue(r'retrieval_unavailable')
   retrievalUnavailable(r'retrieval_unavailable'),
+  @JsonValue(r'connector_unavailable')
+  connectorUnavailable(r'connector_unavailable'),
+  @JsonValue(r'connector_auth_expired')
+  connectorAuthExpired(r'connector_auth_expired'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

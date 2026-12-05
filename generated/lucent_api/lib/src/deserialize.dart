@@ -61,6 +61,9 @@ import 'package:lucent_api/src/model/analysis_refresh_ready_data_analysis_metric
 import 'package:lucent_api/src/model/app_info_response.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_assistant_context.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_external_servers.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_external_servers_tools.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_skills.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_tools.dart';
 import 'package:lucent_api/src/model/assistant_clear_memory_response.dart';
 import 'package:lucent_api/src/model/assistant_clear_result_response.dart';
@@ -92,7 +95,18 @@ import 'package:lucent_api/src/model/clinic_summary_share_list_response_items.da
 import 'package:lucent_api/src/model/clinic_summary_share_list_response_items_scope.dart';
 import 'package:lucent_api/src/model/clinic_summary_share_response.dart';
 import 'package:lucent_api/src/model/clinic_summary_share_response_scope.dart';
+import 'package:lucent_api/src/model/complete_connector_o_auth_request.dart';
 import 'package:lucent_api/src/model/confirm_proposal_request.dart';
+import 'package:lucent_api/src/model/connector_catalog_response.dart';
+import 'package:lucent_api/src/model/connector_catalog_response_items.dart';
+import 'package:lucent_api/src/model/connector_deleted_response.dart';
+import 'package:lucent_api/src/model/connector_list_response.dart';
+import 'package:lucent_api/src/model/connector_list_response_items.dart';
+import 'package:lucent_api/src/model/connector_o_auth_complete_response.dart';
+import 'package:lucent_api/src/model/connector_o_auth_start_response.dart';
+import 'package:lucent_api/src/model/connector_response.dart';
+import 'package:lucent_api/src/model/connector_tools_response.dart';
+import 'package:lucent_api/src/model/connector_tools_response_tools.dart';
 import 'package:lucent_api/src/model/context_response.dart';
 import 'package:lucent_api/src/model/context_response_allergies.dart';
 import 'package:lucent_api/src/model/context_response_conditions.dart';
@@ -102,6 +116,7 @@ import 'package:lucent_api/src/model/context_response_summary.dart';
 import 'package:lucent_api/src/model/create_admin_safety_tip_request.dart';
 import 'package:lucent_api/src/model/create_allergy_request.dart';
 import 'package:lucent_api/src/model/create_condition_request.dart';
+import 'package:lucent_api/src/model/create_connector_request.dart';
 import 'package:lucent_api/src/model/create_current_medicine_request.dart';
 import 'package:lucent_api/src/model/create_daily_record_request.dart';
 import 'package:lucent_api/src/model/create_daily_record_request_attachments.dart';
@@ -114,6 +129,7 @@ import 'package:lucent_api/src/model/create_medicine_reminder_request.dart';
 import 'package:lucent_api/src/model/create_notification_request.dart';
 import 'package:lucent_api/src/model/create_qq_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_request_request.dart';
+import 'package:lucent_api/src/model/create_skill_request.dart';
 import 'package:lucent_api/src/model/create_upload_request.dart';
 import 'package:lucent_api/src/model/create_wechat_web_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_wechat_web_identity_link_authorize_url_request.dart';
@@ -209,6 +225,8 @@ import 'package:lucent_api/src/model/health_event_response_check_in.dart';
 import 'package:lucent_api/src/model/health_event_response_coverage.dart';
 import 'package:lucent_api/src/model/health_response.dart';
 import 'package:lucent_api/src/model/health_response_info_value.dart';
+import 'package:lucent_api/src/model/import_connectors_request.dart';
+import 'package:lucent_api/src/model/import_connectors_request_mcp_servers_value.dart';
 import 'package:lucent_api/src/model/ingredient_reactions_response.dart';
 import 'package:lucent_api/src/model/ingredient_reactions_response_reactions.dart';
 import 'package:lucent_api/src/model/layout_list_response.dart';
@@ -375,7 +393,12 @@ import 'package:lucent_api/src/model/session_response_user.dart';
 import 'package:lucent_api/src/model/set_admin_role_request.dart';
 import 'package:lucent_api/src/model/set_password_request.dart';
 import 'package:lucent_api/src/model/share_clinic_summary_request.dart';
+import 'package:lucent_api/src/model/skill_deleted_response.dart';
+import 'package:lucent_api/src/model/skill_list_response.dart';
+import 'package:lucent_api/src/model/skill_list_response_items.dart';
+import 'package:lucent_api/src/model/skill_response.dart';
 import 'package:lucent_api/src/model/sse_problem_details_dto.dart';
+import 'package:lucent_api/src/model/start_connector_o_auth_request.dart';
 import 'package:lucent_api/src/model/stream_messages_request.dart';
 import 'package:lucent_api/src/model/stream_messages_request_messages.dart';
 import 'package:lucent_api/src/model/submit_feedback_request.dart';
@@ -413,6 +436,7 @@ import 'package:lucent_api/src/model/update_admin_safety_tip_request.dart';
 import 'package:lucent_api/src/model/update_admin_user_status_request.dart';
 import 'package:lucent_api/src/model/update_allergy_request.dart';
 import 'package:lucent_api/src/model/update_condition_request.dart';
+import 'package:lucent_api/src/model/update_connector_request.dart';
 import 'package:lucent_api/src/model/update_current_medicine_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request_attachments.dart';
@@ -420,6 +444,7 @@ import 'package:lucent_api/src/model/update_dose_log_request.dart';
 import 'package:lucent_api/src/model/update_medicine_reminder_request.dart';
 import 'package:lucent_api/src/model/update_settings_request.dart';
 import 'package:lucent_api/src/model/update_settings_request_assistant_context.dart';
+import 'package:lucent_api/src/model/update_skill_request.dart';
 import 'package:lucent_api/src/model/update_user_context_profile_request.dart';
 import 'package:lucent_api/src/model/upsert_check_in_request.dart';
 import 'package:lucent_api/src/model/upsert_group_request.dart';
@@ -692,6 +717,21 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'AssistantCapabilitiesResponseExternalServers':
+      return AssistantCapabilitiesResponseExternalServers.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AssistantCapabilitiesResponseExternalServersTools':
+      return AssistantCapabilitiesResponseExternalServersTools.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AssistantCapabilitiesResponseSkills':
+      return AssistantCapabilitiesResponseSkills.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AssistantCapabilitiesResponseTools':
       return AssistantCapabilitiesResponseTools.fromJson(
             value as Map<String, dynamic>,
@@ -835,8 +875,47 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'CompleteConnectorOAuthRequest':
+      return CompleteConnectorOAuthRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'ConfirmProposalRequest':
       return ConfirmProposalRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorCatalogResponse':
+      return ConnectorCatalogResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorCatalogResponseItems':
+      return ConnectorCatalogResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConnectorDeletedResponse':
+      return ConnectorDeletedResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorListResponse':
+      return ConnectorListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorListResponseItems':
+      return ConnectorListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorOAuthCompleteResponse':
+      return ConnectorOAuthCompleteResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConnectorOAuthStartResponse':
+      return ConnectorOAuthStartResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorResponse':
+      return ConnectorResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorToolsResponse':
+      return ConnectorToolsResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorToolsResponseTools':
+      return ConnectorToolsResponseTools.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ContextResponse':
       return ContextResponse.fromJson(value as Map<String, dynamic>)
@@ -866,6 +945,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CreateConditionRequest':
       return CreateConditionRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CreateConnectorRequest':
+      return CreateConnectorRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CreateCurrentMedicineRequest':
       return CreateCurrentMedicineRequest.fromJson(
@@ -910,6 +992,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CreateRequestRequest':
       return CreateRequestRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CreateSkillRequest':
+      return CreateSkillRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CreateUploadRequest':
       return CreateUploadRequest.fromJson(value as Map<String, dynamic>)
@@ -1304,6 +1389,14 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'HealthResponseInfoValue':
       return HealthResponseInfoValue.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ImportConnectorsRequest':
+      return ImportConnectorsRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ImportConnectorsRequestMcpServersValue':
+      return ImportConnectorsRequestMcpServersValue.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'IngredientReactionsResponse':
       return IngredientReactionsResponse.fromJson(value as Map<String, dynamic>)
@@ -1996,8 +2089,23 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ShareClinicSummaryRequest':
       return ShareClinicSummaryRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'SkillDeletedResponse':
+      return SkillDeletedResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SkillListResponse':
+      return SkillListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SkillListResponseItems':
+      return SkillListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SkillResponse':
+      return SkillResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'SseProblemDetailsDto':
       return SseProblemDetailsDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'StartConnectorOAuthRequest':
+      return StartConnectorOAuthRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'StreamMessagesRequest':
       return StreamMessagesRequest.fromJson(value as Map<String, dynamic>)
@@ -2154,6 +2262,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'UpdateConditionRequest':
       return UpdateConditionRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'UpdateConnectorRequest':
+      return UpdateConnectorRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'UpdateCurrentMedicineRequest':
       return UpdateCurrentMedicineRequest.fromJson(
             value as Map<String, dynamic>,
@@ -2182,6 +2293,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return UpdateSettingsRequestAssistantContext.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'UpdateSkillRequest':
+      return UpdateSkillRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'UpdateUserContextProfileRequest':
       return UpdateUserContextProfileRequest.fromJson(

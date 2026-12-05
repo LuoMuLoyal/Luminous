@@ -69,6 +69,7 @@
   "assistantToolSearchAdverseReactions": "Adverse reaction search",
   "assistantToolReasonOverOntology": "DrugBank ontology reasoning",
   "assistantToolReasonOverRules": "DrugBank rule inference",
+  "assistantToolQueryHypergraph": "Medicine hypergraph",
   "assistantToolProposeCreateRecord": "Save proposal",
   "assistantToolProposeUpdateRecord": "Update proposal",
   "assistantToolProposeDeleteRecord": "Delete proposal",

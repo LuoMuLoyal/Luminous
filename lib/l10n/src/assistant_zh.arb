@@ -69,6 +69,7 @@
   "assistantToolSearchAdverseReactions": "不良反应检索",
   "assistantToolReasonOverOntology": "DrugBank 本体推理",
   "assistantToolReasonOverRules": "DrugBank 规则推导",
+  "assistantToolQueryHypergraph": "药品知识超图",
   "assistantToolProposeCreateRecord": "保存建议",
   "assistantToolProposeUpdateRecord": "修改建议",
   "assistantToolProposeDeleteRecord": "删除建议",

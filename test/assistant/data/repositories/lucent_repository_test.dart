@@ -224,6 +224,10 @@ lucent.AssistantCapabilitiesResponse _capabilitiesDto({
     markdownRenderingRecommended: markdown,
     ragEnabled: rag,
     tools: tools ?? [_tool()],
+    // Required by the contract since the connectors/skills work; the client
+    // does not consume them yet, so the fixtures carry empty lists.
+    externalServers: const [],
+    skills: const [],
     updatedAt: updatedAt,
   );
 }
