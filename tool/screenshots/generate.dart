@@ -66,6 +66,8 @@ import 'package:luminous/core/config/feature_flags.dart'
     show genUiEnabledProvider;
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
+import 'package:luminous/core/widgets/common/exportable.dart'
+    show ComponentCapture;
 import 'package:luminous/features/assistant/data/repositories/lucent.dart'
     show assistantRepositoryProvider;
 import 'package:luminous/features/assistant/domain/entities/models.dart';
@@ -1312,6 +1314,24 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
   ),
 ];
 
+/// 各页面额外导出的区块，按 `<group>/<id>` 索引。
+///
+/// 声明在这里而不是在 catalog 里：catalog 是「拍哪些页面」，这是「页面上
+/// 再切出哪些块」。两者会独立变化——新增一个可导出的卡片不该改动页面清单。
+///
+/// 每个条目对应源码里一个 `Exportable(capture: ComponentCapture(...))`。
+/// 找不到那个 key 时会记进 `missingComponents`，在 teardown 里报告。
+final Map<String, List<ComponentCapture>> _componentCaptures =
+    <String, List<ComponentCapture>>{
+      'shell/medicine': const <ComponentCapture>[
+        ComponentCapture(
+          key: Key('component:medicine-home-search-bar'),
+          name: 'home-search-bar',
+          note: 'Medicine home search entry',
+        ),
+      ],
+    };
+
 /// 把关系图卡切到「图」视图，并滚到它进入视口。
 ///
 /// [last] 为真时取最后一个切换钮（级联），否则取第一个（机制通路）。
@@ -1500,12 +1520,18 @@ Future<void> _showRecognizeDialog(
 void main() {
   final captured = <String>[];
   final renderedTexts = <String, List<String>>{};
+
+  /// 声明了导出、但当页上找不到对应 key 的组件。
+  ///
+  /// 记下来而不是静默跳过：一个组件从页面里消失是个真问题（key 被改、
+  /// 区块被条件隐藏），而这个工具的全部价值就是「声明了就有图」。
+  final missingComponents = <String>[];
   final manifest = StringBuffer()
     ..writeln('# Luminous page-catalog screenshots (generated)')
     ..writeln()
-    ..writeln('目录结构：每个 tab 一个目录，`1_*` 是 tab 根页（一级），`2_*` 是')
-    ..writeln('该 tab 的子页面（二级）；`*_scrolled.png` 是滚到中段的第二帧；')
-    ..writeln('`long/` 放所有整页长截图。')
+    ..writeln('产物根下按 `<format>/<module>/<platform>/` 分层，格式为 `png` 与')
+    ..writeln('`webp`；`<page>.png` 是首屏，`<page>-scrolled.png` 是翻页帧，')
+    ..writeln('`long/` 放整页长截图，`components/` 是单区块裁剪。')
     ..writeln()
     ..writeln('| File | Group | Page | Route | Text widgets | Note |')
     ..writeln('| --- | --- | --- | --- | --- | --- |');
@@ -1542,6 +1568,9 @@ void main() {
     bool desktop = false,
     // 打开实验开关 + 注入一份已生成的 surface 消息，用于截生成式 UI。
     bool generative = false,
+
+    /// 本页要额外导出的区块；空表示只出整页帧。
+    List<ComponentCapture> components = const <ComponentCapture>[],
     required void Function(String relativePath, int textWidgetCount) record,
   }) async {
     _frame = desktop ? _desktopFrame : _phoneFrame;
@@ -1634,6 +1663,32 @@ void main() {
     );
 
     captured.add(firstFrame);
+
+    // ── 组件帧：按 RepaintBoundary 精确截取 ─────────────────────────────
+    //
+    // 每个 `Exportable` 在自己的 key 上有一个重绘边界，
+    // `matchesGoldenFile` 对那个 finder 截出的就是该组件自身的像素，
+    // 不含页面背景、不含相邻区块。缺失的 key 记一条警告而不是让整轮失败：
+    // 一个组件被删掉时，其余组件仍然该产出。
+    if (components.isNotEmpty) {
+      final componentDir = '$dir/components';
+      _ensureOutputDir(componentDir);
+      for (final component in components) {
+        if (component.only != null && component.only != route) continue;
+        final finder = find.byKey(component.key);
+        if (finder.evaluate().isEmpty) {
+          missingComponents.add('$dir/${component.name}');
+          continue;
+        }
+        final path = '$componentDir/${component.name}.png';
+        dumpRendered(path);
+        await expectLater(
+          finder,
+          matchesGoldenFile(_goldenPath(componentDir, '${component.name}.png')),
+        );
+        captured.add(path);
+      }
+    }
 
     // ── 滚动后的第二帧：直接滚到底 ───────────────────────────────────
     //
@@ -1846,6 +1901,9 @@ void main() {
         route: target.route,
         prepare: (tester) =>
             runCatalogPrepare(tester, target.group, target.id, target.prepare),
+        components:
+            _componentCaptures['${target.group}/${target.id}'] ??
+            const <ComponentCapture>[],
         record: (name, count) => manifest.writeln(
           '| `$name` | ${target.group} | ${target.id} | '
           '`${target.route}` | $count | ${target.note ?? ''}'
@@ -1961,5 +2019,24 @@ void main() {
     File(
       '${dir.path}/_rendered_text.txt',
     ).writeAsStringSync(diagnostics.toString());
+
+    // A declared component that is not on its page is a real defect: the key
+    // was renamed, or the block is now conditionally hidden. Failing the whole
+    // run would let one stale declaration block every other capture, so it is
+    // reported as one line per missing name and nothing else is written.
+    if (missingComponents.isNotEmpty) {
+      final report = StringBuffer()
+        ..writeln('## Components declared but not found')
+        ..writeln()
+        ..writeln('These keys are in `_componentCaptures` but the page did not')
+        ..writeln('render them. Rename the key in source, or drop the entry.')
+        ..writeln();
+      for (final name in missingComponents) {
+        report.writeln('- `$name`');
+      }
+      File(
+        '${dir.path}/_missing_components.txt',
+      ).writeAsStringSync(report.toString());
+    }
   });
 }
