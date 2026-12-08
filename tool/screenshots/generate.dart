@@ -31,6 +31,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -248,18 +249,23 @@ const String _outputRootRelative = 'outputs/screenshots';
 /// 一份产物格式在输出根下的目录名。
 ///
 /// The captures themselves are PNG — the generator's only output. WebP is
-/// derived from them by `tool/screenshots/to_webp.ts`, and both live under one
+/// derived from them by `tool/to_webp.dart`, and both live under one
 /// root so every rendition of a capture is found by following one path rather
 /// than a sibling directory named after a format.
 const String _renditionPng = 'png';
 
 /// `<png>/<module>/<platform>/` — no trailing slash. The generator writes the
-/// PNG rendition only; `to_webp.ts` mirrors the same tree under `webp/`.
+/// PNG rendition only; `to_webp.dart` mirrors the same tree under `webp/`.
 String _dirFor(_Placement placement) =>
     '$_renditionPng/${placement.module}/${placement.platform.dir}';
 
 /// golden 路径：比较器以本文件所在目录为基准解析。
 String _goldenPath(String dir, String name) => '$_outputRoot/$dir/$name';
+
+/// 直接写文件的路径：`File` 按进程工作目录解析，`flutter test` 的工作目录是
+/// 项目根，所以这里不能复用 [_goldenPath] 的那套 `../..` 基准。
+String _outputPath(String dir, String name) =>
+    '$_outputRootRelative/$dir/$name';
 
 /// 建目录用项目根相对路径。
 void _ensureOutputDir(String dir) {
@@ -1666,10 +1672,16 @@ void main() {
 
     // ── 组件帧：按 RepaintBoundary 精确截取 ─────────────────────────────
     //
-    // 每个 `Exportable` 在自己的 key 上有一个重绘边界，
-    // `matchesGoldenFile` 对那个 finder 截出的就是该组件自身的像素，
-    // 不含页面背景、不含相邻区块。缺失的 key 记一条警告而不是让整轮失败：
-    // 一个组件被删掉时，其余组件仍然该产出。
+    // 每个 `Exportable` 在自己的 key 上有一个重绘边界，截那个边界得到的
+    // 就是组件自身的像素，不含页面背景、不含相邻区块。缺失的 key 记一条
+    // 警告而不是让整轮失败：一个组件被删掉时，其余组件仍然该产出。
+    //
+    // 这里不用 `matchesGoldenFile`。它走 `OffsetLayer.toImage` 的默认
+    // `pixelRatio: 1`，嵌套边界截出来是逻辑像素——搜索栏 420×56，边长只有
+    // 页面帧（1344×2992）的三分之一。组件图是给页面引用的成品，不是回归
+    // 基线，所以直接在 [tester.runAsync] 里按设备像素比取位图写文件。
+    // `runAsync` 是必需的：`toImage` 在假时钟区里等不到合成，会挂住
+    // （flutter/flutter#49317）。
     if (components.isNotEmpty) {
       final componentDir = '$dir/components';
       _ensureOutputDir(componentDir);
@@ -1682,10 +1694,20 @@ void main() {
         }
         final path = '$componentDir/${component.name}.png';
         dumpRendered(path);
-        await expectLater(
-          finder,
-          matchesGoldenFile(_goldenPath(componentDir, '${component.name}.png')),
-        );
+        final boundary = tester.renderObject<RenderRepaintBoundary>(finder);
+        final pixelRatio = tester.view.devicePixelRatio;
+        final bytes = await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: pixelRatio);
+          try {
+            final data = await image.toByteData(format: ui.ImageByteFormat.png);
+            return data!.buffer.asUint8List();
+          } finally {
+            image.dispose();
+          }
+        });
+        File(
+          _outputPath(componentDir, '${component.name}.png'),
+        ).writeAsBytesSync(bytes!);
         captured.add(path);
       }
     }

@@ -158,6 +158,32 @@ python tool/screenshots/contact_sheet.py outputs/screenshots build/contact
 
 ## Component crops
 
+### 按 key 导出（首选）
+
+组件要进组件库时，不要在源码之外猜它的边界。把目标包进 `Exportable`
+（`lib/core/widgets/common/exportable.dart`），在 `generate.dart` 的
+`_componentCaptures` 里登记同一个 key，跑一次截图就会多出
+`<module>/<platform>/components/<name>.png`：
+
+```dart
+Exportable(
+  capture: const ComponentCapture(
+    key: Key('component:medicine-home-search-bar'),
+    name: 'home-search-bar',
+    note: 'Medicine home search entry',
+  ),
+  child: MedicineSearchBar(...),
+)
+```
+
+截的是那个重绘边界自身的像素，所以不含页面背景、不含相邻区块，命名也不需要
+OCR。位图按设备像素比产出（手机档 3x、桌面档 2x），与页面帧同档。key 找不到时
+生成器记进 `missingComponents` 并在 teardown 里报告，不会让整轮失败。
+
+### 兜底：整页裁剪
+
+没法给源码加 `Exportable` 时才走这条路——UI 一改就要重跑截图、OCR 和人工复核。
+
 `crop_components.py` cuts **meaningful blocks** out of the captures — a section
 title together with its card/list (``健康档案`` + five rows), a labelled form
 field, a chip row, a dialog — so they can be reused as a component library.
