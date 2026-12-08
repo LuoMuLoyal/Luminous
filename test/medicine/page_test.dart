@@ -179,7 +179,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     final size = tester.getSize(
-      find.byKey(const Key('medicine-home-search-bar')),
+      find.byKey(const Key('component:medicine-home-search-bar')),
     );
     expect(size.height, greaterThanOrEqualTo(56));
   });
@@ -1015,7 +1015,7 @@ void main() {
     final row = tester.widget<Row>(
       find
           .descendant(
-            of: find.byKey(const Key('medicine-home-search-bar')),
+            of: find.byKey(const Key('component:medicine-home-search-bar')),
             matching: find.byType(Row),
           )
           .first,

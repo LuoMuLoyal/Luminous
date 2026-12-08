@@ -8,6 +8,7 @@ import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/surface_title_button.dart';
+import 'package:luminous/core/widgets/common/exportable.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/presentation/providers/workspace.dart';
@@ -303,50 +304,56 @@ class _MedicineMobileSearchBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.theme.colors;
 
-    return ConstrainedBox(
-      key: const Key('medicine-home-search-bar'),
-      constraints: const BoxConstraints(minHeight: 56),
-      child: FButton.raw(
-        onPress: () => context.push(Routes.medicineSearch),
-        variant: FButtonVariant.ghost,
-        style: .delta(
-          decoration: .delta([
-            .all(
-              .shapeDelta(
-                color: colors.background,
-                shape: RoundedSuperellipseBorder(
-                  side: BorderSide(
-                    color: SemanticColor.neutral.border(context),
+    return Exportable(
+      capture: const ComponentCapture(
+        key: Key('component:medicine-home-search-bar'),
+        name: 'home-search-bar',
+        note: 'Medicine home search entry',
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: FButton.raw(
+          onPress: () => context.push(Routes.medicineSearch),
+          variant: FButtonVariant.ghost,
+          style: .delta(
+            decoration: .delta([
+              .all(
+                .shapeDelta(
+                  color: colors.background,
+                  shape: RoundedSuperellipseBorder(
+                    side: BorderSide(
+                      color: SemanticColor.neutral.border(context),
+                    ),
+                    borderRadius: context.theme.style.borderRadius.lg,
                   ),
-                  borderRadius: context.theme.style.borderRadius.lg,
                 ),
               ),
+            ]),
+            contentStyle: const .delta(
+              padding: .value(EdgeInsets.symmetric(horizontal: Spacing.lg)),
             ),
-          ]),
-          contentStyle: const .delta(
-            padding: .value(EdgeInsets.symmetric(horizontal: Spacing.lg)),
           ),
-        ),
-        child: Row(
-          children: [
-            const SizedBox(width: Spacing.sm),
-            Icon(
-              SemanticIcons.actionSearch,
-              color: SemanticColor.neutral.solid(context),
-              size: IconSizeTokens.sm,
-            ),
-            const SizedBox(width: Spacing.md),
-            Expanded(
-              child: Text(
-                l10n.medicineHomeSearchHint,
-                style: context.theme.typography.body.sm.copyWith(
-                  color: SemanticColor.neutral.solid(context),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+          child: Row(
+            children: [
+              const SizedBox(width: Spacing.sm),
+              Icon(
+                SemanticIcons.actionSearch,
+                color: SemanticColor.neutral.solid(context),
+                size: IconSizeTokens.sm,
               ),
-            ),
-          ],
+              const SizedBox(width: Spacing.md),
+              Expanded(
+                child: Text(
+                  l10n.medicineHomeSearchHint,
+                  style: context.theme.typography.body.sm.copyWith(
+                    color: SemanticColor.neutral.solid(context),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
