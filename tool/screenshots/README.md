@@ -17,20 +17,64 @@ cd Luminous
 flutter test tool/screenshots/generate.dart --update-goldens
 ```
 
-Outputs land in `outputs/screenshots/` (gitignored), 按 tab 分目录：
+Outputs land in `outputs/screenshots/` (gitignored). Every capture is addressed
+along three axes — **module / platform / frame** — and rendered to two formats
+under one root:
 
 ```text
 outputs/screenshots/
-  today/        1_today.png  ...             tab 根页（一级，`1_` 前缀）
-  record/       1_record.png  2_detail.png   本 tab 的子页面（二级，`2_` 前缀）
-  medicine/     1_medicine.png  2_search.png  ...
-  review/  mine/  settings/  assistant/  scan/  customize/  ...
-  long/         全部整页长截图
-  desktop/      五个 tab 根页的桌面档（1280x800）
-  MANIFEST.md   文件 → 分组/页面/路由 → 渲染文本数 → 帧类别
-  _rendered_text.txt   每个页面渲染出的全部字符串，用于对比两次运行
+  png/                              ← generate.dart writes this
+    medicine/
+      phone/
+        index.png                   模块根页
+        index-scrolled.png          首屏以下的翻页帧
+        search.png                  二级页
+        search-scrolled.png
+        long/
+          index.png                 整页长截图
+      desktop/
+        index.png                   同一页面的桌面档，与手机档并排
+        search.png
+    settings/ assistant/ auth/ scan/ generative/ …
+  webp/                              ← to_webp.dart derives this, same tree
 ```
 
+Rules the path encodes:
+
+- **module** is the feature the page belongs to. The five tab roots are one
+  catalog group (`shell`) but five modules — each belongs to the tab it opens —
+  so `today/phone/index.png`, not a `shell/` bucket.
+- **platform** is the frame size: `phone` (1344x2992) or `desktop` (2560x1600).
+  The same page at both sizes sits side by side under one module, which is what
+  makes the comparison reviewable.
+- **frame** is the suffix, not a numbering prefix: no suffix for the first
+  screen, `-scrolled` for a page-turn frame, and `long/` for the whole page at
+  dpr 2 (it is an order of magnitude taller, so it cannot share the directory).
+- **page** carries no module name and no `1_`/`2_` ordering prefix. A module's
+  own root page is `index`, matching how a landing page is named on the web.
+
+`MANIFEST.md` and `_rendered_text.txt` stay at the root of `outputs/screenshots/`.
+
+### WebP
+
+`png/` is ~23 MB for the full set; `webp/` is ~5 MB at width 1000 / quality 80.
+
+```powershell
+$env:SHARP_PATH = 'D:/path/to/sharp'
+dart run tool/to_webp.dart --src outputs/screenshots/png --dst outputs/screenshots/webp
+```
+
+`tool/to_webp.dart` is a general PNG→WebP converter: it mirrors the source tree
+into the destination, and every knob (width, height, quality, effort, lossless,
+overwrite, dry-run) is a flag — `--help` lists them. It has no knowledge of
+screenshots. Point it at any directory.
+
+It skips files whose target is newer than the source, so after a partial
+regeneration only the changed captures are re-encoded; `--overwrite` forces a
+full pass. `--dry-run` prints the plan without writing.
+
+`sharp` is not a Dart dependency; `SHARP_PATH` (or `--sharp <path>`) points at
+the package. It does not need to be inside this repository.
 ## 桌面档
 
 除手机档（Pixel 8 Pro 448×998 @ dpr 3）外，同一份 catalog 还会再生成一档桌面尺寸：
@@ -46,8 +90,8 @@ outputs/screenshots/
 
 桌面档覆盖两级页面，与手机档一一对应：
 
-- **一级页**（五个 tab 根页，`shell` 组）→ `desktop/<tab>.png`，5 张；
-- **二级页**（其余全部分组）→ `desktop/<group>-<id>.png`，文件名带分组前缀，
+- **一级页**（五个 tab 根页，`shell` 组）→ `<tab>/desktop/index.png`，5 张；
+- **二级页**（其余全部分组）→ `<module>/desktop/<page>.png`，与手机档同名，
   避免与一级页在同一个目录里重名。
 
 只截首屏，不产出 `_scrolled` 与整页长截图（`longCapture: false`）：桌面内容区一次
@@ -63,9 +107,9 @@ flutter test tool/screenshots/generate.dart --update-goldens --plain-name "gener
 
 | 帧 | 文件 | 何时产出 |
 | --- | --- | --- |
-| 首屏 | `<folder>/<name>.png` | 总是 |
-| 滚到底 | `<folder>/<name>_scrolled.png` | 内容溢出一屏的一半以上时 |
-| 长截图 | `long/<folder>__<name>.png` | 内容溢出一屏时（整页，dpr 2） |
+| 首屏 | `<page>.png` | 总是 |
+| 滚到底 | `<page>-scrolled.png` | 内容溢出一屏的一半以上时 |
+| 长截图 | `long/<page>.png` | 内容溢出一屏时（整页，dpr 2） |
 
 **每一帧都是设备视口**：手机档 1344×2992，桌面档 2560×1600，长截图除外。
 截图集里不允许出现被裁短的「尾帧」——比例本身就是评审对象之一。

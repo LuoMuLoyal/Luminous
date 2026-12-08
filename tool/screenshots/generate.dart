@@ -152,15 +152,8 @@ double get _frameWidth => _frame.width;
 double get _frameHeight => _frame.height;
 double get _frameDpr => _frame.dpr;
 
-/// Capture directory; the golden comparator resolves this against this file.
-const String _outputDir = '../../outputs/screenshots';
-
-/// Project-relative form of [_outputDir], for the manifest write.
-const String _outputDirRelative = 'outputs/screenshots';
-
-/// 长截图单独一个目录：它们的高度和常规帧差一个数量级，混在页面目录里会
-/// 让「按页面浏览」失效。
-const String _longDir = 'long';
+/// Project-relative form of [_outputRoot], for the manifest write.
+const String _outputDirRelative = _outputRootRelative;
 
 /// 长截图的像素密度。
 ///
@@ -181,44 +174,95 @@ const double _longMaxHeight = 8000;
 const double _minScrollFraction = 0.5;
 
 /// 一级页（五个 tab 根页）所在的分组。
+///
+/// It is the only group that does not name a module: each member belongs to the
+/// tab it opens, which is why [_moduleFor] maps it by id rather than by group.
 const String _shellGroup = 'shell';
 
-/// 二级页所属的 tab 分组：这些页面归到各自 tab 目录，并以 `2_` 开头，
-/// 与一级页（`1_`）在同一目录里天然排序分开。
-const Set<String> _tabGroups = {
-  'today',
-  'record',
-  'medicine',
-  'review',
-  'mine',
-};
-
 /// 一条产物在输出目录中的落点。
-typedef _Placement = ({String folder, String prefix});
-
-/// 决定一条产物放哪个子目录、文件名加什么前缀。
 ///
-/// 规则（对应用户要的「按 tab 分一级/二级页」）：
-/// - 五个 tab 根页（`shell` 组）→ 各自的 tab 目录，前缀 `1_`；
-/// - 某个 tab 的子页面 → 同目录，前缀 `2_`；
-/// - 其它分组（settings / auth / scan / …）→ 独立目录，不加前缀。
-_Placement _placementFor(String group, String id) {
-  if (group == _shellGroup) return (folder: id, prefix: '1_');
-  if (_tabGroups.contains(group)) return (folder: group, prefix: '2_');
-  return (folder: group, prefix: '');
+/// The output is addressed along three independent axes rather than by
+/// concatenating strings into a filename:
+///
+/// - [module] — the feature the page belongs to (`medicine`, `settings`, …);
+/// - [platform] — the frame size the capture was taken at;
+/// - [page] — the page's own name inside that module, plus the frame suffix
+///   (`-scrolled` for a page-turn frame).
+///
+/// The long view gets one more level: `<module>/<platform>/long/<page>.png`,
+/// because its frames are an order of magnitude taller than a viewport and
+/// would otherwise make browsing a module at one platform impossible.
+typedef _Placement = ({String module, _Platform platform, String page});
+
+/// The frame size a capture is taken at. Part of the output path, so phone and
+/// desktop captures of the same page never overwrite each other and can be
+/// compared side by side.
+enum _Platform {
+  phone('phone'),
+  desktop('desktop');
+
+  const _Platform(this.dir);
+
+  /// Directory name under the module.
+  final String dir;
 }
+
+/// 长截图子目录名，位于 `<module>/<platform>/` 之下。
+const String _longDir = 'long';
+
+/// The module a catalog group publishes under.
+///
+/// The five tab shells (`shell`) are one catalog group but five different
+/// features: each tab root belongs to the module it opens, not to a
+/// `shell` bucket of its own. Everything else already names its module.
+String _moduleFor(String group, String id) => group == _shellGroup ? id : group;
+
+/// The page name inside its module.
+///
+/// A module's own root page is `index`, matching how a directory's landing page
+/// is named everywhere else in the web. Older names carried a `1_` / `2_`
+/// ordering prefix and a repeated module name; neither carried information the
+/// path does not already express.
+String _pageFor(String group, String id) =>
+    group == _shellGroup || group == id ? 'index' : id;
+
+/// 决定一条产物放哪个模块、哪个平台，以及叫什么。
+_Placement _placementFor(
+  String group,
+  String id, {
+  _Platform platform = _Platform.phone,
+}) => (
+  module: _moduleFor(group, id),
+  platform: platform,
+  page: _pageFor(group, id),
+);
+
+/// 输出根目录（golden 比较器以本文件所在目录为基准解析）。
+const String _outputRoot = '../../outputs/screenshots';
+
+/// 项目根相对路径，建目录用：`flutter test` 的工作目录就是项目根。
+const String _outputRootRelative = 'outputs/screenshots';
+
+/// 一份产物格式在输出根下的目录名。
+///
+/// The captures themselves are PNG — the generator's only output. WebP is
+/// derived from them by `tool/screenshots/to_webp.ts`, and both live under one
+/// root so every rendition of a capture is found by following one path rather
+/// than a sibling directory named after a format.
+const String _renditionPng = 'png';
+
+/// `<png>/<module>/<platform>/` — no trailing slash. The generator writes the
+/// PNG rendition only; `to_webp.ts` mirrors the same tree under `webp/`.
+String _dirFor(_Placement placement) =>
+    '$_renditionPng/${placement.module}/${placement.platform.dir}';
 
 /// golden 路径：比较器以本文件所在目录为基准解析。
-String _goldenPath(String folder, String name) => '$_outputDir/$folder/$name';
+String _goldenPath(String dir, String name) => '$_outputRoot/$dir/$name';
 
-/// 建目录用项目根相对路径：`flutter test` 的工作目录就是项目根。
-void _ensureOutputDir(String folder) {
-  Directory('$_outputDirRelative/$folder').createSync(recursive: true);
+/// 建目录用项目根相对路径。
+void _ensureOutputDir(String dir) {
+  Directory('$_outputRootRelative/$dir').createSync(recursive: true);
 }
-
-/// 长截图的文件名：`long/<folder>__<name>.png`。
-String _longName(String folder, String name) =>
-    '${folder.replaceAll('/', '_')}__$name.png';
 
 // ── Platform channel stubs ──────────────────────────────────────────────────
 //
@@ -850,8 +894,8 @@ Future<void> _primeRoute(
 
 /// 产物帧的类别标注，写进 manifest。
 String _frameKindLabel(String relativePath) {
-  if (relativePath.startsWith('$_longDir/')) return ' (长截图)';
-  if (RegExp(r'_scrolled\d*\.png$').hasMatch(relativePath)) return ' (翻页)';
+  if (relativePath.contains('/$_longDir/')) return ' (长截图)';
+  if (RegExp(r'-scrolled\d*\.png$').hasMatch(relativePath)) return ' (翻页)';
   return '';
 }
 
@@ -1040,7 +1084,6 @@ double? _bottomScrollOffset(WidgetTester tester) {
 /// drives the app into the state to shoot.
 class _ExtraCapture {
   const _ExtraCapture({
-    required this.fileName,
     required this.group,
     required this.page,
     required this.route,
@@ -1050,7 +1093,6 @@ class _ExtraCapture {
     this.signedOut = false,
   });
 
-  final String fileName;
   final String group;
   final String page;
   final String route;
@@ -1079,7 +1121,6 @@ class _ExtraCapture {
 
 final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
   _ExtraCapture(
-    fileName: '46_assistant_write_proposal.png',
     group: 'assistant',
     page: 'write-proposal',
     route: '/assistant',
@@ -1087,7 +1128,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     assistantConversation: buildAssistantPendingWriteConversation(),
   ),
   _ExtraCapture(
-    fileName: '47_assistant_write_confirmed.png',
     group: 'assistant',
     page: 'write-confirmed',
     route: '/assistant',
@@ -1095,7 +1135,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     assistantConversation: buildAssistantConfirmedWriteConversation(),
   ),
   _ExtraCapture(
-    fileName: '48_assistant_source_detail.png',
     group: 'assistant',
     page: 'source-detail',
     route: '/assistant',
@@ -1107,7 +1146,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '49_assistant_capabilities.png',
     group: 'assistant',
     page: 'capabilities',
     route: '/assistant',
@@ -1118,7 +1156,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '50_assistant_conversations.png',
     group: 'assistant',
     page: 'conversations',
     route: '/assistant',
@@ -1131,7 +1168,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '51_assistant_replaced_answer.png',
     group: 'assistant',
     page: 'replaced-answer',
     route: '/assistant',
@@ -1139,7 +1175,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     assistantConversation: buildAssistantReplacedConversation(),
   ),
   _ExtraCapture(
-    fileName: '52_scan_photo_method_picker.png',
     group: 'scan',
     page: 'photo-method-picker',
     route: '/medicine/search',
@@ -1152,7 +1187,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '53_scan_photo_recognize_ocr.png',
     group: 'scan',
     page: 'photo-recognize-ocr',
     route: '/medicine/search',
@@ -1162,7 +1196,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '54_scan_photo_recognize_ai.png',
     group: 'scan',
     page: 'photo-recognize-ai',
     route: '/medicine/search',
@@ -1174,7 +1207,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   const _ExtraCapture(
-    fileName: '55_auth_login.png',
     group: 'auth',
     page: 'login',
     route: '/login',
@@ -1182,7 +1214,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     signedOut: true,
   ),
   const _ExtraCapture(
-    fileName: '56_auth_register.png',
     group: 'auth',
     page: 'register',
     route: '/register',
@@ -1190,7 +1221,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     signedOut: true,
   ),
   const _ExtraCapture(
-    fileName: '57_auth_forgot-password.png',
     group: 'auth',
     page: 'forgot-password',
     route: '/forgot-password',
@@ -1209,7 +1239,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
   // 于是三张图完全一样。层级不明的「点一下」还会因为 tab 在屏幕外而打空。
   // 这里直接走选中维度的 notifier，与用户点 tab 触发的是同一个 provider。
   _ExtraCapture(
-    fileName: '58_review_trend-medication.png',
     group: 'review',
     page: 'trend-medication',
     route: '/review',
@@ -1219,7 +1248,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '59_review_trend-water.png',
     group: 'review',
     page: 'trend-water',
     route: '/review',
@@ -1229,7 +1257,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '60_review_trend-sleep.png',
     group: 'review',
     page: 'trend-sleep',
     route: '/review',
@@ -1244,7 +1271,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
   // 列表/图是两个变体，但默认截出来只有列表。若不专门拍，`graphview` 的分层图
   // 在整个产物集里没有任何证据——它坏了也不会有人发现。
   _ExtraCapture(
-    fileName: '61_medicine_graph-view-mechanism.png',
     group: 'medicine',
     page: 'graph-view-mechanism',
     route: '/medicine',
@@ -1254,7 +1280,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     },
   ),
   _ExtraCapture(
-    fileName: '62_medicine_graph-view-cascade.png',
     group: 'medicine',
     page: 'graph-view-cascade',
     route: '/medicine',
@@ -1269,7 +1294,6 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
   // 列表态是默认态，展开态才是排查时真正读的那一屏：诊断面板里的
   // wire 字段、trace、原始异常只在这里出现，不专门截就没有证据。
   _ExtraCapture(
-    fileName: '63_mine_sync-failures-diagnostics.png',
     group: 'mine',
     page: 'sync-failures-diagnostics',
     route: '/mine/sync/failures',
@@ -1495,11 +1519,11 @@ void main() {
   /// Shared capture body: frame, navigate, prime, prepare, dump text, shoot,
   /// record, then unmount and drain before the binding's invariant check.
   ///
-  /// 每个页面产出：
-  /// 1. `<folder>/<name>.png` — 首屏；
-  /// 2. `<folder>/<name>_scrolled.png`、`_scrolled2.png`… — 首屏以下的整页翻页
+  /// 每个页面产出（`<module>/<platform>/` 下）：
+  /// 1. `<page>.png` — 首屏；
+  /// 2. `<page>-scrolled.png`… — 首屏以下的整页翻页
   ///    （仅当内容溢出，每帧只露出新内容，见 [_pageTurnPlan]）；
-  /// 3. `long/<folder>__<name>.png` — 整页长截图（仅当内容溢出）。
+  /// 3. `long/<page>.png` — 整页长截图（仅当内容溢出）。
   Future<void> capture(
     WidgetTester tester, {
     required _Placement placement,
@@ -1521,9 +1545,9 @@ void main() {
     required void Function(String relativePath, int textWidgetCount) record,
   }) async {
     _frame = desktop ? _desktopFrame : _phoneFrame;
-    final folder = placement.folder;
-    final baseName = '${placement.prefix}$name';
-    _ensureOutputDir(folder);
+    final dir = _dirFor(placement);
+    final baseName = placement.page;
+    _ensureOutputDir(dir);
 
     tester.view.physicalSize = Size(
       _frameWidth * _frameDpr,
@@ -1601,12 +1625,12 @@ void main() {
       record(relativePath, rendered.length);
     }
 
-    final firstFrame = '$folder/$baseName.png';
+    final firstFrame = '$dir/$baseName.png';
     dumpRendered(firstFrame);
 
     await expectLater(
       find.byType(LuminousApp),
-      matchesGoldenFile(_goldenPath(folder, '$baseName.png')),
+      matchesGoldenFile(_goldenPath(dir, '$baseName.png')),
     );
 
     captured.add(firstFrame);
@@ -1632,11 +1656,11 @@ void main() {
       if (bottom != null) {
         final actual = await _scrollPageTo(tester, bottom);
         if (actual != null) {
-          final scrolledFrame = '$folder/${baseName}_scrolled.png';
+          final scrolledFrame = '$dir/$baseName-scrolled.png';
           dumpRendered(scrolledFrame);
           await expectLater(
             find.byType(LuminousApp),
-            matchesGoldenFile(_goldenPath(folder, '${baseName}_scrolled.png')),
+            matchesGoldenFile(_goldenPath(dir, '$baseName-scrolled.png')),
           );
           captured.add(scrolledFrame);
         }
@@ -1673,12 +1697,13 @@ void main() {
       await _settle(tester);
       await _scrollPageToTop(tester);
 
-      final longFile = '$_longDir/${_longName(folder, baseName)}';
-      _ensureOutputDir(_longDir);
+      final longDir = '$dir/$_longDir';
+      final longFile = '$longDir/$baseName.png';
+      _ensureOutputDir(longDir);
       dumpRendered(longFile);
       await expectLater(
         find.byType(LuminousApp),
-        matchesGoldenFile(_goldenPath(_longDir, _longName(folder, baseName))),
+        matchesGoldenFile(_goldenPath(longDir, '$baseName.png')),
       );
       captured.add(longFile);
 
@@ -1735,11 +1760,11 @@ void main() {
   // ── 桌面档：五个 tab 根页 ────────────────────────────────────────────
   //
   // 1280x800 落在 M3 `large` 档，侧边栏、分组、三层底色与桌面密度全部出现。
-  // 输出到 `desktop/` 子目录，与手机档的 tab 目录分开——同一个页面在两个
-  // 尺寸下的表现差异，正是这一档要看的证据。
+  // 落在 `<module>/desktop/`，与同一页面的手机档并排——同一个页面在两个尺寸
+  // 下的差异，正是这一档要看的证据。
   //
-  // 不产出 `_scrolled` 与长截图：桌面内容区一次能容纳更多，滚动帧的价值
-  // 低于手机档；而 1280x800 的整页长截图会得到一张高度远超宽度的怪图。
+  // 不产出翻页帧与长截图：桌面内容区一次能容纳更多，滚动帧的价值低于手机档；
+  // 而 1280x800 的整页长截图会得到一张高度远超宽度的怪图。
   for (final target in catalog.screenshotCatalog.where(
     (t) => t.group == _shellGroup,
   )) {
@@ -1748,7 +1773,11 @@ void main() {
       (tester) => capture(
         tester,
         desktop: true,
-        placement: (folder: 'desktop', prefix: ''),
+        placement: _placementFor(
+          target.group,
+          target.id,
+          platform: _Platform.desktop,
+        ),
         name: target.id,
         route: target.route,
         prepare: (tester) =>
@@ -1766,8 +1795,9 @@ void main() {
 
   // ── 桌面档：全部二级页 ──────────────────────────────────────────────
   //
-  // 手机档里的每一个二级页，在桌面档都有对应的一张。文件名带分组前缀
-  // （`<group>-<id>`），避免与一级页在同一个 `desktop/` 目录里重名。
+  // 手机档里的每一个二级页，在桌面档都有对应的一张，落在同一模块的
+  // `desktop/` 目录下——与它自己的手机档同名，不再靠 `<group>-<id>` 前缀
+  // 在扁平目录里避重。
   //
   // 这一档的价值不在「和手机档长得一样」，而在它暴露的问题：内容列是否与
   // 桌面壳对齐、长文行宽是否越过阅读上限、表单是否还在贴边。曾经的
@@ -1776,14 +1806,18 @@ void main() {
   for (final target in catalog.screenshotCatalog.where(
     (t) => t.group != _shellGroup,
   )) {
-    final fileName = '${target.group}-${target.id}';
+    final page = _pageFor(target.group, target.id);
     testWidgets(
-      'generate desktop/$fileName',
+      'generate desktop/${target.group}/${target.id}',
       (tester) => capture(
         tester,
         desktop: true,
-        placement: (folder: 'desktop', prefix: ''),
-        name: fileName,
+        placement: _placementFor(
+          target.group,
+          target.id,
+          platform: _Platform.desktop,
+        ),
+        name: page,
         route: target.route,
         prepare: (tester) =>
             runCatalogPrepare(tester, target.group, target.id, target.prepare),
@@ -1808,7 +1842,7 @@ void main() {
       (tester) => capture(
         tester,
         placement: placement,
-        name: target.id,
+        name: placement.page,
         route: target.route,
         prepare: (tester) =>
             runCatalogPrepare(tester, target.group, target.id, target.prepare),
@@ -1828,7 +1862,7 @@ void main() {
       (tester) => capture(
         tester,
         placement: _placementFor(extra.group, extra.page),
-        name: extra.fileName.replaceAll('.png', ''),
+        name: extra.page,
         route: extra.route,
         assistantConversation: extra.assistantConversation,
         prepareWithContainer: extra.prepare,
@@ -1863,8 +1897,8 @@ void main() {
     (tester) => capture(
       tester,
       generative: true,
-      placement: (folder: 'generative', prefix: ''),
-      name: 'genui-customizer',
+      placement: _placementFor('generative', 'customizer'),
+      name: 'customizer',
       route: '/customize/today',
       longCapture: false,
       scrolledCapture: false,
@@ -1890,8 +1924,12 @@ void main() {
         tester,
         generative: true,
         desktop: desktop,
-        placement: (folder: 'generative', prefix: ''),
-        name: label,
+        placement: _placementFor(
+          'generative',
+          'today',
+          platform: desktop ? _Platform.desktop : _Platform.phone,
+        ),
+        name: 'today',
         route: '/',
         longCapture: false,
         scrolledCapture: false,
