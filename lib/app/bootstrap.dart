@@ -183,11 +183,22 @@ class _LuminousAppState extends ConsumerState<LuminousApp> {
       // MaterialLocalizations / WidgetsLocalizations / CupertinoLocalizations
       // (for widgets like RefreshIndicator, TextField, etc.).
       // Both sets are needed — they register different interface types.
+      //
+      // fl.GlobalMaterialLocalizations.delegate is load-bearing, not a
+      // duplicate: the bare `GlobalMaterialLocalizations.delegate` below is
+      // material_ui's, which registers material_ui's type only. Widgets built
+      // on the framework transition (gen_ai's TextField in the assistant
+      // composer) look up the framework type and assert "No
+      // MaterialLocalizations found" without it — and the resulting collapsed
+      // layout overflows the chat column by ~100k px rather than failing
+      // loudly.
       localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
         AppLocalizations.delegate,
         FLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
         GlobalMaterialLocalizations.delegate,
+        // ignore: deprecated_member_use
+        fl.GlobalMaterialLocalizations.delegate,
         fl.GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
