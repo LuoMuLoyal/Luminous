@@ -366,3 +366,17 @@ Product Loop Program 的延后项如下。
   不可用时降级到 Lucent 后端而不是崩溃。
 - **settings 里的「端侧运行时」开关仍是空壳**：只存 SharedPreferences 并显示，
   没有任何代码读它去决定是否使用 `LocalAssistant`。接线前它对用户无效。
+## 2026-12-08 Release 流水线（产物只进 workflow artifacts，不是分发）
+
+- 现状：六条 `deploy-*.yml` 里只有 `deploy-web.yml` 真的对外发布（GitHub Pages）。
+  Windows / Android / Linux / HarmonyOS 的产物走 `actions/upload-artifact`（14 天过期、
+  需要登录才能下载），iOS 是无签名产物。站点侧因此没有可下载的直链：`install.sh` /
+  `install.ps1` 与 `releases/latest/download/<asset>` 指向的资产目前都不存在。
+- 目标：`v*` tag 触发的 release job，把各平台产物挂到 GitHub Release，资产名固定
+  （`luminous-desktop-<os>-<arch>.<ext>`、`luminous-android-<abi>.apk`），并上传
+  `SHA256SUMS`；站点侧已经按「固定资产名 + `releases/latest/download`」写好，产物到位
+  即可对上。
+- 依赖：上面「移动端产物缺口」里的 Android release 签名与 iOS 证书/描述文件必须先解决，
+  否则挂上去的 APK 装不了覆盖、IPA 装不上设备。
+- 另外两件分发前必须做的：macOS 的 dmg 需要 codesign + notarize（否则 Gatekeeper 拦），
+  Windows 更适合 MSIX（zip 会触发 SmartScreen）。
