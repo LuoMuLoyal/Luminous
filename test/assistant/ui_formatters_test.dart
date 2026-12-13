@@ -181,6 +181,12 @@ void main() {
         AssistantKnowledgeSourceType.drugbank,
       );
     });
+    test('query_hypergraph → hypergraph tier (not drugbank / medicalQa)', () {
+      expect(
+        knowledgeSourceTypeOf('query_hypergraph'),
+        AssistantKnowledgeSourceType.hypergraph,
+      );
+    });
     test('non-knowledge tools → null', () {
       expect(knowledgeSourceTypeOf('get_user_profile'), isNull);
       expect(knowledgeSourceTypeOf('create_record_draft'), isNull);

@@ -365,6 +365,28 @@ void main() {
       expect(find.text('医疗问答'), findsNothing);
     });
 
+    testWidgets(
+      'query_hypergraph shows hypergraph badge without low-trust hint',
+      (tester) async {
+        await tester.pumpWidget(
+          _shell(
+            const AssistantSourceStrip(
+              usedTools: <String>['query_hypergraph'],
+              toolDetails: <AssistantToolDetail>[
+                AssistantToolDetail(name: 'query_hypergraph'),
+              ],
+            ),
+          ),
+        );
+
+        // 工具显示名与来源徽标共用「药品知识超图」文案。
+        expect(find.text('药品知识超图'), findsWidgets);
+        expect(find.text('DrugBank'), findsNothing);
+        expect(find.text('医疗问答'), findsNothing);
+        expect(find.text('低可信教育参考'), findsNothing);
+      },
+    );
+
     testWidgets('shows low-trust hint in collapsed state for medical QA tool', (
       tester,
     ) async {
