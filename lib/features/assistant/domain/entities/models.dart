@@ -48,6 +48,59 @@ class AssistantToolCapability {
   final String? disabledReason;
 }
 
+/// Read model for an MCP / external connector tool under capabilities.
+@immutable
+class AssistantExternalServerTool {
+  const AssistantExternalServerTool({
+    required this.name,
+    required this.enabled,
+  });
+
+  final String name;
+  final bool enabled;
+}
+
+/// Connector readiness reported by the capabilities endpoint.
+enum AssistantExternalServerStatus { ready, unreachable, authExpired, unknown }
+
+/// Read model for an installed external connector and its tools.
+@immutable
+class AssistantExternalServer {
+  const AssistantExternalServer({
+    required this.slug,
+    required this.displayName,
+    required this.status,
+    required this.tools,
+  });
+
+  final String slug;
+  final String displayName;
+  final AssistantExternalServerStatus status;
+  final List<AssistantExternalServerTool> tools;
+
+  int get toolCount => tools.length;
+
+  int get enabledToolCount => tools.where((tool) => tool.enabled).length;
+
+  bool get isReady => status == AssistantExternalServerStatus.ready;
+}
+
+/// Read model for an installed assistant skill.
+@immutable
+class AssistantSkillCapability {
+  const AssistantSkillCapability({
+    required this.slug,
+    required this.name,
+    required this.description,
+    required this.enabled,
+  });
+
+  final String slug;
+  final String name;
+  final String description;
+  final bool enabled;
+}
+
 @immutable
 class AssistantCapabilities {
   const AssistantCapabilities({
@@ -63,6 +116,8 @@ class AssistantCapabilities {
     required this.markdownRenderingRecommended,
     required this.ragEnabled,
     required this.tools,
+    this.externalServers = const <AssistantExternalServer>[],
+    this.skills = const <AssistantSkillCapability>[],
     required this.updatedAt,
   });
 
@@ -78,6 +133,8 @@ class AssistantCapabilities {
   final bool markdownRenderingRecommended;
   final bool ragEnabled;
   final List<AssistantToolCapability> tools;
+  final List<AssistantExternalServer> externalServers;
+  final List<AssistantSkillCapability> skills;
   final DateTime? updatedAt;
 
   bool get canSendMessages =>
@@ -87,6 +144,9 @@ class AssistantCapabilities {
       streamingSupported;
 
   int get enabledToolCount => tools.where((tool) => tool.enabled).length;
+
+  bool get hasExternalSources =>
+      externalServers.isNotEmpty || skills.isNotEmpty;
 }
 
 enum AssistantMessageRole { user, assistant }
