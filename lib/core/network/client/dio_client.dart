@@ -24,6 +24,7 @@ class LucentClient {
   AssistantApi get assistant => _api.getAssistantApi();
   AuthApi get auth => _api.getAuthApi();
   ConnectorsApi get connectors => _api.getConnectorsApi();
+  SkillsApi get skills => _api.getSkillsApi();
   DailyRecordsApi get dailyRecords => _api.getDailyRecordsApi();
   DataExportApi get dataExport => _api.getDataExportApi();
   EnvironmentApi get environment => _api.getEnvironmentApi();
