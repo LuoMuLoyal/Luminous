@@ -261,6 +261,10 @@ class LucentAssistantRepository implements AssistantRepository {
           AssistantExternalServerStatus.authExpired,
         lucent
             .AssistantCapabilitiesResponseExternalServersStatusEnum
+            .needsAuth =>
+          AssistantExternalServerStatus.needsAuth,
+        lucent
+            .AssistantCapabilitiesResponseExternalServersStatusEnum
             .unknownDefaultOpenApi =>
           AssistantExternalServerStatus.unknown,
       },

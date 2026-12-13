@@ -88,6 +88,8 @@ String assistantExternalServerStatusText(
       l10n.assistantCapabilitiesConnectorUnreachableHint,
     AssistantExternalServerStatus.authExpired =>
       l10n.assistantCapabilitiesConnectorAuthExpiredHint,
+    AssistantExternalServerStatus.needsAuth =>
+      l10n.assistantCapabilitiesConnectorNeedsAuthHint,
     AssistantExternalServerStatus.unknown =>
       l10n.assistantCapabilitiesConnectorUnknownHint,
   };

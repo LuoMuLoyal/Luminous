@@ -61,7 +61,13 @@ class AssistantExternalServerTool {
 }
 
 /// Connector readiness reported by the capabilities endpoint.
-enum AssistantExternalServerStatus { ready, unreachable, authExpired, unknown }
+enum AssistantExternalServerStatus {
+  ready,
+  unreachable,
+  authExpired,
+  needsAuth,
+  unknown,
+}
 
 /// Read model for an installed external connector and its tools.
 @immutable
