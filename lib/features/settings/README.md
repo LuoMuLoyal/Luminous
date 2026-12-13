@@ -13,7 +13,7 @@ owner: frontend
 
 ## 职责与边界
 
-- 管:user settings 的读/patch(ADR-0003 authGuarded)、本地通知偏好与权限状态、数据导出请求、离线保留期/图片质量偏好、睡眠提醒本地通知协调(application/)、语言/时区/单位偏好经 health-context profile 回写后端、semver 比较服务、MCP 连接器安装/卸载/导入/OAuth 粘贴码、助手技能增删改启停(settings → 连接器 / 技能)。
+- 管:user settings 的读/patch(ADR-0003 authGuarded)、本地通知偏好与权限状态、数据导出请求、离线保留期/图片质量偏好、睡眠提醒本地通知协调(application/)、语言/时区/单位偏好经 health-context profile 回写后端、semver 比较服务、MCP 连接器(目录 / 远程 URL / mcpServers 导入、启停、工具白/黑名单、probe、OAuth 粘贴码)、助手技能增删改启停(settings → 连接器 / 技能)。
 - 不管:药品提醒排程(medicine)、账号资料字段编辑(mine)、推送通道与消息展示(notification)。
 
 ## 对外契约
