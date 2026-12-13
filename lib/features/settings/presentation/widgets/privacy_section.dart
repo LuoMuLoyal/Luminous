@@ -10,6 +10,7 @@ import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/health_data/presentation/providers/health_auto_sync.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
+import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/features/settings/presentation/widgets/navigation_tile.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +65,15 @@ class PrivacySection extends ConsumerWidget {
                 unawaited(context.push(Routes.settingsAssistantBackend));
               },
             ),
+            if (signedIn)
+              SettingsNavigationTile(
+                tileKey: const Key('settings-row-connectors'),
+                icon: SemanticIcons.assistantKnowledge,
+                title: l10n.settingsConnectorsTitle,
+                subtitle: l10n.settingsConnectorsSubtitle,
+                onTap: () =>
+                    unawaited(const SettingsConnectorsRoute().push(context)),
+              ),
             FTile(
               key: const Key('settings-row-privacy-report'),
               title: Text(l10n.minePrivacyReportTitle),

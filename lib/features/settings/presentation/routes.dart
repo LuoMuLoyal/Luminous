@@ -10,6 +10,8 @@ import 'package:luminous/features/settings/presentation/pages/advanced/local_mod
 import 'package:luminous/features/settings/presentation/pages/appearance/accessibility.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/language.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/theme.dart';
+import 'package:luminous/features/settings/presentation/pages/connectors/detail.dart';
+import 'package:luminous/features/settings/presentation/pages/connectors/list.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/dnd.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/notification.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/sleep_reminder.dart';
@@ -40,7 +42,13 @@ part 'routes.g.dart';
     TypedGoRoute<SettingsAccessibilityRoute>(path: 'accessibility'),
     TypedGoRoute<SettingsAssistantBackendRoute>(
       path: 'ai',
-      routes: [TypedGoRoute<SettingsLocalModelRoute>(path: 'local-model')],
+      routes: [
+        TypedGoRoute<SettingsLocalModelRoute>(path: 'local-model'),
+        TypedGoRoute<SettingsConnectorsRoute>(
+          path: 'connectors',
+          routes: [TypedGoRoute<SettingsConnectorDetailRoute>(path: ':id')],
+        ),
+      ],
     ),
     TypedGoRoute<SettingsExportRoute>(path: 'export'),
     TypedGoRoute<SettingsHelpRoute>(path: 'help'),
@@ -174,6 +182,31 @@ class SettingsLocalModelRoute extends GoRouteData
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return slidePage(key: state.pageKey, child: const LocalModelPage());
+  }
+}
+
+class SettingsConnectorsRoute extends GoRouteData
+    with $SettingsConnectorsRoute {
+  const SettingsConnectorsRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(key: state.pageKey, child: const ConnectorsSettingsPage());
+  }
+}
+
+class SettingsConnectorDetailRoute extends GoRouteData
+    with $SettingsConnectorDetailRoute {
+  const SettingsConnectorDetailRoute({required this.id});
+
+  final String id;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(
+      key: state.pageKey,
+      child: ConnectorDetailPage(id: id),
+    );
   }
 }
 
