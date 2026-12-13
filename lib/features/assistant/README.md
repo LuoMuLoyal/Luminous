@@ -25,6 +25,7 @@ owner: frontend
 - 长期记忆在后端:报告 / 今日摘要作为长期事实输入(`get_report_summary_by_range`、`get_recent_report_summaries`、`get_today_summary_by_date`、`get_recent_today_summaries`),会话线程由 LangGraph `PostgresSaver` checkpointer 持久化。客户端只消费流式回答与提案确认,不实现记忆存储。
 - `lib/core/experiments/runtime` 是实验 seam(文件头 "not part of the shipping assistant path"),assistant 不得 import 它。
 - 发送门控以后端 capabilities 为准:`AssistantCapabilities.canSendMessages`;未登录(`canAccessProtectedData == false`)直接空态,不发请求(`presentation/providers/conversation.dart`)。
+- 能力面板(`presentation/widgets/dialogs/capabilities_panel.dart`)按组展示内置 `tools` / `externalServers` / `skills`;连接器 `unreachable`/`auth_expired` 显示可操作提示,不笼统写成「已停用」。
 - 消息 canonical id 由 `presentation/utils/message_id.dart` 决定,gen_ai 列表身份与之解耦(gen_ai 列表 id = `$conversationId:$index:$canonical`,`chat_adapter.dart` 头注释;`test/assistant/chat_adapter_test.dart`)。
 - proposal 决策必须经后端 `confirmProposals` 恢复挂起的 graph thread,成功后 emit 对应 `DataChangeTopic`(dailyRecords/userSettings)驱动其他 feature 刷新。
 
