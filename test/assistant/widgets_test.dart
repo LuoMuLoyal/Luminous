@@ -1005,6 +1005,11 @@ void main() {
       expect(find.text('已启用'), findsNWidgets(2));
       expect(find.text('已关闭'), findsOneWidget);
 
+      // 无外部来源时只显示内置工具分组,不混入连接器/技能标题。
+      expect(find.text('内置工具'), findsOneWidget);
+      expect(find.text('外部连接器'), findsNothing);
+      expect(find.text('技能'), findsNothing);
+
       // 工具行:enabled → 可用;disabled → disabledReason 翻译。
       expect(
         find.byKey(const Key('assistant-capability-tool-get_today_records')),
@@ -1055,6 +1060,151 @@ void main() {
       );
 
       expect(find.text('可用 0/0'), findsOneWidget);
+      expect(find.text('外部连接器'), findsNothing);
+      expect(find.text('技能'), findsNothing);
+    });
+
+    testWidgets('renders ready connector and skills in separate groups', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _shell(
+          const SizedBox(
+            height: 900,
+            child: AssistantCapabilitiesPanel(
+              capabilities: AssistantCapabilities(
+                phase: 'production',
+                assistantEnabled: true,
+                assistantMemoryEnabled: true,
+                assistantContext: AssistantContextAccess(
+                  healthProfile: true,
+                  dailyRecords: true,
+                  sleepRecords: true,
+                  currentMedicines: true,
+                ),
+                chatModelConfigured: true,
+                interactiveChatReady: true,
+                langGraphReady: true,
+                streamingSupported: true,
+                streamingTransport: 'sse',
+                markdownRenderingRecommended: true,
+                ragEnabled: true,
+                tools: <AssistantToolCapability>[
+                  AssistantToolCapability(
+                    id: 'get_today_records',
+                    requiredContextSources: <String>[],
+                    permittedByUser: true,
+                    enabled: true,
+                    implemented: true,
+                    disabledReason: null,
+                  ),
+                ],
+                externalServers: <AssistantExternalServer>[
+                  AssistantExternalServer(
+                    slug: 'github',
+                    displayName: 'GitHub',
+                    status: AssistantExternalServerStatus.ready,
+                    tools: <AssistantExternalServerTool>[
+                      AssistantExternalServerTool(
+                        name: 'list_repos',
+                        enabled: true,
+                      ),
+                    ],
+                  ),
+                ],
+                skills: <AssistantSkillCapability>[
+                  AssistantSkillCapability(
+                    slug: 'summarize',
+                    name: 'Summarize',
+                    description: 'Summarize long text',
+                    enabled: true,
+                  ),
+                ],
+                updatedAt: null,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('内置工具'), findsOneWidget);
+      expect(find.text('外部连接器'), findsOneWidget);
+      expect(find.text('技能'), findsOneWidget);
+      expect(
+        find.byKey(const Key('assistant-capability-connector-github')),
+        findsOneWidget,
+      );
+      expect(find.text('GitHub'), findsOneWidget);
+      expect(find.text('1 个工具'), findsOneWidget);
+      expect(
+        find.byKey(
+          const Key('assistant-capability-connector-tool-github-list_repos'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('list_repos'), findsOneWidget);
+      expect(
+        find.byKey(const Key('assistant-capability-skill-summarize')),
+        findsOneWidget,
+      );
+      expect(find.text('Summarize'), findsOneWidget);
+      expect(find.text('Summarize long text'), findsOneWidget);
+    });
+
+    testWidgets('renders actionable hint when connector is unreachable', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _shell(
+          const SizedBox(
+            height: 800,
+            child: AssistantCapabilitiesPanel(
+              capabilities: AssistantCapabilities(
+                phase: 'production',
+                assistantEnabled: true,
+                assistantMemoryEnabled: true,
+                assistantContext: AssistantContextAccess(
+                  healthProfile: true,
+                  dailyRecords: true,
+                  sleepRecords: true,
+                  currentMedicines: true,
+                ),
+                chatModelConfigured: true,
+                interactiveChatReady: true,
+                langGraphReady: true,
+                streamingSupported: true,
+                streamingTransport: 'sse',
+                markdownRenderingRecommended: true,
+                ragEnabled: true,
+                tools: <AssistantToolCapability>[],
+                externalServers: <AssistantExternalServer>[
+                  AssistantExternalServer(
+                    slug: 'notion',
+                    displayName: 'Notion',
+                    status: AssistantExternalServerStatus.unreachable,
+                    tools: <AssistantExternalServerTool>[
+                      AssistantExternalServerTool(
+                        name: 'search',
+                        enabled: false,
+                      ),
+                    ],
+                  ),
+                ],
+                updatedAt: null,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('外部连接器'), findsOneWidget);
+      expect(
+        find.byKey(const Key('assistant-capability-connector-notion')),
+        findsOneWidget,
+      );
+      // 失败态给出可操作提示,而不是笼统「已停用」。
+      expect(find.text('连接失败，请检查网络后重试连接'), findsWidgets);
+      expect(find.text('已停用'), findsNothing);
     });
   });
 

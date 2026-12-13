@@ -77,6 +77,37 @@ String assistantToolStatusText(
   );
 }
 
+/// External connector status: ready → available; failures → actionable hints.
+String assistantExternalServerStatusText(
+  AppLocalizations l10n,
+  AssistantExternalServerStatus status,
+) {
+  return switch (status) {
+    AssistantExternalServerStatus.ready => l10n.assistantToolEnabledLabel,
+    AssistantExternalServerStatus.unreachable =>
+      l10n.assistantCapabilitiesConnectorUnreachableHint,
+    AssistantExternalServerStatus.authExpired =>
+      l10n.assistantCapabilitiesConnectorAuthExpiredHint,
+    AssistantExternalServerStatus.unknown =>
+      l10n.assistantCapabilitiesConnectorUnknownHint,
+  };
+}
+
+/// External connector tool status. When the parent connector is not ready,
+/// prefer the connector-level actionable hint over a bare 「停用」.
+String assistantExternalServerToolStatusText(
+  AppLocalizations l10n, {
+  required AssistantExternalServerStatus serverStatus,
+  required bool toolEnabled,
+}) {
+  if (serverStatus != AssistantExternalServerStatus.ready) {
+    return assistantExternalServerStatusText(l10n, serverStatus);
+  }
+  return toolEnabled
+      ? l10n.assistantToolEnabledLabel
+      : l10n.assistantToolDisabledGeneric;
+}
+
 String formatAssistantDateTimeShort(Locale locale, DateTime dateTime) {
   final pattern = locale.languageCode == 'zh' ? 'M月d日 HH:mm' : 'MMM d, HH:mm';
   return intl.DateFormat(pattern, locale.toString()).format(dateTime.toLocal());

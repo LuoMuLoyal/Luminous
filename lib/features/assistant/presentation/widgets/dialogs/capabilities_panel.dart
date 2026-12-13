@@ -42,9 +42,8 @@ Future<void> showAssistantCapabilitiesSheet(
   );
 }
 
-/// F-10 能力详情面板:顶部能力摘要(助手开关 / 持久化记忆 / RAG),下方列出
-/// 全部工具及各自状态 —— enabled 显示「可用」,disabled 显示
-/// disabledReason 翻译(未知值显示原文)。
+/// F-10 能力详情面板:顶部能力摘要,下方按组列出内置工具 / 外部连接器 /
+/// 技能。停用态沿用工具行口径;连接器失败给出可操作提示。
 class AssistantCapabilitiesPanel extends StatelessWidget {
   const AssistantCapabilitiesPanel({super.key, required this.capabilities});
 
@@ -54,6 +53,8 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tools = capabilities.tools;
+    final externalServers = capabilities.externalServers;
+    final skills = capabilities.skills;
     final typography = context.theme.typography;
 
     return SafeArea(
@@ -111,28 +112,6 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
               enabled: capabilities.ragEnabled,
             ),
             const SizedBox(height: Spacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.assistantCapabilitiesToolsTitle,
-                    style: typography.body.md.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(
-                  l10n.assistantCapabilitiesToolsCount(
-                    capabilities.enabledToolCount,
-                    tools.length,
-                  ),
-                  style: typography.body.xs.copyWith(
-                    color: SemanticColor.neutral.solid(context),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Spacing.sm),
             // 说明「列表是全局可用，不等于每轮都提供」——否则面板显示全部可用，
             // 而助手自述「本轮没有可用的记录类工具」时两者互相矛盾（真机反馈，
             // 见 docs/TODO.md「2026-10-04 助手能力口径」）。
@@ -147,13 +126,69 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [for (final tool in tools) _ToolRow(tool: tool)],
+                  children: [
+                    _SectionHeader(
+                      title: l10n.assistantCapabilitiesToolsTitle,
+                      trailing: l10n.assistantCapabilitiesToolsCount(
+                        capabilities.enabledToolCount,
+                        tools.length,
+                      ),
+                    ),
+                    const SizedBox(height: Spacing.sm),
+                    for (final tool in tools) _ToolRow(tool: tool),
+                    if (externalServers.isNotEmpty) ...[
+                      const SizedBox(height: Spacing.lg),
+                      _SectionHeader(
+                        title: l10n.assistantCapabilitiesConnectorsTitle,
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                      for (final server in externalServers)
+                        _ConnectorBlock(server: server),
+                    ],
+                    if (skills.isNotEmpty) ...[
+                      const SizedBox(height: Spacing.lg),
+                      _SectionHeader(
+                        title: l10n.assistantCapabilitiesSkillsTitle,
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                      for (final skill in skills) _SkillRow(skill: skill),
+                    ],
+                  ],
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.trailing});
+
+  final String title;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = context.theme.typography;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (trailing != null)
+          Text(
+            trailing!,
+            style: typography.body.xs.copyWith(
+              color: SemanticColor.neutral.solid(context),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -262,6 +297,259 @@ class _ToolRow extends StatelessWidget {
                           : SemanticColor.neutral.solid(context),
                     ),
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Connector block: header with status + tool count, then nested tool rows.
+class _ConnectorBlock extends StatelessWidget {
+  const _ConnectorBlock({required this.server});
+
+  final AssistantExternalServer server;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final typography = context.theme.typography;
+    final status = assistantExternalServerStatusText(l10n, server.status);
+    final ready = server.isReady;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DecoratedBox(
+            key: Key('assistant-capability-connector-${server.slug}'),
+            decoration: BoxDecoration(
+              color: colors.secondary,
+              borderRadius: context.theme.style.borderRadius.sm,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.md,
+                vertical: Spacing.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        SemanticIcons.assistantKnowledge,
+                        size: 14,
+                        color: ready
+                            ? SemanticColor.primary.solid(context)
+                            : SemanticColor.neutral.solid(context),
+                      ),
+                      const SizedBox(width: Spacing.sm),
+                      Expanded(
+                        child: Text(
+                          server.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: typography.body.xs.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: Spacing.sm),
+                      Text(
+                        l10n.assistantCapabilitiesConnectorToolsCount(
+                          server.toolCount,
+                        ),
+                        style: typography.body.xs2.copyWith(
+                          color: SemanticColor.neutral.solid(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.xs),
+                  FTooltip(
+                    tipBuilder: (_, _) => Text(status),
+                    child: Text(
+                      status,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.body.xs2.copyWith(
+                        color: ready
+                            ? SemanticColor.primary.solid(context)
+                            : SemanticColor.neutral.solid(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (server.tools.isNotEmpty) ...[
+            const SizedBox(height: Spacing.sm),
+            Padding(
+              padding: const EdgeInsets.only(left: Spacing.md),
+              child: Column(
+                children: [
+                  for (final tool in server.tools)
+                    _ExternalToolRow(server: server, tool: tool),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ExternalToolRow extends StatelessWidget {
+  const _ExternalToolRow({required this.server, required this.tool});
+
+  final AssistantExternalServer server;
+  final AssistantExternalServerTool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final typography = context.theme.typography;
+    final status = assistantExternalServerToolStatusText(
+      l10n,
+      serverStatus: server.status,
+      toolEnabled: tool.enabled,
+    );
+    final active = server.isReady && tool.enabled;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.sm),
+      child: DecoratedBox(
+        key: Key(
+          'assistant-capability-connector-tool-${server.slug}-${tool.name}',
+        ),
+        decoration: BoxDecoration(
+          color: colors.secondary,
+          borderRadius: context.theme.style.borderRadius.sm,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.md,
+            vertical: Spacing.md,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                SemanticIcons.assistantToolCalling,
+                size: 14,
+                color: active
+                    ? SemanticColor.primary.solid(context)
+                    : SemanticColor.neutral.solid(context),
+              ),
+              const SizedBox(width: Spacing.sm),
+              Expanded(
+                child: Text(
+                  tool.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: typography.body.xs,
+                ),
+              ),
+              const SizedBox(width: Spacing.sm),
+              Flexible(
+                child: FTooltip(
+                  tipBuilder: (_, _) => Text(status),
+                  child: Text(
+                    status,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: typography.body.xs2.copyWith(
+                      color: active
+                          ? SemanticColor.primary.solid(context)
+                          : SemanticColor.neutral.solid(context),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkillRow extends StatelessWidget {
+  const _SkillRow({required this.skill});
+
+  final AssistantSkillCapability skill;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final typography = context.theme.typography;
+    final status = skill.enabled
+        ? l10n.assistantCapabilitiesEnabledValue
+        : l10n.assistantCapabilitiesDisabledValue;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.sm),
+      child: DecoratedBox(
+        key: Key('assistant-capability-skill-${skill.slug}'),
+        decoration: BoxDecoration(
+          color: colors.secondary,
+          borderRadius: context.theme.style.borderRadius.sm,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.md,
+            vertical: Spacing.md,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                SemanticIcons.assistantEntry,
+                size: 14,
+                color: skill.enabled
+                    ? SemanticColor.primary.solid(context)
+                    : SemanticColor.neutral.solid(context),
+              ),
+              const SizedBox(width: Spacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      skill.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.body.xs,
+                    ),
+                    if (skill.description.trim().isNotEmpty) ...[
+                      const SizedBox(height: Spacing.xs),
+                      Text(
+                        skill.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: typography.body.xs2.copyWith(
+                          color: SemanticColor.neutral.solid(context),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: Spacing.sm),
+              Text(
+                status,
+                style: typography.body.xs2.copyWith(
+                  color: skill.enabled
+                      ? SemanticColor.primary.solid(context)
+                      : SemanticColor.neutral.solid(context),
                 ),
               ),
             ],
