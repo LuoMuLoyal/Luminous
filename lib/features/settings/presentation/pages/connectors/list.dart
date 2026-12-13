@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
@@ -359,6 +360,17 @@ Future<void> _showImportDialog(BuildContext context, WidgetRef ref) async {
               ),
             ),
             const SizedBox(height: Spacing.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FButton(
+                variant: FButtonVariant.outline,
+                onPress: () => unawaited(
+                  _pickMcpServersFile(innerContext, controller, l10n),
+                ),
+                child: Text(l10n.settingsConnectorsImportPickFileAction),
+              ),
+            ),
+            const SizedBox(height: Spacing.sm),
             FTextField(
               control: FTextFieldControl.managed(controller: controller),
               minLines: 4,
@@ -436,6 +448,25 @@ Future<void> _showImportDialog(BuildContext context, WidgetRef ref) async {
     }
   } finally {
     controller.dispose();
+  }
+}
+
+Future<void> _pickMcpServersFile(
+  BuildContext context,
+  TextEditingController controller,
+  AppLocalizations l10n,
+) async {
+  try {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const <String>['json'],
+    );
+    if (files.isEmpty) return;
+    final bytes = await files.first.readAsBytes();
+    controller.text = utf8.decode(bytes);
+  } catch (_) {
+    if (!context.mounted) return;
+    await Toast.show(context, l10n.settingsConnectorsImportPickFailedToast);
   }
 }
 
