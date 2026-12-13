@@ -7,4 +7,5 @@ export 'package:luminous/app/composition/settings/data_storage.dart';
 export 'package:luminous/app/composition/settings/notification_permission.dart';
 export 'package:luminous/app/composition/settings/notification_preferences.dart';
 export 'package:luminous/app/composition/settings/profile.dart';
+export 'package:luminous/features/settings/data/repositories/connectors.dart';
 export 'package:luminous/features/settings/data/repositories/lucent.dart';
