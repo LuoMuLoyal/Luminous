@@ -1,0 +1,22 @@
+group: record
+targets:
+- id: create
+  route: /record/create
+  auth: signedIn
+  note: Create daily record.
+- id: detail
+  route: /record/e2e-record-1
+  auth: signedIn
+  note: Record detail (E2E record id).
+- id: edit
+  route: /record/e2e-record-1/edit
+  auth: signedIn
+  note: Edit daily record.
+- id: quick-entry-settings
+  route: /record/quick-entry-settings
+  auth: signedIn
+  note: Quick entry settings.
+- id: quick-entry-reorder
+  route: /record/quick-entry-settings/reorder
+  auth: signedIn
+  note: Quick entry reorder.

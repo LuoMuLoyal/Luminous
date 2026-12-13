@@ -1,0 +1,62 @@
+# Simulated MCP connectors + skills for Settings AI captures.
+ids:
+  amap: shot-connector-amap
+  notes: shot-connector-notes
+  skillTriage: shot-skill-triage
+
+installed:
+  - id: shot-connector-amap
+    slug: amap
+    displayName: 高德地图
+    url: https://mcp.amap.com/mcp
+    authMode: token
+    transport: streamableHttp
+    enabled: true
+    requireConfirm: false
+    timeoutMs: 10000
+    hasCredential: true
+    status: ready
+    lastError: null
+    lastProbedAt: "2026-12-13T04:00:00.000Z"
+    tools:
+      - name: maps_weather
+        description: 查询指定城市的天气
+        enabled: true
+      - name: maps_geo
+        description: 地理编码与逆地理编码
+        enabled: true
+      - name: maps_direction
+        description: 路径规划
+        enabled: false
+  - id: shot-connector-notes
+    slug: notes
+    displayName: Notes
+    url: https://mcp.example.com/notes
+    authMode: oauth
+    transport: streamableHttp
+    enabled: true
+    requireConfirm: false
+    timeoutMs: 10000
+    hasCredential: false
+    status: needsAuth
+    lastError: Sign in required.
+    lastProbedAt: null
+    tools: []
+
+catalog:
+  - id: amap
+    slug: amap
+    displayName: 高德地图
+    description: 地图、天气与路径规划
+    url: https://mcp.amap.com/mcp
+    authMode: token
+
+skills:
+  - id: shot-skill-triage
+    slug: triage
+    name: 分诊
+    description: 先问清主诉，再建议下一步。
+    body: 先问清主诉，再建议下一步。不要直接下诊断。
+    allowedTools:
+      - get_user_profile
+    enabled: true

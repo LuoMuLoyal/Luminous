@@ -1,0 +1,6 @@
+group: scan
+targets:
+- id: barcode
+  route: /scan/barcode
+  auth: signedIn
+  note: Barcode scan.

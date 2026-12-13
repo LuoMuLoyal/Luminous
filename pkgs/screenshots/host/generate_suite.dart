@@ -7,14 +7,18 @@
 //
 // Run (PowerShell, from `Luminous/`):
 //
-//     flutter test tool/screenshots/generate.dart --update-goldens
+//     flutter test pkgs/screenshots/tool/generate.dart --update-goldens
+//   (cwd = Luminous/) or from pkgs/screenshots/:
+//     flutter test tool/generate.dart --update-goldens
 //
 // Narrow to one page while iterating:
 //
-//     flutter test tool/screenshots/generate.dart --update-goldens `
+//     flutter test pkgs/screenshots/tool/generate.dart --update-goldens
+//   (cwd = Luminous/) or from pkgs/screenshots/:
+//     flutter test tool/generate.dart --update-goldens `
 //       --plain-name "generate shell/today"
 //
-// Output: `outputs/screenshots/<order>_<group>_<page-id>.png` at 1344x2992
+// Output: `pkgs/screenshots/output/png/<module>/<platform>/…` at 1344x2992
 // (Pixel 8 Pro frame: 448x997.33 logical @ dpr 3), plus `MANIFEST.md`.
 // `outputs/` is gitignored, so generated images never enter the repo.
 //
@@ -125,17 +129,17 @@ import 'package:luminous/shared/domain/composition/layout.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
-import '../../integration_test/screenshots/page_catalog_screenshot_test.dart'
-    as catalog;
-import '../../test/helpers/kv_test_store.dart';
-import 'simulated_fakes_adverse_reaction.dart';
-import 'simulated_fakes_assistant.dart';
-import 'simulated_fakes_graph.dart';
-import 'simulated_fakes_health_event.dart';
-import 'simulated_fakes_misc.dart';
-import 'simulated_fakes_review.dart';
-import 'simulated_fakes_shell_a.dart';
-import 'simulated_fakes_shell_b.dart';
+import 'package:luminous_screenshots/luminous_screenshots.dart';
+
+import '../../../test/helpers/kv_test_store.dart';
+import 'fixtures/simulated_fakes_adverse_reaction.dart';
+import 'fixtures/simulated_fakes_assistant.dart';
+import 'fixtures/simulated_fakes_graph.dart';
+import 'fixtures/simulated_fakes_health_event.dart';
+import 'fixtures/simulated_fakes_misc.dart';
+import 'fixtures/simulated_fakes_review.dart';
+import 'fixtures/simulated_fakes_shell_a.dart';
+import 'fixtures/simulated_fakes_shell_b.dart';
 
 // ── Frame ───────────────────────────────────────────────────────────────────
 
@@ -159,8 +163,8 @@ double get _frameWidth => _frame.width;
 double get _frameHeight => _frame.height;
 double get _frameDpr => _frame.dpr;
 
-/// Project-relative form of [_outputRoot], for the manifest write.
-const String _outputDirRelative = _outputRootRelative;
+/// Same as [_outputRootRelative]; kept name for call sites.
+String get _outputDirRelative => _outputRootRelative;
 
 /// 长截图的像素密度。
 ///
@@ -244,34 +248,29 @@ _Placement _placementFor(
   page: _pageFor(group, id),
 );
 
-/// 输出根目录（golden 比较器以本文件所在目录为基准解析）。
-const String _outputRoot = '../../outputs/screenshots';
+/// Package root (`pkgs/screenshots`), resolved once from catalog location.
+final Directory _packageRoot = CatalogLoader.packageRootFor(
+  CatalogLoader.defaultCatalogDir(),
+);
 
-/// 项目根相对路径，建目录用：`flutter test` 的工作目录就是项目根。
-const String _outputRootRelative = 'outputs/screenshots';
+/// File I/O root (cwd-relative or absolute via [_packageRoot]).
+String get _outputRootRelative => '${_packageRoot.path}/output';
 
-/// 一份产物格式在输出根下的目录名。
-///
-/// The captures themselves are PNG — the generator's only output. WebP is
-/// derived from them by `tool/to_webp.dart`, and both live under one
-/// root so every rendition of a capture is found by following one path rather
-/// than a sibling directory named after a format.
+/// Golden comparator paths are relative to this library file
+/// (`lib/src/application/` → package `output/`).
+const String _goldenOutputRoot = '../output';
+
+/// PNG tree under output (webp removed — generator writes PNG only).
 const String _renditionPng = 'png';
 
-/// `<png>/<module>/<platform>/` — no trailing slash. The generator writes the
-/// PNG rendition only; `to_webp.dart` mirrors the same tree under `webp/`.
 String _dirFor(_Placement placement) =>
     '$_renditionPng/${placement.module}/${placement.platform.dir}';
 
-/// golden 路径：比较器以本文件所在目录为基准解析。
-String _goldenPath(String dir, String name) => '$_outputRoot/$dir/$name';
+String _goldenPath(String dir, String name) => '$_goldenOutputRoot/$dir/$name';
 
-/// 直接写文件的路径：`File` 按进程工作目录解析，`flutter test` 的工作目录是
-/// 项目根，所以这里不能复用 [_goldenPath] 的那套 `../..` 基准。
 String _outputPath(String dir, String name) =>
     '$_outputRootRelative/$dir/$name';
 
-/// 建目录用项目根相对路径。
 void _ensureOutputDir(String dir) {
   Directory('$_outputRootRelative/$dir').createSync(recursive: true);
 }
@@ -1094,7 +1093,7 @@ double? _bottomScrollOffset(WidgetTester tester) {
 // state a single at-rest route cannot show (a confirmation card awaiting a tap,
 // an expanded source strip, a photo-recognition dialog). These extras reuse the
 // same pump/capture machinery and are numbered after the catalog so the two sets
-// sort together in `outputs/screenshots/`.
+// sort together in `pkgs/screenshots/output/`.
 
 /// One extra capture: a filename-independent description plus the setup that
 /// drives the app into the state to shoot.
@@ -1532,6 +1531,7 @@ Future<void> _showRecognizeDialog(
 }
 
 void main() {
+  final screenshotCatalog = CatalogLoader().load();
   final captured = <String>[];
   final renderedTexts = <String, List<String>>{};
 
@@ -1543,8 +1543,8 @@ void main() {
   final manifest = StringBuffer()
     ..writeln('# Luminous page-catalog screenshots (generated)')
     ..writeln()
-    ..writeln('产物根下按 `<format>/<module>/<platform>/` 分层，格式为 `png` 与')
-    ..writeln('`webp`；`<page>.png` 是首屏，`<page>-scrolled.png` 是翻页帧，')
+    ..writeln('产物根下按 `png/<module>/<platform>/` 分层；')
+    ..writeln('`<page>.png` 是首屏，`<page>-scrolled.png` 是翻页帧，')
     ..writeln('`long/` 放整页长截图，`components/` 是单区块裁剪。')
     ..writeln()
     ..writeln('| File | Group | Page | Route | Text widgets | Note |')
@@ -1850,9 +1850,7 @@ void main() {
   //
   // 不产出翻页帧与长截图：桌面内容区一次能容纳更多，滚动帧的价值低于手机档；
   // 而 1280x800 的整页长截图会得到一张高度远超宽度的怪图。
-  for (final target in catalog.screenshotCatalog.where(
-    (t) => t.group == _shellGroup,
-  )) {
+  for (final target in screenshotCatalog.where((t) => t.group == _shellGroup)) {
     testWidgets(
       'generate desktop/${target.id}',
       (tester) => capture(
@@ -1866,7 +1864,7 @@ void main() {
         name: target.id,
         route: target.route,
         prepare: (tester) =>
-            runCatalogPrepare(tester, target.group, target.id, target.prepare),
+            runCatalogPrepare(tester, target.group, target.id, null),
         longCapture: false,
         scrolledCapture: false,
         record: (name, count) => manifest.writeln(
@@ -1888,9 +1886,7 @@ void main() {
   // 桌面壳对齐、长文行宽是否越过阅读上限、表单是否还在贴边。曾经的
   // `maxContentWidth`（桌面档 1600，而窗口只有 1280）就是被这一档看出来的
   // ——上限从未生效，二级页比一级页的内容宽出 200 余像素。
-  for (final target in catalog.screenshotCatalog.where(
-    (t) => t.group != _shellGroup,
-  )) {
+  for (final target in screenshotCatalog.where((t) => t.group != _shellGroup)) {
     final page = _pageFor(target.group, target.id);
     testWidgets(
       'generate desktop/${target.group}/${target.id}',
@@ -1905,7 +1901,7 @@ void main() {
         name: page,
         route: target.route,
         prepare: (tester) =>
-            runCatalogPrepare(tester, target.group, target.id, target.prepare),
+            runCatalogPrepare(tester, target.group, target.id, null),
         longCapture: false,
         scrolledCapture: false,
         record: (name, count) => manifest.writeln(
@@ -1918,8 +1914,8 @@ void main() {
     );
   }
 
-  for (var i = 0; i < catalog.screenshotCatalog.length; i += 1) {
-    final target = catalog.screenshotCatalog[i];
+  for (var i = 0; i < screenshotCatalog.length; i += 1) {
+    final target = screenshotCatalog[i];
     final placement = _placementFor(target.group, target.id);
 
     testWidgets(
@@ -1930,7 +1926,7 @@ void main() {
         name: placement.page,
         route: target.route,
         prepare: (tester) =>
-            runCatalogPrepare(tester, target.group, target.id, target.prepare),
+            runCatalogPrepare(tester, target.group, target.id, null),
         components:
             _componentCaptures['${target.group}/${target.id}'] ??
             const <ComponentCapture>[],

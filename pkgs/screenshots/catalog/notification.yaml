@@ -1,0 +1,10 @@
+group: notification
+targets:
+- id: list
+  route: /notifications
+  auth: signedIn
+  note: Notification list.
+- id: detail
+  route: /notifications/e2e-notification-1
+  auth: signedIn
+  note: Notification detail.

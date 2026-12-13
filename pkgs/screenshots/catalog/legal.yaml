@@ -1,0 +1,10 @@
+group: legal
+targets:
+- id: list
+  route: /legal
+  auth: signedIn
+  note: Legal document list.
+- id: detail
+  route: /legal/terms
+  auth: signedIn
+  note: Legal document detail.

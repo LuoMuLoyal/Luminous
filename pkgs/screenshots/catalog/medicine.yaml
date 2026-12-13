@@ -1,0 +1,32 @@
+group: medicine
+targets:
+- id: search
+  route: /medicine/search
+  auth: signedIn
+  note: Medicine search (demo results).
+- id: detail
+  route: /medicine/detail/cn/__mock_cn_ibuprofen__
+  auth: signedIn
+  note: Medicine detail (E2E demo medicine).
+- id: detail-drugbank-reactions
+  route: /medicine/detail/drugbank/DB01050
+  auth: signedIn
+  note: 'Medicine detail (DrugBank) — label-stated adverse reactions grouped by '
+  expectVisible:
+  - 不良反应
+- id: risk-check
+  route: /medicine/risk-check
+  auth: signedIn
+  note: Medicine risk check.
+- id: reminder-new
+  route: /medicine/reminders/new
+  auth: signedIn
+  note: New medicine reminder.
+- id: reminder-detail
+  route: /medicine/reminders/e2e-medicine-1
+  auth: signedIn
+  note: Medicine reminder detail.
+- id: reminder-edit
+  route: /medicine/reminders/e2e-medicine-1/edit
+  auth: signedIn
+  note: Edit medicine reminder.

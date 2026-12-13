@@ -1,0 +1,6 @@
+group: health-data
+targets:
+- id: sync
+  route: /health-sync
+  auth: signedIn
+  note: Health data sync.

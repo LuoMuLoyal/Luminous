@@ -1,0 +1,86 @@
+group: settings
+targets:
+- id: root
+  route: /settings
+  auth: signedIn
+  note: Settings root.
+- id: language
+  route: /settings/language
+  auth: signedIn
+  note: Language settings.
+- id: theme
+  route: /settings/theme
+  auth: signedIn
+  note: Theme settings.
+- id: more
+  route: /settings/more
+  auth: signedIn
+  note: More settings.
+- id: feature-flags
+  route: /settings/more/feature-flags
+  auth: signedIn
+  note: Feature flags.
+- id: notifications
+  route: /settings/notifications
+  auth: signedIn
+  note: Notification settings.
+- id: notifications-sleep
+  route: /settings/notifications/sleep
+  auth: signedIn
+  note: Sleep notification settings.
+- id: notifications-dnd
+  route: /settings/notifications/dnd
+  auth: signedIn
+  note: Do-not-disturb settings.
+- id: accessibility
+  route: /settings/accessibility
+  auth: signedIn
+  note: Accessibility settings.
+- id: ai
+  route: /settings/ai
+  auth: signedIn
+  note: AI settings.
+- id: connectors
+  route: /settings/ai/connectors
+  auth: signedIn
+  note: MCP connectors list (catalog / URL / import).
+  expectVisible:
+  - 高德地图
+  - 需要登录
+- id: connectors-detail
+  route: /settings/ai/connectors/shot-connector-amap
+  auth: signedIn
+  note: MCP connector detail with enable, tools, and probe.
+  expectVisible:
+  - 启用
+  - maps_weather
+  - 探测
+- id: skills
+  route: /settings/ai/skills
+  auth: signedIn
+  note: Assistant skills list.
+  expectVisible:
+  - 分诊
+- id: skills-detail
+  route: /settings/ai/skills/shot-skill-triage
+  auth: signedIn
+  note: Assistant skill detail.
+  expectVisible:
+  - 分诊
+  - 启用
+- id: export
+  route: /settings/export
+  auth: signedIn
+  note: Data export settings.
+- id: help
+  route: /settings/help
+  auth: signedIn
+  note: Help.
+- id: about
+  route: /settings/about
+  auth: signedIn
+  note: About.
+- id: data-storage
+  route: /settings/data-storage
+  auth: signedIn
+  note: Data storage settings.

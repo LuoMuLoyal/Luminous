@@ -1,0 +1,6 @@
+group: profile
+targets:
+- id: root
+  route: /profile
+  auth: signedIn
+  note: Profile.

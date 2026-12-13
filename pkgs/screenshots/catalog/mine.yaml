@@ -1,0 +1,30 @@
+group: mine
+targets:
+- id: allergy-new
+  route: /mine/allergy/new
+  auth: signedIn
+  note: New allergy.
+- id: allergy-edit
+  route: /mine/allergy/e2e-allergy-1/edit
+  auth: signedIn
+  note: Edit allergy (E2E item).
+- id: condition-new
+  route: /mine/condition/new
+  auth: signedIn
+  note: New condition.
+- id: condition-edit
+  route: /mine/condition/e2e-condition-1/edit
+  auth: signedIn
+  note: Edit condition (E2E item).
+- id: medicine-new
+  route: /mine/medicine/new
+  auth: signedIn
+  note: New current medicine.
+- id: medicine-edit
+  route: /mine/medicine/e2e-medicine-1/edit
+  auth: signedIn
+  note: Edit current medicine (E2E item).
+- id: sync-failures
+  route: /mine/sync/failures
+  auth: signedIn
+  note: Sync failures.

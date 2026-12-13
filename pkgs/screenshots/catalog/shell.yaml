@@ -1,0 +1,26 @@
+group: shell
+targets:
+- id: today
+  route: /
+  auth: signedOut
+  note: Today tab — populated dashboard with suggestion cards.
+  expectVisible:
+  - 午间这次降压药还没确认服用
+  - 近 7 天依从率
+  - 苯磺酸氨氯地平片
+- id: record
+  route: /record
+  auth: signedOut
+  note: Record tab.
+- id: medicine
+  route: /medicine
+  auth: signedOut
+  note: Medicine tab.
+- id: review
+  route: /review
+  auth: signedOut
+  note: Review/Report tab.
+- id: mine
+  route: /mine
+  auth: signedOut
+  note: Mine tab.

@@ -1,0 +1,11 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    # Host generator + Simulated* fixtures depend on package:luminous.
+    # They are compiled under the Luminous app via:
+    #   flutter test pkgs/screenshots/tool/generate.dart
+    # and must not be analyzed as part of this catalog-only package.
+    - host/**
+    - tool/generate.dart
+    - build/**

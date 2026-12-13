@@ -1,0 +1,18 @@
+group: customize
+targets:
+- id: medicine
+  route: /customize/medicine
+  auth: signedIn
+  note: 编排页（用药）：显隐/排序/尺寸 + 跨 tab 候选面板。
+- id: today
+  route: /customize/today
+  auth: signedIn
+  note: 编排页（今日）。
+- id: review
+  route: /customize/review
+  auth: signedIn
+  note: 编排页（回顾）：候选池最大，含 legacy 分区。
+- id: mine
+  route: /customize/mine
+  auth: signedIn
+  note: 编排页（我的）。

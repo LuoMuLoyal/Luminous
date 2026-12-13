@@ -1,0 +1,6 @@
+group: assistant
+targets:
+- id: root
+  route: /assistant
+  auth: signedIn
+  note: Assistant.

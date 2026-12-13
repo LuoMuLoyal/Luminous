@@ -1,0 +1,24 @@
+name: luminous_screenshots
+description: Screenshot catalog (YAML) and domain types for Luminous captures.
+version: 0.1.0
+publish_to: "none"
+
+environment:
+  sdk: ">=3.12.2 <4.0.0"
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  meta: ^1.19.0
+  yaml: ^3.1.3
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - catalog/
+    - fixtures/data/
