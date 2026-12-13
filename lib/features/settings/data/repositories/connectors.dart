@@ -29,7 +29,15 @@ class LucentConnectorsRepository implements ConnectorsRepository {
   TaskEither<LucentFailure, List<ConnectorSummary>> listInstalled() {
     return TaskEither.tryCatch(() async {
       final dto = await dataSource.listInstalled();
-      return dto.items.map(_mapSummary).toList(growable: false);
+      return dto.items.map(_mapListItem).toList(growable: false);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorSummary> getById(String connectorId) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.getById(connectorId);
+      return _mapResponse(dto);
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -58,7 +66,26 @@ class LucentConnectorsRepository implements ConnectorsRepository {
   }
 
   @override
-  TaskEither<LucentFailure, List<ConnectorSummary>> importMcpServers(
+  TaskEither<LucentFailure, ConnectorSummary> createRemote(
+    ConnectorRemoteDraft draft,
+  ) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.create(
+        request: lucent.CreateConnectorRequest(
+          slug: draft.slug,
+          displayName: draft.displayName,
+          url: draft.url,
+          transport: _createTransport(draft.transport),
+          authMode: _createAuthMode(draft.authMode),
+          token: draft.token,
+        ),
+      );
+      return _mapResponse(dto);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorImportResult> importMcpServers(
     Map<String, dynamic> mcpServers,
   ) {
     return TaskEither.tryCatch(() async {
@@ -68,38 +95,52 @@ class LucentConnectorsRepository implements ConnectorsRepository {
         if (value is! Map) {
           throw const FormatException('mcpServers values must be objects');
         }
-        final url = value['url'];
-        if (url is! String || url.trim().isEmpty) {
-          throw FormatException('mcpServers.${entry.key} needs a url');
-        }
-        final headersRaw = value['headers'];
-        Map<String, String>? headers;
-        if (headersRaw is Map) {
-          headers = <String, String>{
-            for (final h in headersRaw.entries)
-              h.key.toString(): h.value.toString(),
-          };
-        }
-        final transportRaw = value['transport']?.toString();
-        lucent.ImportConnectorsRequestMcpServersValueTransportEnum? transport;
-        if (transportRaw == 'sse') {
-          transport =
-              lucent.ImportConnectorsRequestMcpServersValueTransportEnum.sse;
-        } else if (transportRaw == 'streamable-http') {
-          transport = lucent
-              .ImportConnectorsRequestMcpServersValueTransportEnum
-              .streamableHttp;
-        }
-        mapped[entry.key] = lucent.ImportConnectorsRequestMcpServersValue(
-          url: url.trim(),
-          headers: headers,
-          transport: transport,
-        );
+        mapped[entry.key] = _mapImportEntry(Map<Object?, Object?>.from(value));
       }
       final dto = await dataSource.importServers(
         request: lucent.ImportConnectorsRequest(mcpServers: mapped),
       );
-      return dto.items.map(_mapSummary).toList(growable: false);
+      return ConnectorImportResult(
+        items: dto.items.map(_mapImportItem).toList(growable: false),
+        rejected: dto.rejected
+            .map(
+              (row) =>
+                  ConnectorImportRejection(name: row.name, reason: row.reason),
+            )
+            .toList(growable: false),
+      );
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorSummary> update({
+    required String connectorId,
+    bool? enabled,
+    bool? requireConfirm,
+    List<String>? toolAllowList,
+    List<String>? toolDenyList,
+    String? displayName,
+    String? url,
+    ConnectorTransport? transport,
+    int? timeoutMs,
+    String? token,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.update(
+        connectorId: connectorId,
+        request: lucent.UpdateConnectorRequest(
+          enabled: enabled,
+          requireConfirm: requireConfirm,
+          toolAllowList: toolAllowList,
+          toolDenyList: toolDenyList,
+          displayName: displayName,
+          url: url,
+          transport: transport == null ? null : _updateTransport(transport),
+          timeoutMs: timeoutMs,
+          token: token,
+        ),
+      );
+      return _mapResponse(dto);
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -119,6 +160,21 @@ class LucentConnectorsRepository implements ConnectorsRepository {
       await dataSource.refresh(connectorId);
       final dto = await dataSource.listTools(connectorId);
       return dto.tools.map(_mapTool).toList(growable: false);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorProbeResult> probe(String connectorId) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.probe(connectorId);
+      return ConnectorProbeResult(
+        ok: dto.ok,
+        status: _mapStatus(dto.status.value),
+        toolCount: dto.toolCount,
+        error: dto.error,
+        toolsPreserved: dto.toolsPreserved,
+        connector: _mapProbeConnector(dto.connector),
+      );
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -162,15 +218,76 @@ class LucentConnectorsRepository implements ConnectorsRepository {
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
-  ConnectorSummary _mapSummary(lucent.ConnectorListResponseItems dto) {
+  lucent.ImportConnectorsRequestMcpServersValue _mapImportEntry(
+    Map<Object?, Object?> value,
+  ) {
+    final url = value['url'];
+    final headersRaw = value['headers'];
+    Map<String, String>? headers;
+    if (headersRaw is Map) {
+      headers = <String, String>{
+        for (final h in headersRaw.entries)
+          h.key.toString(): h.value.toString(),
+      };
+    }
+    final transportRaw = value['transport']?.toString();
+    lucent.ImportConnectorsRequestMcpServersValueTransportEnum? transport;
+    if (transportRaw == 'sse') {
+      transport =
+          lucent.ImportConnectorsRequestMcpServersValueTransportEnum.sse;
+    } else if (transportRaw == 'streamable-http') {
+      transport = lucent
+          .ImportConnectorsRequestMcpServersValueTransportEnum
+          .streamableHttp;
+    }
+    final typeRaw = value['type']?.toString();
+    lucent.ImportConnectorsRequestMcpServersValueTypeEnum? type;
+    if (typeRaw != null) {
+      type = switch (typeRaw) {
+        'http' => lucent.ImportConnectorsRequestMcpServersValueTypeEnum.http,
+        'sse' => lucent.ImportConnectorsRequestMcpServersValueTypeEnum.sse,
+        'streamable-http' =>
+          lucent.ImportConnectorsRequestMcpServersValueTypeEnum.streamableHttp,
+        'stdio' => lucent.ImportConnectorsRequestMcpServersValueTypeEnum.stdio,
+        'local' => lucent.ImportConnectorsRequestMcpServersValueTypeEnum.local,
+        'remote' =>
+          lucent.ImportConnectorsRequestMcpServersValueTypeEnum.remote,
+        _ => null,
+      };
+    }
+    final command = value['command'];
+    final argsRaw = value['args'];
+    List<String>? args;
+    if (argsRaw is List) {
+      args = argsRaw.map((item) => item.toString()).toList(growable: false);
+    }
+    return lucent.ImportConnectorsRequestMcpServersValue(
+      url: url is String ? url.trim() : null,
+      headers: headers,
+      transport: transport,
+      type: type,
+      command: command is String ? command : null,
+      args: args,
+    );
+  }
+
+  ConnectorSummary _mapListItem(lucent.ConnectorListResponseItems dto) {
     return ConnectorSummary(
       id: dto.id,
       slug: dto.slug,
       displayName: dto.displayName,
       url: dto.url,
       authMode: _mapAuthMode(dto.authMode.value),
+      transport: _mapTransport(dto.transport.value),
       enabled: dto.enabled,
+      requireConfirm: dto.requireConfirm,
+      toolAllowList: dto.toolAllowList,
+      toolDenyList: dto.toolDenyList,
+      timeoutMs: dto.timeoutMs,
+      hasCredential: dto.hasCredential,
       status: _mapStatus(dto.status.value),
+      lastError: dto.lastError,
+      lastProbedAt: dto.lastProbedAt,
     );
   }
 
@@ -181,8 +298,58 @@ class LucentConnectorsRepository implements ConnectorsRepository {
       displayName: dto.displayName,
       url: dto.url,
       authMode: _mapAuthMode(dto.authMode.value),
+      transport: _mapTransport(dto.transport.value),
       enabled: dto.enabled,
+      requireConfirm: dto.requireConfirm,
+      toolAllowList: dto.toolAllowList,
+      toolDenyList: dto.toolDenyList,
+      timeoutMs: dto.timeoutMs,
+      hasCredential: dto.hasCredential,
       status: _mapStatus(dto.status.value),
+      lastError: dto.lastError,
+      lastProbedAt: dto.lastProbedAt,
+    );
+  }
+
+  ConnectorSummary _mapImportItem(lucent.ConnectorImportResponseItems dto) {
+    return ConnectorSummary(
+      id: dto.id,
+      slug: dto.slug,
+      displayName: dto.displayName,
+      url: dto.url,
+      authMode: _mapAuthMode(dto.authMode.value),
+      transport: _mapTransport(dto.transport.value),
+      enabled: dto.enabled,
+      requireConfirm: dto.requireConfirm,
+      toolAllowList: dto.toolAllowList,
+      toolDenyList: dto.toolDenyList,
+      timeoutMs: dto.timeoutMs,
+      hasCredential: dto.hasCredential,
+      status: _mapStatus(dto.status.value),
+      lastError: dto.lastError,
+      lastProbedAt: dto.lastProbedAt,
+    );
+  }
+
+  ConnectorSummary _mapProbeConnector(
+    lucent.ConnectorProbeResponseConnector dto,
+  ) {
+    return ConnectorSummary(
+      id: dto.id,
+      slug: dto.slug,
+      displayName: dto.displayName,
+      url: dto.url,
+      authMode: _mapAuthMode(dto.authMode.value),
+      transport: _mapTransport(dto.transport.value),
+      enabled: dto.enabled,
+      requireConfirm: dto.requireConfirm,
+      toolAllowList: dto.toolAllowList,
+      toolDenyList: dto.toolDenyList,
+      timeoutMs: dto.timeoutMs,
+      hasCredential: dto.hasCredential,
+      status: _mapStatus(dto.status.value),
+      lastError: dto.lastError,
+      lastProbedAt: dto.lastProbedAt,
     );
   }
 
@@ -216,12 +383,53 @@ class LucentConnectorsRepository implements ConnectorsRepository {
     };
   }
 
+  ConnectorTransport _mapTransport(String raw) {
+    return switch (raw) {
+      'streamable-http' => ConnectorTransport.streamableHttp,
+      'sse' => ConnectorTransport.sse,
+      _ => ConnectorTransport.unknown,
+    };
+  }
+
   ConnectorStatus _mapStatus(String raw) {
     return switch (raw) {
       'ready' => ConnectorStatus.ready,
       'unreachable' => ConnectorStatus.unreachable,
       'auth_expired' => ConnectorStatus.authExpired,
+      'needs_auth' => ConnectorStatus.needsAuth,
       _ => ConnectorStatus.unknown,
+    };
+  }
+
+  lucent.CreateConnectorRequestTransportEnum? _createTransport(
+    ConnectorTransport transport,
+  ) {
+    return switch (transport) {
+      ConnectorTransport.streamableHttp =>
+        lucent.CreateConnectorRequestTransportEnum.streamableHttp,
+      ConnectorTransport.sse => lucent.CreateConnectorRequestTransportEnum.sse,
+      ConnectorTransport.unknown => null,
+    };
+  }
+
+  lucent.CreateConnectorRequestAuthModeEnum _createAuthMode(
+    ConnectorAuthMode authMode,
+  ) {
+    return switch (authMode) {
+      ConnectorAuthMode.token =>
+        lucent.CreateConnectorRequestAuthModeEnum.token,
+      ConnectorAuthMode.oauth =>
+        lucent.CreateConnectorRequestAuthModeEnum.oauth,
+      _ => lucent.CreateConnectorRequestAuthModeEnum.none,
+    };
+  }
+
+  lucent.UpdateConnectorRequestTransportEnum _updateTransport(
+    ConnectorTransport transport,
+  ) {
+    return switch (transport) {
+      ConnectorTransport.sse => lucent.UpdateConnectorRequestTransportEnum.sse,
+      _ => lucent.UpdateConnectorRequestTransportEnum.streamableHttp,
     };
   }
 }

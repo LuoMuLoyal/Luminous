@@ -12,6 +12,11 @@ class ConnectorsRemoteDataSource {
     return _require(response.data, 'listConnectors');
   }
 
+  Future<ConnectorResponse> getById(String connectorId) async {
+    final response = await api.getConnector(id: connectorId);
+    return _require(response.data, 'getConnector');
+  }
+
   Future<ConnectorCatalogResponse> listCatalog() async {
     final response = await api.listConnectorCatalog();
     return _require(response.data, 'listConnectorCatalog');
@@ -24,13 +29,24 @@ class ConnectorsRemoteDataSource {
     return _require(response.data, 'createConnector');
   }
 
-  Future<ConnectorListResponse> importServers({
+  Future<ConnectorImportResponse> importServers({
     required ImportConnectorsRequest request,
   }) async {
     final response = await api.importConnectors(
       importConnectorsRequest: request,
     );
     return _require(response.data, 'importConnectors');
+  }
+
+  Future<ConnectorResponse> update({
+    required String connectorId,
+    required UpdateConnectorRequest request,
+  }) async {
+    final response = await api.updateConnector(
+      id: connectorId,
+      updateConnectorRequest: request,
+    );
+    return _require(response.data, 'updateConnector');
   }
 
   Future<ConnectorToolsResponse> listTools(String connectorId) async {
@@ -41,6 +57,11 @@ class ConnectorsRemoteDataSource {
   Future<ConnectorResponse> refresh(String connectorId) async {
     final response = await api.refreshConnector(id: connectorId);
     return _require(response.data, 'refreshConnector');
+  }
+
+  Future<ConnectorProbeResponse> probe(String connectorId) async {
+    final response = await api.probeConnector(id: connectorId);
+    return _require(response.data, 'probeConnector');
   }
 
   Future<void> delete(String connectorId) async {
