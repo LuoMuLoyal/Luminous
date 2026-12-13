@@ -6,6 +6,8 @@ import 'package:luminous/shared/domain/failure.dart';
 abstract class ConnectorsRepository {
   TaskEither<LucentFailure, List<ConnectorSummary>> listInstalled();
 
+  TaskEither<LucentFailure, ConnectorSummary> getById(String connectorId);
+
   TaskEither<LucentFailure, List<ConnectorCatalogItem>> listCatalog();
 
   TaskEither<LucentFailure, ConnectorSummary> installFromCatalog({
@@ -13,15 +15,34 @@ abstract class ConnectorsRepository {
     String? token,
   });
 
-  TaskEither<LucentFailure, List<ConnectorSummary>> importMcpServers(
+  TaskEither<LucentFailure, ConnectorSummary> createRemote(
+    ConnectorRemoteDraft draft,
+  );
+
+  TaskEither<LucentFailure, ConnectorImportResult> importMcpServers(
     Map<String, dynamic> mcpServers,
   );
+
+  TaskEither<LucentFailure, ConnectorSummary> update({
+    required String connectorId,
+    bool? enabled,
+    bool? requireConfirm,
+    List<String>? toolAllowList,
+    List<String>? toolDenyList,
+    String? displayName,
+    String? url,
+    ConnectorTransport? transport,
+    int? timeoutMs,
+    String? token,
+  });
 
   TaskEither<LucentFailure, List<ConnectorTool>> listTools(String connectorId);
 
   TaskEither<LucentFailure, List<ConnectorTool>> refreshTools(
     String connectorId,
   );
+
+  TaskEither<LucentFailure, ConnectorProbeResult> probe(String connectorId);
 
   TaskEither<LucentFailure, Unit> uninstall(String connectorId);
 
