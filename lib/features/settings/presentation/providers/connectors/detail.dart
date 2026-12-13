@@ -8,11 +8,17 @@ part 'detail.g.dart';
 
 @riverpod
 Future<ConnectorSummary?> connectorById(Ref ref, String id) async {
-  final list = await ref.watch(connectorsListProvider.future);
-  for (final item in list) {
-    if (item.id == id) return item;
+  try {
+    return await unwrapFailure(
+      ref.watch(connectorsRepositoryProvider).getById(id).run(),
+    );
+  } catch (_) {
+    final list = await ref.watch(connectorsListProvider.future);
+    for (final item in list) {
+      if (item.id == id) return item;
+    }
+    return null;
   }
-  return null;
 }
 
 @riverpod

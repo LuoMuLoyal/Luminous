@@ -91,8 +91,47 @@ class ConnectorDetailPage extends ConsumerWidget {
                           details: Text(_statusLabel(l10n, connector.status)),
                         ),
                         FTile(
+                          title: Text(l10n.settingsConnectorsEnabledLabel),
+                          suffix: FSwitch(
+                            value: connector.enabled,
+                            onChange: (value) => unawaited(
+                              _patchConnector(
+                                context,
+                                ref,
+                                connector,
+                                enabled: value,
+                              ),
+                            ),
+                          ),
+                        ),
+                        FTile(
+                          title: Text(
+                            l10n.settingsConnectorsRequireConfirmLabel,
+                          ),
+                          subtitle: Text(
+                            l10n.settingsConnectorsRequireConfirmSubtitle,
+                          ),
+                          suffix: FSwitch(
+                            value: connector.requireConfirm,
+                            onChange: (value) => unawaited(
+                              _patchConnector(
+                                context,
+                                ref,
+                                connector,
+                                requireConfirm: value,
+                              ),
+                            ),
+                          ),
+                        ),
+                        FTile(
                           title: Text(l10n.settingsConnectorsSlugLabel),
                           details: Text(connector.slug),
+                        ),
+                        FTile(
+                          title: Text(l10n.settingsConnectorsTransportLabel),
+                          details: Text(
+                            _transportLabel(l10n, connector.transport),
+                          ),
                         ),
                         FTile(
                           title: Text(l10n.settingsConnectorsSourceLabel),
@@ -101,6 +140,21 @@ class ConnectorDetailPage extends ConsumerWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
+                        ),
+                        if (connector.lastError != null &&
+                            connector.lastError!.trim().isNotEmpty)
+                          FTile(
+                            title: Text(l10n.settingsConnectorsLastErrorLabel),
+                            subtitle: Text(
+                              connector.lastError!,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        FTile(
+                          title: Text(l10n.settingsConnectorsProbeAction),
+                          onPress: () =>
+                              unawaited(_probeConnector(context, ref, id)),
                         ),
                       ],
                     ),
@@ -173,10 +227,17 @@ class ConnectorDetailPage extends ConsumerWidget {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                details: Text(
-                                  tool.enabled
-                                      ? l10n.settingsConnectorsToolEnabled
-                                      : l10n.settingsConnectorsToolDisabled,
+                                suffix: FSwitch(
+                                  value: tool.enabled,
+                                  onChange: (value) => unawaited(
+                                    _setToolEnabled(
+                                      context,
+                                      ref,
+                                      connector,
+                                      tool,
+                                      value,
+                                    ),
+                                  ),
                                 ),
                               ),
                           ],
@@ -184,7 +245,8 @@ class ConnectorDetailPage extends ConsumerWidget {
                       },
                     ),
                     if (connector.authMode == ConnectorAuthMode.oauth ||
-                        connector.status == ConnectorStatus.authExpired) ...[
+                        connector.status == ConnectorStatus.authExpired ||
+                        connector.status == ConnectorStatus.needsAuth) ...[
                       const SizedBox(height: Spacing.xl),
                       SectionLabel(label: l10n.settingsConnectorsOAuthSection),
                       SizedBox(height: context.titleContentGap),
@@ -251,8 +313,128 @@ class ConnectorDetailPage extends ConsumerWidget {
       ConnectorStatus.ready => l10n.settingsConnectorsStatusReady,
       ConnectorStatus.unreachable => l10n.settingsConnectorsStatusUnreachable,
       ConnectorStatus.authExpired => l10n.settingsConnectorsStatusAuthExpired,
+      ConnectorStatus.needsAuth => l10n.settingsConnectorsStatusNeedsAuth,
       ConnectorStatus.unknown => l10n.settingsConnectorsStatusUnknown,
     };
+  }
+
+  static String _transportLabel(
+    AppLocalizations l10n,
+    ConnectorTransport transport,
+  ) {
+    return switch (transport) {
+      ConnectorTransport.streamableHttp =>
+        l10n.settingsConnectorsAddRemoteTransportHttp,
+      ConnectorTransport.sse => l10n.settingsConnectorsAddRemoteTransportSse,
+      ConnectorTransport.unknown => l10n.settingsConnectorsStatusUnknown,
+    };
+  }
+}
+
+Future<void> _patchConnector(
+  BuildContext context,
+  WidgetRef ref,
+  ConnectorSummary connector, {
+  bool? enabled,
+  bool? requireConfirm,
+  List<String>? toolAllowList,
+  List<String>? toolDenyList,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  try {
+    await unwrapFailure(
+      ref
+          .read(connectorsRepositoryProvider)
+          .update(
+            connectorId: connector.id,
+            enabled: enabled,
+            requireConfirm: requireConfirm,
+            toolAllowList: toolAllowList,
+            toolDenyList: toolDenyList,
+          )
+          .run(),
+    );
+    ref.invalidate(connectorByIdProvider(connector.id));
+    ref.invalidate(connectorToolsProvider(connector.id));
+    ref.invalidate(connectorsListProvider);
+  } catch (error) {
+    if (!context.mounted) return;
+    await Toast.show(
+      context,
+      userMessageFromError(
+        error,
+        fallback: l10n.settingsConnectorsUpdateFailedToast,
+        l10n: l10n,
+      ),
+    );
+  }
+}
+
+Future<void> _setToolEnabled(
+  BuildContext context,
+  WidgetRef ref,
+  ConnectorSummary connector,
+  ConnectorTool tool,
+  bool enabled,
+) async {
+  final deny = <String>{...?connector.toolDenyList};
+  if (enabled) {
+    deny.remove(tool.name);
+  } else {
+    deny.add(tool.name);
+  }
+  List<String>? allow = connector.toolAllowList;
+  if (allow != null) {
+    final next = <String>{...allow};
+    if (enabled) {
+      next.add(tool.name);
+    } else {
+      next.remove(tool.name);
+    }
+    allow = next.toList(growable: false);
+  }
+  await _patchConnector(
+    context,
+    ref,
+    connector,
+    toolAllowList: allow,
+    // Empty list clears the deny-list; null would be omitted by the client.
+    toolDenyList: deny.toList(growable: false),
+  );
+}
+
+Future<void> _probeConnector(
+  BuildContext context,
+  WidgetRef ref,
+  String id,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  try {
+    final result = await unwrapFailure(
+      ref.read(connectorsRepositoryProvider).probe(id).run(),
+    );
+    ref.invalidate(connectorByIdProvider(id));
+    ref.invalidate(connectorToolsProvider(id));
+    ref.invalidate(connectorsListProvider);
+    if (!context.mounted) return;
+    await Toast.show(
+      context,
+      result.ok
+          ? l10n.settingsConnectorsProbeSuccessToast
+          : (result.error?.trim().isNotEmpty == true
+                ? result.error!
+                : l10n.settingsConnectorsProbeFailedToast),
+    );
+  } catch (error) {
+    if (!context.mounted) return;
+    await Toast.show(
+      context,
+      userMessageFromError(
+        error,
+        fallback: l10n.settingsConnectorsProbeFailedToast,
+        l10n: l10n,
+      ),
+    );
   }
 }
 

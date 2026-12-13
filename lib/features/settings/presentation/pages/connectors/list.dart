@@ -41,6 +41,11 @@ class ConnectorsSettingsPage extends ConsumerWidget {
         ),
         FButton(
           variant: FButtonVariant.ghost,
+          onPress: () => unawaited(_showAddRemoteDialog(context, ref)),
+          child: Text(l10n.settingsConnectorsAddRemoteAction),
+        ),
+        FButton(
+          variant: FButtonVariant.ghost,
           onPress: () => unawaited(_showCatalogSheet(context, ref)),
           child: Text(l10n.settingsConnectorsInstallAction),
         ),
@@ -139,6 +144,7 @@ class ConnectorsSettingsPage extends ConsumerWidget {
       ConnectorStatus.ready => l10n.settingsConnectorsStatusReady,
       ConnectorStatus.unreachable => l10n.settingsConnectorsStatusUnreachable,
       ConnectorStatus.authExpired => l10n.settingsConnectorsStatusAuthExpired,
+      ConnectorStatus.needsAuth => l10n.settingsConnectorsStatusNeedsAuth,
       ConnectorStatus.unknown => l10n.settingsConnectorsStatusUnknown,
     };
     return '$status · ${item.slug}';
@@ -398,7 +404,7 @@ Future<void> _showImportDialog(BuildContext context, WidgetRef ref) async {
       return;
     }
     try {
-      await unwrapFailure(
+      final result = await unwrapFailure(
         ref
             .read(connectorsRepositoryProvider)
             .importMcpServers(mcpServers)
@@ -406,7 +412,17 @@ Future<void> _showImportDialog(BuildContext context, WidgetRef ref) async {
       );
       ref.invalidate(connectorsListProvider);
       if (!context.mounted) return;
-      await Toast.show(context, l10n.settingsConnectorsImportSuccessToast);
+      if (result.rejected.isEmpty) {
+        await Toast.show(context, l10n.settingsConnectorsImportSuccessToast);
+      } else {
+        await Toast.show(
+          context,
+          l10n.settingsConnectorsImportPartialToast(
+            result.items.length,
+            result.rejected.length,
+          ),
+        );
+      }
     } catch (error) {
       if (!context.mounted) return;
       await Toast.show(
@@ -420,5 +436,192 @@ Future<void> _showImportDialog(BuildContext context, WidgetRef ref) async {
     }
   } finally {
     controller.dispose();
+  }
+}
+
+Future<void> _showAddRemoteDialog(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final nameController = TextEditingController();
+  final slugController = TextEditingController();
+  final urlController = TextEditingController();
+  final tokenController = TextEditingController();
+  var transport = ConnectorTransport.streamableHttp;
+  var authMode = ConnectorAuthMode.none;
+  try {
+    final submitted = await showFDialog<bool>(
+      context: context,
+      builder: (dialogContext, style, animation) => DialogShell(
+        maxWidth: 480,
+        padding: const EdgeInsets.all(Spacing.lg),
+        builder: (innerContext) => StatefulBuilder(
+          builder: (context, setState) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.settingsConnectorsAddRemoteTitle,
+                style: innerContext.theme.typography.body.lg.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: Spacing.sm),
+              Text(
+                l10n.settingsConnectorsAddRemoteDescription,
+                style: innerContext.theme.typography.body.sm.copyWith(
+                  color: SemanticColor.neutral.solid(innerContext),
+                ),
+              ),
+              const SizedBox(height: Spacing.md),
+              FTextField(
+                control: FTextFieldControl.managed(controller: nameController),
+                label: Text(l10n.settingsConnectorsAddRemoteNameLabel),
+              ),
+              const SizedBox(height: Spacing.sm),
+              FTextField(
+                control: FTextFieldControl.managed(controller: slugController),
+                label: Text(l10n.settingsConnectorsAddRemoteSlugLabel),
+              ),
+              const SizedBox(height: Spacing.sm),
+              FTextField(
+                control: FTextFieldControl.managed(controller: urlController),
+                label: Text(l10n.settingsConnectorsAddRemoteUrlLabel),
+              ),
+              const SizedBox(height: Spacing.sm),
+              Text(
+                l10n.settingsConnectorsAddRemoteTransportLabel,
+                style: innerContext.theme.typography.body.sm,
+              ),
+              const SizedBox(height: Spacing.xs),
+              Wrap(
+                spacing: Spacing.sm,
+                children: [
+                  FButton(
+                    variant: transport == ConnectorTransport.streamableHttp
+                        ? FButtonVariant.primary
+                        : FButtonVariant.outline,
+                    onPress: () => setState(
+                      () => transport = ConnectorTransport.streamableHttp,
+                    ),
+                    child: Text(l10n.settingsConnectorsAddRemoteTransportHttp),
+                  ),
+                  FButton(
+                    variant: transport == ConnectorTransport.sse
+                        ? FButtonVariant.primary
+                        : FButtonVariant.outline,
+                    onPress: () =>
+                        setState(() => transport = ConnectorTransport.sse),
+                    child: Text(l10n.settingsConnectorsAddRemoteTransportSse),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Spacing.sm),
+              Text(
+                l10n.settingsConnectorsAddRemoteAuthLabel,
+                style: innerContext.theme.typography.body.sm,
+              ),
+              const SizedBox(height: Spacing.xs),
+              Wrap(
+                spacing: Spacing.sm,
+                children: [
+                  FButton(
+                    variant: authMode == ConnectorAuthMode.none
+                        ? FButtonVariant.primary
+                        : FButtonVariant.outline,
+                    onPress: () =>
+                        setState(() => authMode = ConnectorAuthMode.none),
+                    child: Text(l10n.settingsConnectorsAddRemoteAuthNone),
+                  ),
+                  FButton(
+                    variant: authMode == ConnectorAuthMode.token
+                        ? FButtonVariant.primary
+                        : FButtonVariant.outline,
+                    onPress: () =>
+                        setState(() => authMode = ConnectorAuthMode.token),
+                    child: Text(l10n.settingsConnectorsAddRemoteAuthToken),
+                  ),
+                ],
+              ),
+              if (authMode == ConnectorAuthMode.token) ...[
+                const SizedBox(height: Spacing.sm),
+                FTextField(
+                  control: FTextFieldControl.managed(
+                    controller: tokenController,
+                  ),
+                  label: Text(l10n.settingsConnectorsAddRemoteTokenLabel),
+                ),
+              ],
+              const SizedBox(height: Spacing.lg),
+              DialogActionRow(
+                actions: [
+                  DialogActionButton(
+                    label: l10n.commonCancel,
+                    variant: FButtonVariant.ghost,
+                    onPress: () => Navigator.of(dialogContext).pop(false),
+                  ),
+                  DialogActionButton(
+                    label: l10n.settingsConnectorsAddRemoteConfirmAction,
+                    onPress: () => Navigator.of(dialogContext).pop(true),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (submitted != true || !context.mounted) return;
+    final displayName = nameController.text.trim();
+    final url = urlController.text.trim();
+    final slug = slugController.text.trim();
+    final token = tokenController.text.trim();
+    if (displayName.isEmpty || url.isEmpty) {
+      await Toast.show(
+        context,
+        l10n.settingsConnectorsAddRemoteIncompleteToast,
+      );
+      return;
+    }
+    if (authMode == ConnectorAuthMode.token && token.isEmpty) {
+      await Toast.show(
+        context,
+        l10n.settingsConnectorsAddRemoteIncompleteToast,
+      );
+      return;
+    }
+    try {
+      await unwrapFailure(
+        ref
+            .read(connectorsRepositoryProvider)
+            .createRemote(
+              ConnectorRemoteDraft(
+                displayName: displayName,
+                url: url,
+                slug: slug.isEmpty ? null : slug,
+                transport: transport,
+                authMode: authMode,
+                token: authMode == ConnectorAuthMode.token ? token : null,
+              ),
+            )
+            .run(),
+      );
+      ref.invalidate(connectorsListProvider);
+      if (!context.mounted) return;
+      await Toast.show(context, l10n.settingsConnectorsAddRemoteSuccessToast);
+    } catch (error) {
+      if (!context.mounted) return;
+      await Toast.show(
+        context,
+        userMessageFromError(
+          error,
+          fallback: l10n.settingsConnectorsAddRemoteFailedToast,
+          l10n: l10n,
+        ),
+      );
+    }
+  } finally {
+    nameController.dispose();
+    slugController.dispose();
+    urlController.dispose();
+    tokenController.dispose();
   }
 }
