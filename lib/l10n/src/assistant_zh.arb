@@ -138,6 +138,8 @@
   "assistantCapabilitiesToolsTitle": "内置工具",
   "assistantCapabilitiesConnectorsTitle": "外部连接器",
   "assistantCapabilitiesSkillsTitle": "技能",
+  "assistantCapabilitiesManageConnectorsAction": "管理",
+  "assistantCapabilitiesManageSkillsAction": "管理",
   "assistantCapabilitiesPerTurnNote": "助手按问题选用工具，单次回答可能只用其中一部分",
   "assistantCapabilitiesRagLabel": "RAG 检索",
   "assistantCapabilitiesEnabledValue": "已启用",

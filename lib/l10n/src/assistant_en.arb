@@ -138,6 +138,8 @@
   "assistantCapabilitiesToolsTitle": "Built-in tools",
   "assistantCapabilitiesConnectorsTitle": "External connectors",
   "assistantCapabilitiesSkillsTitle": "Skills",
+  "assistantCapabilitiesManageConnectorsAction": "Manage",
+  "assistantCapabilitiesManageSkillsAction": "Manage",
   "assistantCapabilitiesPerTurnNote": "The assistant picks tools per question, so one answer may use only some.",
   "assistantCapabilitiesRagLabel": "RAG retrieval",
   "assistantCapabilitiesEnabledValue": "Enabled",
