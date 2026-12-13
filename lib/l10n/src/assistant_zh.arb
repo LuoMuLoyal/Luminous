@@ -151,6 +151,7 @@
   "assistantToolDisabledRetrievalUnavailable": "搜索暂不可用",
   "assistantCapabilitiesConnectorUnreachableHint": "连接失败，请检查网络后重试连接",
   "assistantCapabilitiesConnectorAuthExpiredHint": "授权已过期，请重新授权此连接器",
+  "assistantCapabilitiesConnectorNeedsAuthHint": "需要登录，请在设置里完成授权",
   "assistantCapabilitiesConnectorUnknownHint": "状态未知，请稍后重试",
   "assistantCapabilitiesConnectorToolsCount": "{count} 个工具",
   "@assistantCapabilitiesConnectorToolsCount": {

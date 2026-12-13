@@ -151,6 +151,7 @@
   "assistantToolDisabledRetrievalUnavailable": "Search unavailable",
   "assistantCapabilitiesConnectorUnreachableHint": "Connection failed. Check the network and try reconnecting.",
   "assistantCapabilitiesConnectorAuthExpiredHint": "Authorization expired. Re-authorize this connector.",
+  "assistantCapabilitiesConnectorNeedsAuthHint": "Sign-in required. Authorize this connector in Settings.",
   "assistantCapabilitiesConnectorUnknownHint": "Status unknown. Try again later.",
   "assistantCapabilitiesConnectorToolsCount": "{count} tools",
   "@assistantCapabilitiesConnectorToolsCount": {
