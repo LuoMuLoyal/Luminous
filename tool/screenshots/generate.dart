@@ -111,8 +111,12 @@ import 'package:luminous/features/search/presentation/providers/data_access.dart
     show medicineSearchRepositoryProvider;
 import 'package:luminous/features/search/presentation/providers/medicine_search.dart'
     show medicineSearchNotifierProvider;
+import 'package:luminous/features/settings/data/repositories/connectors.dart'
+    show connectorsRepositoryProvider;
 import 'package:luminous/features/settings/data/repositories/lucent.dart'
     show userSettingsRepositoryProvider;
+import 'package:luminous/features/settings/data/repositories/skills.dart'
+    show skillsRepositoryProvider;
 import 'package:luminous/features/support/data/repositories/lucent.dart'
     show supportRepositoryProvider;
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
@@ -772,6 +776,10 @@ Future<ProviderContainer> _pumpPage(
       userSettingsRepositoryProvider.overrideWithValue(
         SimulatedUserSettingsRepository(),
       ),
+      connectorsRepositoryProvider.overrideWithValue(
+        SimulatedConnectorsRepository(),
+      ),
+      skillsRepositoryProvider.overrideWithValue(SimulatedSkillsRepository()),
       scanRepositoryProvider.overrideWithValue(SimulatedScanRepository()),
 
       // Health-context snapshot hub, derived from the simulated archive so the

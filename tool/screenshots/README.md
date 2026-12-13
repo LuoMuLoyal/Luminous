@@ -327,7 +327,8 @@ populated rather than as an empty/error state.
 - `simulated_fakes_shell_a.dart` — Today / Record / DailyRecord / Review dashboards
 - `simulated_fakes_shell_b.dart` — Mine / medicine box / health context / suggestions
 - `simulated_fakes_misc.dart` — notifications, reminders, assistant, health sync,
-  search, risk check, legal, support, settings, scan, medicine detail
+  search, risk check, legal, support, settings (incl. MCP connectors / skills),
+  scan, medicine detail
 - `simulated_fakes_review.dart` — event review + review history
 - `simulated_fakes_assistant.dart` — the extra assistant conversations (pending /
   confirmed write proposal, rich tool envelope, replaced answer) and the

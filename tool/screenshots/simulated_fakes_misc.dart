@@ -39,7 +39,11 @@ import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/domain/repositories/scan.dart';
 import 'package:luminous/features/search/domain/entities/entities.dart';
 import 'package:luminous/features/search/domain/repositories/search.dart';
+import 'package:luminous/features/settings/domain/entities/connector.dart';
+import 'package:luminous/features/settings/domain/entities/skill.dart';
 import 'package:luminous/features/settings/domain/entities/user_settings.dart';
+import 'package:luminous/features/settings/domain/repositories/connectors.dart';
+import 'package:luminous/features/settings/domain/repositories/skills.dart';
 import 'package:luminous/features/settings/domain/repositories/user_settings.dart';
 import 'package:luminous/features/support/domain/entities/app_info.dart';
 import 'package:luminous/features/support/domain/repositories/support.dart';
@@ -1337,7 +1341,236 @@ class SimulatedSupportRepository implements SupportRepository {
   }
 }
 
-// ── 9. User settings ────────────────────────────────────────────────────────
+// ── 9. MCP connectors + skills ──────────────────────────────────────────────
+
+/// Stable id used by the connectors detail catalog route.
+const String simulatedConnectorId = 'shot-connector-amap';
+
+/// Stable id used by the skills detail catalog route.
+const String simulatedSkillId = 'shot-skill-triage';
+
+ConnectorSummary get _simulatedAmapConnector => const ConnectorSummary(
+  id: simulatedConnectorId,
+  slug: 'amap',
+  displayName: '高德地图',
+  url: 'https://mcp.amap.com/mcp',
+  authMode: ConnectorAuthMode.token,
+  transport: ConnectorTransport.streamableHttp,
+  enabled: true,
+  requireConfirm: false,
+  toolAllowList: null,
+  toolDenyList: null,
+  timeoutMs: 10_000,
+  hasCredential: true,
+  status: ConnectorStatus.ready,
+  lastError: null,
+  lastProbedAt: '2026-12-13T04:00:00.000Z',
+);
+
+ConnectorSummary get _simulatedNotesConnector => const ConnectorSummary(
+  id: 'shot-connector-notes',
+  slug: 'notes',
+  displayName: 'Notes',
+  url: 'https://mcp.example.com/notes',
+  authMode: ConnectorAuthMode.oauth,
+  transport: ConnectorTransport.streamableHttp,
+  enabled: true,
+  requireConfirm: false,
+  toolAllowList: null,
+  toolDenyList: null,
+  timeoutMs: 10_000,
+  hasCredential: false,
+  status: ConnectorStatus.needsAuth,
+  lastError: 'Sign in required.',
+  lastProbedAt: null,
+);
+
+const List<ConnectorTool> _simulatedAmapTools = <ConnectorTool>[
+  ConnectorTool(name: 'maps_weather', description: '查询指定城市的天气', enabled: true),
+  ConnectorTool(name: 'maps_geo', description: '地理编码与逆地理编码', enabled: true),
+  ConnectorTool(name: 'maps_direction', description: '路径规划', enabled: false),
+];
+
+SkillSummary get _simulatedTriageSkill => const SkillSummary(
+  id: simulatedSkillId,
+  slug: 'triage',
+  name: '分诊',
+  description: '先问清主诉，再建议下一步。',
+  body: '先问清主诉，再建议下一步。不要直接下诊断。',
+  allowedTools: <String>['get_user_profile'],
+  enabled: true,
+);
+
+/// Fake [ConnectorsRepository] for `/settings/ai/connectors` captures.
+class SimulatedConnectorsRepository implements ConnectorsRepository {
+  @override
+  TaskEither<LucentFailure, List<ConnectorSummary>> listInstalled() {
+    return TaskEither.right(<ConnectorSummary>[
+      _simulatedAmapConnector,
+      _simulatedNotesConnector,
+    ]);
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorSummary> getById(String connectorId) {
+    final match = <ConnectorSummary>[
+      _simulatedAmapConnector,
+      _simulatedNotesConnector,
+    ].where((item) => item.id == connectorId);
+    if (match.isEmpty) {
+      return TaskEither.left(
+        LucentFailure.business(message: 'connector missing'),
+      );
+    }
+    return TaskEither.right(match.first);
+  }
+
+  @override
+  TaskEither<LucentFailure, List<ConnectorCatalogItem>> listCatalog() {
+    return TaskEither.right(const <ConnectorCatalogItem>[
+      ConnectorCatalogItem(
+        id: 'amap',
+        slug: 'amap',
+        displayName: '高德地图',
+        description: '地图、天气与路径规划',
+        url: 'https://mcp.amap.com/mcp',
+        authMode: ConnectorAuthMode.token,
+      ),
+    ]);
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorSummary> installFromCatalog({
+    required String catalogId,
+    String? token,
+  }) {
+    return TaskEither.right(_simulatedAmapConnector);
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorSummary> createRemote(
+    ConnectorRemoteDraft draft,
+  ) {
+    return TaskEither.right(_simulatedNotesConnector);
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorImportResult> importMcpServers(
+    Map<String, dynamic> mcpServers,
+  ) {
+    return TaskEither.right(
+      ConnectorImportResult(
+        items: <ConnectorSummary>[_simulatedNotesConnector],
+        rejected: const <ConnectorImportRejection>[],
+      ),
+    );
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorSummary> update({
+    required String connectorId,
+    bool? enabled,
+    bool? requireConfirm,
+    List<String>? toolAllowList,
+    List<String>? toolDenyList,
+    String? displayName,
+    String? url,
+    ConnectorTransport? transport,
+    int? timeoutMs,
+    String? token,
+  }) {
+    return getById(connectorId);
+  }
+
+  @override
+  TaskEither<LucentFailure, List<ConnectorTool>> listTools(String connectorId) {
+    if (connectorId != simulatedConnectorId) {
+      return TaskEither.right(const <ConnectorTool>[]);
+    }
+    return TaskEither.right(_simulatedAmapTools);
+  }
+
+  @override
+  TaskEither<LucentFailure, List<ConnectorTool>> refreshTools(
+    String connectorId,
+  ) {
+    return listTools(connectorId);
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorProbeResult> probe(String connectorId) {
+    return getById(connectorId).map(
+      (connector) => ConnectorProbeResult(
+        ok: connector.status == ConnectorStatus.ready,
+        status: connector.status,
+        toolCount: connectorId == simulatedConnectorId
+            ? _simulatedAmapTools.length
+            : 0,
+        error: connector.lastError,
+        toolsPreserved: true,
+        connector: connector,
+      ),
+    );
+  }
+
+  @override
+  TaskEither<LucentFailure, Unit> uninstall(String connectorId) {
+    return TaskEither.right(unit);
+  }
+
+  @override
+  TaskEither<LucentFailure, ConnectorOAuthStart> startOAuth({
+    required String connectorId,
+    required String callbackUri,
+  }) {
+    return TaskEither.right(
+      const ConnectorOAuthStart(
+        authorizationUrl: 'https://example.com/oauth',
+        state: 'shot-state',
+      ),
+    );
+  }
+
+  @override
+  TaskEither<LucentFailure, Unit> completeOAuth({
+    required String code,
+    required String state,
+  }) {
+    return TaskEither.right(unit);
+  }
+}
+
+/// Fake [SkillsRepository] for `/settings/ai/skills` captures.
+class SimulatedSkillsRepository implements SkillsRepository {
+  @override
+  TaskEither<LucentFailure, List<SkillSummary>> listInstalled() {
+    return TaskEither.right(<SkillSummary>[_simulatedTriageSkill]);
+  }
+
+  @override
+  TaskEither<LucentFailure, SkillSummary> install(SkillDraft draft) {
+    return TaskEither.right(_simulatedTriageSkill);
+  }
+
+  @override
+  TaskEither<LucentFailure, SkillSummary> update({
+    required String id,
+    String? name,
+    String? description,
+    String? body,
+    List<String>? allowedTools,
+    bool? enabled,
+  }) {
+    return TaskEither.right(_simulatedTriageSkill);
+  }
+
+  @override
+  TaskEither<LucentFailure, Unit> uninstall(String id) {
+    return TaskEither.right(unit);
+  }
+}
+
+// ── 10. User settings ───────────────────────────────────────────────────────
 
 /// [SimulatedUserSettingsRepository] fake backing `/settings`.
 class SimulatedUserSettingsRepository implements UserSettingsRepository {
@@ -1392,7 +1625,7 @@ class SimulatedUserSettingsRepository implements UserSettingsRepository {
   }
 }
 
-// ── 10. Scan ────────────────────────────────────────────────────────────────
+// ── 11. Scan ────────────────────────────────────────────────────────────────
 
 const List<ScanSearchResult> _scanResults = <ScanSearchResult>[
   ScanSearchResult(
