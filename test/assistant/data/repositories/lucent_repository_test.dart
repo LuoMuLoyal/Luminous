@@ -195,6 +195,42 @@ lucent.AssistantCapabilitiesResponseTools _tool({
   );
 }
 
+lucent.AssistantCapabilitiesResponseExternalServers _externalServer({
+  String slug = 'github',
+  String displayName = 'GitHub',
+  lucent.AssistantCapabilitiesResponseExternalServersStatusEnum status =
+      lucent.AssistantCapabilitiesResponseExternalServersStatusEnum.ready,
+  List<lucent.AssistantCapabilitiesResponseExternalServersTools>? tools,
+}) {
+  return lucent.AssistantCapabilitiesResponseExternalServers(
+    slug: slug,
+    displayName: displayName,
+    status: status,
+    tools:
+        tools ??
+        [
+          lucent.AssistantCapabilitiesResponseExternalServersTools(
+            name: 'list_repos',
+            enabled: true,
+          ),
+        ],
+  );
+}
+
+lucent.AssistantCapabilitiesResponseSkills _skill({
+  String slug = 'summarize',
+  String name = 'Summarize',
+  String description = 'Summarize long text',
+  bool enabled = true,
+}) {
+  return lucent.AssistantCapabilitiesResponseSkills(
+    slug: slug,
+    name: name,
+    description: description,
+    enabled: enabled,
+  );
+}
+
 lucent.AssistantCapabilitiesResponse _capabilitiesDto({
   lucent.AssistantCapabilitiesResponsePhaseEnum phase =
       lucent.AssistantCapabilitiesResponsePhaseEnum.foundation,
@@ -209,6 +245,8 @@ lucent.AssistantCapabilitiesResponse _capabilitiesDto({
   bool markdown = true,
   bool rag = false,
   List<lucent.AssistantCapabilitiesResponseTools>? tools,
+  List<lucent.AssistantCapabilitiesResponseExternalServers>? externalServers,
+  List<lucent.AssistantCapabilitiesResponseSkills>? skills,
   String? updatedAt,
 }) {
   return lucent.AssistantCapabilitiesResponse(
@@ -224,10 +262,8 @@ lucent.AssistantCapabilitiesResponse _capabilitiesDto({
     markdownRenderingRecommended: markdown,
     ragEnabled: rag,
     tools: tools ?? [_tool()],
-    // Required by the contract since the connectors/skills work; the client
-    // does not consume them yet, so the fixtures carry empty lists.
-    externalServers: const [],
-    skills: const [],
+    externalServers: externalServers ?? const [],
+    skills: skills ?? const [],
     updatedAt: updatedAt,
   );
 }
@@ -356,6 +392,77 @@ void main() {
       expect(caps.tools[1].disabledReason, 'not_implemented');
       expect(caps.canSendMessages, isTrue);
       expect(caps.enabledToolCount, 1);
+      expect(caps.externalServers, isEmpty);
+      expect(caps.skills, isEmpty);
+      expect(caps.hasExternalSources, isFalse);
+    });
+
+    test('maps externalServers and skills', () async {
+      final repo = LucentAssistantRepository(
+        dataSource: _FakeAssistantRemoteDataSource(
+          capabilities: _capabilitiesDto(
+            externalServers: [
+              _externalServer(),
+              _externalServer(
+                slug: 'notion',
+                displayName: 'Notion',
+                status: lucent
+                    .AssistantCapabilitiesResponseExternalServersStatusEnum
+                    .unreachable,
+                tools: [
+                  lucent.AssistantCapabilitiesResponseExternalServersTools(
+                    name: 'search',
+                    enabled: false,
+                  ),
+                ],
+              ),
+              _externalServer(
+                slug: 'slack',
+                displayName: 'Slack',
+                status: lucent
+                    .AssistantCapabilitiesResponseExternalServersStatusEnum
+                    .authExpired,
+                tools: const [],
+              ),
+            ],
+            skills: [
+              _skill(),
+              _skill(
+                slug: 'draft',
+                name: 'Draft',
+                description: 'Draft replies',
+                enabled: false,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final caps = await expectTaskRight(repo.getCapabilities());
+
+      expect(caps.externalServers, hasLength(3));
+      expect(caps.externalServers[0].slug, 'github');
+      expect(caps.externalServers[0].displayName, 'GitHub');
+      expect(
+        caps.externalServers[0].status,
+        AssistantExternalServerStatus.ready,
+      );
+      expect(caps.externalServers[0].tools, hasLength(1));
+      expect(caps.externalServers[0].tools[0].name, 'list_repos');
+      expect(caps.externalServers[0].tools[0].enabled, isTrue);
+      expect(
+        caps.externalServers[1].status,
+        AssistantExternalServerStatus.unreachable,
+      );
+      expect(
+        caps.externalServers[2].status,
+        AssistantExternalServerStatus.authExpired,
+      );
+      expect(caps.skills, hasLength(2));
+      expect(caps.skills[0].slug, 'summarize');
+      expect(caps.skills[0].enabled, isTrue);
+      expect(caps.skills[1].enabled, isFalse);
+      expect(caps.hasExternalSources, isTrue);
     });
 
     test('canSendMessages is false when assistantEnabled is false', () async {

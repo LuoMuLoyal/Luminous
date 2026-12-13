@@ -234,7 +234,55 @@ class LucentAssistantRepository implements AssistantRepository {
             ),
           )
           .toList(growable: false),
+      externalServers: dto.externalServers
+          .map(_mapExternalServer)
+          .toList(growable: false),
+      skills: dto.skills.map(_mapSkill).toList(growable: false),
       updatedAt: DateTime.tryParse(dto.updatedAt ?? ''),
+    );
+  }
+
+  AssistantExternalServer _mapExternalServer(
+    lucent.AssistantCapabilitiesResponseExternalServers dto,
+  ) {
+    return AssistantExternalServer(
+      slug: dto.slug,
+      displayName: dto.displayName,
+      status: switch (dto.status) {
+        lucent.AssistantCapabilitiesResponseExternalServersStatusEnum.ready =>
+          AssistantExternalServerStatus.ready,
+        lucent
+            .AssistantCapabilitiesResponseExternalServersStatusEnum
+            .unreachable =>
+          AssistantExternalServerStatus.unreachable,
+        lucent
+            .AssistantCapabilitiesResponseExternalServersStatusEnum
+            .authExpired =>
+          AssistantExternalServerStatus.authExpired,
+        lucent
+            .AssistantCapabilitiesResponseExternalServersStatusEnum
+            .unknownDefaultOpenApi =>
+          AssistantExternalServerStatus.unknown,
+      },
+      tools: dto.tools
+          .map(
+            (tool) => AssistantExternalServerTool(
+              name: tool.name,
+              enabled: tool.enabled,
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+
+  AssistantSkillCapability _mapSkill(
+    lucent.AssistantCapabilitiesResponseSkills dto,
+  ) {
+    return AssistantSkillCapability(
+      slug: dto.slug,
+      name: dto.name,
+      description: dto.description,
+      enabled: dto.enabled,
     );
   }
 
