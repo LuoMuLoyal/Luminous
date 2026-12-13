@@ -134,7 +134,9 @@
   "assistantReplacedLabel": "Replaced",
   "assistantCapabilitiesAction": "Capabilities",
   "assistantCapabilitiesSummaryTitle": "Capability summary",
-  "assistantCapabilitiesToolsTitle": "Tools",
+  "assistantCapabilitiesToolsTitle": "Built-in tools",
+  "assistantCapabilitiesConnectorsTitle": "External connectors",
+  "assistantCapabilitiesSkillsTitle": "Skills",
   "assistantCapabilitiesPerTurnNote": "The assistant picks tools per question, so one answer may use only some.",
   "assistantCapabilitiesRagLabel": "RAG retrieval",
   "assistantCapabilitiesEnabledValue": "Enabled",
@@ -146,6 +148,17 @@
   "assistantToolDisabledModel": "Model not configured",
   "assistantToolDisabledNotImplemented": "Not available yet",
   "assistantToolDisabledRetrievalUnavailable": "Search unavailable",
+  "assistantCapabilitiesConnectorUnreachableHint": "Connection failed. Check the network and try reconnecting.",
+  "assistantCapabilitiesConnectorAuthExpiredHint": "Authorization expired. Re-authorize this connector.",
+  "assistantCapabilitiesConnectorUnknownHint": "Status unknown. Try again later.",
+  "assistantCapabilitiesConnectorToolsCount": "{count} tools",
+  "@assistantCapabilitiesConnectorToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "assistantToolSearchCnMedicineProducts": "Chinese medicine search",
   "assistantToolCnMedicineDetail": "Chinese medicine detail",
   "assistantToolMealAnalysisDigest": "Meal analysis digest",

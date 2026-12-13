@@ -134,7 +134,9 @@
   "assistantReplacedLabel": "已替换",
   "assistantCapabilitiesAction": "能力详情",
   "assistantCapabilitiesSummaryTitle": "能力摘要",
-  "assistantCapabilitiesToolsTitle": "工具",
+  "assistantCapabilitiesToolsTitle": "内置工具",
+  "assistantCapabilitiesConnectorsTitle": "外部连接器",
+  "assistantCapabilitiesSkillsTitle": "技能",
   "assistantCapabilitiesPerTurnNote": "助手按问题选用工具，单次回答可能只用其中一部分",
   "assistantCapabilitiesRagLabel": "RAG 检索",
   "assistantCapabilitiesEnabledValue": "已启用",
@@ -146,6 +148,17 @@
   "assistantToolDisabledModel": "服务端模型未配置",
   "assistantToolDisabledNotImplemented": "暂未开放",
   "assistantToolDisabledRetrievalUnavailable": "搜索暂不可用",
+  "assistantCapabilitiesConnectorUnreachableHint": "连接失败，请检查网络后重试连接",
+  "assistantCapabilitiesConnectorAuthExpiredHint": "授权已过期，请重新授权此连接器",
+  "assistantCapabilitiesConnectorUnknownHint": "状态未知，请稍后重试",
+  "assistantCapabilitiesConnectorToolsCount": "{count} 个工具",
+  "@assistantCapabilitiesConnectorToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "assistantToolSearchCnMedicineProducts": "中文药品检索",
   "assistantToolCnMedicineDetail": "中文药品详情",
   "assistantToolMealAnalysisDigest": "饮食分析摘要",
