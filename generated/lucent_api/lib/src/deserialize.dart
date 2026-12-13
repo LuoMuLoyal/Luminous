@@ -100,10 +100,17 @@ import 'package:lucent_api/src/model/confirm_proposal_request.dart';
 import 'package:lucent_api/src/model/connector_catalog_response.dart';
 import 'package:lucent_api/src/model/connector_catalog_response_items.dart';
 import 'package:lucent_api/src/model/connector_deleted_response.dart';
+import 'package:lucent_api/src/model/connector_export_response.dart';
+import 'package:lucent_api/src/model/connector_export_response_mcp_servers_value.dart';
+import 'package:lucent_api/src/model/connector_import_response.dart';
+import 'package:lucent_api/src/model/connector_import_response_items.dart';
+import 'package:lucent_api/src/model/connector_import_response_rejected.dart';
 import 'package:lucent_api/src/model/connector_list_response.dart';
 import 'package:lucent_api/src/model/connector_list_response_items.dart';
 import 'package:lucent_api/src/model/connector_o_auth_complete_response.dart';
 import 'package:lucent_api/src/model/connector_o_auth_start_response.dart';
+import 'package:lucent_api/src/model/connector_probe_response.dart';
+import 'package:lucent_api/src/model/connector_probe_response_connector.dart';
 import 'package:lucent_api/src/model/connector_response.dart';
 import 'package:lucent_api/src/model/connector_tools_response.dart';
 import 'package:lucent_api/src/model/connector_tools_response_tools.dart';
@@ -894,6 +901,27 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ConnectorDeletedResponse':
       return ConnectorDeletedResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ConnectorExportResponse':
+      return ConnectorExportResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorExportResponseMcpServersValue':
+      return ConnectorExportResponseMcpServersValue.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConnectorImportResponse':
+      return ConnectorImportResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorImportResponseItems':
+      return ConnectorImportResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConnectorImportResponseRejected':
+      return ConnectorImportResponseRejected.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'ConnectorListResponse':
       return ConnectorListResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -907,6 +935,14 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ConnectorOAuthStartResponse':
       return ConnectorOAuthStartResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorProbeResponse':
+      return ConnectorProbeResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConnectorProbeResponseConnector':
+      return ConnectorProbeResponseConnector.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'ConnectorResponse':
       return ConnectorResponse.fromJson(value as Map<String, dynamic>)

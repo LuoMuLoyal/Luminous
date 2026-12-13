@@ -36,9 +36,19 @@ class ConnectorResponse {
 
     required this.toolAllowList,
 
+    required this.toolDenyList,
+
     required this.requireConfirm,
 
+    required this.timeoutMs,
+
+    required this.hasCredential,
+
     required this.status,
+
+    required this.lastError,
+
+    required this.lastProbedAt,
 
     required this.createdAt,
 
@@ -87,8 +97,19 @@ class ConnectorResponse {
   @JsonKey(name: r'toolAllowList', required: true, includeIfNull: true)
   final List<String>? toolAllowList;
 
+  @JsonKey(name: r'toolDenyList', required: true, includeIfNull: true)
+  final List<String>? toolDenyList;
+
   @JsonKey(name: r'requireConfirm', required: true, includeIfNull: false)
   final bool requireConfirm;
+
+  // minimum: -9007199254740991
+  // maximum: 9007199254740991
+  @JsonKey(name: r'timeoutMs', required: true, includeIfNull: true)
+  final int? timeoutMs;
+
+  @JsonKey(name: r'hasCredential', required: true, includeIfNull: false)
+  final bool hasCredential;
 
   @JsonKey(
     name: r'status',
@@ -97,6 +118,12 @@ class ConnectorResponse {
     unknownEnumValue: ConnectorResponseStatusEnum.unknownDefaultOpenApi,
   )
   final ConnectorResponseStatusEnum status;
+
+  @JsonKey(name: r'lastError', required: true, includeIfNull: true)
+  final String? lastError;
+
+  @JsonKey(name: r'lastProbedAt', required: true, includeIfNull: true)
+  final String? lastProbedAt;
 
   @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
   final String createdAt;
@@ -117,8 +144,13 @@ class ConnectorResponse {
           other.authMode == authMode &&
           other.enabled == enabled &&
           other.toolAllowList == toolAllowList &&
+          other.toolDenyList == toolDenyList &&
           other.requireConfirm == requireConfirm &&
+          other.timeoutMs == timeoutMs &&
+          other.hasCredential == hasCredential &&
           other.status == status &&
+          other.lastError == lastError &&
+          other.lastProbedAt == lastProbedAt &&
           other.createdAt == createdAt &&
           other.updatedAt == updatedAt;
 
@@ -133,8 +165,13 @@ class ConnectorResponse {
       authMode.hashCode +
       enabled.hashCode +
       (toolAllowList == null ? 0 : toolAllowList.hashCode) +
+      (toolDenyList == null ? 0 : toolDenyList.hashCode) +
       requireConfirm.hashCode +
+      (timeoutMs == null ? 0 : timeoutMs.hashCode) +
+      hasCredential.hashCode +
       status.hashCode +
+      (lastError == null ? 0 : lastError.hashCode) +
+      (lastProbedAt == null ? 0 : lastProbedAt.hashCode) +
       createdAt.hashCode +
       updatedAt.hashCode;
 
@@ -204,6 +241,8 @@ enum ConnectorResponseStatusEnum {
   unreachable(r'unreachable'),
   @JsonValue(r'auth_expired')
   authExpired(r'auth_expired'),
+  @JsonValue(r'needs_auth')
+  needsAuth(r'needs_auth'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

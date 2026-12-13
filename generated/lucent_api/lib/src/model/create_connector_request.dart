@@ -40,7 +40,11 @@ class CreateConnectorRequest {
 
     this.toolAllowList,
 
+    this.toolDenyList,
+
     this.requireConfirm,
+
+    this.timeoutMs,
 
     this.oauthAuthorizationUrl,
 
@@ -105,8 +109,16 @@ class CreateConnectorRequest {
   @JsonKey(name: r'toolAllowList', required: false, includeIfNull: false)
   final List<String>? toolAllowList;
 
+  @JsonKey(name: r'toolDenyList', required: false, includeIfNull: false)
+  final List<String>? toolDenyList;
+
   @JsonKey(name: r'requireConfirm', required: false, includeIfNull: false)
   final bool? requireConfirm;
+
+  // minimum: 1000
+  // maximum: 120000
+  @JsonKey(name: r'timeoutMs', required: false, includeIfNull: false)
+  final int? timeoutMs;
 
   @JsonKey(
     name: r'oauthAuthorizationUrl',
@@ -145,7 +157,9 @@ class CreateConnectorRequest {
           other.tokenName == tokenName &&
           other.staticHeaders == staticHeaders &&
           other.toolAllowList == toolAllowList &&
+          other.toolDenyList == toolDenyList &&
           other.requireConfirm == requireConfirm &&
+          other.timeoutMs == timeoutMs &&
           other.oauthAuthorizationUrl == oauthAuthorizationUrl &&
           other.oauthTokenUrl == oauthTokenUrl &&
           other.oauthClientId == oauthClientId &&
@@ -166,7 +180,9 @@ class CreateConnectorRequest {
       tokenName.hashCode +
       staticHeaders.hashCode +
       (toolAllowList == null ? 0 : toolAllowList.hashCode) +
+      (toolDenyList == null ? 0 : toolDenyList.hashCode) +
       requireConfirm.hashCode +
+      (timeoutMs == null ? 0 : timeoutMs.hashCode) +
       oauthAuthorizationUrl.hashCode +
       oauthTokenUrl.hashCode +
       oauthClientId.hashCode +

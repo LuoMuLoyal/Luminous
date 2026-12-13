@@ -79,6 +79,8 @@ enum AssistantCapabilitiesResponseExternalServersStatusEnum {
   unreachable(r'unreachable'),
   @JsonValue(r'auth_expired')
   authExpired(r'auth_expired'),
+  @JsonValue(r'needs_auth')
+  needsAuth(r'needs_auth'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
