@@ -197,6 +197,7 @@ dev_dependencies:
   # tool/luminous_lints --clean-layers；这里只补它没覆盖的循环依赖。
   # 用法：dart run scripts/arch/guard.dart
   arch_guard: ^1.10.0
+  golden_screenshot: ^12.2.0
 
 dependency_overrides:
   # health ^13.x pulls device_info_plus ^12.x which depends on win32 ^5.x,
