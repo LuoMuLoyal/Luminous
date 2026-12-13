@@ -65,7 +65,7 @@ class PrivacySection extends ConsumerWidget {
                 unawaited(context.push(Routes.settingsAssistantBackend));
               },
             ),
-            if (signedIn)
+            if (signedIn) ...[
               SettingsNavigationTile(
                 tileKey: const Key('settings-row-connectors'),
                 icon: SemanticIcons.assistantKnowledge,
@@ -74,6 +74,15 @@ class PrivacySection extends ConsumerWidget {
                 onTap: () =>
                     unawaited(const SettingsConnectorsRoute().push(context)),
               ),
+              SettingsNavigationTile(
+                tileKey: const Key('settings-row-skills'),
+                icon: SemanticIcons.assistantEntry,
+                title: l10n.settingsSkillsTitle,
+                subtitle: l10n.settingsSkillsSubtitle,
+                onTap: () =>
+                    unawaited(const SettingsSkillsRoute().push(context)),
+              ),
+            ],
             FTile(
               key: const Key('settings-row-privacy-report'),
               title: Text(l10n.minePrivacyReportTitle),

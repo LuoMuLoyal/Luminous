@@ -43,6 +43,7 @@ class Routes {
   static const settingsAccessibility = '/settings/accessibility';
   static const settingsAssistantBackend = '/settings/assistant-backend';
   static const settingsConnectors = '/settings/ai/connectors';
+  static const settingsSkills = '/settings/ai/skills';
   static const settingsExport = '/settings/export';
   static const settingsHelp = '/settings/help';
   static const settingsAbout = '/settings/about';
