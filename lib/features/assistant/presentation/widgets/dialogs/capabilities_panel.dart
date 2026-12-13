@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/ui_formatters.dart';
+import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,23 +140,30 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
                     ),
                     const SizedBox(height: Spacing.sm),
                     for (final tool in tools) _ToolRow(tool: tool),
-                    if (externalServers.isNotEmpty) ...[
-                      const SizedBox(height: Spacing.lg),
-                      _SectionHeader(
-                        title: l10n.assistantCapabilitiesConnectorsTitle,
+                    const SizedBox(height: Spacing.lg),
+                    _SectionHeader(
+                      title: l10n.assistantCapabilitiesConnectorsTitle,
+                      actionLabel:
+                          l10n.assistantCapabilitiesManageConnectorsAction,
+                      onAction: () => _openSettings(
+                        context,
+                        const SettingsConnectorsRoute().location,
                       ),
-                      const SizedBox(height: Spacing.sm),
-                      for (final server in externalServers)
-                        _ConnectorBlock(server: server),
-                    ],
-                    if (skills.isNotEmpty) ...[
-                      const SizedBox(height: Spacing.lg),
-                      _SectionHeader(
-                        title: l10n.assistantCapabilitiesSkillsTitle,
+                    ),
+                    const SizedBox(height: Spacing.sm),
+                    for (final server in externalServers)
+                      _ConnectorBlock(server: server),
+                    const SizedBox(height: Spacing.lg),
+                    _SectionHeader(
+                      title: l10n.assistantCapabilitiesSkillsTitle,
+                      actionLabel: l10n.assistantCapabilitiesManageSkillsAction,
+                      onAction: () => _openSettings(
+                        context,
+                        const SettingsSkillsRoute().location,
                       ),
-                      const SizedBox(height: Spacing.sm),
-                      for (final skill in skills) _SkillRow(skill: skill),
-                    ],
+                    ),
+                    const SizedBox(height: Spacing.sm),
+                    for (final skill in skills) _SkillRow(skill: skill),
                   ],
                 ),
               ),
@@ -164,11 +175,24 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
   }
 }
 
+void _openSettings(BuildContext context, String location) {
+  final router = GoRouter.of(context);
+  Navigator.of(context).pop();
+  unawaited(router.push(location));
+}
+
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.trailing});
+  const _SectionHeader({
+    required this.title,
+    this.trailing,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String title;
   final String? trailing;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +211,12 @@ class _SectionHeader extends StatelessWidget {
             style: typography.body.xs.copyWith(
               color: SemanticColor.neutral.solid(context),
             ),
+          ),
+        if (actionLabel != null && onAction != null)
+          FButton(
+            variant: FButtonVariant.ghost,
+            onPress: onAction,
+            child: Text(actionLabel!),
           ),
       ],
     );

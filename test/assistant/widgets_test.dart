@@ -1027,10 +1027,11 @@ void main() {
       expect(find.text('已启用'), findsNWidgets(2));
       expect(find.text('已关闭'), findsOneWidget);
 
-      // 无外部来源时只显示内置工具分组,不混入连接器/技能标题。
+      // 内置工具 + 连接器/技能分组（含管理入口，空列表也显示标题）。
       expect(find.text('内置工具'), findsOneWidget);
-      expect(find.text('外部连接器'), findsNothing);
-      expect(find.text('技能'), findsNothing);
+      expect(find.text('外部连接器'), findsOneWidget);
+      expect(find.text('技能'), findsOneWidget);
+      expect(find.text('管理'), findsNWidgets(2));
 
       // 工具行:enabled → 可用;disabled → disabledReason 翻译。
       expect(
@@ -1082,8 +1083,9 @@ void main() {
       );
 
       expect(find.text('可用 0/0'), findsOneWidget);
-      expect(find.text('外部连接器'), findsNothing);
-      expect(find.text('技能'), findsNothing);
+      expect(find.text('外部连接器'), findsOneWidget);
+      expect(find.text('技能'), findsOneWidget);
+      expect(find.text('管理'), findsNWidgets(2));
     });
 
     testWidgets('renders ready connector and skills in separate groups', (
