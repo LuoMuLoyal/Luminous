@@ -122,6 +122,7 @@
   "assistantDisclaimerText": "AI responses are for reference only, not medical advice. Consult a doctor before changing medications.",
   "assistantSourceBadgeLeaflet": "Leaflet",
   "assistantSourceBadgeDrugbank": "DrugBank",
+  "assistantSourceBadgeHypergraph": "Medicine hypergraph",
   "assistantSourceBadgeMedicalQa": "Medical Q&A",
   "assistantSourceLowTrustHint": "Low-trust educational reference",
   "assistantDisclaimerShowAction": "View disclaimer",

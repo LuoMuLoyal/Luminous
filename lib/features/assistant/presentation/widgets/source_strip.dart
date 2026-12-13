@@ -385,7 +385,9 @@ class _ToolDetailCard extends StatelessWidget {
 /// Tone by tier:
 /// - leaflet (primary): highest trust — package-insert facts, so the brand
 ///   color reads as the trustworthy default.
-/// - drugbank (neutral secondary): scientific grounding, informational.
+/// - drugbank / hypergraph (neutral secondary): scientific grounding,
+///   informational; hypergraph is TypeDB-reorganized knowledge, not DrugBank
+///   labeling and not the open-corpus alert.
 /// - medicalQa (destructive): open corpus, low-trust educational reference —
 ///   the alert tone reminds users not to treat QA material as conclusions.
 class _SourceTierBadge extends StatelessWidget {
@@ -406,6 +408,11 @@ class _SourceTierBadge extends StatelessWidget {
       ),
       AssistantKnowledgeSourceType.drugbank => (
         l10n.assistantSourceBadgeDrugbank,
+        colors.secondary,
+        SemanticColor.neutral.solid(context),
+      ),
+      AssistantKnowledgeSourceType.hypergraph => (
+        l10n.assistantSourceBadgeHypergraph,
         colors.secondary,
         SemanticColor.neutral.solid(context),
       ),

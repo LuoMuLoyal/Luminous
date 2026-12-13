@@ -244,7 +244,12 @@ String conversationDayGroupLabel(BuildContext context, DateTime day) {
 
 /// Trust tier of a knowledge-retrieval tool, used for source badges and the
 /// low-trust hint on the source strip.
-enum AssistantKnowledgeSourceType { leaflet, drugbank, medicalQa }
+///
+/// [hypergraph] is TypeDB-reorganized medicine knowledge (DrugBank + pathways).
+/// It is its own tier — not labeled DrugBank, and not the open-corpus
+/// [medicalQa] low-trust hint — because the graph is curated scientific
+/// structure, not package-insert prose and not open Q&A.
+enum AssistantKnowledgeSourceType { leaflet, drugbank, hypergraph, medicalQa }
 
 /// Maps a tool id to its knowledge source tier, or null for non-knowledge
 /// tools (record/sleep/profile reads, proposals, etc.).
@@ -276,6 +281,7 @@ AssistantKnowledgeSourceType? knowledgeSourceTypeOf(
     'resolve_drugbank' ||
     'search_drugbank' ||
     'reason_ontology' => AssistantKnowledgeSourceType.drugbank,
+    'query_hypergraph' => AssistantKnowledgeSourceType.hypergraph,
     _ => null,
   };
 }
