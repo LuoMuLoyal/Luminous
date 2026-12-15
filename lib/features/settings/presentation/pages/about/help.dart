@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/support/resources.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
@@ -11,6 +12,7 @@ import 'package:luminous/core/i18n/locale.dart';
 import 'package:luminous/core/network/config/env_keys.dart';
 import 'package:luminous/core/network/config/env_reader.dart';
 import 'package:luminous/core/providers/network/network_client.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
@@ -38,6 +40,15 @@ class HelpSettingsPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FButton(
+                variant: FButtonVariant.outline,
+                onPress: () => context.push(Routes.onboarding),
+                child: Text(l10n.settingsHelpReplayOnboarding),
+              ),
+            ),
+            const SizedBox(height: Spacing.xl2),
             _FaqSection(locale: locale),
             const SizedBox(height: Spacing.xl2),
             _FeedbackSection(l10n: l10n),
