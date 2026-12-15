@@ -9,8 +9,7 @@ owner: frontend
 
 # lib/features/medicine — 药箱与服药计划
 
-第三个 tab(`Routes.medicine`,`/medicine`):药箱工作台、服药计划(reminder)、服药打卡
-(dose log)、用药风险预检(risk check)与提醒的本地通知调度。
+第三个 tab（`Routes.medicine`，`/medicine`），承担药箱工作台、服药计划、服药打卡、用药风险预检与提醒的本地通知调度。
 
 ## 职责与边界
 

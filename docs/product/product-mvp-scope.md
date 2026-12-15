@@ -5,7 +5,7 @@ description: 0.1.0 范围、不包含项、AI 能力边界与成功标准。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-12-01T00:00:00Z"
+  at: "2026-12-15T00:00:00Z"
 x-luminous-id: luminous-product-scope
 x-luminous-owner: frontend
 x-luminous-parent: /product/product-vision.md
@@ -71,10 +71,10 @@ x-luminous-parent: /product/product-vision.md
 心理健康可以作为未来扩展，但第一阶段只保留非常轻量的非诊断状态标签，不命名为正式心理健康
 模块。
 
-## 对外表述口径
+## 能力表述范围
 
-已交付能力按本文范围表述；尚未闭环的项只在 [TODO](../TODO.md) 登记，不在产品页或对外材料里写成
-已完成。导出与分享始终是次级出口：导出成功不等于医生已查看或用户获益。
+产品页与对外材料描述已经交付的能力；本文范围之外的内容不进入对外承诺，尚未闭环的项登记在
+[TODO](../TODO.md)。导出与分享属于次级出口，导出成功本身不表示医生已经查看或用户已经获益。
 
 ## AI 能力边界
 

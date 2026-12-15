@@ -5,7 +5,7 @@ description: 用药安全、知识来源边界、隐私控制点与分享口径�
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-12-01T00:00:00Z"
+  at: "2026-12-15T00:00:00Z"
 x-luminous-id: luminous-product-safety-privacy
 x-luminous-owner: frontend
 x-luminous-parent: /product/product-vision.md
@@ -21,7 +21,9 @@ x-luminous-parent: /product/product-vision.md
 
 ## 用药安全边界
 
-用药安全是 Luminous 的可信基础，前提是把 AI 放在正确位置。
+在当前接入的个人健康与医学信息场景中，用药安全是可信基础，前提是把 AI 放在正确的位置。
+这些约束也适用于后续领域模块：涉及医疗、用药和用户数据的判断由规则、来源与授权边界决定，
+模型承担理解、解释和文案。
 
 - 药物相互作用、重复成分、过敏禁忌、酒精 / 咖啡因冲突等风险判断，基线必须来自规则库、
   药品说明书、公开可信资料或人工审校数据。

@@ -9,8 +9,7 @@ owner: frontend
 
 # lib/features/notification — 通知中心
 
-服务端用户通知的 inbox:分页列表、详情、已读/未读/删除,以及跨 feature 消费的
-未读数徽标 provider;不含通知的产生与投递。
+服务端用户通知的收件箱，提供分页列表、详情、已读、未读、删除以及跨 feature 使用的未读数徽标 provider。通知的产生与投递由 Lucent 后端和本地提醒调度负责。
 
 ## 职责与边界
 

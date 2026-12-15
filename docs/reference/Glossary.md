@@ -5,7 +5,7 @@ description: 术语表。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-12-01T00:00:00Z"
+  at: "2026-12-15T00:00:00Z"
 x-luminous-id: luminous-glossary
 x-luminous-owner: frontend
 x-luminous-parent: /product/product-vision.md
@@ -36,6 +36,12 @@ x-luminous-parent: /product/product-vision.md
 
 ## 产品与数据语义
 
+- **可组合个人智能体** — Luminous 的产品定位：界面由已注册组件装配，能力通过连接器、技能和
+  工具扩展，业务领域以模块接入；当前接入个人健康管理、用药与医学信息查询。
+- **静默待命、适时主动** — 后台进程常驻并维护任务队列与个人上下文；模型按事件调用，空闲时
+  不产生推理请求；提醒、建议和任务由事件触发。
+- **Wake 调度（事件唤醒）** — 常驻进程负责接收事件与保存状态，模型只在有候选事件或任务输入
+  时启动；参照 SuperAgent 原型的 Source、Gate、Eval、Ticket、Assignment 与 Subscription 模型。
 - **覆盖率高（coverage）** — 「已观测数 / 应观测数」。缺失表示未知，不以零代替。参见
   [Coverage and Abstention](../explanation/coverage-and-abstention.md)。
 - **弃权（abstain）** — 证据不足、证据冲突或无法落到明确动作时的第四类输出，与结论并列。

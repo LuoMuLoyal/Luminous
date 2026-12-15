@@ -9,8 +9,7 @@ owner: frontend
 
 # lib/features/record — 记录 tab(日常记录)
 
-五 tab 中的第二个 tab(`Routes.record` = `/record`):以"稀疏事件记录"(ADR-0007)为语义的日常记录录入与
-时间线——快速录入、NLP 候选录入、记录详情/编辑、按类型过滤的看板;数据契约被 today / health_data 复用。
+五 tab 中的第二个 tab（`Routes.record` = `/record`），承担以稀疏事件记录（ADR-0007）为语义的日常记录录入与时间线：快速录入、自然语言候选录入、记录详情与编辑、按类型过滤的看板。数据契约由 today 与 health_data 复用。
 
 ## 职责与边界
 

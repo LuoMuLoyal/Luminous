@@ -9,12 +9,9 @@ owner: frontend
 
 # lib/features/shell — 五 Tab 应用壳
 
-`StatefulShellRoute` 的 chrome 层:移动端渲染 `FBottomNavigationBar`、桌面端渲染
-`FSidebar`,并统一提供桌面 tab 页壳、右侧详情面板、切换不卡帧的懒构建组件与 tab
-切换的交叉淡化容器。
+`StatefulShellRoute` 的 chrome 层：移动端渲染 `FBottomNavigationBar`，桌面端渲染 `FSidebar`，并统一提供桌面 tab 页壳、右侧详情面板、懒构建组件与 tab 切换的交叉淡化容器。
 
-**导航是数据**:注册表决定系统里有哪些 tab,用户配置决定挂了哪些、什么顺序、
-叫什么、用什么图标。渲染层只消费解析结果。
+导航由数据驱动：注册表决定系统里有哪些 tab，用户配置决定显示哪些、顺序、名称和图标。渲染层只消费解析结果。
 
 ## 三分模型
 

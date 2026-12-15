@@ -11,10 +11,7 @@ owner: frontend
 
 ## Summary
 
-today 是五 tab shell 的**第一个 tab**（`Routes.home`，即 `/`，也是 `initialLocation`），职责是"今日行动面板"：
-聚合问候、主/次建议卡、AI 摘要、健康观察、快捷入口，是跨 feature 数据的**展示聚合层**——不持有领域数据，
-编排其他 feature 的 domain/repository 与共享 provider 拼出 `TodayDashboard` 和建议流。
-UI 行为细节以代码与 `flutter test` 为准；本 README 只讲结构与聚合模式。
+today 是五 tab shell 的第一个 tab（`Routes.home`，即 `/`，也是 `initialLocation`），承担今日行动面板：聚合问候、主次建议卡、AI 摘要、健康观察和快捷入口。它不持有领域数据，通过其他 feature 的 domain/repository 与共享 provider 组装 `TodayDashboard` 和建议流。UI 行为以代码与测试为准，本 README 说明结构与聚合模式。
 
 ## 目录结构
 

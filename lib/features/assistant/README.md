@@ -9,7 +9,7 @@ owner: frontend
 
 # assistant
 
-一句话:全屏 AI 助手工作区(`Routes.assistant`):基于 Lucent 后端的流式对话(chat + 工具调用 + 写操作 proposal 确认),渲染经 `flutter_gen_ai_chat_ui`,五 tab 之外的全屏路由。
+一句话：五 tab 之外的全屏 AI 助手，提供基于 Lucent 后端的流式对话、工具调用与写操作提案确认，渲染经 `flutter_gen_ai_chat_ui`。
 
 ## 职责与边界
 - 管:capabilities 读取与发送门控、会话列表/打开/重命名/删除/清空 latest、SSE 流式问答与重新生成、写 proposal 的确认/拒绝(`domain/repositories/assistant.dart` 为全量合同);gen_ai 适配与消息流 UI(`presentation/widgets/chat_adapter.dart`、`chat_surface.dart`)。

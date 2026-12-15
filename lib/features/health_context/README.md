@@ -11,9 +11,7 @@ owner: frontend
 
 ## Summary
 
-health_context 是**跨 feature 共享的健康档案数据 feature**：聚合当前用户在当前时刻的健康档案快照
-（当前用药 / 过敏 / 疾病 / 基础档案 / 健康指标摘要），并提供档案写入能力。它**没有 presentation 层**——
-档案的编辑 UI 属于 `mine` feature，本 feature 只向全 app 暴露数据契约（domain entity + repository 接口 + provider）。
+health_context 是跨 feature 共享的健康档案数据 feature，聚合当前用户在当前时刻的健康档案快照（当前用药、过敏、疾病、基础档案、健康指标摘要），并提供档案写入能力。它没有 presentation 层：档案编辑 UI 属于 `mine` feature，本 feature 只向全 app 暴露数据契约（domain entity、repository 接口与 provider）。
 
 ## 目录结构
 

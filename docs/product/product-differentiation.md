@@ -5,7 +5,7 @@ description: 结构性缺陷、创新点与检索方案的横向对比。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-12-01T00:00:00Z"
+  at: "2026-12-15T00:00:00Z"
 x-luminous-id: luminous-product-differentiation
 x-luminous-owner: frontend
 x-luminous-parent: /product/product-vision.md
@@ -14,6 +14,9 @@ x-luminous-parent: /product/product-vision.md
 # Product Differentiation
 
 本文件只回答一件事：**Luminous 与同类健康应用、与通用大模型问答、与单一图谱方案差在哪，差别能不能被检验。**
+
+当前首批场景是个人健康管理与医学信息查询，下面的对照以健康类产品为主要样本。产品结构不限于
+这个领域：界面由组件装配，能力通过连接器和技能接入，后续领域沿用同一套证据和授权约束。
 
 产品定位与目标用户见 [Product Vision](product-vision.md)；范围与边界见
 [Product Mvp Scope](product-mvp-scope.md)；证据纪律的实现见
@@ -86,7 +89,7 @@ x-luminous-parent: /product/product-vision.md
 
 ## 目标群体的设计取舍
 
-产品设计阶段通过问卷与访谈调研了有健康管理意愿但难以坚持打卡的成年人群体，重点覆盖三类
+首批健康场景设计阶段通过问卷与访谈调研了有健康管理意愿但难以坚持打卡的成年人群体，重点覆盖三类
 问题：为什么放弃使用健康类应用、在什么情况下愿意相信一条 AI 健康建议、能接受多高频率的提醒。
 
 四条取舍直接由调研结论决定：

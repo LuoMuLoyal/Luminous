@@ -9,9 +9,8 @@ owner: frontend
 
 # lib/features/customizer — 表面编排
 
-用户编辑「某个 tab 挂哪些组件、什么顺序、每张卡多宽」的编辑器。组件跨 tab 挂载
-（同一张卡可以同时出现在今日页和用药页）就由这里决定，编辑结果写进
-`lib/core/composition/` 定义的 `SurfaceLayout`。
+用户编排「某个 tab 挂哪些组件、什么顺序、每张卡多宽」的编辑器。同一组件可以出现在多个 tab，
+编辑结果写入 `lib/core/composition/` 定义的 `SurfaceLayout`。
 
 ## 职责与边界
 
@@ -27,7 +26,7 @@ owner: frontend
   `CustomizeRoute.forSurface(SurfaceId)` 接受枚举，surface 写错是编译错误。
 - 入口：`presentation/widgets/title/entry.dart` 的 `openSurfaceCustomizer`，经
   `lib/core/composition` 的 `surfaceCustomizerOpenerProvider` 注入。**core 与各 tab 都不
-  import 本 feature**——未注入时标题退化为纯文本，不假装可点。
+  import 本 feature**；未注入入口时标题显示为纯文本，不能点击。
 - 生效点：`application/layout_store.dart` 的 `surfaceLayoutsProvider` /
   `storedSurfaceLayoutProvider` 在组合根覆盖 `core/composition/surface.dart` 的
   `surfaceLayoutProvider`，`ComponentHost` 不改一行即按用户布局渲染。

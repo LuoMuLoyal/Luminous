@@ -5,7 +5,7 @@ description: 表面清单、默认装配、禁放语义与 Today 首屏裁决。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-12-01T00:00:00Z"
+  at: "2026-12-15T00:00:00Z"
 x-luminous-id: luminous-product-ia
 x-luminous-owner: frontend
 x-luminous-parent: /product/product-vision.md
@@ -22,9 +22,9 @@ x-luminous-parent: /product/product-vision.md
 
 ## 表面清单
 
-五个底部 tab 是**语义边界**，不是一份写死的页面布局。产品面还包括全屏 `Assistant`、
-与手机端平等的桌面端，以及独立的 Wear OS 手表端。交付面不由固定数量定义，也不再用 tab
-数量推断用药与其他健康维度的优先级。
+五个底部 tab 承载不同的产品语义，具体页面由已注册组件装配，布局并不写死。产品面还包括
+全屏 `Assistant`、与手机端平等的桌面端，以及独立的 Wear OS 手表端。当前默认装配面向
+健康与医学信息场景，新增领域通过注册组件和连接器扩展，tab 数量不用于推断各领域的优先级。
 
 | 表面 | 回答的问题 | 承接 |
 |---|---|---|

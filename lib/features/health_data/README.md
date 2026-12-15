@@ -9,8 +9,7 @@ owner: frontend
 
 # lib/features/health_data — 健康平台同步
 
-读取 iOS HealthKit / Android Health Connect 的健康指标并写入 daily record 的同步
-feature:统一指标实体、权限、手动/前台自动同步能力。
+读取 iOS HealthKit 与 Android Health Connect 的健康指标并写入 daily record，提供统一指标实体、权限以及手动和前台自动同步能力。
 
 ## 职责与边界
 

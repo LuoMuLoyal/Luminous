@@ -5,7 +5,7 @@ description: 目录与分层。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-11-02T00:00:00Z"
+  at: "2026-12-15T00:00:00Z"
 x-luminous-id: luminous-architecture
 x-luminous-owner: frontend
 x-luminous-parent: /product/product-vision.md
@@ -17,7 +17,7 @@ x-luminous-parent: /product/product-vision.md
 
 ## Client stack
 
-客户端不是"单一 Flutter"：**Flutter（Dart）承担 UI、状态、业务逻辑与网络层，Kotlin Multiplatform（`native/luminous-native`）承担平台无关逻辑**（步数读取、基线差值、跨日切分等），经 `pkgs/luminous_native_bridge` 的 Pigeon/MethodChannel 桥接在 Android 与 iOS 复用。桌面端与手机端是同等级的运行表面，共用这一套客户端与 Lucent 后端；手表端（`../Luminous-watch`）是独立的 Kotlin + Compose for Wear OS 应用，不并入 Flutter 代码库。
+客户端由 Flutter 与 Kotlin Multiplatform 共同构成：**Flutter（Dart）承担 UI、状态、业务逻辑与网络层，Kotlin Multiplatform（`native/luminous-native`）承担平台无关逻辑**（步数读取、基线差值、跨日切分等），经 `pkgs/luminous_native_bridge` 的 Pigeon/MethodChannel 桥接在 Android 与 iOS 复用。桌面端与手机端是同等级的运行表面，共用这一套客户端与 Lucent 后端；手表端（`../Luminous-watch`）是独立的 Kotlin + Compose for Wear OS 应用，不并入 Flutter 代码库。
 
 子文档：
 
