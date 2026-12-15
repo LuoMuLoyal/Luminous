@@ -34,5 +34,5 @@ owner: frontend
 
 ## 陷阱与决策
 - 「数据导出/AI 隐私」入口在本页 `presentation/widgets/sections/ai_privacy.dart`,页面本体属 settings——导出与 FAQ 逻辑不要写进 mine。
-- 完成度按「有用」而非「有值」计,`onboardingCompleted` 暂不纳入(无真实引导流程写入方;口径见 `data/repositories/lucent.dart` 注释)。
+- 完成度按「有用」而非「有值」计,`onboardingCompleted` 由首次启动引导写入,只表示引导是否完成,不纳入档案完成度(口径见 `data/repositories/lucent.dart` 注释)。
 - wire enum 的展示文案统一走 `presentation/utils/health_enum_l10n.dart`,勿在页面内直接渲染英文 wire 值。
