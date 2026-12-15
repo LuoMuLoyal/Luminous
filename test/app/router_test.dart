@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/router.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/presentation/routes.dart';
 import 'package:luminous/features/medicine/presentation/routes.dart';
@@ -208,8 +209,12 @@ Widget _testableRouter({
 
 void main() {
   setUpAll(() {
+    KvTestStore.install(
+      seed: const <String, Object>{PrefKeys.onboardingCompleted: true},
+    );
     _testContainer = ProviderContainer();
     addTearDown(_testContainer.dispose);
+    addTearDown(KvTestStore.reset);
   });
 
   group('main tab roots are nested inside StatefulShellRoute', () {
@@ -442,6 +447,7 @@ void main() {
   group('public route surface', () {
     test('local-only settings sub-pages need no session', () {
       const publicLocations = <String>[
+        Routes.onboarding,
         Routes.settingsTheme,
         Routes.settingsLanguage,
         Routes.settingsAccessibility,
