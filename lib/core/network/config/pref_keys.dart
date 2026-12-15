@@ -11,6 +11,9 @@ abstract final class PrefKeys {
 
   static const appLocale = 'app.locale';
 
+  /// Whether the first-launch onboarding has been completed.
+  static const onboardingCompleted = 'onboarding.completed';
+
   // ── Theme ──────────────────────────────────────────────────────────────
 
   static const themeMode = 'theme.mode';

@@ -30,6 +30,7 @@ class Routes {
   static const mine = '/mine';
 
   // -- Non-navigation path references (deep link validation, OAuth URIs) --
+  static const onboarding = '/onboarding';
   static const login = '/login';
   static const loginOauthWechat = '/login/oauth/wechat';
   static const loginOauthQq = '/login/oauth/qq';

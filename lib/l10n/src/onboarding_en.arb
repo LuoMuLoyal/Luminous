@@ -1,0 +1,25 @@
+{
+  "onboardingWelcomeTitle": "Welcome to Luminous",
+  "onboardingWelcomeBody": "A composable personal agent. It waits in the background and wakes when something needs attention",
+  "onboardingContextTitle": "Your records stay in context",
+  "onboardingContextBody": "Notes and records stay together and connect through the knowledge hypergraph",
+  "onboardingSuggestionTitle": "Suggestions with a reason",
+  "onboardingSuggestionBody": "Suggestions show their reason. Background tasks run on events, and writes wait for your confirmation",
+  "onboardingComposeTitle": "Your screen, your extensions",
+  "onboardingComposeBody": "Build each screen from components, and extend what it can do with connectors, skills and tools",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingBack": "Back",
+  "onboardingDone": "Get started",
+  "onboardingProgressSemantic": "Page {current} of {total}",
+  "@onboardingProgressSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

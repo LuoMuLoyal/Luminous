@@ -19,6 +19,9 @@ import 'package:luminous/features/mine/presentation/pages/page.dart';
 import 'package:luminous/features/mine/presentation/routes.dart' as mine_routes;
 import 'package:luminous/features/notification/presentation/routes.dart'
     as notification_routes;
+import 'package:luminous/features/onboarding/presentation/providers/data_access.dart';
+import 'package:luminous/features/onboarding/presentation/routes.dart'
+    as onboarding_routes;
 import 'package:luminous/features/record/presentation/pages/page.dart';
 import 'package:luminous/features/record/presentation/routes.dart'
     as record_routes;
@@ -99,6 +102,7 @@ bool isPublicLocation(String location) =>
 /// render their own sign-in prompts when needed. Any other route requires
 /// authentication.
 const _publicRootRoutes = <String>[
+  Routes.onboarding,
   Routes.home,
   Routes.record,
   Routes.medicine,
@@ -127,7 +131,10 @@ const _publicRootRoutes = <String>[
 /// listener) to re-evaluate the redirect after authentication state changes.
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) => GoRouter(
-  initialLocation: Routes.home,
+  // First launch opens the onboarding flow before any tab or auth prompt.
+  initialLocation: ref.read(onboardingRepositoryProvider).isCompleted
+      ? Routes.home
+      : Routes.onboarding,
   // Starts a Sentry route transaction per navigation; dio requests then
   // become child spans carrying the same traceId (Sentry NavigatorObserver
   // is a no-op when Sentry is not initialized, e.g. in tests).
@@ -255,6 +262,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
     ...mine_routes.$appRoutes,
     ...settings_routes.$appRoutes,
     ...notification_routes.$appRoutes,
+    ...onboarding_routes.$appRoutes,
     ...assistant_routes.$appRoutes,
     ...scan_routes.$appRoutes,
     ...health_data_routes.$appRoutes,

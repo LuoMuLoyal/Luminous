@@ -33,6 +33,7 @@ const Map<String, List<String>> fragmentRules = {
   // 文字）不经过 ARB——它跟随 `Accept-Language` 由服务端产出；这里只有客户端
   // 自己的界面框架文案。
   'generative': ['generative'],
+  'onboarding': ['onboarding'],
 };
 
 const List<String> locales = ['zh', 'en'];

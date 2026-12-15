@@ -1,0 +1,25 @@
+{
+  "onboardingWelcomeTitle": "欢迎使用 Luminous",
+  "onboardingWelcomeBody": "一个可组合的个人智能体。它在后台静默待命，有事件需要处理时再唤醒 Agent",
+  "onboardingContextTitle": "记录留在上下文里",
+  "onboardingContextBody": "笔记与记录保存在一起，并通过知识超图谱形成关联",
+  "onboardingSuggestionTitle": "建议附带理由",
+  "onboardingSuggestionBody": "建议会附带理由，后台任务按事件推进，写入前等你确认",
+  "onboardingComposeTitle": "界面与能力由你组合",
+  "onboardingComposeBody": "用组件装配每个页面，用连接器、技能和工具扩展能力",
+  "onboardingSkip": "跳过",
+  "onboardingNext": "下一步",
+  "onboardingBack": "返回",
+  "onboardingDone": "开始使用",
+  "onboardingProgressSemantic": "第 {current} 页，共 {total} 页",
+  "@onboardingProgressSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}
