@@ -1,17 +1,19 @@
 import 'dart:async';
 
+import 'package:desktop_drop/desktop_drop.dart';
 // gen_ai 尚未迁移 material_ui：其 `InputOptions.decoration` 期望 framework
 // `InputDecoration`，此处 import framework widgets 获取它；其余 UI 符号
 // （Text/Expanded 等）来自未弃用的 framework widgets 层。
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' show InputDecoration;
-// ignore: deprecated_member_use
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_gen_ai_chat_ui/flutter_gen_ai_chat_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/app/composition/models/chat_model_selector.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
@@ -90,6 +92,9 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
   /// Whether the model / effort options are showing above the composer.
   bool _modelExpanded = false;
 
+  /// Whether files are being dragged over the composer drop zone.
+  bool _dragHovering = false;
+
   void _toggleModel() {
     setState(() {
       _modelExpanded = !_modelExpanded;
@@ -102,6 +107,114 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
       _engineExpanded = !_engineExpanded;
       if (_engineExpanded) _modelExpanded = false;
     });
+  }
+
+  Future<void> _pasteClipboardImage() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final picked = await ref.read(assistantClipboardImageReaderProvider)();
+      if (picked == null || !mounted) return;
+      await addAssistantImageBytes(
+        context,
+        ref,
+        bytes: picked.bytes,
+        contentType: picked.contentType,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      await Toast.show(context, l10n.assistantImagePickFailedToast);
+    }
+  }
+
+  Future<void> _handleDroppedFiles(List<DropItem> files) async {
+    for (final file in files) {
+      if (!mounted) return;
+      try {
+        await addAssistantImageFile(context, ref, file);
+      } catch (error) {
+        if (!mounted) return;
+        await Toast.show(
+          context,
+          AppLocalizations.of(context)!.assistantImagePickFailedToast,
+        );
+      }
+    }
+  }
+
+  Widget _wrapComposer(
+    BuildContext context,
+    Widget child, {
+    required bool imageEnabled,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (node, event) {
+        if (!imageEnabled || event is! KeyDownEvent) {
+          return KeyEventResult.ignored;
+        }
+        final isPaste =
+            event.logicalKey == LogicalKeyboardKey.keyV &&
+            (HardwareKeyboard.instance.isControlPressed ||
+                HardwareKeyboard.instance.isMetaPressed);
+        if (isPaste) unawaited(_pasteClipboardImage());
+        return KeyEventResult.ignored;
+      },
+      child: DropTarget(
+        enable: imageEnabled,
+        onDragEntered: (_) {
+          if (!_dragHovering) setState(() => _dragHovering = true);
+        },
+        onDragExited: (_) {
+          if (_dragHovering) setState(() => _dragHovering = false);
+        },
+        onDragDone: (details) {
+          if (_dragHovering) setState(() => _dragHovering = false);
+          unawaited(_handleDroppedFiles(details.files));
+        },
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            child,
+            if (_dragHovering)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: context.theme.colors.background.withValues(
+                        alpha: 0.82,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: SemanticColor.primary.solid(context),
+                        width: 2,
+                      ),
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            FLucideIcons.imagePlus,
+                            size: 28,
+                            color: SemanticColor.primary.solid(context),
+                          ),
+                          const SizedBox(height: Spacing.xs),
+                          Text(
+                            l10n.assistantImageDropHint,
+                            style: context.theme.typography.body.sm,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -406,14 +519,18 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
       ),
     );
 
+    final imageEnabled =
+        capabilities.canSendMessages && capabilities.supportsImages;
     if (capabilities.canSendMessages) {
-      return chat;
+      return _wrapComposer(context, chat, imageEnabled: imageEnabled);
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: chat),
+        Expanded(
+          child: _wrapComposer(context, chat, imageEnabled: imageEnabled),
+        ),
         Padding(
           padding: const EdgeInsets.only(top: Spacing.md),
           child: Row(

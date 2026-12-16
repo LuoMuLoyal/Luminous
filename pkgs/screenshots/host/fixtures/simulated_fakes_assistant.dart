@@ -13,6 +13,13 @@ import 'package:clock/clock.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 
+const AssistantGeneratedBy _assistantGeneratedBy = AssistantGeneratedBy(
+  providerName: 'OpenAI',
+  modelId: 'gpt-4.1',
+  modelName: 'GPT-4.1',
+  reasoningEffort: 'high',
+);
+
 /// The user turn that triggers a write tool (`propose_create_daily_record`).
 const String assistantWritePrompt = '帮我记一下，今天早上 7 点 40 血压 138/86，静息心率 72。';
 
@@ -33,6 +40,7 @@ AssistantMessage buildAssistantPendingWriteMessage() {
         '我看到你想补记今天早上的血压。我已经整理好一条草稿，'
         '确认后才会写入你的每日记录，现在还没有保存。',
     createdAt: DateTime(2026, 6, 18, 9, 34),
+    generatedBy: _assistantGeneratedBy,
     usedTools: const <String>[
       'get_recent_daily_records',
       'propose_create_daily_record',
@@ -129,6 +137,7 @@ AssistantMessage buildAssistantToolSourceMessage() {
         '「苯磺酸氨氯地平片」与「阿司匹林肠溶片」之间没有明确需要避免的相互作用，'
         '但两者联用时建议固定服药时间并留意胃部不适。',
     createdAt: DateTime(2026, 6, 18, 9, 30),
+    generatedBy: _assistantGeneratedBy,
     usedTools: const <String>[
       'get_current_medicines',
       'search_cn_medicine_products',
@@ -279,6 +288,7 @@ AssistantConversation buildAssistantReplacedConversation() {
             '重新分析后的结论：晨起收缩压轻度偏高，暂无需自行调整剂量，'
             '请继续记录并按时复诊。',
         createdAt: DateTime(2026, 6, 18, 9, 22),
+        generatedBy: _assistantGeneratedBy,
       ),
     ],
   );

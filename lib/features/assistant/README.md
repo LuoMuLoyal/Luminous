@@ -32,6 +32,7 @@ owner: frontend
 - 助手能力映射 `model` / `inputModalities` 与消息 `generatedBy` / `attachmentIds` / `attachments`;`generatedBy` 以非敏感来源行显示在气泡下方,历史消息图片按附件 URL 作为 `ChatMedia` 渲染。
 - 图片输入走既有私有附件链路:`AssistantAttachmentsRepository` 在 data 层封装 presign → PUT → complete(`core/network/client/object_upload.dart` 的 `putPresignedBytes`);会话中暂存为 `pendingImages`,上传失败保留缩略图并可重试,有上传中/失败图片时禁止发送。
 - 图片入口按模型能力门控:`capabilities.supportsImages` 为 false 时图库/拍照按钮禁用并带说明;每消息上限 4 张、单图 10 MiB、总计 20 MiB(服务端仍重验),超过 2 MiB 的非 GIF 图片先经 `ImageCompressor` 压缩为 JPEG。支持仅图片无文字发送(自定义 `sendButtonBuilder`,在有待发送图片时启用);发送时把已上传 `attachmentIds` 写入用户消息,发送后清空草稿。
+- 桌面端额外支持拖拽文件(`desktop_drop` 的 `DropTarget`,拖入时显示投放遮罩)与剪贴板粘贴图片(`super_clipboard` 读取 PNG/JPEG/GIF/WebP;Ctrl/Cmd+V 由输入区 `Focus` 监听,不拦截文本粘贴)。两者共用 `addAssistantImageFile` / `addAssistantImageBytes`,同样走模型能力门控与大小/数量预检。
 - 工具停用原因 `model_auth_required` / `model_tool_unsupported` 分别本地化为「需要重新授权」「当前模型不支持工具调用」。
 
 ## 依赖禁区

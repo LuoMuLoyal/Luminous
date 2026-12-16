@@ -74,8 +74,10 @@ import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/exportable.dart'
     show ComponentCapture;
 import 'package:luminous/features/assistant/data/repositories/lucent.dart'
-    show assistantRepositoryProvider;
+    show assistantAttachmentsRepositoryProvider, assistantRepositoryProvider;
 import 'package:luminous/features/assistant/domain/entities/models.dart';
+import 'package:luminous/features/assistant/presentation/providers/conversation.dart'
+    show assistantControllerProvider;
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/customizer/domain/repositories/layout.dart';
 import 'package:luminous/features/generative/presentation/widgets/slot_preview.dart';
@@ -92,6 +94,8 @@ import 'package:luminous/features/medicine/presentation/providers/reminder/remin
         medicineReminderDeliveryLogProvider,
         medicineReminderListProvider,
         medicineTodayDoseLogsProvider;
+import 'package:luminous/features/models/data/repositories/lucent.dart'
+    show assistantModelsRepositoryProvider;
 import 'package:luminous/features/mine/presentation/providers/sync_failures.dart'
     show mineSyncFailedEntriesProvider;
 import 'package:luminous/features/notification/data/repositories/lucent.dart'
@@ -136,6 +140,7 @@ import 'fixtures/simulated_fakes_adverse_reaction.dart';
 import 'fixtures/simulated_fakes_assistant.dart';
 import 'fixtures/simulated_fakes_graph.dart';
 import 'fixtures/simulated_fakes_health_event.dart';
+import 'fixtures/simulated_fakes_models.dart';
 import 'fixtures/simulated_fakes_misc.dart';
 import 'fixtures/simulated_fakes_review.dart';
 import 'fixtures/simulated_fakes_shell_a.dart';
@@ -734,6 +739,12 @@ Future<ProviderContainer> _pumpPage(
       assistantRepositoryProvider.overrideWithValue(
         SimulatedAssistantRepository(conversation: assistantConversation),
       ),
+      assistantAttachmentsRepositoryProvider.overrideWithValue(
+        SimulatedAssistantAttachmentsRepository(),
+      ),
+      assistantModelsRepositoryProvider.overrideWithValue(
+        SimulatedModelsRepository(),
+      ),
       healthSyncRepositoryProvider.overrideWithValue(
         SimulatedHealthSyncRepository(),
       ),
@@ -1157,6 +1168,43 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     assistantConversation: buildAssistantToolSourceConversation(),
     prepare: (tester, container) async {
       await tester.tap(find.byKey(const Key('assistant-source-strip')).first);
+      await _settle(tester);
+    },
+  ),
+  _ExtraCapture(
+    group: 'assistant',
+    page: 'model-options',
+    route: '/assistant',
+    note: '聊天输入栏模型与推理强度选择器展开（内联在输入区上方）',
+    prepare: (tester, container) async {
+      await tester.tap(find.byKey(const Key('assistant-model-pill')));
+      await _settle(tester);
+    },
+  ),
+  _ExtraCapture(
+    group: 'assistant',
+    page: 'image-draft',
+    route: '/assistant',
+    note: '图片输入：已上传待发送的缩略图预览与模型/引擎入口',
+    prepare: (tester, container) async {
+      await container
+          .read(assistantControllerProvider.notifier)
+          .addPendingImage(
+            bytes: base64Decode(
+              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+            ),
+            contentType: 'image/png',
+          );
+      await _settle(tester);
+    },
+  ),
+  _ExtraCapture(
+    group: 'settings',
+    page: 'models-add-openai',
+    route: '/settings/ai/models/add',
+    note: '添加模型提供商：内置 OpenAI 模板表单（显示名/端点/API Key/模型多选）',
+    prepare: (tester, container) async {
+      await tester.tap(find.byKey(const Key('models-catalog-openai')));
       await _settle(tester);
     },
   ),

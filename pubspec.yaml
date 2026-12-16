@@ -165,6 +165,8 @@ dependencies:
   fluid_adaptive: ^2.0.0
   file_picker: ^13.6.1
   yaml: ^3.1.4
+  super_clipboard: ^0.9.1
+  desktop_drop: ^0.8.0
 
 dev_dependencies:
   flutter_test:

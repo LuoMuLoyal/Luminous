@@ -950,6 +950,48 @@ void main() {
     expect(removeFinder, findsNothing);
   });
 
+  testWidgets('pasting an image stages it as a retryable attachment', (
+    tester,
+  ) async {
+    KvTestStore.install(seed: const <String, Object>{});
+    final attachments = FakeAssistantAttachmentsRepository();
+    var readCalls = 0;
+    await tester.pumpWidget(
+      _buildTestApp(
+        repository: _ImageAssistantRepository(),
+        attachmentsRepository: attachments,
+        clipboardReader: () async {
+          readCalls++;
+          return AssistantPickedImage(
+            bytes: Uint8List.fromList(<int>[1, 2, 3, 4]),
+            contentType: 'image/png',
+          );
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(_assistantInputTextField(), '看看这张图');
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+
+    expect(readCalls, 1);
+    expect(attachments.uploadCalls, 1);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget.key is ValueKey<String> &&
+            (widget.key! as ValueKey<String>).value.startsWith(
+              'assistant-image-remove-',
+            ),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('text-only model disables the image picker', (tester) async {
     KvTestStore.install(seed: const <String, Object>{});
     var pickCalls = 0;
@@ -1198,6 +1240,7 @@ Widget _buildTestApp({
   UserSettingsController? settingsController,
   AssistantAttachmentsRepository? attachmentsRepository,
   AssistantImagePicker? imagePicker,
+  AssistantClipboardImageReader? clipboardReader,
 }) {
   return ProviderScope(
     overrides: [
@@ -1209,6 +1252,10 @@ Widget _buildTestApp({
         ),
       if (imagePicker != null)
         assistantImagePickerProvider.overrideWithValue(imagePicker),
+      if (clipboardReader != null)
+        assistantClipboardImageReaderProvider.overrideWithValue(
+          clipboardReader,
+        ),
       dailyRecordRepositoryProvider.overrideWithValue(
         dailyRecordRepository ?? _FakeDailyRecordRepository(),
       ),

@@ -11,6 +11,7 @@ import 'package:luminous/features/assistant/presentation/providers/conversation.
 import 'package:luminous/features/assistant/presentation/providers/conversation_sending.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:super_clipboard/super_clipboard.dart';
 
 /// Picks an image from the given source; overridable in widget tests.
 typedef AssistantImagePicker = Future<XFile?> Function(ImageSource source);
@@ -20,6 +21,117 @@ final assistantImagePickerProvider = Provider<AssistantImagePicker>((ref) {
   return (source) =>
       picker.pickImage(source: source, requestFullMetadata: false);
 });
+
+/// An image read from the system clipboard, ready to stage.
+class AssistantPickedImage {
+  const AssistantPickedImage({required this.bytes, required this.contentType});
+
+  final Uint8List bytes;
+  final String contentType;
+}
+
+/// Reads an image from the system clipboard; overridable in widget tests.
+typedef AssistantClipboardImageReader =
+    Future<AssistantPickedImage?> Function();
+
+final assistantClipboardImageReaderProvider =
+    Provider<AssistantClipboardImageReader>((ref) => readSystemClipboardImage);
+
+/// Reads the first supported image representation on the system clipboard
+/// through `super_clipboard`. Returns null when the clipboard has no image or
+/// the platform exposes no clipboard reader.
+Future<AssistantPickedImage?> readSystemClipboardImage() async {
+  final clipboard = SystemClipboard.instance;
+  if (clipboard == null) return null;
+  final reader = await clipboard.read();
+  const candidates = <(FileFormat, String)>[
+    (Formats.png, 'image/png'),
+    (Formats.jpeg, 'image/jpeg'),
+    (Formats.gif, 'image/gif'),
+    (Formats.webp, 'image/webp'),
+  ];
+  for (final (format, contentType) in candidates) {
+    if (!reader.canProvide(format)) continue;
+    final completer = Completer<AssistantPickedImage?>();
+    final progress = reader.getFile(
+      format,
+      (file) async {
+        try {
+          final bytes = await file.readAll();
+          if (!completer.isCompleted) {
+            completer.complete(
+              bytes.isEmpty
+                  ? null
+                  : AssistantPickedImage(
+                      bytes: bytes,
+                      contentType: contentType,
+                    ),
+            );
+          }
+        } catch (_) {
+          if (!completer.isCompleted) completer.complete(null);
+        }
+      },
+      onError: (_) {
+        if (!completer.isCompleted) completer.complete(null);
+      },
+    );
+    if (progress == null) continue;
+    final picked = await completer.future.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => null,
+    );
+    if (picked != null) return picked;
+  }
+  return null;
+}
+
+/// Stages one picked/dropped/pasted file, showing a localized toast when the
+/// type is unsupported or the controller rejects it.
+Future<void> addAssistantImageFile(
+  BuildContext context,
+  WidgetRef ref,
+  XFile file,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final contentType = resolveAssistantImageContentType(file);
+  if (contentType == null) {
+    await Toast.show(context, l10n.assistantImageUnsupportedToast);
+    return;
+  }
+  final bytes = await file.readAsBytes();
+  if (!context.mounted) return;
+  await addAssistantImageBytes(
+    context,
+    ref,
+    bytes: bytes,
+    contentType: contentType,
+  );
+}
+
+Future<void> addAssistantImageBytes(
+  BuildContext context,
+  WidgetRef ref, {
+  required Uint8List bytes,
+  required String contentType,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final failure = await ref
+      .read(assistantControllerProvider.notifier)
+      .addPendingImage(bytes: bytes, contentType: contentType);
+  if (failure == null || !context.mounted) return;
+  final message = switch (failure) {
+    AssistantImageAddFailure.unsupportedModel =>
+      l10n.assistantImageModelUnsupported,
+    AssistantImageAddFailure.tooMany => l10n.assistantImageTooManyToast(
+      assistantMaxImagesPerMessage,
+    ),
+    AssistantImageAddFailure.tooLarge => l10n.assistantImageTooLargeToast,
+    AssistantImageAddFailure.unsupportedType =>
+      l10n.assistantImageUnsupportedToast,
+  };
+  await Toast.show(context, message);
+}
 
 /// Resolves the MIME type for a picked file from its reported type or name.
 String? resolveAssistantImageContentType(XFile image) {
@@ -68,34 +180,8 @@ class AssistantImagePickerActions extends ConsumerWidget {
       try {
         final picker = ref.read(assistantImagePickerProvider);
         final file = await picker(source);
-        if (file == null) return;
-        final contentType = resolveAssistantImageContentType(file);
-        if (contentType == null) {
-          if (messengerContext.mounted) {
-            await Toast.show(
-              messengerContext,
-              l.assistantImageUnsupportedToast,
-            );
-          }
-          return;
-        }
-        final bytes = await file.readAsBytes();
-        if (!messengerContext.mounted) return;
-        final failure = await ref
-            .read(assistantControllerProvider.notifier)
-            .addPendingImage(bytes: bytes, contentType: contentType);
-        if (failure == null || !messengerContext.mounted) return;
-        final message = switch (failure) {
-          AssistantImageAddFailure.unsupportedModel =>
-            l.assistantImageModelUnsupported,
-          AssistantImageAddFailure.tooMany => l.assistantImageTooManyToast(
-            assistantMaxImagesPerMessage,
-          ),
-          AssistantImageAddFailure.tooLarge => l.assistantImageTooLargeToast,
-          AssistantImageAddFailure.unsupportedType =>
-            l.assistantImageUnsupportedToast,
-        };
-        await Toast.show(messengerContext, message);
+        if (file == null || !messengerContext.mounted) return;
+        await addAssistantImageFile(messengerContext, ref, file);
       } catch (error) {
         if (messengerContext.mounted) {
           await Toast.show(messengerContext, l.assistantImagePickFailedToast);

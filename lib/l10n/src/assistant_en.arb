@@ -212,5 +212,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "assistantImageDropHint": "Drop to add image",
+  "assistantImagePasteHint": "Paste image"
 }

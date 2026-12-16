@@ -68,6 +68,20 @@ targets:
   expectVisible:
   - 分诊
   - 启用
+- id: models
+  route: /settings/ai/models
+  auth: signedIn
+  note: Assistant model settings (selection, providers, configured models).
+  expectVisible:
+  - OpenAI
+  - GPT-4.1
+- id: models-add
+  route: /settings/ai/models/add
+  auth: signedIn
+  note: Add model provider (built-in catalog and custom API tabs).
+  expectVisible:
+  - OpenAI
+  - Anthropic
 - id: export
   route: /settings/export
   auth: signedIn

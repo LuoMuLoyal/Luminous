@@ -212,5 +212,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "assistantImageDropHint": "松开以添加图片",
+  "assistantImagePasteHint": "粘贴图片"
 }

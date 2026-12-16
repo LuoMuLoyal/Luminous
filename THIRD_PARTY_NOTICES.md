@@ -147,9 +147,9 @@ an issue. Licence corrections are treated as documentation defects.
 <!-- gen:third-party:start -->
 
 本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。
-共 304 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
+共 327 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
 
-许可分布：BSD-3-Clause 158 · MIT 98 · Apache-2.0 27 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 3 · MPL-2.0 2。
+许可分布：BSD-3-Clause 158 · MIT 119 · Apache-2.0 28 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
 
 **强 copyleft（AGPL / GPL / LGPL）：无。**
 
@@ -163,6 +163,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`add_2_calendar`](https://pub.dev/packages/add_2_calendar) | 3.1.1 | MIT |
 | [`analyzer`](https://pub.dev/packages/analyzer) | 13.3.0 | BSD-3-Clause |
 | [`analyzer_buffer`](https://pub.dev/packages/analyzer_buffer) | 0.3.3 | MIT |
+| [`android_file_picker`](https://pub.dev/packages/android_file_picker) | 2.4.0 | MIT |
 | [`animations`](https://pub.dev/packages/animations) | 3.0.0 | BSD-3-Clause |
 | [`ansicolor`](https://pub.dev/packages/ansicolor) | 2.0.3 | Apache-2.0 |
 | [`app_links`](https://pub.dev/packages/app_links) | 7.2.2 | Apache-2.0 |
@@ -198,7 +199,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`convert`](https://pub.dev/packages/convert) | 3.1.2 | BSD-3-Clause |
 | [`copy_with_extension`](https://pub.dev/packages/copy_with_extension) | 7.1.0 | MIT |
 | [`crop_your_image`](https://pub.dev/packages/crop_your_image) | 2.0.1 | Apache-2.0 |
-| [`cross_file`](https://pub.dev/packages/cross_file) | 0.3.5+2 | BSD-3-Clause |
+| [`cross_file`](https://pub.dev/packages/cross_file) | 0.3.5+5 | BSD-3-Clause |
 | [`crypto`](https://pub.dev/packages/crypto) | 3.0.7 | BSD-3-Clause |
 | [`csslib`](https://pub.dev/packages/csslib) | 1.0.2 | BSD-3-Clause |
 | [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) | 1.0.1 | BSD-3-Clause |
@@ -206,10 +207,12 @@ an issue. Licence corrections are treated as documentation defects.
 | [`dart_style`](https://pub.dev/packages/dart_style) | 3.1.13 | BSD-3-Clause |
 | [`dbus`](https://pub.dev/packages/dbus) | 0.8.1 | MPL-2.0 |
 | [`decimal`](https://pub.dev/packages/decimal) | 3.2.6 | Apache-2.0 |
+| [`desktop_drop`](https://pub.dev/packages/desktop_drop) | 0.8.0 | Apache-2.0 |
 | [`device_info_plus`](https://pub.dev/packages/device_info_plus) | 13.2.0 | BSD-3-Clause |
 | [`device_info_plus_platform_interface`](https://pub.dev/packages/device_info_plus_platform_interface) | 8.1.0 | BSD-3-Clause |
 | [`dio`](https://pub.dev/packages/dio) | 5.11.1 | MIT |
 | [`dio_web_adapter`](https://pub.dev/packages/dio_web_adapter) | 2.1.2 | MIT |
+| [`dots_indicator`](https://pub.dev/packages/dots_indicator) | 5.0.0 | MIT |
 | [`drift`](https://pub.dev/packages/drift) | 2.35.2 | MIT |
 | [`drift_dev`](https://pub.dev/packages/drift_dev) | 2.35.1 | MIT |
 | [`email_validator`](https://pub.dev/packages/email_validator) | 3.0.0 | MIT |
@@ -218,6 +221,11 @@ an issue. Licence corrections are treated as documentation defects.
 | [`ffi`](https://pub.dev/packages/ffi) | 2.2.0 | BSD-3-Clause |
 | [`ffi_leak_tracker`](https://pub.dev/packages/ffi_leak_tracker) | 0.1.2 | BSD-3-Clause |
 | [`file`](https://pub.dev/packages/file) | 7.0.1 | BSD-3-Clause |
+| [`file_picker`](https://pub.dev/packages/file_picker) | 13.6.1 | MIT |
+| [`file_picker_darwin`](https://pub.dev/packages/file_picker_darwin) | 2.7.0 | MIT |
+| [`file_picker_linux`](https://pub.dev/packages/file_picker_linux) | 2.1.0 | MIT |
+| [`file_picker_platform_interface`](https://pub.dev/packages/file_picker_platform_interface) | 4.5.0 | MIT |
+| [`file_picker_web`](https://pub.dev/packages/file_picker_web) | 4.3.0 | MIT |
 | [`file_selector_linux`](https://pub.dev/packages/file_selector_linux) | 0.9.4 | BSD-3-Clause |
 | [`file_selector_macos`](https://pub.dev/packages/file_selector_macos) | 0.9.5 | BSD-3-Clause |
 | [`file_selector_platform_interface`](https://pub.dev/packages/file_selector_platform_interface) | 2.7.0 | BSD-3-Clause |
@@ -237,6 +245,12 @@ an issue. Licence corrections are treated as documentation defects.
 | [`flutter_image_compress_ohos`](https://pub.dev/packages/flutter_image_compress_ohos) | 0.0.3+1 | MIT |
 | [`flutter_image_compress_platform_interface`](https://pub.dev/packages/flutter_image_compress_platform_interface) | 1.1.0 | MIT |
 | [`flutter_image_compress_web`](https://pub.dev/packages/flutter_image_compress_web) | 0.1.5+1 | MIT |
+| [`flutter_keyboard_visibility`](https://pub.dev/packages/flutter_keyboard_visibility) | 7.0.1 | MIT |
+| [`flutter_keyboard_visibility_linux`](https://pub.dev/packages/flutter_keyboard_visibility_linux) | 2.0.0 | MIT |
+| [`flutter_keyboard_visibility_macos`](https://pub.dev/packages/flutter_keyboard_visibility_macos) | 2.0.0 | MIT |
+| [`flutter_keyboard_visibility_platform_interface`](https://pub.dev/packages/flutter_keyboard_visibility_platform_interface) | 3.0.0 | MIT |
+| [`flutter_keyboard_visibility_web`](https://pub.dev/packages/flutter_keyboard_visibility_web) | 3.0.0 | MIT |
+| [`flutter_keyboard_visibility_windows`](https://pub.dev/packages/flutter_keyboard_visibility_windows) | 2.0.0 | MIT |
 | [`flutter_launcher_icons`](https://pub.dev/packages/flutter_launcher_icons) | 0.14.4 | MIT |
 | [`flutter_lints`](https://pub.dev/packages/flutter_lints) | 6.0.0 | BSD-3-Clause |
 | [`flutter_local_notifications`](https://pub.dev/packages/flutter_local_notifications) | 22.3.2 | BSD-3-Clause |
@@ -300,7 +314,10 @@ an issue. Licence corrections are treated as documentation defects.
 | [`image_picker_windows`](https://pub.dev/packages/image_picker_windows) | 0.2.2 | BSD-3-Clause |
 | [`integration_test`](https://pub.dev/packages/integration_test) | 0.0.0 | BSD-3-Clause（Flutter SDK） |
 | [`intl`](https://pub.dev/packages/intl) | 0.20.3 | BSD-3-Clause |
+| [`introduction_screen`](https://pub.dev/packages/introduction_screen) | 5.0.1 | MIT |
 | [`io`](https://pub.dev/packages/io) | 1.0.5 | BSD-3-Clause |
+| [`irondash_engine_context`](https://pub.dev/packages/irondash_engine_context) | 0.5.5 | MIT |
+| [`irondash_message_channel`](https://pub.dev/packages/irondash_message_channel) | 0.7.0 | MIT |
 | [`isolate_channel`](https://pub.dev/packages/isolate_channel) | 0.6.1 | BSD-3-Clause |
 | [`jni`](https://pub.dev/packages/jni) | 0.14.2 | BSD-3-Clause |
 | [`jpush_flutter`](https://pub.dev/packages/jpush_flutter) | 3.5.8 | MIT |
@@ -316,6 +333,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`logging`](https://pub.dev/packages/logging) | 1.3.0 | BSD-3-Clause |
 | [`lucent_api`](https://pub.dev/packages/lucent_api) | 1.0.0 | 项目内包（本仓） |
 | [`luminous_native_bridge`](https://pub.dev/packages/luminous_native_bridge) | 0.1.0 | MIT |
+| [`luminous_screenshots`](https://pub.dev/packages/luminous_screenshots) | 0.1.0 | 项目内包（本仓） |
 | [`markdown`](https://pub.dev/packages/markdown) | 7.3.1 | BSD-3-Clause |
 | [`matcher`](https://pub.dev/packages/matcher) | 0.12.20 | BSD-3-Clause |
 | [`material_color_utilities`](https://pub.dev/packages/material_color_utilities) | 0.13.0 | Apache-2.0 |
@@ -351,6 +369,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`permission_handler_windows`](https://pub.dev/packages/permission_handler_windows) | 0.2.4 | MIT |
 | [`petitparser`](https://pub.dev/packages/petitparser) | 7.0.2 | MIT |
 | [`photo_view`](https://pub.dev/packages/photo_view) | 0.15.0 | MIT |
+| [`pixel_snap`](https://pub.dev/packages/pixel_snap) | 0.1.5 | MIT |
 | [`platform`](https://pub.dev/packages/platform) | 3.1.6 | BSD-3-Clause |
 | [`plugin_platform_interface`](https://pub.dev/packages/plugin_platform_interface) | 2.1.8 | BSD-3-Clause |
 | [`pool`](https://pub.dev/packages/pool) | 1.5.2 | BSD-3-Clause |
@@ -402,6 +421,8 @@ an issue. Licence corrections are treated as documentation defects.
 | [`stream_transform`](https://pub.dev/packages/stream_transform) | 2.1.1 | BSD-3-Clause |
 | [`string_scanner`](https://pub.dev/packages/string_scanner) | 1.4.1 | BSD-3-Clause |
 | [`sugar`](https://pub.dev/packages/sugar) | 4.0.0 | MIT |
+| [`super_clipboard`](https://pub.dev/packages/super_clipboard) | 0.9.1 | MIT |
+| [`super_native_extensions`](https://pub.dev/packages/super_native_extensions) | 0.9.1 | MIT |
 | [`sync_http`](https://pub.dev/packages/sync_http) | 0.3.1 | BSD-3-Clause |
 | [`synchronized`](https://pub.dev/packages/synchronized) | 3.4.1 | MIT |
 | [`table_calendar`](https://pub.dev/packages/table_calendar) | 3.3.0 | Apache-2.0 |
@@ -416,6 +437,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`typed_data`](https://pub.dev/packages/typed_data) | 1.4.0 | BSD-3-Clause |
 | [`units_converter`](https://pub.dev/packages/units_converter) | 3.3.2 | MIT |
 | [`universal_io`](https://pub.dev/packages/universal_io) | 2.3.1 | Apache-2.0 |
+| [`universal_platform`](https://pub.dev/packages/universal_platform) | 1.1.0 | MIT |
 | [`url_launcher`](https://pub.dev/packages/url_launcher) | 6.3.3 | BSD-3-Clause |
 | [`url_launcher_android`](https://pub.dev/packages/url_launcher_android) | 6.3.32 | BSD-3-Clause |
 | [`url_launcher_ios`](https://pub.dev/packages/url_launcher_ios) | 6.4.1 | BSD-3-Clause |
@@ -451,6 +473,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`win32`](https://pub.dev/packages/win32) | 6.3.0 | BSD-3-Clause |
 | [`win32_registry`](https://pub.dev/packages/win32_registry) | 3.0.3 | BSD-3-Clause |
 | [`window_manager`](https://pub.dev/packages/window_manager) | 0.5.2 | MIT |
+| [`windows_file_picker`](https://pub.dev/packages/windows_file_picker) | 2.2.0 | MIT |
 | [`workmanager`](https://pub.dev/packages/workmanager) | 0.10.10 | MIT |
 | [`workmanager_android`](https://pub.dev/packages/workmanager_android) | 0.10.9 | MIT |
 | [`workmanager_apple`](https://pub.dev/packages/workmanager_apple) | 0.9.11 | MIT |
@@ -459,7 +482,7 @@ an issue. Licence corrections are treated as documentation defects.
 | [`workmanager_web`](https://pub.dev/packages/workmanager_web) | 0.2.0 | MIT |
 | [`xdg_directories`](https://pub.dev/packages/xdg_directories) | 1.1.0 | BSD-3-Clause |
 | [`xml`](https://pub.dev/packages/xml) | 6.6.1 | MIT |
-| [`yaml`](https://pub.dev/packages/yaml) | 3.1.3 | MIT |
+| [`yaml`](https://pub.dev/packages/yaml) | 3.1.4 | MIT |
 | [`yaml_edit`](https://pub.dev/packages/yaml_edit) | 2.2.4 | BSD-3-Clause |
 
 <!-- gen:third-party:end -->

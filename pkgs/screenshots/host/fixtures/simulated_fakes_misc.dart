@@ -468,6 +468,13 @@ class SimulatedReminderRepository implements ReminderRepository {
 
 const String _assistantConversationId = 'conv-bp-20260618';
 
+const AssistantGeneratedBy _assistantGeneratedBy = AssistantGeneratedBy(
+  providerName: 'OpenAI',
+  modelId: 'gpt-4.1',
+  modelName: 'GPT-4.1',
+  reasoningEffort: 'high',
+);
+
 AssistantConversation assistantConversationFixture() {
   return AssistantConversation(
     id: _assistantConversationId,
@@ -492,6 +499,7 @@ AssistantConversation assistantConversationFixture() {
             '建议保持固定时间服药与测量，并把晨起数值连续记录两周，'
             '复诊时一起给心内科医生看。',
         createdAt: DateTime(2026, 6, 18, 9, 22),
+        generatedBy: _assistantGeneratedBy,
         usedTools: <String>[
           'get_recent_daily_records',
           'list_current_medicines',
@@ -532,6 +540,7 @@ AssistantConversation assistantConversationFixture() {
             '只要保持每天同一时间服用，依从率会更稳定。\n\n'
             '如果出现黑便、持续胃痛或明显头晕，请尽快线下就医。',
         createdAt: DateTime(2026, 6, 18, 9, 32),
+        generatedBy: _assistantGeneratedBy,
         usedTools: <String>['check_medicine_interaction'],
         toolDetails: const <AssistantToolDetail>[
           AssistantToolDetail(
@@ -592,6 +601,22 @@ class SimulatedAssistantRepository implements AssistantRepository {
           currentMedicines: true,
         ),
         chatModelConfigured: true,
+        model: const AssistantEffectiveModel(
+          source: 'user',
+          providerName: 'OpenAI',
+          modelId: 'gpt-4.1',
+          modelName: 'GPT-4.1',
+          reasoningEffort: 'high',
+          availableEfforts: <String>['low', 'medium', 'high'],
+          defaultEffort: 'medium',
+          inputModalities: <String>['text', 'image'],
+          toolUse: true,
+          structuredOutput: 'tools',
+          configVersion: '2',
+          usable: true,
+          unavailableReason: null,
+        ),
+        inputModalities: const <String>['text', 'image'],
         interactiveChatReady: true,
         langGraphReady: true,
         streamingSupported: true,

@@ -255,12 +255,21 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
       ),
       const SizedBox(height: Spacing.md),
       if (_loadingCatalog || _loadingTemplate)
-        const StateSkeletonView(
-          blocks: <StateSkeletonBlock>[
-            StateSkeletonBlock(height: 56),
-            StateSkeletonBlock(height: 56),
-            StateSkeletonBlock(height: 56),
-          ],
+        IgnorePointer(
+          child: InlineSkeleton(
+            children: <Widget>[
+              for (var i = 0; i < 3; i++)
+                Container(
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: context.theme.colors.background,
+                    borderRadius: BorderRadius.circular(
+                      context.theme.style.borderRadius.lg.topLeft.x,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         )
       else if (_catalogError != null)
         StateMessageView(
