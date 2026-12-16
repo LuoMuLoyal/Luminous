@@ -85,8 +85,7 @@ class AssistantModelSelectorPill extends ConsumerWidget {
                           : SemanticColor.neutral.solid(context)),
               ),
               const SizedBox(width: Spacing.xs),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 160),
+              Flexible(
                 child: Text(
                   label,
                   maxLines: 1,

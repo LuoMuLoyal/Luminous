@@ -59,8 +59,10 @@ abstract final class SemanticIcons {
   /// 助手输入栏模型选择器的展开指示（不与 actionExpand 的 chevron 复用）。
   static const assistantModelPicker = FLucideIcons.chevronsUpDown;
 
-  /// 显示 / 隐藏 API Key 等秘密字段（不与 settingsPrivacy 复用）。
+  /// 显示 API Key 等秘密字段（不与 settingsPrivacy 复用）。
   static const actionRevealSecret = FLucideIcons.eye;
+
+  /// 隐藏 API Key 等秘密字段。
   static const actionHideSecret = FLucideIcons.eyeClosed;
 
   // ================================================================

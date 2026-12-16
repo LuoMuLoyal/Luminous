@@ -5,7 +5,7 @@ description: token 体系与组件规范。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-09-13T00:00:00Z"
+  at: "2026-12-16T00:00:00Z"
 x-luminous-id: luminous-design-system
 x-luminous-owner: frontend
 x-luminous-parent: /reference/architecture.md

@@ -15,8 +15,6 @@ import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
-import 'package:luminous/features/settings/data/services/skill_package_loader.dart';
-import 'package:luminous/features/settings/data/services/skill_roots.dart';
 import 'package:luminous/features/settings/domain/entities/skill.dart';
 import 'package:luminous/features/settings/domain/services/skill_package.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';

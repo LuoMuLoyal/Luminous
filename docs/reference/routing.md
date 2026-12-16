@@ -5,7 +5,7 @@ description: GoRouter 路由约定。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-09-12T00:00:00Z"
+  at: "2026-12-16T00:00:00Z"
 x-luminous-id: luminous-routing
 x-luminous-owner: frontend
 x-luminous-parent: /reference/architecture.md
@@ -124,7 +124,8 @@ The following routes are accessible without signing in so the app can be opened 
   跳 `/login`——语言/主题/字号/缓存这类偏好不依赖账号；通知偏好未登录时走
   `NotificationSettingsController` 的本地分支（不做远端同步），快速记录设置存在
   `SharedPreferences`。账号绑定的设置仍受守卫：`/profile`、`/account*`、`/settings/export`、
-  `/settings/ai`——后两者的入口行自身用 `pushAuthRequiredRoute` 弹登录引导。
+  `/settings/ai`（含 `/settings/ai/models` 与 `/settings/ai/models/add`）——后两者的入口行自身用
+  `pushAuthRequiredRoute` 弹登录引导。
 
 All other routes require an authenticated session. The redirect guard sends unauthenticated users
 to `/login` only when they reach a non-public, non-auth route, and it redirects authenticated users

@@ -5,7 +5,7 @@ description: API 客户端合同规则。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-09-15T00:00:00Z"
+  at: "2026-12-16T00:00:00Z"
 x-luminous-id: luminous-contract-generation
 x-luminous-owner: frontend
 x-luminous-parent: /reference/architecture.md

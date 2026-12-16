@@ -108,6 +108,10 @@ is the machine projection; the interpretive contract lives in
 | `assistantFallbackIcon` | `` | `FLucideIcons.wandSparkles` | 后端图标字符串无法识别时的兜底图标。 |
 | `briefingGenerate` | `` | `FLucideIcons.wand2` | 触发 AI 生成报告 / 总结。 |
 | `assistantScanMethod` | `` | `FLucideIcons.scanText` | 扫码「AI 识别」方式入口。 |
+| `assistantModel` | `` | `FLucideIcons.boxes` | 助手输入栏的模型选择胶囊（与引擎选择的 sparkles 区分）。 |
+| `assistantModelPicker` | `` | `FLucideIcons.chevronsUpDown` | 助手输入栏模型选择器的展开指示（不与 actionExpand 的 chevron 复用）。 |
+| `actionRevealSecret` | `` | `FLucideIcons.eye` | 显示 API Key 等秘密字段（不与 settingsPrivacy 复用）。 |
+| `actionHideSecret` | `` | `FLucideIcons.eyeClosed` | 隐藏 API Key 等秘密字段。 |
 | `recordMedicine` | `` | `FLucideIcons.tablets` |  |
 | `recordWater` | `` | `FLucideIcons.droplets` |  |
 | `recordMeal` | `` | `FLucideIcons.utensils` |  |

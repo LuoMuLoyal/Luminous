@@ -10,3 +10,5 @@ export 'package:luminous/app/composition/settings/profile.dart';
 export 'package:luminous/features/settings/data/repositories/connectors.dart';
 export 'package:luminous/features/settings/data/repositories/lucent.dart';
 export 'package:luminous/features/settings/data/repositories/skills.dart';
+export 'package:luminous/features/settings/data/services/skill_package_loader.dart';
+export 'package:luminous/features/settings/data/services/skill_roots.dart';

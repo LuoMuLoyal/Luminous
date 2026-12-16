@@ -14,11 +14,11 @@ import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
+import 'package:luminous/core/widgets/layout/responsive_padding.dart';
 import 'package:luminous/features/models/application/use_cases/model_selection.dart';
 import 'package:luminous/features/models/domain/entities/models.dart';
 import 'package:luminous/features/models/presentation/providers/models.dart';
 import 'package:luminous/features/models/presentation/widgets/model_labels.dart';
-import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -85,7 +85,7 @@ class _ModelsBody extends ConsumerWidget {
       child: ResponsiveContentFrame(
         child: Padding(
           padding: EdgeInsets.symmetric(
-            vertical: settingsPageVerticalPadding(context),
+            vertical: responsivePageVerticalPadding(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
