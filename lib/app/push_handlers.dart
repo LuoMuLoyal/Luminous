@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:luminous/app/composition/notification/unread_count.dart';
 import 'package:luminous/app/composition/settings/notification_permission.dart';
 import 'package:luminous/core/push/event_handlers.dart';
 import 'package:luminous/core/push/lifecycle.dart';
 import 'package:luminous/features/settings/data/datasources/notification_permission.dart';
 import 'package:luminous/features/settings/domain/entities/notification_permission_state.dart';
+import 'package:luminous/features/notification/presentation/providers/notification.dart';
 import 'package:luminous/features/today/presentation/providers/briefing.dart';
 
 /// Feature-backed [PushEventHandlers] registered by the composition root.
@@ -15,12 +17,12 @@ import 'package:luminous/features/today/presentation/providers/briefing.dart';
 /// features is allowed.
 class FeaturePushEventHandlers implements PushEventHandlers {
   const FeaturePushEventHandlers({
-    required this.invalidateUnread,
+    required this.invalidateNotifications,
     required this.invalidateTodayAnalysis,
     required this.handleAiSummaryOpen,
   });
 
-  final void Function() invalidateUnread;
+  final void Function() invalidateNotifications;
   final void Function() invalidateTodayAnalysis;
 
   /// Extra reaction when an AI-summary notification is opened.
@@ -28,7 +30,7 @@ class FeaturePushEventHandlers implements PushEventHandlers {
 
   @override
   void onReceive(Map<String, dynamic> event) {
-    invalidateUnread();
+    invalidateNotifications();
     if (pushActionOf(event) == PushAction.todayBriefing) {
       invalidateTodayAnalysis();
     }
@@ -36,7 +38,7 @@ class FeaturePushEventHandlers implements PushEventHandlers {
 
   @override
   void onOpen(Map<String, dynamic> event) {
-    invalidateUnread();
+    invalidateNotifications();
     if (pushActionOf(event) == PushAction.todayBriefing) {
       invalidateTodayAnalysis();
       handleAiSummaryOpen(event);
@@ -46,7 +48,9 @@ class FeaturePushEventHandlers implements PushEventHandlers {
 
 final pushEventHandlersProviderForApp = Provider<PushEventHandlers>((ref) {
   return FeaturePushEventHandlers(
-    invalidateUnread: () => ref.invalidate(notificationUnreadCountProvider),
+    invalidateNotifications: () {
+      unawaited(ref.read(notificationInvalidationProvider)());
+    },
     invalidateTodayAnalysis: () =>
         ref.invalidate(todayBriefingAnalysisControllerProvider),
     // Navigation is handled by core's PushMessageHandler; nothing extra needed.
@@ -85,8 +89,9 @@ final pushPermissionProbeProviderForApp = Provider<PushPermissionProbe>((ref) {
 List<Override> pushProviderOverrides(ProviderContainer container) => [
   pushEventHandlersProvider.overrideWithValue(
     FeaturePushEventHandlers(
-      invalidateUnread: () =>
-          container.invalidate(notificationUnreadCountProvider),
+      invalidateNotifications: () {
+        unawaited(container.read(notificationInvalidationProvider)());
+      },
       invalidateTodayAnalysis: () =>
           container.invalidate(todayBriefingAnalysisControllerProvider),
       handleAiSummaryOpen: (_) {},

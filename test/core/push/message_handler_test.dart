@@ -134,6 +134,30 @@ void main() {
       );
     });
 
+    test('routes proactive suggestion tokens to assistant', () {
+      expect(
+        routeForPushEvent(<String, dynamic>{
+          'extras': <String, dynamic>{'action': 'ai_proactive_suggestion'},
+        }),
+        Routes.assistant,
+      );
+      expect(
+        routeForPushEvent(<String, dynamic>{
+          'extras': <String, dynamic>{'action': 'assistant'},
+        }),
+        Routes.assistant,
+      );
+    });
+
+    test('unknown push action falls back to notifications', () {
+      expect(
+        routeForPushEvent(<String, dynamic>{
+          'extras': <String, dynamic>{'action': 'unknown_future_type'},
+        }),
+        Routes.notifications,
+      );
+    });
+
     test('routes ai_today_summary to home', () {
       expect(
         routeForPushEvent(<String, dynamic>{

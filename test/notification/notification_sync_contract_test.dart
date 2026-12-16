@@ -54,3 +54,4 @@ void main() {
     expect(extras['target'], '/settings/notifications');
   });
 }
+

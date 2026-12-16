@@ -8,6 +8,8 @@ import 'package:luminous/core/push/jpush_gateway.dart';
 abstract final class PushAction {
   static const String todayBriefing = 'ai_today_summary';
   static const String medicineReminder = 'medicine_reminder';
+  static const String systemAnnouncement = 'system_announcement';
+  static const String proactiveSuggestion = 'ai_proactive_suggestion';
 }
 
 /// Feature-agnostic reactions to push events.
@@ -57,5 +59,13 @@ final digestSinkProvider = Provider<DigestEventSink>(
 );
 
 /// Reads the `action` extra out of a raw push payload.
-String? pushActionOf(Map<String, dynamic> event) =>
-    JpushGateway.extrasFrom(event)['action'] as String?;
+String? pushActionOf(Map<String, dynamic> event) {
+  final action = JpushGateway.extrasFrom(event)['action'];
+  return action is String ? action : null;
+}
+
+/// Reads the `target` extra out of a raw push payload.
+String? pushTargetOf(Map<String, dynamic> event) {
+  final target = JpushGateway.extrasFrom(event)['target'];
+  return target is String ? target : null;
+}

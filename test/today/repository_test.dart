@@ -597,7 +597,11 @@ class _FakeNotificationRepository implements NotificationRepository {
   TaskEither<LucentFailure, NotificationPage> findAll({
     required int page,
     required int pageSize,
+    bool forceRefresh = false,
   }) => throw UnimplementedError();
+
+  @override
+  Future<void> invalidateCache() async {}
 
   @override
   TaskEither<LucentFailure, NotificationDetail?> findOne(String id) =>
@@ -626,7 +630,11 @@ class _FailingNotificationRepository implements NotificationRepository {
   TaskEither<LucentFailure, NotificationPage> findAll({
     required int page,
     required int pageSize,
+    bool forceRefresh = false,
   }) => throw UnimplementedError();
+
+  @override
+  Future<void> invalidateCache() async {}
 
   @override
   TaskEither<LucentFailure, NotificationDetail?> findOne(String id) =>

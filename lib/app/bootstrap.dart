@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' as fl;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
+import 'package:luminous/app/composition/notification/lifecycle.dart';
 import 'package:luminous/app/composition/settings/cache_cleanup.dart';
 import 'package:luminous/app/composition/settings/sleep_reminder_sync.dart';
 import 'package:luminous/app/composition/shell/nav_config_sync.dart';
@@ -62,6 +63,7 @@ class _LuminousAppState extends ConsumerState<LuminousApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(notificationLifecycleInvalidationProvider);
     ref.listen<AuthSessionState>(authSessionProvider, (previous, next) {
       // Re-evaluate the router redirect whenever auth state changes.
       ref.read(appRouterProvider).refresh();

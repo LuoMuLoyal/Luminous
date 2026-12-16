@@ -20,7 +20,11 @@ abstract interface class NotificationRepository {
   TaskEither<LucentFailure, NotificationPage> findAll({
     required int page,
     required int pageSize,
+    bool forceRefresh = false,
   });
+
+  /// Drops every cached inbox page so the next read starts from the server.
+  Future<void> invalidateCache();
 
   /// Returns the full detail of a single notification.
   ///

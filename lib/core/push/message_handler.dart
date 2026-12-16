@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/push/event_handlers.dart';
 import 'package:luminous/core/push/jpush_gateway.dart';
+import 'package:luminous/core/router/action_route_mapper.dart';
 import 'package:luminous/core/router/app_routes.dart';
 
 export 'package:luminous/core/push/event_handlers.dart';
@@ -17,18 +18,23 @@ final pushNavigateProvider = Provider<void Function(String route)>(
   (ref) => (_) {},
 );
 
-/// Maps a remote notification to the existing in-app destination.
+/// Maps a remote notification to a safe in-app destination.
+///
+/// Admin system announcements carry their candidate target in `extras.target`;
+/// `extras.action` is only the push category (`system_announcement`). Today
+/// analysis pushes currently carry no target, so they keep the home fallback.
 String routeForPushEvent(Map<String, dynamic> event) {
-  // Keep the action-specific branch explicit so new push actions can add
-  // destinations without changing the coordinator or gateway contracts.
   final action = pushActionOf(event);
-  switch (action) {
-    case PushAction.todayBriefing:
-      return Routes.home;
-    case PushAction.medicineReminder:
-    default:
-      return Routes.notifications;
+  final target = pushTargetOf(event);
+  if (action == PushAction.systemAnnouncement) {
+    return resolveNotificationDestination(action: target) ??
+        Routes.notifications;
   }
+  if (action == PushAction.todayBriefing) {
+    return resolveNotificationDestination(action: target) ?? Routes.home;
+  }
+  final resolved = resolveNotificationDestination(action: action);
+  return resolved ?? Routes.notifications;
 }
 
 /// Connects JPush events to the registered [PushEventHandlers] and to the
@@ -124,7 +130,7 @@ final localNotificationRouterProvider = Provider<void>((ref) {
     final action = decoded['action'];
     if (action == PushAction.todayBriefing) {
       ref.read(pushEventHandlersProvider).onOpen(decoded);
-      ref.read(pushNavigateProvider)(Routes.home);
+      ref.read(pushNavigateProvider)(routeForPushEvent(<String, dynamic>{'extras': decoded}));
     }
   });
 

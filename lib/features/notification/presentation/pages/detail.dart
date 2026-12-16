@@ -8,6 +8,7 @@ import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/router/action_route_mapper.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -135,6 +136,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final detail = widget.detail;
+    final destination = _destinationFor(detail);
     final typography = context.theme.typography;
 
     return Column(
@@ -166,7 +168,10 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
         const SizedBox(height: Spacing.xl3),
         _ActionBar(
           detail: detail,
-          onNavigate: () => _handleAction(context, detail.action),
+          destination: destination,
+          onNavigate: destination == null
+              ? null
+              : () => _handleAction(context, destination),
           onMarkRead: () async {
             final repo = ref.read(notificationRepositoryProvider);
             try {
@@ -244,11 +249,21 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
     return formatDateTimeLabel(iso8601, locale, fallback: iso8601);
   }
 
-  void _handleAction(BuildContext context, String? action) {
-    final route = mapActionToRoute(action);
-    if (route != null) {
-      unawaited(context.push(route));
-    }
+  String? _destinationFor(NotificationDetail detail) {
+    final resolved = resolveNotificationDestination(
+      action: detail.action,
+      actionPayload: detail.actionPayload,
+    );
+    if (resolved != null) return resolved;
+    return switch (detail.type) {
+      NotificationType.todayBriefing => Routes.home,
+      NotificationType.assistantProactiveSuggestion => Routes.assistant,
+      _ => null,
+    };
+  }
+
+  void _handleAction(BuildContext context, String route) {
+    unawaited(context.push(route));
   }
 }
 
@@ -334,6 +349,7 @@ class _TypeChip extends StatelessWidget {
 class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.detail,
+    required this.destination,
     required this.onNavigate,
     required this.onMarkRead,
     required this.onMarkUnread,
@@ -341,7 +357,8 @@ class _ActionBar extends StatelessWidget {
   });
 
   final NotificationDetail detail;
-  final VoidCallback onNavigate;
+  final String? destination;
+  final VoidCallback? onNavigate;
   final VoidCallback onMarkRead;
   final VoidCallback onMarkUnread;
   final VoidCallback onDelete;
@@ -351,7 +368,7 @@ class _ActionBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     final actions = <Widget>[
-      if (detail.action?.isNotEmpty ?? false)
+      if (destination != null)
         FButton(
           onPress: onNavigate,
           prefix: const Icon(
@@ -368,7 +385,7 @@ class _ActionBar extends StatelessWidget {
             ),
           ),
         ),
-      if (detail.action?.isNotEmpty ?? false) const SizedBox(width: Spacing.md),
+      if (destination != null) const SizedBox(width: Spacing.md),
       FButton(
         variant: FButtonVariant.outline,
         onPress: detail.isRead ? onMarkUnread : onMarkRead,

@@ -43,27 +43,45 @@ class LucentNotificationRepository implements NotificationRepository {
   /// Background refresh throttle: one attempt per scope per window.
   final Map<String, DateTime> _lastRefresh = {};
 
+  /// Invalidated epoch: a background refresh started before a cache drop must
+  /// not write its stale page back after the drop.
+  int _cacheEpoch = 0;
+
+  @override
+  Future<void> invalidateCache() async {
+    _cacheEpoch++;
+    _lastRefresh.clear();
+    await dao.invalidateAll();
+  }
+
   @override
   TaskEither<LucentFailure, NotificationPage> findAll({
     required int page,
     required int pageSize,
+    bool forceRefresh = false,
   }) {
     return TaskEither.tryCatch(() async {
       final scope = 'page=$page&size=$pageSize';
+      final epoch = _cacheEpoch;
 
-      // 1. Cache-first: the inbox renders the previous page immediately instead
-      // of holding a skeleton until the network answers.
-      final cached = await dao.fetch(scope);
-      if (cached != null) {
-        _refreshInBackground(scope, page: page, pageSize: pageSize);
-        return NotificationPage.fromJson(
-          jsonDecode(cached) as Map<String, dynamic>,
-        );
+      if (!forceRefresh) {
+        // 1. Cache-first: the inbox renders the previous page immediately
+        // instead of holding a skeleton until the network answers.
+        final cached = await dao.fetch(scope);
+        if (cached != null) {
+          _refreshInBackground(scope, page: page, pageSize: pageSize, epoch: epoch);
+          return NotificationPage.fromJson(
+            jsonDecode(cached) as Map<String, dynamic>,
+          );
+        }
       }
 
-      // 2. Cache miss → network, then write through.
+      // 2. Cache miss / forced refresh → network, then write through if the
+      // cache epoch is still current.
       final remote = await _fetchPage(page: page, pageSize: pageSize);
-      await dao.replace(scope, jsonEncode(remote.toJson()));
+      if (epoch == _cacheEpoch) {
+        await dao.replace(scope, jsonEncode(remote.toJson()));
+      }
       return remote;
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
@@ -90,6 +108,7 @@ class LucentNotificationRepository implements NotificationRepository {
     String scope, {
     required int page,
     required int pageSize,
+    required int epoch,
   }) {
     final now = DateTime.now();
     final last = _lastRefresh[scope];
@@ -102,7 +121,9 @@ class LucentNotificationRepository implements NotificationRepository {
       Future(() async {
         try {
           final remote = await _fetchPage(page: page, pageSize: pageSize);
-          await dao.replace(scope, jsonEncode(remote.toJson()));
+          if (epoch == _cacheEpoch) {
+            await dao.replace(scope, jsonEncode(remote.toJson()));
+          }
         } catch (e) {
           appLog.warning('Notification background refresh failed: $e');
         }

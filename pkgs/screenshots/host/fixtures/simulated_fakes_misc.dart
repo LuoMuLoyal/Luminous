@@ -146,6 +146,7 @@ class SimulatedNotificationRepository implements NotificationRepository {
   TaskEither<LucentFailure, NotificationPage> findAll({
     required int page,
     required int pageSize,
+    bool forceRefresh = false,
   }) {
     return TaskEither.right(
       const NotificationPage(
@@ -178,6 +179,9 @@ class SimulatedNotificationRepository implements NotificationRepository {
       ),
     );
   }
+
+  @override
+  Future<void> invalidateCache() async {}
 
   @override
   TaskEither<LucentFailure, int> getUnreadCount() => TaskEither.right(3);
