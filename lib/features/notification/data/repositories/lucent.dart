@@ -69,7 +69,12 @@ class LucentNotificationRepository implements NotificationRepository {
         // instead of holding a skeleton until the network answers.
         final cached = await dao.fetch(scope);
         if (cached != null) {
-          _refreshInBackground(scope, page: page, pageSize: pageSize, epoch: epoch);
+          _refreshInBackground(
+            scope,
+            page: page,
+            pageSize: pageSize,
+            epoch: epoch,
+          );
           return NotificationPage.fromJson(
             jsonDecode(cached) as Map<String, dynamic>,
           );
@@ -165,7 +170,7 @@ class LucentNotificationRepository implements NotificationRepository {
       await api.markAllAsRead();
       // A read/unread/delete changes unread counts and read flags across every
       // cached page, so the whole page cache is dropped rather than patched.
-      await dao.invalidateAll();
+      await invalidateCache();
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -175,7 +180,7 @@ class LucentNotificationRepository implements NotificationRepository {
       await api.markAsRead(id: id);
       // A read/unread/delete changes unread counts and read flags across every
       // cached page, so the whole page cache is dropped rather than patched.
-      await dao.invalidateAll();
+      await invalidateCache();
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -185,7 +190,7 @@ class LucentNotificationRepository implements NotificationRepository {
       await api.markAsUnread(id: id);
       // A read/unread/delete changes unread counts and read flags across every
       // cached page, so the whole page cache is dropped rather than patched.
-      await dao.invalidateAll();
+      await invalidateCache();
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -195,7 +200,7 @@ class LucentNotificationRepository implements NotificationRepository {
       await api.remove(id: id);
       // A read/unread/delete changes unread counts and read flags across every
       // cached page, so the whole page cache is dropped rather than patched.
-      await dao.invalidateAll();
+      await invalidateCache();
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
