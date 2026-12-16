@@ -142,5 +142,8 @@
   },
   "modelsChatNoModels": "暂无模型",
   "modelsAddRemoveModel": "移除模型",
-  "modelsAddChangeTemplateAction": "选择其他提供商"
+  "modelsAddChangeTemplateAction": "选择其他提供商",
+  "modelsProviderMoreAction": "服务操作",
+  "modelsAddModeBuiltInDescription": "从内置目录中选择提供商，填入 API Key 即可使用。",
+  "modelsAddModeCustomDescription": "接入任意 OpenAI、Anthropic 或 Gemini 兼容的网关与自托管服务。"
 }

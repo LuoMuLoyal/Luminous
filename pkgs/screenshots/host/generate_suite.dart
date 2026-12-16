@@ -1190,11 +1190,30 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
       await container
           .read(assistantControllerProvider.notifier)
           .addPendingImage(
-            bytes: base64Decode(
-              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-            ),
+            bytes: simulatedAssistantDraftImageBytes(),
             contentType: 'image/png',
           );
+      final draft = container
+          .read(assistantControllerProvider)
+          .pendingImages
+          .first
+          .bytes;
+      await tester.runAsync(() async {
+        await precacheImage(
+          MemoryImage(draft),
+          tester.element(find.byType(LuminousApp)),
+        );
+      });
+      await _settle(tester);
+    },
+  ),
+  _ExtraCapture(
+    group: 'settings',
+    page: 'models-add-custom',
+    route: '/settings/ai/models/add',
+    note: '添加模型提供商：自定义模型 API 表单（端点、协议与手动模型）',
+    prepare: (tester, container) async {
+      await tester.tap(find.text('自定义模型 API'));
       await _settle(tester);
     },
   ),

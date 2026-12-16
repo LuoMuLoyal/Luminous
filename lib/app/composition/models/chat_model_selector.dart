@@ -78,7 +78,7 @@ class AssistantModelSelectorPill extends ConsumerWidget {
               Icon(
                 unavailable
                     ? SemanticIcons.statusWarning
-                    : FLucideIcons.sparkles,
+                    : SemanticIcons.assistantModel,
                 size: 12,
                 color: unavailable
                     ? SemanticColor.warning.solid(context)
@@ -184,15 +184,13 @@ class AssistantModelOptions extends ConsumerWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        prefix: Icon(
-                          selection.isDeploymentDefault
-                              ? FLucideIcons.check
-                              : SemanticIcons.assistantEntry,
-                          size: 16,
-                          color: selection.isDeploymentDefault
-                              ? SemanticColor.primary.solid(context)
-                              : SemanticColor.neutral.solid(context),
-                        ),
+                        prefix: selection.isDeploymentDefault
+                            ? Icon(
+                                FLucideIcons.check,
+                                size: 16,
+                                color: SemanticColor.primary.solid(context),
+                              )
+                            : null,
                         onPress: selection.isDeploymentDefault
                             ? null
                             : () => unawaited(
@@ -249,15 +247,15 @@ class AssistantModelOptions extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              prefix: Icon(
-                                model.id == selection.modelId
-                                    ? FLucideIcons.check
-                                    : SemanticIcons.assistantEntry,
-                                size: 16,
-                                color: model.id == selection.modelId
-                                    ? SemanticColor.primary.solid(context)
-                                    : SemanticColor.neutral.solid(context),
-                              ),
+                              prefix: model.id == selection.modelId
+                                  ? Icon(
+                                      FLucideIcons.check,
+                                      size: 16,
+                                      color: SemanticColor.primary.solid(
+                                        context,
+                                      ),
+                                    )
+                                  : null,
                               onPress: () => unawaited(
                                 _apply(
                                   context,
@@ -295,6 +293,7 @@ class AssistantModelOptions extends ConsumerWidget {
                       children: [
                         FButton(
                           key: const Key('assistant-effort-default'),
+                          mainAxisSize: MainAxisSize.min,
                           variant: selection.reasoningEffort == null
                               ? FButtonVariant.primary
                               : FButtonVariant.outline,
@@ -314,6 +313,7 @@ class AssistantModelOptions extends ConsumerWidget {
                         for (final effort in selectedModel.thinking.efforts)
                           FButton(
                             key: Key('assistant-effort-$effort'),
+                            mainAxisSize: MainAxisSize.min,
                             variant: selection.reasoningEffort == effort
                                 ? FButtonVariant.primary
                                 : FButtonVariant.outline,
@@ -395,6 +395,7 @@ class _SettingsLink extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: FButton(
         key: const Key('assistant-model-settings-link'),
+        mainAxisSize: MainAxisSize.min,
         variant: FButtonVariant.ghost,
         onPress: () => unawaited(context.push(Routes.settingsModels)),
         child: Text(l10n.modelsChatSettingsAction),

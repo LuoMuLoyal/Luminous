@@ -37,6 +37,7 @@ class ModelsSettingsPage extends ConsumerWidget {
       actions: [
         FButton(
           key: const Key('models-add-provider'),
+          mainAxisSize: MainAxisSize.min,
           variant: FButtonVariant.ghost,
           onPress: () => unawaited(context.push(Routes.settingsModelsAdd)),
           child: Text(l10n.modelsAddAction),
@@ -106,14 +107,12 @@ class _ModelsBody extends ConsumerWidget {
                           ? l10n.modelsSelectionDeploymentDefaultSubtitle
                           : '${reasoningEffortLabel(l10n, selection.reasoningEffort)} · ${selectedModel?.wireModelId ?? selection.modelId}',
                     ),
-                    prefix: Icon(
-                      selection.isDeploymentDefault
-                          ? SemanticIcons.assistantEntry
-                          : FLucideIcons.check,
-                      color: selection.isDeploymentDefault
-                          ? SemanticColor.neutral.solid(context)
-                          : SemanticColor.primary.solid(context),
-                    ),
+                    prefix: selection.isDeploymentDefault
+                        ? Icon(
+                            FLucideIcons.check,
+                            color: SemanticColor.primary.solid(context),
+                          )
+                        : null,
                     onPress: selection.isDeploymentDefault
                         ? null
                         : () => _run(
@@ -135,6 +134,7 @@ class _ModelsBody extends ConsumerWidget {
                   children: [
                     FButton(
                       key: const Key('models-effort-default'),
+                      mainAxisSize: MainAxisSize.min,
                       variant: selection.reasoningEffort == null
                           ? FButtonVariant.primary
                           : FButtonVariant.outline,
@@ -155,6 +155,7 @@ class _ModelsBody extends ConsumerWidget {
                     for (final effort in efforts)
                       FButton(
                         key: Key('models-effort-$effort'),
+                        mainAxisSize: MainAxisSize.min,
                         variant: selection.reasoningEffort == effort
                             ? FButtonVariant.primary
                             : FButtonVariant.outline,
@@ -227,40 +228,51 @@ class _ProviderSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                provider.displayName,
-                key: Key('models-provider-${provider.id}'),
-                style: context.theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      provider.displayName,
+                      key: Key('models-provider-${provider.id}'),
+                      style: context.theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: Spacing.xs),
+                    Text(
+                      [
+                        if (provider.baseUrl != null) provider.baseUrl!,
+                        statusLabel,
+                      ].join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.theme.typography.body.xs.copyWith(
+                        color: SemanticColor.neutral.solid(context),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                [
-                  if (provider.baseUrl != null) provider.baseUrl!,
-                  statusLabel,
-                ].join(' · '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: context.theme.typography.body.xs.copyWith(
-                  color: SemanticColor.neutral.solid(context),
+              PopupMenuButton<String>(
+                key: Key('models-provider-menu-${provider.id}'),
+                tooltip: l10n.modelsProviderMoreAction,
+                icon: const Icon(FLucideIcons.ellipsis),
+                onSelected: (action) => unawaited(
+                  action == 'test'
+                      ? _testProvider(context, ref)
+                      : _deleteProvider(context, ref),
                 ),
-              ),
-              const SizedBox(height: Spacing.xs),
-              Wrap(
-                spacing: Spacing.xs,
-                runSpacing: Spacing.xs,
-                children: [
-                  FButton(
-                    variant: FButtonVariant.ghost,
-                    onPress: () => _testProvider(context, ref),
+                itemBuilder: (_) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'test',
                     child: Text(l10n.modelsProviderTestAction),
                   ),
-                  FButton(
-                    variant: FButtonVariant.ghost,
-                    onPress: () => _deleteProvider(context, ref),
+                  PopupMenuItem<String>(
+                    value: 'delete',
                     child: Text(l10n.modelsProviderDeleteAction),
                   ),
                 ],
@@ -295,14 +307,12 @@ class _ProviderSection extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    prefix: Icon(
-                      model.id == selectedModelId
-                          ? FLucideIcons.check
-                          : SemanticIcons.assistantEntry,
-                      color: model.id == selectedModelId
-                          ? SemanticColor.primary.solid(context)
-                          : SemanticColor.neutral.solid(context),
-                    ),
+                    prefix: model.id == selectedModelId
+                        ? Icon(
+                            FLucideIcons.check,
+                            color: SemanticColor.primary.solid(context),
+                          )
+                        : null,
                     onPress: () => _selectModel(context, ref, model),
                     suffix: PopupMenuButton<String>(
                       key: Key('models-model-menu-${model.id}'),
@@ -402,11 +412,13 @@ class _ProviderSection extends ConsumerWidget {
             runSpacing: Spacing.xs,
             children: [
               FButton(
+                mainAxisSize: MainAxisSize.min,
                 variant: FButtonVariant.ghost,
                 onPress: () => Navigator.of(dialogContext).pop(false),
                 child: Text(l10n.commonCancel),
               ),
               FButton(
+                mainAxisSize: MainAxisSize.min,
                 onPress: () => Navigator.of(dialogContext).pop(true),
                 child: Text(l10n.commonConfirm),
               ),

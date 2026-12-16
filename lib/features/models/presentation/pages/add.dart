@@ -37,6 +37,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
   List<ModelCatalogTemplateSummary> _catalog = const [];
   ModelCatalogTemplate? _template;
   bool _loadingTemplate = false;
+  Timer? _searchDebounce;
 
   final Set<String> _selectedTemplateModels = <String>{};
   final TextEditingController _catalogSearchController =
@@ -106,6 +107,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _catalogSearchController.dispose();
     _builtInName.dispose();
     _builtInBaseUrl.dispose();
@@ -178,6 +180,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
       actions: [
         FButton(
           key: const Key('models-add-save'),
+          mainAxisSize: MainAxisSize.min,
           onPress: _canSave ? _saveCurrent : null,
           child: Text(
             _saving ? l10n.modelsAddSavingAction : l10n.modelsAddSaveAction,
@@ -193,28 +196,54 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  spacing: Spacing.sm,
+                FTabs(
+                  key: const Key('models-add-mode-tabs'),
+                  control: FTabControl.lifted(
+                    index: _mode,
+                    onChange: (index) => setState(() => _mode = index),
+                    motion: const FTabMotion(),
+                  ),
                   children: [
-                    FButton(
-                      key: const Key('models-add-mode-builtin'),
-                      variant: _mode == 0
-                          ? FButtonVariant.primary
-                          : FButtonVariant.outline,
-                      onPress: () => setState(() => _mode = 0),
-                      child: Text(l10n.modelsAddModeBuiltIn),
+                    FTabEntry(
+                      label: Text(l10n.modelsAddModeBuiltIn),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: Spacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.modelsAddModeBuiltInDescription,
+                              style: context.theme.typography.body.sm.copyWith(
+                                color: SemanticColor.neutral.solid(context),
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.lg),
+                            ..._buildBuiltIn(context, l10n),
+                          ],
+                        ),
+                      ),
                     ),
-                    FButton(
-                      key: const Key('models-add-mode-custom'),
-                      variant: _mode == 1
-                          ? FButtonVariant.primary
-                          : FButtonVariant.outline,
-                      onPress: () => setState(() => _mode = 1),
-                      child: Text(l10n.modelsAddModeCustom),
+                    FTabEntry(
+                      label: Text(l10n.modelsAddModeCustom),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: Spacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.modelsAddModeCustomDescription,
+                              style: context.theme.typography.body.sm.copyWith(
+                                color: SemanticColor.neutral.solid(context),
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.lg),
+                            ..._buildCustom(context, l10n),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: Spacing.lg),
                 if (_formError != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Spacing.sm),
@@ -225,10 +254,6 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
                       ),
                     ),
                   ),
-                if (_mode == 0)
-                  ..._buildBuiltIn(context, l10n)
-                else
-                  ..._buildCustom(context, l10n),
               ],
             ),
           ),
@@ -246,14 +271,37 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
         key: const Key('models-catalog-search'),
         control: FTextFieldControl.managed(
           controller: _catalogSearchController,
+          onChange: (value) {
+            _searchDebounce?.cancel();
+            _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+              final next = value.text.trim();
+              if (next == _catalogQuery) return;
+              _catalogQuery = next;
+              unawaited(_loadCatalog());
+            });
+          },
         ),
-        label: Text(l10n.modelsAddSearchHint),
+        hint: l10n.modelsAddSearchHint,
+        textInputAction: TextInputAction.search,
+        autocorrect: false,
+        clearable: (value) => value.text.isNotEmpty,
+        prefixBuilder: (context, style, variants) =>
+            FTextField.prefixIconBuilder(
+              context,
+              style,
+              variants,
+              Icon(
+                SemanticIcons.actionSearch,
+                color: SemanticColor.neutral.solid(context),
+              ),
+            ),
         onSubmit: (value) {
+          _searchDebounce?.cancel();
           _catalogQuery = value.trim();
           unawaited(_loadCatalog());
         },
       ),
-      const SizedBox(height: Spacing.md),
+      const SizedBox(height: Spacing.lg),
       if (_loadingCatalog || _loadingTemplate)
         IgnorePointer(
           child: InlineSkeleton(
@@ -331,6 +379,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
           ),
           FButton(
             variant: FButtonVariant.ghost,
+            mainAxisSize: MainAxisSize.min,
             onPress: () => setState(() => _template = null),
             child: Text(l10n.modelsAddChangeTemplateAction),
           ),
@@ -379,9 +428,10 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
           for (final model in template.models)
             FButton(
               key: Key('models-template-model-${model.id}'),
+              mainAxisSize: MainAxisSize.min,
               variant: _selectedTemplateModels.contains(model.id)
-                  ? FButtonVariant.outline
-                  : FButtonVariant.ghost,
+                  ? FButtonVariant.primary
+                  : FButtonVariant.outline,
               selected: _selectedTemplateModels.contains(model.id),
               prefix: _selectedTemplateModels.contains(model.id)
                   ? const Icon(FLucideIcons.check, size: 14)
@@ -433,20 +483,20 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
         label: Text(l10n.modelsAddDisplayNameLabel),
       ),
       const SizedBox(height: Spacing.sm),
-      InputDecorator(
-        decoration: InputDecoration(labelText: l10n.modelsAddProtocolLabel),
-        child: DropdownButton<String>(
-          key: const Key('models-custom-protocol'),
-          isExpanded: true,
+      FSelect<String>.rich(
+        key: const Key('models-custom-protocol'),
+        label: Text(l10n.modelsAddProtocolLabel),
+        format: (value) => value,
+        control: FSelectControl.lifted(
           value: _customProtocol,
-          items: [
-            for (final protocol in modelProtocols)
-              DropdownMenuItem<String>(value: protocol, child: Text(protocol)),
-          ],
-          onChanged: (value) {
+          onChange: (value) {
             if (value != null) setState(() => _customProtocol = value);
           },
         ),
+        children: [
+          for (final protocol in modelProtocols)
+            FSelectItem.item(title: Text(protocol), value: protocol),
+        ],
       ),
       const SizedBox(height: Spacing.sm),
       FTextField(
@@ -475,6 +525,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
           const SizedBox(width: Spacing.sm),
           FButton(
             key: const Key('models-custom-discover'),
+            mainAxisSize: MainAxisSize.min,
             variant: FButtonVariant.outline,
             onPress: _discovering ? null : () => unawaited(_discover(l10n)),
             child: Text(l10n.modelsAddDiscoverAction),
@@ -498,6 +549,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
           children: [
             for (final item in _discovered)
               FButton(
+                mainAxisSize: MainAxisSize.min,
                 variant: FButtonVariant.outline,
                 onPress: () => setState(() {
                   if (!_customModels.any((model) => model.id == item.id)) {
@@ -520,6 +572,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
         alignment: Alignment.centerLeft,
         child: FButton(
           key: const Key('models-custom-add-model'),
+          mainAxisSize: MainAxisSize.min,
           variant: FButtonVariant.outline,
           onPress: () {
             final id = _modelId.text.trim();
@@ -546,6 +599,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
           children: [
             for (final model in _customModels)
               FButton(
+                mainAxisSize: MainAxisSize.min,
                 variant: FButtonVariant.outline,
                 semanticsLabel: l10n.modelsAddRemoveModel,
                 prefix: const Icon(FLucideIcons.x, size: 14),

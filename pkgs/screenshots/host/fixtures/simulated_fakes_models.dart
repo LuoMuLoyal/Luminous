@@ -1,5 +1,6 @@
 // Simulated model-configuration dataset for `/settings/ai/models` and the
 // assistant model selector.
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:fpdart/fpdart.dart';
@@ -676,3 +677,8 @@ final ModelCatalogTemplate _bedrockTemplate =
         maxOutputTokens: 64000,
       ),
     ]);
+
+/// 48×48 PNG placeholder used by the assistant composer draft screenshot.
+Uint8List simulatedAssistantDraftImageBytes() => base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAATUlEQVR42u3WsQkAIAxFwQzqVA7oICJoKzZaBjl4fa75kCi1pSqAgICAgICAgG71MfeAgIC+Ah233wMCygoyeyAgIE8+EBAQEBBQetACTUXsXo9TxcwAAAAASUVORK5CYII=',
+);

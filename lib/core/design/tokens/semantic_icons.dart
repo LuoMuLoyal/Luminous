@@ -53,6 +53,9 @@ abstract final class SemanticIcons {
   /// 扫码「AI 识别」方式入口。
   static const assistantScanMethod = FLucideIcons.scanText;
 
+  /// 助手输入栏的模型选择胶囊（与引擎选择的 sparkles 区分）。
+  static const assistantModel = FLucideIcons.boxes;
+
   // ================================================================
   // 健康记录类型
   // ================================================================

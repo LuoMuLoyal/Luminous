@@ -142,5 +142,8 @@
   "modelsSettingsEntryHint": "Manage model providers and choose the assistant model",
   "modelsChatNoModels": "No models",
   "modelsAddRemoveModel": "Remove model",
-  "modelsAddChangeTemplateAction": "Choose another provider"
+  "modelsAddChangeTemplateAction": "Choose another provider",
+  "modelsProviderMoreAction": "Provider actions",
+  "modelsAddModeBuiltInDescription": "Choose a provider from the built-in catalog and enter its API key.",
+  "modelsAddModeCustomDescription": "Connect any OpenAI-, Anthropic-, or Gemini-compatible gateway or self-hosted endpoint."
 }
