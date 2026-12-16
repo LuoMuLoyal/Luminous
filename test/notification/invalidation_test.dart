@@ -30,7 +30,9 @@ class _FakeRepo implements NotificationRepository {
           ? <NotificationItem>[]
           : items.sublist(
               start,
-              (start + pageSize) > items.length ? items.length : start + pageSize,
+              (start + pageSize) > items.length
+                  ? items.length
+                  : start + pageSize,
             );
       return Right(
         NotificationPage(
@@ -60,10 +62,12 @@ class _FakeRepo implements NotificationRepository {
   TaskEither<LucentFailure, void> markAllAsRead() => TaskEither.right(null);
 
   @override
-  TaskEither<LucentFailure, void> markAsRead(String id) => TaskEither.right(null);
+  TaskEither<LucentFailure, void> markAsRead(String id) =>
+      TaskEither.right(null);
 
   @override
-  TaskEither<LucentFailure, void> markAsUnread(String id) => TaskEither.right(null);
+  TaskEither<LucentFailure, void> markAsUnread(String id) =>
+      TaskEither.right(null);
 
   @override
   TaskEither<LucentFailure, void> delete(String id) => TaskEither.right(null);
@@ -91,36 +95,41 @@ void main() {
     );
   }
 
-  test('live inbox refresh shows new announcement and keeps loaded pages', () async {
-    final repo = _FakeRepo();
-    repo.items = List.generate(25, (i) => _item('old-$i'));
-    repo.total = 25;
-    final container = makeContainer(repo);
-    addTearDown(container.dispose);
+  test(
+    'live inbox refresh shows new announcement and keeps loaded pages',
+    () async {
+      final repo = _FakeRepo();
+      repo.items = List.generate(25, (i) => _item('old-$i'));
+      repo.total = 25;
+      final container = makeContainer(repo);
+      addTearDown(container.dispose);
 
-    await container.read(notificationListControllerProvider.future);
-    await container
-        .read(notificationListControllerProvider.notifier)
-        .loadMore();
-    expect(
-      container.read(notificationListControllerProvider).requireValue.items,
-      hasLength(25),
-    );
-    repo.findAllLog.clear();
-    repo.invalidateCacheCalls = 0;
+      await container.read(notificationListControllerProvider.future);
+      await container
+          .read(notificationListControllerProvider.notifier)
+          .loadMore();
+      expect(
+        container.read(notificationListControllerProvider).requireValue.items,
+        hasLength(25),
+      );
+      repo.findAllLog.clear();
+      repo.invalidateCacheCalls = 0;
 
-    repo.items = [_item('new-1', title: 'Announcement'), ...repo.items];
-    repo.total = 26;
-    await container.read(notificationInvalidationProvider)();
+      repo.items = [_item('new-1', title: 'Announcement'), ...repo.items];
+      repo.total = 26;
+      await container.read(notificationInvalidationProvider)();
 
-    final page = container.read(notificationListControllerProvider).requireValue;
-    expect(page.items.first.id, 'new-1');
-    expect(page.items, hasLength(26));
-    expect(page.items.where((i) => i.id == 'new-1'), hasLength(1));
-    expect(page.page, 2);
-    expect(repo.invalidateCacheCalls, 1);
-    expect(repo.findAllLog, containsAll(<String>['1:true', '2:true']));
-  });
+      final page = container
+          .read(notificationListControllerProvider)
+          .requireValue;
+      expect(page.items.first.id, 'new-1');
+      expect(page.items, hasLength(26));
+      expect(page.items.where((i) => i.id == 'new-1'), hasLength(1));
+      expect(page.page, 2);
+      expect(repo.invalidateCacheCalls, 1);
+      expect(repo.findAllLog, containsAll(<String>['1:true', '2:true']));
+    },
+  );
 
   test('invalidating an unbuilt inbox only clears cache', () async {
     final repo = _FakeRepo();
@@ -132,18 +141,27 @@ void main() {
     expect(repo.findAllLog, isEmpty);
   });
 
-  test('same server id is shown once; distinct ids with same title stay separate', () async {
-    final repo = _FakeRepo();
-    repo.items = [_item('a', title: 'Same'), _item('b', title: 'Same')];
-    repo.total = 2;
-    final container = makeContainer(repo);
-    addTearDown(container.dispose);
+  test(
+    'same server id is shown once; distinct ids with same title stay separate',
+    () async {
+      final repo = _FakeRepo();
+      repo.items = [_item('a', title: 'Same'), _item('b', title: 'Same')];
+      repo.total = 2;
+      final container = makeContainer(repo);
+      addTearDown(container.dispose);
 
-    await container.read(notificationListControllerProvider.future);
-    repo.items = [_item('a', title: 'Same'), _item('b', title: 'Same'), _item('a', title: 'Same')];
-    await container.read(notificationInvalidationProvider)();
+      await container.read(notificationListControllerProvider.future);
+      repo.items = [
+        _item('a', title: 'Same'),
+        _item('b', title: 'Same'),
+        _item('a', title: 'Same'),
+      ];
+      await container.read(notificationInvalidationProvider)();
 
-    final page = container.read(notificationListControllerProvider).requireValue;
-    expect(page.items.map((i) => i.id), <String>['a', 'b']);
-  });
+      final page = container
+          .read(notificationListControllerProvider)
+          .requireValue;
+      expect(page.items.map((i) => i.id), <String>['a', 'b']);
+    },
+  );
 }

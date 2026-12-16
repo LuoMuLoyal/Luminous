@@ -21,18 +21,27 @@ void main() {
 
     test('passes through known in-app route templates only', () {
       expect(mapActionToRoute('/review/review/evt-1'), '/review/review/evt-1');
-      expect(mapActionToRoute('/medicine/detail/cn/123'), '/medicine/detail/cn/123');
-      expect(mapActionToRoute('/settings/notifications'), '/settings/notifications');
+      expect(
+        mapActionToRoute('/medicine/detail/cn/123'),
+        '/medicine/detail/cn/123',
+      );
+      expect(
+        mapActionToRoute('/settings/notifications'),
+        '/settings/notifications',
+      );
     });
 
-    test('rejects external links, schemes, ambiguous paths and unknown routes', () {
-      expect(mapActionToRoute('https://example.com'), isNull);
-      expect(mapActionToRoute('javascript:alert(1)'), isNull);
-      expect(mapActionToRoute('//evil.example'), isNull);
-      expect(mapActionToRoute('/settings/../account'), isNull);
-      expect(mapActionToRoute('/does-not-exist'), isNull);
-      expect(mapActionToRoute('/review/detail'), isNull);
-    });
+    test(
+      'rejects external links, schemes, ambiguous paths and unknown routes',
+      () {
+        expect(mapActionToRoute('https://example.com'), isNull);
+        expect(mapActionToRoute('javascript:alert(1)'), isNull);
+        expect(mapActionToRoute('//evil.example'), isNull);
+        expect(mapActionToRoute('/settings/../account'), isNull);
+        expect(mapActionToRoute('/does-not-exist'), isNull);
+        expect(mapActionToRoute('/review/detail'), isNull);
+      },
+    );
 
     test('returns null for unrecognized tokens', () {
       expect(mapActionToRoute('unknown'), isNull);

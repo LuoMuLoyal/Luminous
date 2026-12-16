@@ -89,9 +89,7 @@ class NotificationListController extends AsyncNotifier<NotificationPage> {
 
   /// Runs the first page and projects a Left to `AsyncValue.error` by
   /// rethrowing the failure (Riverpod captures it).
-  Future<NotificationPage> _fetchFirstPage({
-    bool forceRefresh = false,
-  }) async {
+  Future<NotificationPage> _fetchFirstPage({bool forceRefresh = false}) async {
     final repo = ref.read(notificationRepositoryProvider);
     final result = await repo
         .findAll(
@@ -135,7 +133,9 @@ class NotificationListController extends AsyncNotifier<NotificationPage> {
       }
     } finally {
       if (!_disposed) {
-        ref.read(notificationListLoadingMoreProvider.notifier).setLoading(false);
+        ref
+            .read(notificationListLoadingMoreProvider.notifier)
+            .setLoading(false);
       }
     }
   }
@@ -331,7 +331,8 @@ Future<void> invalidateNotificationData(Ref ref) async {
   await controller.refresh();
 }
 
-final notificationInvalidationProvider =
-    Provider<Future<void> Function()>((ref) {
-      return () => invalidateNotificationData(ref);
-    });
+final notificationInvalidationProvider = Provider<Future<void> Function()>((
+  ref,
+) {
+  return () => invalidateNotificationData(ref);
+});

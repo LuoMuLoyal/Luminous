@@ -8,3 +8,9 @@ targets:
   route: /notifications/e2e-notification-1
   auth: signedIn
   note: Notification detail.
+- id: detail-announcement
+  route: /notifications/ntf-system-0006
+  auth: signedIn
+  note: System announcement detail with a safe in-app action target.
+  expectVisible:
+  - 药品库数据已更新

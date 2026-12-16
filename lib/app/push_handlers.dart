@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:luminous/app/composition/settings/notification_permission.dart';
 import 'package:luminous/core/push/event_handlers.dart';
 import 'package:luminous/core/push/lifecycle.dart';
+import 'package:luminous/features/notification/presentation/providers/notification.dart';
 import 'package:luminous/features/settings/data/datasources/notification_permission.dart';
 import 'package:luminous/features/settings/domain/entities/notification_permission_state.dart';
-import 'package:luminous/features/notification/presentation/providers/notification.dart';
 import 'package:luminous/features/today/presentation/providers/briefing.dart';
 
 /// Feature-backed [PushEventHandlers] registered by the composition root.

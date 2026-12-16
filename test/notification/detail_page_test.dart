@@ -91,42 +91,43 @@ void main() {
     expect(find.text(l10n.notificationActionDelete), findsOneWidget);
   });
 
-  testWidgets('unknown notification action does not show a dead action button', (
-    tester,
-  ) async {
-    KvTestStore.install(seed: const <String, Object>{});
-    final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
+  testWidgets(
+    'unknown notification action does not show a dead action button',
+    (tester) async {
+      KvTestStore.install(seed: const <String, Object>{});
+      final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
 
-    final container = ProviderContainer(
-      overrides: [
-        notificationDetailProvider('n2').overrideWith(
-          (ref) async => const NotificationDetail(
-            id: 'n2',
-            type: NotificationType.systemAnnouncement,
-            title: 'Notice',
-            content: 'Body',
-            isRead: true,
-            createdAt: '2026-06-10T08:00:00.000Z',
-            action: 'https://example.com',
-            readAt: null,
+      final container = ProviderContainer(
+        overrides: [
+          notificationDetailProvider('n2').overrideWith(
+            (ref) async => const NotificationDetail(
+              id: 'n2',
+              type: NotificationType.systemAnnouncement,
+              title: 'Notice',
+              content: 'Body',
+              isRead: true,
+              createdAt: '2026-06-10T08:00:00.000Z',
+              action: 'https://example.com',
+              readAt: null,
+            ),
           ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(notificationDetailProvider('n2').future);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _testApp(const NotificationDetailPage(notificationId: 'n2')),
         ),
-      ],
-    );
-    addTearDown(container.dispose);
-    await container.read(notificationDetailProvider('n2').future);
+      );
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: _testApp(const NotificationDetailPage(notificationId: 'n2')),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Notice'), findsOneWidget);
-    expect(find.text(l10n.notificationActionNavigate), findsNothing);
-  });
+      expect(find.text('Notice'), findsOneWidget);
+      expect(find.text(l10n.notificationActionNavigate), findsNothing);
+    },
+  );
 
   testWidgets('valid announcement target shows action button', (tester) async {
     KvTestStore.install(seed: const <String, Object>{});

@@ -38,8 +38,13 @@ lib/app/router.dart。
 ## 不变量
 - `CoreRoutes` 常量与 typed routes 逐字一致:core 不 import feature 代码,靠
   test/core/router/routes_test.dart 锁同步,漂移即测试失败。
-- `mapActionToRoute` 只认白名单 token 或以 `/` 开头的绝对路径,其余返回 null,由调用方
-  决定兜底(test/core/router/action_route_mapper_test.dart)。
+- `mapActionToRoute` 只认白名单 token 或以 `/` 开头且命中现有 App 路由模板的路径;
+  外链、scheme、`//host`、查询/片段、路径穿越与未登记路径一律返回 null,不交给
+  `context.push`(test/core/router/action_route_mapper_test.dart)。
+- `resolveNotificationDestination(action, actionPayload)` 是通知/推送共用的目的地入口:
+  先解析有意义的 `action`,再只检查 payload map 的 `route` / `target` 显式路由键;
+  `source` / `date` / `ticketId` 等元数据不参与跳转。`routeForPushEvent` 对
+  `system_announcement` 读取 `extras.target`,对 `ai_today_summary` 保留首页回落。
 - 外链统一走 `ExternalUrlLauncher.open`(`LaunchMode.externalApplication`),不散调
   url_launcher。
 - `deepLinkStreamProvider` 是深链的唯一入口:冷启动链接作为首个事件重放一次,热启动链接

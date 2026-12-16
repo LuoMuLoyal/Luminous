@@ -27,7 +27,7 @@ today 是五 tab shell 的第一个 tab（`Routes.home`，即 `/`，也是 `init
 
 - `todayDashboardProvider`（keepAlive）— `ref.watch(dataChangeVersionProvider(...))` 监听 6 个 topic（dailyRecords / currentMedicines / doseLogs / medicineReminders / userSettings / healthEvents），任一变更自动重建；`authGuarded`，未登录返回 `TodayDashboard.signedOut()`。
 - `todaySuggestionProvider`（AsyncNotifier）— cache-first + 后台刷新 + 300ms debounce 监听 `dataChangeBusProvider`；dismiss 本地排除、feedback 提交后静默重拉；pending/stale/failed 时 `_preservePreviousContent` 保留旧卡。
-- `todayAiAnalysisControllerProvider` — 物化读模型（empty/pending/ready/stale/failed），`403 → disabled`，尊重 `userSettingsControllerProvider.aiSummariesEnabled` 开关。
+- `todayAiAnalysisControllerProvider` — 物化读模型（empty/pending/ready/stale/failed），`403 → disabled`，尊重 `userSettingsControllerProvider.aiSummariesEnabled` 开关。领域实体与仓库保留可空 `retryAfterSeconds`；当读者处于 `pending` 且服务端返回该值时，按该延迟做有界（上限 8 次）、可取消的**只读** `read` 跟进，不调用 `refresh`/`generate`；有结果或到终态/上限即停，无 `retryAfterSeconds` 时不轮询。timer 在 dispose、登出、`onCancel`（页面不再监听）与 paused 时取消，resumed 时重新对齐服务端读取；并发 resume 合并、同一时刻不堆积请求。持久化读回按 `sourceVersion` / `computedVersion` / `computedAt` / `materializationStatus` 判断是否更新，失败保留上一卡片与状态；跨午夜时丢弃昨日的 pending 补读，不写进今天卡片。推送到达/打开只 invalidate 重新读取分析，不触发写请求。
 
 **聚合仓库** `LucentTodayRepository._buildDashboard()`：health_context 快照 → 当前用药列表 → daily record 摘要（water 汇总 / vital 读数 / sleep / mood）→ dose logs（已完成药品集合）→ reminders（今日排程分母 `_todayScheduledMedicineIds`、下一提醒）→ settings（水目标）→ notification（未读）。**已知上游失败按 section 降级**为 `TodayObservedMetricState.degraded`，不整页报错。
 

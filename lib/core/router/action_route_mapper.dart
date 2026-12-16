@@ -140,7 +140,9 @@ bool _isSafeInAppPath(String value) {
     }
   }
 
-  final pathSegments = value == '/' ? <String>[] : value.substring(1).split('/');
+  final pathSegments = value == '/'
+      ? <String>[]
+      : value.substring(1).split('/');
   for (final template in _routeTemplates) {
     final templateSegments = template == '/'
         ? <String>[]

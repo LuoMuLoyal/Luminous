@@ -185,20 +185,23 @@ void main() {
         expect(analysis.briefingGenerated, isFalse);
       });
 
-      test('keeps retryAfterSeconds and requested date for pending read', () async {
-        dataSource.readResult = _buildReadDto(
-          status: lucent.AnalysisReadResponseStatusEnum.pending,
-          analysis: null,
-          retryAfterSeconds: 12,
-        );
+      test(
+        'keeps retryAfterSeconds and requested date for pending read',
+        () async {
+          dataSource.readResult = _buildReadDto(
+            status: lucent.AnalysisReadResponseStatusEnum.pending,
+            analysis: null,
+            retryAfterSeconds: 12,
+          );
 
-        final analysis = await expectTaskRight(
-          repo.read(DateTime(2026, 7, 11)),
-        );
+          final analysis = await expectTaskRight(
+            repo.read(DateTime(2026, 7, 11)),
+          );
 
-        expect(analysis.retryAfterSeconds, 12);
-        expect(analysis.date, '2026-07-11');
-      });
+          expect(analysis.retryAfterSeconds, 12);
+          expect(analysis.date, '2026-07-11');
+        },
+      );
 
       test('maps stale read DTO', () async {
         dataSource.readResult = _buildReadDto(

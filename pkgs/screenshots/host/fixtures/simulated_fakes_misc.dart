@@ -137,6 +137,8 @@ const List<NotificationItem> _notifications = <NotificationItem>[
         '368 条药物相互作用记录。',
     isRead: true,
     createdAt: '2026-06-10T03:20:00.000Z',
+    action: '/settings/notifications',
+    actionPayload: <String, Object?>{'source': 'system_announcement'},
   ),
 ];
 
@@ -173,6 +175,7 @@ class SimulatedNotificationRepository implements NotificationRepository {
         title: source.title,
         content: source.content,
         action: source.action,
+        actionPayload: source.actionPayload,
         isRead: source.isRead,
         createdAt: source.createdAt,
         readAt: source.isRead ? '2026-06-18T02:00:00.000Z' : null,

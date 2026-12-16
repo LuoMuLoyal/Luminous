@@ -130,7 +130,9 @@ final localNotificationRouterProvider = Provider<void>((ref) {
     final action = decoded['action'];
     if (action == PushAction.todayBriefing) {
       ref.read(pushEventHandlersProvider).onOpen(decoded);
-      ref.read(pushNavigateProvider)(routeForPushEvent(<String, dynamic>{'extras': decoded}));
+      ref.read(pushNavigateProvider)(
+        routeForPushEvent(<String, dynamic>{'extras': decoded}),
+      );
     }
   });
 
