@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_gen_ai_chat_ui/flutter_gen_ai_chat_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:luminous/app/composition/models/chat_model_selector.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -84,6 +85,23 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
   /// Owned here (not by the pill) because the capsule and the options occupy
   /// two different slots of the composer, and both need the same flag.
   bool _engineExpanded = false;
+
+  /// Whether the model / effort options are showing above the composer.
+  bool _modelExpanded = false;
+
+  void _toggleModel() {
+    setState(() {
+      _modelExpanded = !_modelExpanded;
+      if (_modelExpanded) _engineExpanded = false;
+    });
+  }
+
+  void _toggleEngine() {
+    setState(() {
+      _engineExpanded = !_engineExpanded;
+      if (_engineExpanded) _modelExpanded = false;
+    });
+  }
 
   @override
   void initState() {
@@ -229,8 +247,11 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
         // A send is the end of this composer interaction: leaving the options
         // expanded would push the next reply off-screen for a control the user
         // has already stopped looking at.
-        if (_engineExpanded) {
-          setState(() => _engineExpanded = false);
+        if (_engineExpanded || _modelExpanded) {
+          setState(() {
+            _engineExpanded = false;
+            _modelExpanded = false;
+          });
         }
         // While a reply is generating the controller ignores new sends; keep
         // the user's text so it is not silently dropped by gen_ai's composer
@@ -257,17 +278,36 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
           alignment: Alignment.bottomLeft,
-          child: _engineExpanded
-              ? const AssistantEngineOptions()
-              : const SizedBox(width: double.infinity),
+          child: !_engineExpanded && !_modelExpanded
+              ? const SizedBox(width: double.infinity)
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_modelExpanded) const AssistantModelOptions(),
+                    if (_engineExpanded) const AssistantEngineOptions(),
+                  ],
+                ),
         ),
-        // The capsule lives in the row below the field, next to the send
-        // control — the same position ChatGPT/Claude put their model picker.
+        // The model selector and engine capsule live in the row below the
+        // field, next to the send control. A Wrap lets them stack cleanly at
+        // large text sizes / narrow widths instead of squeezing the send key.
         inputToolbarBuilder: (context) => Align(
           alignment: AlignmentDirectional.centerStart,
-          child: AssistantEnginePill(
-            expanded: _engineExpanded,
-            onToggle: () => setState(() => _engineExpanded = !_engineExpanded),
+          child: Wrap(
+            spacing: Spacing.xs,
+            runSpacing: Spacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AssistantModelSelectorPill(
+                expanded: _modelExpanded,
+                onToggle: _toggleModel,
+              ),
+              AssistantEnginePill(
+                expanded: _engineExpanded,
+                onToggle: _toggleEngine,
+              ),
+            ],
           ),
         ),
       ),
@@ -334,6 +374,9 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
       return l10n.assistantConversationDisabledByUserHint;
     }
     if (!capabilities.chatModelConfigured) {
+      if (capabilities.model?.unavailableReason != null) {
+        return l10n.modelsChatUnavailableHint;
+      }
       return l10n.assistantConversationModelMissing;
     }
     return l10n.assistantConversationNotReady;

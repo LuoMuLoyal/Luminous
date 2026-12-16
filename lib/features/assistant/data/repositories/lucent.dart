@@ -129,6 +129,9 @@ class LucentAssistantRepository implements AssistantRepository {
                 lucent.StreamMessagesRequestMessagesRoleEnum.assistant,
             },
             content: message.content,
+            attachmentIds: message.attachmentIds.isEmpty
+                ? null
+                : message.attachmentIds,
           ),
         )
         .toList(growable: false);
@@ -155,6 +158,7 @@ class LucentAssistantRepository implements AssistantRepository {
                   .map(_mapProposedActionFromJson)
                   .whereType<AssistantProposedAction>()
                   .toList(growable: false),
+              generatedBy: _mapGeneratedByJson(event.generatedBy),
             ),
           );
       }
@@ -188,6 +192,7 @@ class LucentAssistantRepository implements AssistantRepository {
                   .map(_mapProposedActionFromJson)
                   .whereType<AssistantProposedAction>()
                   .toList(growable: false),
+              generatedBy: _mapGeneratedByJson(event.generatedBy),
             ),
           );
       }
@@ -214,6 +219,28 @@ class LucentAssistantRepository implements AssistantRepository {
       streamingTransport: dto.streamingTransport.value,
       markdownRenderingRecommended: dto.markdownRenderingRecommended,
       ragEnabled: dto.ragEnabled,
+      model: dto.model == null
+          ? null
+          : AssistantEffectiveModel(
+              source: dto.model!.source_.value,
+              providerName: dto.model!.providerName,
+              modelId: dto.model!.modelId,
+              modelName: dto.model!.modelName,
+              reasoningEffort: dto.model!.reasoningEffort,
+              availableEfforts: dto.model!.availableEfforts,
+              defaultEffort: dto.model!.defaultEffort,
+              inputModalities: dto.model!.capabilities.input
+                  .map((value) => value.value)
+                  .toList(growable: false),
+              toolUse: dto.model!.capabilities.toolUse,
+              structuredOutput: dto.model!.capabilities.structuredOutput.value,
+              configVersion: dto.model!.configVersion,
+              usable: dto.model!.usable,
+              unavailableReason: dto.model!.unavailableReason,
+            ),
+      inputModalities: dto.inputModalities
+          .map((value) => value.value)
+          .toList(growable: false),
       tools: dto.tools
           .map(
             (tool) => AssistantToolCapability(
@@ -334,9 +361,45 @@ class LucentAssistantRepository implements AssistantRepository {
       content: dto.content,
       createdAt: _parseDateTime(dto.createdAt) ?? clock.now(),
       usedTools: dto.usedTools,
+      attachmentIds: dto.attachmentIds,
+      attachments: dto.attachments
+          .map(
+            (item) => AssistantAttachmentView(
+              id: item.id,
+              status: item.status.value,
+              contentType: item.contentType,
+              sizeBytes: item.sizeBytes,
+              url: item.url,
+            ),
+          )
+          .toList(growable: false),
+      generatedBy: dto.generatedBy == null
+          ? null
+          : AssistantGeneratedBy(
+              providerName: dto.generatedBy!.providerName,
+              modelId: dto.generatedBy!.modelId,
+              modelName: dto.generatedBy!.modelName,
+              reasoningEffort: dto.generatedBy!.reasoningEffort,
+            ),
       // Persisted conversations predate the SSE toolDetails field and never
       // carry it; history messages have no source strip details.
       toolDetails: const <AssistantToolDetail>[],
+    );
+  }
+
+  AssistantGeneratedBy? _mapGeneratedByJson(Map<String, dynamic>? json) {
+    if (json == null) return null;
+    final providerName = json['providerName']?.toString();
+    final modelId = json['modelId']?.toString();
+    final modelName = json['modelName']?.toString();
+    if (providerName == null || modelId == null || modelName == null) {
+      return null;
+    }
+    return AssistantGeneratedBy(
+      providerName: providerName,
+      modelId: modelId,
+      modelName: modelName,
+      reasoningEffort: json['reasoningEffort']?.toString(),
     );
   }
 

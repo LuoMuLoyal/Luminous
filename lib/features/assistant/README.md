@@ -28,6 +28,8 @@ owner: frontend
 - 能力面板(`presentation/widgets/dialogs/capabilities_panel.dart`)按组展示内置 `tools` / `externalServers` / `skills`;连接器 `unreachable`/`auth_expired` 显示可操作提示,不笼统写成「已停用」。
 - 消息 canonical id 由 `presentation/utils/message_id.dart` 决定,gen_ai 列表身份与之解耦(gen_ai 列表 id = `$conversationId:$index:$canonical`,`chat_adapter.dart` 头注释;`test/assistant/chat_adapter_test.dart`)。
 - proposal 决策必须经后端 `confirmProposals` 恢复挂起的 graph thread,成功后 emit 对应 `DataChangeTopic`(dailyRecords/userSettings)驱动其他 feature 刷新。
+- 对话输入栏的模型 / 推理强度选择器由 `lib/app/composition/models/chat_model_selector.dart` 注入(composition 缝),展示层不 import `models` feature;选择变更后刷新 assistant capabilities,availability 缺失时显示不可用提示并引导到 `/settings/ai/models`。
+- 助手能力映射 `model` / `inputModalities` 与消息 `generatedBy` / `attachmentIds` / `attachments`;`generatedBy` 以非敏感来源行显示在气泡下方,历史消息图片按附件 URL 作为 `ChatMedia` 渲染。
 
 ## 依赖禁区
 - 不 import 任何其他 feature;跨 feature 感知只经 `dataChangeBusProvider` emit。

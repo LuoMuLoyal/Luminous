@@ -105,6 +105,13 @@ class AssistantChatAdapter {
         text: message.content,
         user: chatCurrentUser,
         createdAt: message.createdAt,
+        media: message.attachments
+            .where((attachment) => attachment.isReady)
+            .map(
+              (attachment) =>
+                  ChatMedia(url: attachment.url!, type: ChatMediaType.image),
+            )
+            .toList(growable: false),
         customProperties: {'id': id},
       );
     }
@@ -332,6 +339,18 @@ class _AssistantMessageChrome extends StatelessWidget {
             toolDetails: message.toolDetails,
           ),
         ],
+        if (message.generatedBy != null) ...[
+          const SizedBox(height: Spacing.xs),
+          Text(
+            _generatedByLabel(l10n, message.generatedBy!),
+            key: const Key('assistant-generated-by'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.theme.typography.body.xs.copyWith(
+              color: SemanticColor.neutral.solid(context),
+            ),
+          ),
+        ],
         const SizedBox(height: Spacing.sm),
         AssistantDisclaimerBar(text: _disclaimerText(l10n, message)),
         for (final proposal in proposals) ...[
@@ -360,6 +379,34 @@ class _AssistantMessageChrome extends StatelessWidget {
           timestamp: timestamp,
         ),
       ],
+    );
+  }
+
+  String _generatedByLabel(
+    AppLocalizations l10n,
+    AssistantGeneratedBy generatedBy,
+  ) {
+    final effort = generatedBy.reasoningEffort;
+    if (effort == null) {
+      return l10n.modelsGeneratedBy(
+        generatedBy.providerName,
+        generatedBy.modelName,
+      );
+    }
+    final effortLabel = switch (effort) {
+      'off' => l10n.modelsThinkingOff,
+      'minimal' => l10n.modelsThinkingMinimal,
+      'low' => l10n.modelsThinkingLow,
+      'medium' => l10n.modelsThinkingMedium,
+      'high' => l10n.modelsThinkingHigh,
+      'xhigh' => l10n.modelsThinkingXhigh,
+      'max' => l10n.modelsThinkingMax,
+      _ => effort,
+    };
+    return l10n.modelsGeneratedByEffort(
+      generatedBy.providerName,
+      generatedBy.modelName,
+      effortLabel,
     );
   }
 

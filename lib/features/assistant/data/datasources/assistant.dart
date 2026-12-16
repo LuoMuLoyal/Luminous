@@ -23,6 +23,7 @@ class AssistantRemoteResultEvent extends AssistantRemoteEvent {
     required this.generatedAt,
     required this.proposedActions,
     this.toolDetails = const <Map<String, dynamic>>[],
+    this.generatedBy,
   });
 
   final String conversationId;
@@ -33,6 +34,9 @@ class AssistantRemoteResultEvent extends AssistantRemoteEvent {
 
   /// Raw per-tool result envelopes; mapped to domain models by the repository.
   final List<Map<String, dynamic>> toolDetails;
+
+  /// Non-secret model provenance for the generated reply, when present.
+  final Map<String, dynamic>? generatedBy;
 }
 
 class AssistantRemoteDataSource {
@@ -182,6 +186,9 @@ class AssistantRemoteDataSource {
                 DateTime.tryParse(generatedAtText ?? '') ?? clock.now(),
             proposedActions: _readMapList(data['proposedActions']),
             toolDetails: _readMapList(data['toolDetails']),
+            generatedBy: data['generatedBy'] is Map
+                ? requireMap(data['generatedBy'])
+                : null,
           );
         case 'error':
           throw mapSseStreamError(event.data);

@@ -124,6 +124,8 @@ class AssistantCapabilities {
     required this.tools,
     this.externalServers = const <AssistantExternalServer>[],
     this.skills = const <AssistantSkillCapability>[],
+    this.model,
+    this.inputModalities = const <String>[],
     required this.updatedAt,
   });
 
@@ -141,6 +143,8 @@ class AssistantCapabilities {
   final List<AssistantToolCapability> tools;
   final List<AssistantExternalServer> externalServers;
   final List<AssistantSkillCapability> skills;
+  final AssistantEffectiveModel? model;
+  final List<String> inputModalities;
   final DateTime? updatedAt;
 
   bool get canSendMessages =>
@@ -153,6 +157,11 @@ class AssistantCapabilities {
 
   bool get hasExternalSources =>
       externalServers.isNotEmpty || skills.isNotEmpty;
+
+  bool get supportsImages => inputModalities.contains('image');
+
+  /// Effective model display name for the chat selector / status.
+  String? get currentModelName => model?.modelName ?? model?.modelId;
 }
 
 enum AssistantMessageRole { user, assistant }
@@ -404,6 +413,10 @@ abstract class AssistantMessage with _$AssistantMessage {
     @Default(<AssistantToolDetail>[]) List<AssistantToolDetail> toolDetails,
     @Default(<AssistantProposedAction>[])
     List<AssistantProposedAction> proposedActions,
+    @Default(<String>[]) List<String> attachmentIds,
+    @Default(<AssistantAttachmentView>[])
+    List<AssistantAttachmentView> attachments,
+    AssistantGeneratedBy? generatedBy,
     // F-5b 旧回答灰态:重新生成成功后,被替换的旧回答标记为 true,气泡整体
     // 置灰并显示「已替换」标签。这是当前会话内的本地展示状态:不持久化、
     // 不随历史会话恢复、不回传后端,重新加载会话后所有消息回到 false。
@@ -449,4 +462,73 @@ class AssistantConversationSummary {
   final DateTime? lastMessageAt;
   final DateTime createdAt;
   final DateTime updatedAt;
+}
+
+@immutable
+class AssistantEffectiveModel {
+  const AssistantEffectiveModel({
+    required this.source,
+    required this.providerName,
+    required this.modelId,
+    required this.modelName,
+    required this.reasoningEffort,
+    required this.availableEfforts,
+    required this.defaultEffort,
+    required this.inputModalities,
+    required this.toolUse,
+    required this.structuredOutput,
+    required this.configVersion,
+    required this.usable,
+    required this.unavailableReason,
+  });
+
+  final String source;
+  final String? providerName;
+  final String? modelId;
+  final String? modelName;
+  final String? reasoningEffort;
+  final List<String> availableEfforts;
+  final String? defaultEffort;
+  final List<String> inputModalities;
+  final bool toolUse;
+  final String structuredOutput;
+  final String? configVersion;
+  final bool usable;
+  final String? unavailableReason;
+
+  bool get supportsImages => inputModalities.contains('image');
+}
+
+@immutable
+class AssistantGeneratedBy {
+  const AssistantGeneratedBy({
+    required this.providerName,
+    required this.modelId,
+    required this.modelName,
+    required this.reasoningEffort,
+  });
+
+  final String providerName;
+  final String modelId;
+  final String modelName;
+  final String? reasoningEffort;
+}
+
+@immutable
+class AssistantAttachmentView {
+  const AssistantAttachmentView({
+    required this.id,
+    required this.status,
+    required this.contentType,
+    required this.sizeBytes,
+    required this.url,
+  });
+
+  final String id;
+  final String status;
+  final String? contentType;
+  final int? sizeBytes;
+  final String? url;
+
+  bool get isReady => status == 'ready' && url != null;
 }
