@@ -7,6 +7,7 @@ import 'package:lucent_api/src/model/assistant_capabilities_response_external_se
 import 'package:lucent_api/src/model/assistant_capabilities_response_tools.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_assistant_context.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_skills.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_model.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -33,6 +34,10 @@ class AssistantCapabilitiesResponse {
     required this.chatModelConfigured,
 
     required this.interactiveChatReady,
+
+    required this.model,
+
+    required this.inputModalities,
 
     required this.langGraphReady,
 
@@ -78,13 +83,20 @@ class AssistantCapabilitiesResponse {
   @JsonKey(name: r'assistantContext', required: true, includeIfNull: false)
   final AssistantCapabilitiesResponseAssistantContext assistantContext;
 
-  /// Whether the configured chat model role exists server-side.
+  /// Whether the current user has an effective constructible chat model (user-configured or deployment default).
   @JsonKey(name: r'chatModelConfigured', required: true, includeIfNull: false)
   final bool chatModelConfigured;
 
   /// Whether an actual end-user chat interaction route is ready to be exposed.
   @JsonKey(name: r'interactiveChatReady', required: true, includeIfNull: false)
   final bool interactiveChatReady;
+
+  @JsonKey(name: r'model', required: true, includeIfNull: true)
+  final AssistantCapabilitiesResponseModel? model;
+
+  /// Input modalities accepted by the effective usable model.
+  @JsonKey(name: r'inputModalities', required: true, includeIfNull: false)
+  final List<AssistantCapabilitiesResponseInputModalitiesEnum> inputModalities;
 
   /// Whether the LangGraph orchestration foundation is active.
   @JsonKey(name: r'langGraphReady', required: true, includeIfNull: false)
@@ -142,6 +154,8 @@ class AssistantCapabilitiesResponse {
           other.assistantContext == assistantContext &&
           other.chatModelConfigured == chatModelConfigured &&
           other.interactiveChatReady == interactiveChatReady &&
+          other.model == model &&
+          other.inputModalities == inputModalities &&
           other.langGraphReady == langGraphReady &&
           other.streamingSupported == streamingSupported &&
           other.streamingTransport == streamingTransport &&
@@ -160,6 +174,8 @@ class AssistantCapabilitiesResponse {
       assistantContext.hashCode +
       chatModelConfigured.hashCode +
       interactiveChatReady.hashCode +
+      (model == null ? 0 : model.hashCode) +
+      inputModalities.hashCode +
       langGraphReady.hashCode +
       streamingSupported.hashCode +
       streamingTransport.hashCode +
@@ -189,6 +205,22 @@ enum AssistantCapabilitiesResponsePhaseEnum {
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const AssistantCapabilitiesResponsePhaseEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+enum AssistantCapabilitiesResponseInputModalitiesEnum {
+  @JsonValue(r'text')
+  text(r'text'),
+  @JsonValue(r'image')
+  image(r'image'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const AssistantCapabilitiesResponseInputModalitiesEnum(this.value);
 
   final String value;
 

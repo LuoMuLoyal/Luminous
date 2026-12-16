@@ -33,6 +33,7 @@ import 'package:lucent_api/src/api/skills_api.dart';
 import 'package:lucent_api/src/api/today_analysis_api.dart';
 import 'package:lucent_api/src/api/today_suggestion_api.dart';
 import 'package:lucent_api/src/api/user_health_context_api.dart';
+import 'package:lucent_api/src/api/user_models_api.dart';
 import 'package:lucent_api/src/api/user_settings_api.dart';
 
 class LucentApi {
@@ -312,6 +313,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   UserHealthContextApi getUserHealthContextApi() {
     return UserHealthContextApi(dio);
+  }
+
+  /// Get UserModelsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  UserModelsApi getUserModelsApi() {
+    return UserModelsApi(dio);
   }
 
   /// Get UserSettingsApi instance, base route and serializer can be overridden by a given but be careful,

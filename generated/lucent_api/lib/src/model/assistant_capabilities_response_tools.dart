@@ -200,6 +200,10 @@ enum AssistantCapabilitiesResponseToolsDisabledReasonEnum {
   contextDisabled(r'context_disabled'),
   @JsonValue(r'model_not_configured')
   modelNotConfigured(r'model_not_configured'),
+  @JsonValue(r'model_auth_required')
+  modelAuthRequired(r'model_auth_required'),
+  @JsonValue(r'model_tool_unsupported')
+  modelToolUnsupported(r'model_tool_unsupported'),
   @JsonValue(r'not_implemented')
   notImplemented(r'not_implemented'),
   @JsonValue(r'retrieval_unavailable')

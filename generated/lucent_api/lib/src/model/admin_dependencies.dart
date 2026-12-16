@@ -3,6 +3,9 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:lucent_api/src/model/admin_dependencies_mem0.dart';
+import 'package:lucent_api/src/model/admin_dependencies_capabilities.dart';
+import 'package:lucent_api/src/model/admin_dependencies_health.dart';
 import 'package:lucent_api/src/model/admin_dependencies_lightrag.dart';
 import 'package:lucent_api/src/model/admin_dependencies_semantica.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
@@ -24,6 +27,12 @@ class AdminDependencies {
 
     required this.semantica,
 
+    required this.mem0,
+
+    required this.capabilities,
+
+    required this.health,
+
     required this.generatedAt,
   });
 
@@ -32,6 +41,16 @@ class AdminDependencies {
 
   @JsonKey(name: r'semantica', required: true, includeIfNull: false)
   final AdminDependenciesSemantica semantica;
+
+  @JsonKey(name: r'mem0', required: true, includeIfNull: false)
+  final AdminDependenciesMem0 mem0;
+
+  /// Self-host capability catalog resolved against env / runtime snapshot.
+  @JsonKey(name: r'capabilities', required: true, includeIfNull: false)
+  final List<AdminDependenciesCapabilities> capabilities;
+
+  @JsonKey(name: r'health', required: true, includeIfNull: false)
+  final AdminDependenciesHealth health;
 
   /// Response generation time (ISO 8601).
   @JsonKey(name: r'generatedAt', required: true, includeIfNull: false)
@@ -43,11 +62,19 @@ class AdminDependencies {
       other is AdminDependencies &&
           other.lightrag == lightrag &&
           other.semantica == semantica &&
+          other.mem0 == mem0 &&
+          other.capabilities == capabilities &&
+          other.health == health &&
           other.generatedAt == generatedAt;
 
   @override
   int get hashCode =>
-      lightrag.hashCode + semantica.hashCode + generatedAt.hashCode;
+      lightrag.hashCode +
+      semantica.hashCode +
+      mem0.hashCode +
+      capabilities.hashCode +
+      health.hashCode +
+      generatedAt.hashCode;
 
   factory AdminDependencies.fromJson(Map<String, dynamic> json) =>
       _$AdminDependenciesFromJson(json);

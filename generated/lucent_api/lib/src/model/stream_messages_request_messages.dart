@@ -17,7 +17,13 @@ part 'stream_messages_request_messages.g.dart';
 )
 class StreamMessagesRequestMessages {
   /// Returns a new [StreamMessagesRequestMessages] instance.
-  StreamMessagesRequestMessages({required this.role, required this.content});
+  StreamMessagesRequestMessages({
+    required this.role,
+
+    required this.content,
+
+    this.attachmentIds,
+  });
 
   /// Client-visible conversation role. system is not accepted.
   @JsonKey(
@@ -33,15 +39,20 @@ class StreamMessagesRequestMessages {
   @JsonKey(name: r'content', required: true, includeIfNull: false)
   final String content;
 
+  /// Private ready image attachment ids for a user message.
+  @JsonKey(name: r'attachmentIds', required: false, includeIfNull: false)
+  final List<String>? attachmentIds;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is StreamMessagesRequestMessages &&
           other.role == role &&
-          other.content == content;
+          other.content == content &&
+          other.attachmentIds == attachmentIds;
 
   @override
-  int get hashCode => role.hashCode + content.hashCode;
+  int get hashCode => role.hashCode + content.hashCode + attachmentIds.hashCode;
 
   factory StreamMessagesRequestMessages.fromJson(Map<String, dynamic> json) =>
       _$StreamMessagesRequestMessagesFromJson(json);

@@ -1,0 +1,69 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'model_catalog_template_response_oauth.g.dart';
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class ModelCatalogTemplateResponseOauth {
+  /// Returns a new [ModelCatalogTemplateResponseOauth] instance.
+  ModelCatalogTemplateResponseOauth({
+    required this.name,
+
+    required this.isSubscription,
+
+    this.loginLabel,
+
+    this.signedInLabel,
+  });
+
+  @JsonKey(name: r'name', required: true, includeIfNull: false)
+  final String name;
+
+  @JsonKey(name: r'isSubscription', required: true, includeIfNull: false)
+  final bool isSubscription;
+
+  @JsonKey(name: r'loginLabel', required: false, includeIfNull: false)
+  final String? loginLabel;
+
+  @JsonKey(name: r'signedInLabel', required: false, includeIfNull: false)
+  final String? signedInLabel;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModelCatalogTemplateResponseOauth &&
+          other.name == name &&
+          other.isSubscription == isSubscription &&
+          other.loginLabel == loginLabel &&
+          other.signedInLabel == signedInLabel;
+
+  @override
+  int get hashCode =>
+      name.hashCode +
+      isSubscription.hashCode +
+      loginLabel.hashCode +
+      signedInLabel.hashCode;
+
+  factory ModelCatalogTemplateResponseOauth.fromJson(
+    Map<String, dynamic> json,
+  ) => _$ModelCatalogTemplateResponseOauthFromJson(json);
+
+  Map<String, dynamic> toJson() =>
+      _$ModelCatalogTemplateResponseOauthToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+}

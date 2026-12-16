@@ -256,6 +256,8 @@ lucent.AssistantCapabilitiesResponse _capabilitiesDto({
     assistantContext: _context(),
     chatModelConfigured: chatModel,
     interactiveChatReady: chatReady,
+    model: null,
+    inputModalities: const [],
     langGraphReady: langGraph,
     streamingSupported: streaming,
     streamingTransport: transport,
@@ -278,6 +280,9 @@ lucent.AssistantConversationDataMessages _messageDto({
     role: role ?? lucent.AssistantConversationDataMessagesRoleEnum.user,
     content: content,
     usedTools: usedTools ?? const [],
+    attachmentIds: const [],
+    attachments: const [],
+    generatedBy: null,
     createdAt: createdAt ?? '2026-07-01T10:00:00Z',
   );
 }

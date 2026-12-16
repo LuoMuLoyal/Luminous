@@ -4,21 +4,61 @@ import 'package:lucent_api/src/model/account_response_linked_identities.dart';
 import 'package:lucent_api/src/model/admin_admin_list_response.dart';
 import 'package:lucent_api/src/model/admin_admin_list_response_items.dart';
 import 'package:lucent_api/src/model/admin_admin_summary.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_data.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_data_bullets.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_data_metrics.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_data_metrics_observed_metric.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_pending_data.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_read_data.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_read_data_analysis.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_read_data_analysis_bullets.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_read_data_analysis_metrics.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_read_data_analysis_metrics_observed_metric.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_ready_data.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_ready_data_analysis.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_ready_data_analysis_bullets.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_ready_data_analysis_metrics.dart';
+import 'package:lucent_api/src/model/admin_analysis_refresh_ready_data_analysis_metrics_observed_metric.dart';
 import 'package:lucent_api/src/model/admin_audit_log_list_response.dart';
 import 'package:lucent_api/src/model/admin_audit_log_list_response_items.dart';
+import 'package:lucent_api/src/model/admin_connector_list_response.dart';
+import 'package:lucent_api/src/model/admin_connector_list_response_items.dart';
+import 'package:lucent_api/src/model/admin_connector_probe_response.dart';
+import 'package:lucent_api/src/model/admin_connector_probe_response_connector.dart';
+import 'package:lucent_api/src/model/admin_connector_summary.dart';
 import 'package:lucent_api/src/model/admin_dependencies.dart';
+import 'package:lucent_api/src/model/admin_dependencies_capabilities.dart';
+import 'package:lucent_api/src/model/admin_dependencies_health.dart';
+import 'package:lucent_api/src/model/admin_dependencies_health_details_value.dart';
 import 'package:lucent_api/src/model/admin_dependencies_lightrag.dart';
+import 'package:lucent_api/src/model/admin_dependencies_mem0.dart';
 import 'package:lucent_api/src/model/admin_dependencies_semantica.dart';
+import 'package:lucent_api/src/model/admin_export_retry_response.dart';
+import 'package:lucent_api/src/model/admin_knowledge_imports_summary.dart';
+import 'package:lucent_api/src/model/admin_knowledge_imports_summary_recent.dart';
 import 'package:lucent_api/src/model/admin_legal_document.dart';
 import 'package:lucent_api/src/model/admin_legal_document_item.dart';
+import 'package:lucent_api/src/model/admin_lightrag_reindex_response.dart';
 import 'package:lucent_api/src/model/admin_metrics_overview.dart';
 import 'package:lucent_api/src/model/admin_metrics_overview_users.dart';
+import 'package:lucent_api/src/model/admin_notification_send_response.dart';
+import 'package:lucent_api/src/model/admin_notification_send_response_results.dart';
+import 'package:lucent_api/src/model/admin_push_delivery_list_response.dart';
+import 'package:lucent_api/src/model/admin_push_delivery_list_response_items.dart';
+import 'package:lucent_api/src/model/admin_push_retry_response.dart';
 import 'package:lucent_api/src/model/admin_qa_chunk.dart';
 import 'package:lucent_api/src/model/admin_qa_chunk_list_response.dart';
 import 'package:lucent_api/src/model/admin_qa_chunk_list_response_items.dart';
 import 'package:lucent_api/src/model/admin_resource_list_response.dart';
+import 'package:lucent_api/src/model/admin_retention_run_response.dart';
+import 'package:lucent_api/src/model/admin_runtime_config_snapshot.dart';
 import 'package:lucent_api/src/model/admin_safety_tip.dart';
 import 'package:lucent_api/src/model/admin_safety_tip_item.dart';
+import 'package:lucent_api/src/model/admin_share_list_response.dart';
+import 'package:lucent_api/src/model/admin_share_list_response_items.dart';
+import 'package:lucent_api/src/model/admin_skill_list_response.dart';
+import 'package:lucent_api/src/model/admin_skill_list_response_items.dart';
+import 'package:lucent_api/src/model/admin_skill_summary.dart';
 import 'package:lucent_api/src/model/admin_user_list_response.dart';
 import 'package:lucent_api/src/model/admin_user_list_response_items.dart';
 import 'package:lucent_api/src/model/admin_user_related.dart';
@@ -63,6 +103,8 @@ import 'package:lucent_api/src/model/assistant_capabilities_response.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_assistant_context.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_external_servers.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_external_servers_tools.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_model.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_model_capabilities.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_skills.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_tools.dart';
 import 'package:lucent_api/src/model/assistant_clear_memory_response.dart';
@@ -70,9 +112,14 @@ import 'package:lucent_api/src/model/assistant_clear_result_response.dart';
 import 'package:lucent_api/src/model/assistant_confirm_result_response.dart';
 import 'package:lucent_api/src/model/assistant_conversation_data.dart';
 import 'package:lucent_api/src/model/assistant_conversation_data_messages.dart';
+import 'package:lucent_api/src/model/assistant_conversation_data_messages_attachments.dart';
+import 'package:lucent_api/src/model/assistant_conversation_data_messages_generated_by.dart';
 import 'package:lucent_api/src/model/assistant_conversation_response.dart';
 import 'package:lucent_api/src/model/assistant_conversation_response_messages.dart';
+import 'package:lucent_api/src/model/assistant_conversation_response_messages_attachments.dart';
+import 'package:lucent_api/src/model/assistant_conversation_response_messages_generated_by.dart';
 import 'package:lucent_api/src/model/assistant_conversation_summary_item.dart';
+import 'package:lucent_api/src/model/attachment_response.dart';
 import 'package:lucent_api/src/model/captcha_response.dart';
 import 'package:lucent_api/src/model/change_email_request.dart';
 import 'package:lucent_api/src/model/change_password_request.dart';
@@ -96,6 +143,16 @@ import 'package:lucent_api/src/model/clinic_summary_share_list_response_items_sc
 import 'package:lucent_api/src/model/clinic_summary_share_response.dart';
 import 'package:lucent_api/src/model/clinic_summary_share_response_scope.dart';
 import 'package:lucent_api/src/model/complete_connector_o_auth_request.dart';
+import 'package:lucent_api/src/model/configured_model_list_response.dart';
+import 'package:lucent_api/src/model/configured_model_list_response_items.dart';
+import 'package:lucent_api/src/model/configured_model_list_response_items_capabilities.dart';
+import 'package:lucent_api/src/model/configured_model_list_response_items_thinking.dart';
+import 'package:lucent_api/src/model/configured_model_list_response_items_thinking_levels.dart';
+import 'package:lucent_api/src/model/configured_model_response.dart';
+import 'package:lucent_api/src/model/configured_model_response_capabilities.dart';
+import 'package:lucent_api/src/model/configured_model_response_thinking.dart';
+import 'package:lucent_api/src/model/configured_model_response_thinking_levels.dart';
+import 'package:lucent_api/src/model/configured_model_test_response.dart';
 import 'package:lucent_api/src/model/confirm_proposal_request.dart';
 import 'package:lucent_api/src/model/connector_catalog_response.dart';
 import 'package:lucent_api/src/model/connector_catalog_response_items.dart';
@@ -122,7 +179,13 @@ import 'package:lucent_api/src/model/context_response_profile.dart';
 import 'package:lucent_api/src/model/context_response_summary.dart';
 import 'package:lucent_api/src/model/create_admin_safety_tip_request.dart';
 import 'package:lucent_api/src/model/create_allergy_request.dart';
+import 'package:lucent_api/src/model/create_attachment_upload_request.dart';
+import 'package:lucent_api/src/model/create_attachment_upload_response.dart';
 import 'package:lucent_api/src/model/create_condition_request.dart';
+import 'package:lucent_api/src/model/create_configured_model_request.dart';
+import 'package:lucent_api/src/model/create_configured_model_request_capabilities.dart';
+import 'package:lucent_api/src/model/create_configured_model_request_thinking.dart';
+import 'package:lucent_api/src/model/create_configured_model_request_thinking_levels.dart';
 import 'package:lucent_api/src/model/create_connector_request.dart';
 import 'package:lucent_api/src/model/create_current_medicine_request.dart';
 import 'package:lucent_api/src/model/create_daily_record_request.dart';
@@ -133,6 +196,18 @@ import 'package:lucent_api/src/model/create_google_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_health_event_request.dart';
 import 'package:lucent_api/src/model/create_image_upload_request.dart';
 import 'package:lucent_api/src/model/create_medicine_reminder_request.dart';
+import 'package:lucent_api/src/model/create_model_connection_request.dart';
+import 'package:lucent_api/src/model/create_model_connection_request_cloud_config.dart';
+import 'package:lucent_api/src/model/create_model_connection_request_credential.dart';
+import 'package:lucent_api/src/model/create_model_provider_request.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_config.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_connection.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_connection_cloud_config.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_connection_credential.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_models.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_models_capabilities.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_models_thinking.dart';
+import 'package:lucent_api/src/model/create_model_provider_request_models_thinking_levels.dart';
 import 'package:lucent_api/src/model/create_notification_request.dart';
 import 'package:lucent_api/src/model/create_qq_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_request_request.dart';
@@ -153,6 +228,7 @@ import 'package:lucent_api/src/model/daily_record_summary_response_summaries.dar
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest.dart';
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest_attachments.dart';
 import 'package:lucent_api/src/model/delete_account_request.dart';
+import 'package:lucent_api/src/model/discover_models_request.dart';
 import 'package:lucent_api/src/model/dose_log_list_response.dart';
 import 'package:lucent_api/src/model/dose_log_list_response_items.dart';
 import 'package:lucent_api/src/model/dose_log_response.dart';
@@ -325,6 +401,29 @@ import 'package:lucent_api/src/model/medicine_target_drugs_response.dart';
 import 'package:lucent_api/src/model/medicine_target_drugs_response_drugs.dart';
 import 'package:lucent_api/src/model/medicine_transport_routes_response.dart';
 import 'package:lucent_api/src/model/medicine_transport_routes_response_routes.dart';
+import 'package:lucent_api/src/model/model_catalog_list_response.dart';
+import 'package:lucent_api/src/model/model_catalog_list_response_items.dart';
+import 'package:lucent_api/src/model/model_catalog_list_response_items_oauth.dart';
+import 'package:lucent_api/src/model/model_catalog_template_response.dart';
+import 'package:lucent_api/src/model/model_catalog_template_response_auth_options.dart';
+import 'package:lucent_api/src/model/model_catalog_template_response_models.dart';
+import 'package:lucent_api/src/model/model_catalog_template_response_models_capabilities.dart';
+import 'package:lucent_api/src/model/model_catalog_template_response_models_thinking.dart';
+import 'package:lucent_api/src/model/model_catalog_template_response_models_thinking_levels.dart';
+import 'package:lucent_api/src/model/model_catalog_template_response_oauth.dart';
+import 'package:lucent_api/src/model/model_connection_response.dart';
+import 'package:lucent_api/src/model/model_discovery_response.dart';
+import 'package:lucent_api/src/model/model_discovery_response_items.dart';
+import 'package:lucent_api/src/model/model_o_auth_attempt_reserved_response.dart';
+import 'package:lucent_api/src/model/model_o_auth_unavailable_response.dart';
+import 'package:lucent_api/src/model/model_provider_list_response.dart';
+import 'package:lucent_api/src/model/model_provider_list_response_items.dart';
+import 'package:lucent_api/src/model/model_provider_list_response_items_connections.dart';
+import 'package:lucent_api/src/model/model_provider_response.dart';
+import 'package:lucent_api/src/model/model_provider_response_connections.dart';
+import 'package:lucent_api/src/model/model_provider_test_response.dart';
+import 'package:lucent_api/src/model/model_resource_deleted_response.dart';
+import 'package:lucent_api/src/model/model_selection_response.dart';
 import 'package:lucent_api/src/model/notification_detail_response.dart';
 import 'package:lucent_api/src/model/notification_list_response.dart';
 import 'package:lucent_api/src/model/notification_list_response_items.dart';
@@ -333,12 +432,14 @@ import 'package:lucent_api/src/model/o_auth_authorize_response.dart';
 import 'package:lucent_api/src/model/patch_request.dart';
 import 'package:lucent_api/src/model/preview_clinic_summary_request.dart';
 import 'package:lucent_api/src/model/problem_details_dto.dart';
+import 'package:lucent_api/src/model/put_model_selection_request.dart';
 import 'package:lucent_api/src/model/reaction_drugs_response.dart';
 import 'package:lucent_api/src/model/reaction_drugs_response_drugs.dart';
 import 'package:lucent_api/src/model/recognize_request.dart';
 import 'package:lucent_api/src/model/record_batch_request.dart';
 import 'package:lucent_api/src/model/record_batch_request_events.dart';
 import 'package:lucent_api/src/model/record_receipt_request.dart';
+import 'package:lucent_api/src/model/refresh_admin_user_analysis_request.dart';
 import 'package:lucent_api/src/model/refresh_response.dart';
 import 'package:lucent_api/src/model/refresh_session_request.dart';
 import 'package:lucent_api/src/model/refresh_today_analysis_request.dart';
@@ -347,6 +448,7 @@ import 'package:lucent_api/src/model/register_request.dart';
 import 'package:lucent_api/src/model/register_response.dart';
 import 'package:lucent_api/src/model/register_response_tokens.dart';
 import 'package:lucent_api/src/model/register_response_user.dart';
+import 'package:lucent_api/src/model/reindex_admin_lightrag_request.dart';
 import 'package:lucent_api/src/model/reminder_delivery_list_response.dart';
 import 'package:lucent_api/src/model/reminder_delivery_list_response_items.dart';
 import 'package:lucent_api/src/model/reminder_delivery_receipt_response.dart';
@@ -387,11 +489,13 @@ import 'package:lucent_api/src/model/report_summary_stream_response_low_risk_act
 import 'package:lucent_api/src/model/report_summary_stream_response_observed_pattern.dart';
 import 'package:lucent_api/src/model/reset_password_request.dart';
 import 'package:lucent_api/src/model/reset_password_response.dart';
+import 'package:lucent_api/src/model/run_admin_retention_request.dart';
 import 'package:lucent_api/src/model/run_layout_surface_turn_request.dart';
 import 'package:lucent_api/src/model/run_layout_surface_turn_request_document.dart';
 import 'package:lucent_api/src/model/run_risk_check_request.dart';
 import 'package:lucent_api/src/model/run_risk_check_request_candidate.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
+import 'package:lucent_api/src/model/send_admin_notifications_request.dart';
 import 'package:lucent_api/src/model/send_verification_code_request.dart';
 import 'package:lucent_api/src/model/send_verification_code_response.dart';
 import 'package:lucent_api/src/model/session_list_item_entry.dart';
@@ -437,18 +541,29 @@ import 'package:lucent_api/src/model/today_suggestions_response_secondary_second
 import 'package:lucent_api/src/model/unlink_identity_request.dart';
 import 'package:lucent_api/src/model/unread_count_response.dart';
 import 'package:lucent_api/src/model/update_account_request.dart';
+import 'package:lucent_api/src/model/update_admin_connector_request.dart';
 import 'package:lucent_api/src/model/update_admin_legal_document_request.dart';
 import 'package:lucent_api/src/model/update_admin_qa_chunk_request.dart';
 import 'package:lucent_api/src/model/update_admin_safety_tip_request.dart';
+import 'package:lucent_api/src/model/update_admin_skill_request.dart';
 import 'package:lucent_api/src/model/update_admin_user_status_request.dart';
 import 'package:lucent_api/src/model/update_allergy_request.dart';
 import 'package:lucent_api/src/model/update_condition_request.dart';
+import 'package:lucent_api/src/model/update_configured_model_request.dart';
+import 'package:lucent_api/src/model/update_configured_model_request_capabilities.dart';
+import 'package:lucent_api/src/model/update_configured_model_request_thinking.dart';
+import 'package:lucent_api/src/model/update_configured_model_request_thinking_levels.dart';
 import 'package:lucent_api/src/model/update_connector_request.dart';
 import 'package:lucent_api/src/model/update_current_medicine_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request_attachments.dart';
 import 'package:lucent_api/src/model/update_dose_log_request.dart';
 import 'package:lucent_api/src/model/update_medicine_reminder_request.dart';
+import 'package:lucent_api/src/model/update_model_connection_request.dart';
+import 'package:lucent_api/src/model/update_model_connection_request_cloud_config.dart';
+import 'package:lucent_api/src/model/update_model_connection_request_credential.dart';
+import 'package:lucent_api/src/model/update_model_provider_request.dart';
+import 'package:lucent_api/src/model/update_model_provider_request_config.dart';
 import 'package:lucent_api/src/model/update_settings_request.dart';
 import 'package:lucent_api/src/model/update_settings_request_assistant_context.dart';
 import 'package:lucent_api/src/model/update_skill_request.dart';
@@ -501,6 +616,79 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'AdminAdminSummary':
       return AdminAdminSummary.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'AdminAnalysisRefreshData':
+      return AdminAnalysisRefreshData.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminAnalysisRefreshDataBullets':
+      return AdminAnalysisRefreshDataBullets.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshDataMetrics':
+      return AdminAnalysisRefreshDataMetrics.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshDataMetricsObservedMetric':
+      return AdminAnalysisRefreshDataMetricsObservedMetric.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshPendingData':
+      return AdminAnalysisRefreshPendingData.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadData':
+      return AdminAnalysisRefreshReadData.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadDataAnalysis':
+      return AdminAnalysisRefreshReadDataAnalysis.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadDataAnalysisBullets':
+      return AdminAnalysisRefreshReadDataAnalysisBullets.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadDataAnalysisMetrics':
+      return AdminAnalysisRefreshReadDataAnalysisMetrics.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadDataAnalysisMetricsObservedMetric':
+      return AdminAnalysisRefreshReadDataAnalysisMetricsObservedMetric.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadyData':
+      return AdminAnalysisRefreshReadyData.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadyDataAnalysis':
+      return AdminAnalysisRefreshReadyDataAnalysis.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadyDataAnalysisBullets':
+      return AdminAnalysisRefreshReadyDataAnalysisBullets.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadyDataAnalysisMetrics':
+      return AdminAnalysisRefreshReadyDataAnalysisMetrics.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminAnalysisRefreshReadyDataAnalysisMetricsObservedMetric':
+      return AdminAnalysisRefreshReadyDataAnalysisMetricsObservedMetric.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AdminAuditLogListResponse':
       return AdminAuditLogListResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -509,14 +697,62 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'AdminConnectorListResponse':
+      return AdminConnectorListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminConnectorListResponseItems':
+      return AdminConnectorListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminConnectorProbeResponse':
+      return AdminConnectorProbeResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminConnectorProbeResponseConnector':
+      return AdminConnectorProbeResponseConnector.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminConnectorSummary':
+      return AdminConnectorSummary.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'AdminDependencies':
       return AdminDependencies.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminDependenciesCapabilities':
+      return AdminDependenciesCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminDependenciesHealth':
+      return AdminDependenciesHealth.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminDependenciesHealthDetailsValue':
+      return AdminDependenciesHealthDetailsValue.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'AdminDependenciesLightrag':
       return AdminDependenciesLightrag.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'AdminDependenciesMem0':
+      return AdminDependenciesMem0.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'AdminDependenciesSemantica':
       return AdminDependenciesSemantica.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminExportRetryResponse':
+      return AdminExportRetryResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminKnowledgeImportsSummary':
+      return AdminKnowledgeImportsSummary.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminKnowledgeImportsSummaryRecent':
+      return AdminKnowledgeImportsSummaryRecent.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'AdminLegalDocument':
       return AdminLegalDocument.fromJson(value as Map<String, dynamic>)
@@ -524,11 +760,39 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'AdminLegalDocumentItem':
       return AdminLegalDocumentItem.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'AdminLightragReindexResponse':
+      return AdminLightragReindexResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AdminMetricsOverview':
       return AdminMetricsOverview.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'AdminMetricsOverviewUsers':
       return AdminMetricsOverviewUsers.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminNotificationSendResponse':
+      return AdminNotificationSendResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminNotificationSendResponseResults':
+      return AdminNotificationSendResponseResults.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminPushDeliveryListResponse':
+      return AdminPushDeliveryListResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminPushDeliveryListResponseItems':
+      return AdminPushDeliveryListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminPushRetryResponse':
+      return AdminPushRetryResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'AdminQaChunk':
       return AdminQaChunk.fromJson(value as Map<String, dynamic>) as ReturnType;
@@ -543,11 +807,32 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'AdminResourceListResponse':
       return AdminResourceListResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'AdminRetentionRunResponse':
+      return AdminRetentionRunResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminRuntimeConfigSnapshot':
+      return AdminRuntimeConfigSnapshot.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'AdminSafetyTip':
       return AdminSafetyTip.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'AdminSafetyTipItem':
       return AdminSafetyTipItem.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminShareListResponse':
+      return AdminShareListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminShareListResponseItems':
+      return AdminShareListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminSkillListResponse':
+      return AdminSkillListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminSkillListResponseItems':
+      return AdminSkillListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminSkillSummary':
+      return AdminSkillSummary.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'AdminUserListResponse':
       return AdminUserListResponse.fromJson(value as Map<String, dynamic>)
@@ -734,6 +1019,16 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'AssistantCapabilitiesResponseModel':
+      return AssistantCapabilitiesResponseModel.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AssistantCapabilitiesResponseModelCapabilities':
+      return AssistantCapabilitiesResponseModelCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AssistantCapabilitiesResponseSkills':
       return AssistantCapabilitiesResponseSkills.fromJson(
             value as Map<String, dynamic>,
@@ -767,6 +1062,16 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'AssistantConversationDataMessagesAttachments':
+      return AssistantConversationDataMessagesAttachments.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AssistantConversationDataMessagesGeneratedBy':
+      return AssistantConversationDataMessagesGeneratedBy.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AssistantConversationResponse':
       return AssistantConversationResponse.fromJson(
             value as Map<String, dynamic>,
@@ -777,10 +1082,23 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'AssistantConversationResponseMessagesAttachments':
+      return AssistantConversationResponseMessagesAttachments.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AssistantConversationResponseMessagesGeneratedBy':
+      return AssistantConversationResponseMessagesGeneratedBy.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AssistantConversationSummaryItem':
       return AssistantConversationSummaryItem.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'AttachmentResponse':
+      return AttachmentResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CaptchaResponse':
       return CaptchaResponse.fromJson(value as Map<String, dynamic>)
@@ -887,6 +1205,50 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'ConfiguredModelListResponse':
+      return ConfiguredModelListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConfiguredModelListResponseItems':
+      return ConfiguredModelListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConfiguredModelListResponseItemsCapabilities':
+      return ConfiguredModelListResponseItemsCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConfiguredModelListResponseItemsThinking':
+      return ConfiguredModelListResponseItemsThinking.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConfiguredModelListResponseItemsThinkingLevels':
+      return ConfiguredModelListResponseItemsThinkingLevels.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConfiguredModelResponse':
+      return ConfiguredModelResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ConfiguredModelResponseCapabilities':
+      return ConfiguredModelResponseCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConfiguredModelResponseThinking':
+      return ConfiguredModelResponseThinking.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConfiguredModelResponseThinkingLevels':
+      return ConfiguredModelResponseThinkingLevels.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ConfiguredModelTestResponse':
+      return ConfiguredModelTestResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ConfirmProposalRequest':
       return ConfirmProposalRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -979,8 +1341,38 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateAllergyRequest':
       return CreateAllergyRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CreateAttachmentUploadRequest':
+      return CreateAttachmentUploadRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateAttachmentUploadResponse':
+      return CreateAttachmentUploadResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'CreateConditionRequest':
       return CreateConditionRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CreateConfiguredModelRequest':
+      return CreateConfiguredModelRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateConfiguredModelRequestCapabilities':
+      return CreateConfiguredModelRequestCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateConfiguredModelRequestThinking':
+      return CreateConfiguredModelRequestThinking.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateConfiguredModelRequestThinkingLevels':
+      return CreateConfiguredModelRequestThinkingLevels.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'CreateConnectorRequest':
       return CreateConnectorRequest.fromJson(value as Map<String, dynamic>)
@@ -1017,6 +1409,64 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CreateMedicineReminderRequest':
       return CreateMedicineReminderRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelConnectionRequest':
+      return CreateModelConnectionRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelConnectionRequestCloudConfig':
+      return CreateModelConnectionRequestCloudConfig.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelConnectionRequestCredential':
+      return CreateModelConnectionRequestCredential.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequest':
+      return CreateModelProviderRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CreateModelProviderRequestConfig':
+      return CreateModelProviderRequestConfig.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequestConnection':
+      return CreateModelProviderRequestConnection.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequestConnectionCloudConfig':
+      return CreateModelProviderRequestConnectionCloudConfig.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequestConnectionCredential':
+      return CreateModelProviderRequestConnectionCredential.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequestModels':
+      return CreateModelProviderRequestModels.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequestModelsCapabilities':
+      return CreateModelProviderRequestModelsCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequestModelsThinking':
+      return CreateModelProviderRequestModelsThinking.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateModelProviderRequestModelsThinkingLevels':
+      return CreateModelProviderRequestModelsThinkingLevels.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;
@@ -1101,6 +1551,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'DeleteAccountRequest':
       return DeleteAccountRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DiscoverModelsRequest':
+      return DiscoverModelsRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'DoseLogListResponse':
       return DoseLogListResponse.fromJson(value as Map<String, dynamic>)
@@ -1827,6 +2280,105 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'ModelCatalogListResponse':
+      return ModelCatalogListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ModelCatalogListResponseItems':
+      return ModelCatalogListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogListResponseItemsOauth':
+      return ModelCatalogListResponseItemsOauth.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogTemplateResponse':
+      return ModelCatalogTemplateResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogTemplateResponseAuthOptions':
+      return ModelCatalogTemplateResponseAuthOptions.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogTemplateResponseModels':
+      return ModelCatalogTemplateResponseModels.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogTemplateResponseModelsCapabilities':
+      return ModelCatalogTemplateResponseModelsCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogTemplateResponseModelsThinking':
+      return ModelCatalogTemplateResponseModelsThinking.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogTemplateResponseModelsThinkingLevels':
+      return ModelCatalogTemplateResponseModelsThinkingLevels.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelCatalogTemplateResponseOauth':
+      return ModelCatalogTemplateResponseOauth.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelConnectionResponse':
+      return ModelConnectionResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ModelDiscoveryResponse':
+      return ModelDiscoveryResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ModelDiscoveryResponseItems':
+      return ModelDiscoveryResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ModelOAuthAttemptReservedResponse':
+      return ModelOAuthAttemptReservedResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelOAuthUnavailableResponse':
+      return ModelOAuthUnavailableResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelProviderListResponse':
+      return ModelProviderListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ModelProviderListResponseItems':
+      return ModelProviderListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelProviderListResponseItemsConnections':
+      return ModelProviderListResponseItemsConnections.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelProviderResponse':
+      return ModelProviderResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ModelProviderResponseConnections':
+      return ModelProviderResponseConnections.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelProviderTestResponse':
+      return ModelProviderTestResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ModelResourceDeletedResponse':
+      return ModelResourceDeletedResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ModelSelectionResponse':
+      return ModelSelectionResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'NotificationDetailResponse':
       return NotificationDetailResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1854,6 +2406,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ProblemDetailsDto':
       return ProblemDetailsDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'PutModelSelectionRequest':
+      return PutModelSelectionRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ReactionDrugsResponse':
       return ReactionDrugsResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1871,6 +2426,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'RecordReceiptRequest':
       return RecordReceiptRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RefreshAdminUserAnalysisRequest':
+      return RefreshAdminUserAnalysisRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'RefreshResponse':
       return RefreshResponse.fromJson(value as Map<String, dynamic>)
@@ -1895,6 +2455,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'RegisterResponseUser':
       return RegisterResponseUser.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReindexAdminLightragRequest':
+      return ReindexAdminLightragRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ReminderDeliveryListResponse':
       return ReminderDeliveryListResponse.fromJson(
@@ -2080,6 +2643,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ResetPasswordResponse':
       return ResetPasswordResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'RunAdminRetentionRequest':
+      return RunAdminRetentionRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'RunLayoutSurfaceTurnRequest':
       return RunLayoutSurfaceTurnRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2098,6 +2664,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'SaveLayoutRequest':
       return SaveLayoutRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SendAdminNotificationsRequest':
+      return SendAdminNotificationsRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'SendVerificationCodeRequest':
       return SendVerificationCodeRequest.fromJson(value as Map<String, dynamic>)
@@ -2276,6 +2847,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'UpdateAccountRequest':
       return UpdateAccountRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'UpdateAdminConnectorRequest':
+      return UpdateAdminConnectorRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'UpdateAdminLegalDocumentRequest':
       return UpdateAdminLegalDocumentRequest.fromJson(
             value as Map<String, dynamic>,
@@ -2287,6 +2861,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'UpdateAdminSafetyTipRequest':
       return UpdateAdminSafetyTipRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'UpdateAdminSkillRequest':
+      return UpdateAdminSkillRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'UpdateAdminUserStatusRequest':
       return UpdateAdminUserStatusRequest.fromJson(
             value as Map<String, dynamic>,
@@ -2297,6 +2874,26 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'UpdateConditionRequest':
       return UpdateConditionRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UpdateConfiguredModelRequest':
+      return UpdateConfiguredModelRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UpdateConfiguredModelRequestCapabilities':
+      return UpdateConfiguredModelRequestCapabilities.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UpdateConfiguredModelRequestThinking':
+      return UpdateConfiguredModelRequestThinking.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UpdateConfiguredModelRequestThinkingLevels':
+      return UpdateConfiguredModelRequestThinkingLevels.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'UpdateConnectorRequest':
       return UpdateConnectorRequest.fromJson(value as Map<String, dynamic>)
@@ -2319,6 +2916,29 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'UpdateMedicineReminderRequest':
       return UpdateMedicineReminderRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UpdateModelConnectionRequest':
+      return UpdateModelConnectionRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UpdateModelConnectionRequestCloudConfig':
+      return UpdateModelConnectionRequestCloudConfig.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UpdateModelConnectionRequestCredential':
+      return UpdateModelConnectionRequestCredential.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UpdateModelProviderRequest':
+      return UpdateModelProviderRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UpdateModelProviderRequestConfig':
+      return UpdateModelProviderRequestConfig.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;

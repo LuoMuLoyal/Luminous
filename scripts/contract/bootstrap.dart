@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import '../support.dart';
@@ -88,6 +89,19 @@ Future<void> _buildClient(ToolContext context, {String? openApiPath}) async {
   );
   verifyOpenApiJson(openApiFile);
 
+  // openapi-generator 7.x 的 dart-dio 模板无法为「原始类型 anyOf（如
+  // boolean|string）」生成合法字段，会产出空类与悬空 override，随后
+  // build_runner 解析失败。仅对这类原始类型联合做生成前视图归一化（去掉
+  // 联合保留无类型 schema，dart 侧映射为 Object?），不修改合同原件，也不
+  // 影响对象引用型 oneOf/anyOf。
+  final sanitizedOpenApiDir = await Directory.systemTemp.createTemp(
+    'luminous-openapi-input-',
+  );
+  final sanitizedOpenApiFile = _sanitizePrimitiveUnions(
+    openApiFile,
+    sanitizedOpenApiDir,
+  );
+
   final generatedClientRoot = Directory(
     '${context.repoRoot.path}${Platform.pathSeparator}generated'
     '${Platform.pathSeparator}lucent_api',
@@ -136,7 +150,7 @@ Future<void> _buildClient(ToolContext context, {String? openApiPath}) async {
     // 模板文件不拷贝（保留仓库跟踪的 SDK 约束）。
     await _generateFullApiClient(
       context,
-      openApiFile: openApiFile,
+      openApiFile: sanitizedOpenApiFile,
       generatorConfig: generatorConfig,
       outputDirectory: fullOutput,
     );
@@ -160,7 +174,7 @@ Future<void> _buildClient(ToolContext context, {String? openApiPath}) async {
       filteredOutputs.add(output);
       await _generateFilteredApiClient(
         context,
-        openApiFile: openApiFile,
+        openApiFile: sanitizedOpenApiFile,
         generatorConfig: generatorConfig,
         outputDirectory: output,
         apis: client.apis,
@@ -180,7 +194,7 @@ Future<void> _buildClient(ToolContext context, {String? openApiPath}) async {
     }
     await _generateSupportingFiles(
       context,
-      openApiFile: openApiFile,
+      openApiFile: sanitizedOpenApiFile,
       generatorConfig: generatorConfig,
       outputDirectory: supportingOutput,
     );
@@ -201,6 +215,7 @@ Future<void> _buildClient(ToolContext context, {String? openApiPath}) async {
     }
     await supportingOutput.delete(recursive: true);
     await fullOutput.delete(recursive: true);
+    await sanitizedOpenApiDir.delete(recursive: true);
   }
 
   await runLoggedCommand(
@@ -231,6 +246,45 @@ Future<void> _buildClient(ToolContext context, {String? openApiPath}) async {
     stepName: 'dart format generated/lucent_api',
   );
   stdout.writeln('');
+}
+
+File _sanitizePrimitiveUnions(File source, Directory outputDir) {
+  final decoded = jsonDecode(source.readAsStringSync());
+  const primitiveTypes = {'boolean', 'string', 'number', 'integer'};
+
+  void walk(dynamic node) {
+    if (node is Map<String, dynamic>) {
+      for (final key in const ['anyOf', 'oneOf']) {
+        final branches = node[key];
+        if (branches is List &&
+            branches.isNotEmpty &&
+            branches.every(
+              (branch) =>
+                  branch is Map<String, dynamic> &&
+                  primitiveTypes.contains(branch['type']) &&
+                  !branch.containsKey(r'$ref'),
+            )) {
+          node.remove(key);
+        }
+      }
+      for (final value in node.values) {
+        walk(value);
+      }
+      return;
+    }
+    if (node is List) {
+      for (final item in node) {
+        walk(item);
+      }
+    }
+  }
+
+  walk(decoded);
+  final out = File(
+    '${outputDir.path}${Platform.pathSeparator}openapi.generation.json',
+  );
+  out.writeAsStringSync(jsonEncode(decoded));
+  return out;
 }
 
 Future<void> _generateFilteredApiClient(

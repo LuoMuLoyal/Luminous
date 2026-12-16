@@ -22,6 +22,8 @@ class AdminAuditLogListResponseItems {
 
     required this.actorUserId,
 
+    required this.actorEmail,
+
     required this.action,
 
     required this.resourceType,
@@ -36,6 +38,9 @@ class AdminAuditLogListResponseItems {
 
   @JsonKey(name: r'actorUserId', required: true, includeIfNull: false)
   final String actorUserId;
+
+  @JsonKey(name: r'actorEmail', required: true, includeIfNull: true)
+  final String? actorEmail;
 
   @JsonKey(name: r'action', required: true, includeIfNull: false)
   final String action;
@@ -55,6 +60,7 @@ class AdminAuditLogListResponseItems {
       other is AdminAuditLogListResponseItems &&
           other.id == id &&
           other.actorUserId == actorUserId &&
+          other.actorEmail == actorEmail &&
           other.action == action &&
           other.resourceType == resourceType &&
           other.resourceId == resourceId &&
@@ -64,6 +70,7 @@ class AdminAuditLogListResponseItems {
   int get hashCode =>
       id.hashCode +
       actorUserId.hashCode +
+      (actorEmail == null ? 0 : actorEmail.hashCode) +
       action.hashCode +
       (resourceType == null ? 0 : resourceType.hashCode) +
       (resourceId == null ? 0 : resourceId.hashCode) +
