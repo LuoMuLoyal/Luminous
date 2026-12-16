@@ -18,7 +18,7 @@ owner: frontend
 
 ## 对外契约
 
-- 路由(presentation/routes.dart):`Routes.settings` 与 language / theme / more(含 /more/feature-flags) / notifications(含 /sleep、/dnd) / accessibility / ai(含 /ai/local-model、/ai/connectors、/ai/connectors/:id、/ai/skills、/ai/skills/:id) / export / help / about(含 /about/oss-licenses 与 /about/oss-licenses/:name) / data-storage 子路由。连接器与技能入口仅登录可见(`privacy_section`)。连接器 OAuth 走系统浏览器 + 粘贴授权码(callbackUri 用 loopback `http://127.0.0.1:8765/oauth/connector`)。
+- 路由(presentation/routes.dart):`Routes.settings` 与 language / theme / more(含 /more/feature-flags) / notifications(含 /sleep、/dnd) / accessibility / ai(含 /ai/local-model、/ai/connectors、/ai/connectors/:id、/ai/skills、/ai/skills/:id；模型设置 /ai/models 归 `models` feature) / export / help / about(含 /about/oss-licenses 与 /about/oss-licenses/:name) / data-storage 子路由。连接器与技能入口仅登录可见(`privacy_section`)。连接器 OAuth 走系统浏览器 + 粘贴授权码(callbackUri 用 loopback `http://127.0.0.1:8765/oauth/connector`)。
 - 导出(被跨 feature import):presentation/providers/user_settings.dart、data_export.dart、data_storage.dart、notification.dart,data/providers/notification_permission.dart。
 - 被依赖:today/review 读 user_settings(review 另读 data_export);mine 读 notification;core 读 user_settings(sensitive_action_password_resolver)、notification_permission(push/lifecycle)、data_storage(database/cache_cleanup);app/bootstrap.dart 启动睡眠提醒协调器。
 

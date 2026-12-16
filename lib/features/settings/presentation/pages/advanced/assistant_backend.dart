@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
@@ -202,6 +203,14 @@ class _AssistantBackendSettingsPageState
                 FTileGroup(
                   style: settingsTileGroup(context.theme),
                   children: [
+                    FTile(
+                      key: const Key('settings-models-entry'),
+                      title: Text(l10n.modelsTitle),
+                      subtitle: Text(l10n.modelsSettingsEntryHint),
+                      suffix: const Icon(FLucideIcons.chevronRight),
+                      onPress: () =>
+                          unawaited(context.push(Routes.settingsModels)),
+                    ),
                     FTile(
                       title: Text(l10n.settingsLocalModelEntry),
                       subtitle: Text(l10n.settingsLocalModelEntryHint),

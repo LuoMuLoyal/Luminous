@@ -28,6 +28,7 @@ const Map<String, List<String>> fragmentRules = {
   'mine': ['mine'],
   'assistant': ['assistant'],
   'notification': ['notification'],
+  'models': ['models'],
   'health_sync': ['health_sync'],
   // 生成式 UI：入口、指示输入面板、失败与空态文案。内容本身（模型生成的展示
   // 文字）不经过 ARB——它跟随 `Accept-Language` 由服务端产出；这里只有客户端

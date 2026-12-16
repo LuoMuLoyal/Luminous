@@ -1,0 +1,146 @@
+{
+  "modelsTitle": "模型",
+  "modelsAddAction": "添加模型提供商",
+  "modelsEmptyTitle": "还没有模型提供商",
+  "modelsEmptyDescription": "添加内置提供商或兼容的自定义模型 API，为助手选择要使用的模型。",
+  "modelsSelectionSectionTitle": "当前模型",
+  "modelsSelectionDeploymentDefault": "部署默认",
+  "modelsSelectionDeploymentDefaultSubtitle": "跟随服务端配置的模型",
+  "modelsSelectionCurrent": "已选择",
+  "modelsThinkingLabel": "思考强度",
+  "modelsThinkingDefault": "默认",
+  "modelsThinkingOff": "关闭",
+  "modelsThinkingMinimal": "极低",
+  "modelsThinkingLow": "低",
+  "modelsThinkingMedium": "中",
+  "modelsThinkingHigh": "高",
+  "modelsThinkingXhigh": "超高",
+  "modelsThinkingMax": "最高",
+  "modelsProviderTestAction": "测试",
+  "modelsProviderTestOk": "提供商可用",
+  "modelsProviderTestFailed": "提供商检查失败：{reason}",
+  "@modelsProviderTestFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsProviderDeleteAction": "删除服务",
+  "modelsProviderDeleteConfirmTitle": "删除这个服务？",
+  "modelsProviderDeleteConfirmDescription": "它的连接与模型都会被移除；正在被选中的模型不能删除。",
+  "modelsProviderDeleteBlocked": "该服务仍有模型或连接在使用。",
+  "modelsProviderDeleted": "服务已删除",
+  "modelsModelDeleteAction": "删除模型",
+  "modelsModelDeleteBlocked": "该模型正在被选中，请先切换选择。",
+  "modelsModelTestAction": "测试模型",
+  "modelsModelTestOk": "模型已响应，耗时 {latency} 毫秒",
+  "@modelsModelTestOk": {
+    "placeholders": {
+      "latency": {
+        "type": "int"
+      }
+    }
+  },
+  "modelsModelTestFailed": "模型测试失败：{reason}",
+  "@modelsModelTestFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsConnectionActive": "已连接",
+  "modelsConnectionNeedsReauth": "需要授权",
+  "modelsConnectionDisconnected": "已断开",
+  "modelsConnectionUnavailable": "不可用",
+  "modelsNoConnection": "未配置连接",
+  "modelsAddTitle": "添加提供商",
+  "modelsAddModeBuiltIn": "内置提供商",
+  "modelsAddModeCustom": "自定义模型 API",
+  "modelsAddSearchHint": "搜索提供商",
+  "modelsAddNoCatalogTitle": "没有匹配的提供商",
+  "modelsAddNoCatalogDescription": "换一个名称搜索，或使用自定义模型 API。",
+  "modelsAddTemplateModelsLabel": "模型",
+  "modelsAddDisplayNameLabel": "显示名称",
+  "modelsAddBaseUrlLabel": "基础 URL",
+  "modelsAddProtocolLabel": "协议",
+  "modelsAddApiKeyLabel": "API Key",
+  "modelsAddApiKeyHint": "服务端加密保存，保存后不会再次显示",
+  "modelsAddOAuthUnavailable": "OAuth 登录暂不可用，请使用兼容的 API Key 或自定义端点。",
+  "modelsAddCloudUnavailable": "云账号授权暂不可用，请暂时使用自定义 API Key 端点。",
+  "modelsAddSaveAction": "保存提供商",
+  "modelsAddSavingAction": "保存中…",
+  "modelsAddDiscoverAction": "探测模型",
+  "modelsAddDiscoveredLabel": "探测到的模型",
+  "modelsAddDiscoveryEmpty": "没有返回模型，仍可手动填写模型 ID。",
+  "modelsAddDiscoveryUnsupported": "该协议不支持自动探测，请手动填写模型 ID。",
+  "modelsAddManualModelLabel": "模型 ID",
+  "modelsAddManualModelHint": "发给提供商的真实模型 ID",
+  "modelsAddManualModelDisplayLabel": "模型名称（可选）",
+  "modelsAddAddModelAction": "添加模型",
+  "modelsAddNoModelsError": "至少添加一个模型。",
+  "modelsAddSaved": "提供商已保存",
+  "modelsAddModelAdded": "模型已添加",
+  "modelsErrorNameRequired": "请输入显示名称。",
+  "modelsErrorBaseUrlRequired": "请输入基础 URL。",
+  "modelsErrorBaseUrlInvalid": "请使用不含账号密码或片段的 http/https 地址。",
+  "modelsErrorProtocolRequired": "请选择协议。",
+  "modelsErrorApiKeyRequired": "请输入 API Key。",
+  "modelsErrorAuthUnavailable": "该认证方式暂不可用。",
+  "modelsErrorWireModelIdRequired": "请输入模型 ID。",
+  "modelsErrorModelNameRequired": "请输入模型名称。",
+  "modelsChatSelectorLabel": "模型：{model}。点击切换。",
+  "@modelsChatSelectorLabel": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsChatHeaderDeploymentDefault": "部署默认",
+  "modelsChatUnavailable": "模型不可用",
+  "modelsChatLoading": "正在加载模型…",
+  "modelsChatSettingsAction": "模型设置",
+  "modelsChatNextTurnHint": "下一条消息生效",
+  "modelsChatThinkingLabel": "思考：{effort}",
+  "@modelsChatThinkingLabel": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsChatDefaultEffort": "默认思考",
+  "modelsGeneratedBy": "{provider} · {model}",
+  "modelsGeneratedByEffort": "{provider} · {model} · 思考：{effort}",
+  "modelsAttachmentsUnavailable": "图片不可用",
+  "modelsChatUnavailableHint": "当前所选模型不可用，请到模型设置中修复。",
+  "modelsSettingsEntryHint": "管理模型提供商并选择助手使用的模型",
+  "@modelsGeneratedBy": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "@modelsGeneratedByEffort": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsChatNoModels": "暂无模型",
+  "modelsAddRemoveModel": "移除模型",
+  "modelsAddChangeTemplateAction": "选择其他提供商"
+}

@@ -1,0 +1,146 @@
+{
+  "modelsTitle": "Models",
+  "modelsAddAction": "Add model provider",
+  "modelsEmptyTitle": "No model providers yet",
+  "modelsEmptyDescription": "Add a built-in provider or a custom compatible API to choose models for the assistant.",
+  "modelsSelectionSectionTitle": "Current model",
+  "modelsSelectionDeploymentDefault": "Deployment default",
+  "modelsSelectionDeploymentDefaultSubtitle": "Follow the model configured by the server",
+  "modelsSelectionCurrent": "Selected",
+  "modelsThinkingLabel": "Reasoning effort",
+  "modelsThinkingDefault": "Default",
+  "modelsThinkingOff": "Off",
+  "modelsThinkingMinimal": "Minimal",
+  "modelsThinkingLow": "Low",
+  "modelsThinkingMedium": "Medium",
+  "modelsThinkingHigh": "High",
+  "modelsThinkingXhigh": "Extra high",
+  "modelsThinkingMax": "Max",
+  "modelsProviderTestAction": "Test",
+  "modelsProviderTestOk": "Provider is reachable",
+  "modelsProviderTestFailed": "Provider check failed: {reason}",
+  "@modelsProviderTestFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsProviderDeleteAction": "Remove provider",
+  "modelsProviderDeleteConfirmTitle": "Remove this provider?",
+  "modelsProviderDeleteConfirmDescription": "Its connections and models will be removed. Models currently selected cannot be deleted.",
+  "modelsProviderDeleteBlocked": "This provider still has models or connections in use.",
+  "modelsProviderDeleted": "Provider removed",
+  "modelsModelDeleteAction": "Remove model",
+  "modelsModelDeleteBlocked": "This model is currently selected. Choose another model first.",
+  "modelsModelTestAction": "Test model",
+  "modelsModelTestOk": "Model answered in {latency} ms",
+  "@modelsModelTestOk": {
+    "placeholders": {
+      "latency": {
+        "type": "int"
+      }
+    }
+  },
+  "modelsModelTestFailed": "Model test failed: {reason}",
+  "@modelsModelTestFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsConnectionActive": "Connected",
+  "modelsConnectionNeedsReauth": "Needs authorization",
+  "modelsConnectionDisconnected": "Disconnected",
+  "modelsConnectionUnavailable": "Unavailable",
+  "modelsNoConnection": "No connection",
+  "modelsAddTitle": "Add provider",
+  "modelsAddModeBuiltIn": "Built-in providers",
+  "modelsAddModeCustom": "Custom model API",
+  "modelsAddSearchHint": "Search providers",
+  "modelsAddNoCatalogTitle": "No matching providers",
+  "modelsAddNoCatalogDescription": "Try another name or use a custom model API.",
+  "modelsAddTemplateModelsLabel": "Models",
+  "modelsAddDisplayNameLabel": "Display name",
+  "modelsAddBaseUrlLabel": "Base URL",
+  "modelsAddProtocolLabel": "Protocol",
+  "modelsAddApiKeyLabel": "API key",
+  "modelsAddApiKeyHint": "Stored encrypted on the server and never shown again",
+  "modelsAddOAuthUnavailable": "OAuth sign-in is not available yet. Use a compatible API key or a custom endpoint.",
+  "modelsAddCloudUnavailable": "Cloud account authorization is not available yet. Use a custom API key endpoint for now.",
+  "modelsAddSaveAction": "Save provider",
+  "modelsAddSavingAction": "Saving…",
+  "modelsAddDiscoverAction": "Discover models",
+  "modelsAddDiscoveredLabel": "Discovered models",
+  "modelsAddDiscoveryEmpty": "No models returned. You can still add a model ID manually.",
+  "modelsAddDiscoveryUnsupported": "This protocol does not support automatic discovery. Enter a model ID manually.",
+  "modelsAddManualModelLabel": "Model ID",
+  "modelsAddManualModelHint": "Exact model ID sent to the provider",
+  "modelsAddManualModelDisplayLabel": "Model name (optional)",
+  "modelsAddAddModelAction": "Add model",
+  "modelsAddNoModelsError": "Add at least one model.",
+  "modelsAddSaved": "Provider saved",
+  "modelsAddModelAdded": "Model added",
+  "modelsErrorNameRequired": "Enter a display name.",
+  "modelsErrorBaseUrlRequired": "Enter a base URL.",
+  "modelsErrorBaseUrlInvalid": "Use an http or https URL without credentials or fragment.",
+  "modelsErrorProtocolRequired": "Choose a protocol.",
+  "modelsErrorApiKeyRequired": "Enter an API key.",
+  "modelsErrorAuthUnavailable": "This authentication method is not available yet.",
+  "modelsErrorWireModelIdRequired": "Enter a model ID.",
+  "modelsErrorModelNameRequired": "Enter a model name.",
+  "modelsChatSelectorLabel": "Model: {model}. Activate to change.",
+  "@modelsChatSelectorLabel": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsChatHeaderDeploymentDefault": "Deployment default",
+  "modelsChatUnavailable": "Model unavailable",
+  "modelsChatLoading": "Loading models…",
+  "modelsChatSettingsAction": "Model settings",
+  "modelsChatNextTurnHint": "Applies to your next message",
+  "modelsChatThinkingLabel": "Thinking: {effort}",
+  "@modelsChatThinkingLabel": {
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsChatDefaultEffort": "Default thinking",
+  "modelsGeneratedBy": "{provider} · {model}",
+  "modelsGeneratedByEffort": "{provider} · {model} · thinking: {effort}",
+  "modelsAttachmentsUnavailable": "Image unavailable",
+  "modelsChatUnavailableHint": "The selected model is unavailable. Open model settings to fix it.",
+  "@modelsGeneratedBy": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "@modelsGeneratedByEffort": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsSettingsEntryHint": "Manage model providers and choose the assistant model",
+  "modelsChatNoModels": "No models",
+  "modelsAddRemoveModel": "Remove model",
+  "modelsAddChangeTemplateAction": "Choose another provider"
+}

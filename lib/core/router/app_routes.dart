@@ -55,6 +55,8 @@ class Routes {
   static const settingsAssistantBackend = '/settings/assistant-backend';
   static const settingsConnectors = '/settings/ai/connectors';
   static const settingsSkills = '/settings/ai/skills';
+  static const settingsModels = '/settings/ai/models';
+  static const settingsModelsAdd = '/settings/ai/models/add';
   static const settingsExport = '/settings/export';
   static const settingsHelp = '/settings/help';
   static const settingsAbout = '/settings/about';

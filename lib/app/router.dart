@@ -17,6 +17,8 @@ import 'package:luminous/features/medicine/presentation/routes.dart'
     as medicine_routes;
 import 'package:luminous/features/mine/presentation/pages/page.dart';
 import 'package:luminous/features/mine/presentation/routes.dart' as mine_routes;
+import 'package:luminous/features/models/presentation/routes.dart'
+    as models_routes;
 import 'package:luminous/features/notification/presentation/routes.dart'
     as notification_routes;
 import 'package:luminous/features/onboarding/presentation/providers/data_access.dart';
@@ -261,6 +263,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
     ...search_routes.$appRoutes,
     ...mine_routes.$appRoutes,
     ...settings_routes.$appRoutes,
+    ...models_routes.$appRoutes,
     ...notification_routes.$appRoutes,
     ...onboarding_routes.$appRoutes,
     ...assistant_routes.$appRoutes,
