@@ -110,6 +110,30 @@ void main() {
       );
     });
 
+    test('consumes system announcement target through the safe resolver', () {
+      expect(
+        routeForPushEvent(<String, dynamic>{
+          'extras': <String, dynamic>{
+            'action': 'system_announcement',
+            'target': '/settings/notifications',
+          },
+        }),
+        Routes.settingsNotifications,
+      );
+    });
+
+    test('rejects an unsafe system announcement target', () {
+      expect(
+        routeForPushEvent(<String, dynamic>{
+          'extras': <String, dynamic>{
+            'action': 'system_announcement',
+            'target': '//evil.example',
+          },
+        }),
+        Routes.notifications,
+      );
+    });
+
     test('routes ai_today_summary to home', () {
       expect(
         routeForPushEvent(<String, dynamic>{

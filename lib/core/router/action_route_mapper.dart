@@ -28,3 +28,24 @@ String? mapActionToRoute(String? action) {
     _ => action.startsWith('/') ? action : null,
   };
 }
+
+
+/// Resolves a safe in-app destination from a notification action and its
+/// optional payload. Returns null when no trustworthy destination exists.
+String? resolveNotificationDestination({
+  String? action,
+  Object? actionPayload,
+}) {
+  final direct = mapActionToRoute(action);
+  if (direct != null) return direct;
+  if (actionPayload is Map) {
+    for (final key in const ['route', 'target']) {
+      final candidate = actionPayload[key];
+      if (candidate is String) {
+        final resolved = mapActionToRoute(candidate);
+        if (resolved != null) return resolved;
+      }
+    }
+  }
+  return null;
+}
