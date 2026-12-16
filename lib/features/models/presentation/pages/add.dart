@@ -37,6 +37,8 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
   List<ModelCatalogTemplateSummary> _catalog = const [];
   ModelCatalogTemplate? _template;
   bool _loadingTemplate = false;
+  bool _showBuiltInApiKey = false;
+  bool _showCustomApiKey = false;
   Timer? _searchDebounce;
 
   final Set<String> _selectedTemplateModels = <String>{};
@@ -181,6 +183,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
         FButton(
           key: const Key('models-add-save'),
           mainAxisSize: MainAxisSize.min,
+          variant: FButtonVariant.ghost,
           onPress: _canSave ? _saveCurrent : null,
           child: Text(
             _saving ? l10n.modelsAddSavingAction : l10n.modelsAddSaveAction,
@@ -344,9 +347,8 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
                 title: Text(item.name),
                 subtitle: Text(
                   [
-                    item.key,
                     if (item.defaultBaseUrl != null) item.defaultBaseUrl!,
-                    '${item.modelCount}',
+                    l10n.modelsModelCountLabel(item.modelCount),
                     if (item.supportsOAuth) item.oauthName!,
                   ].join(' · '),
                   maxLines: 2,
@@ -386,6 +388,8 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
         ],
       ),
       const SizedBox(height: Spacing.md),
+      SectionLabel(label: l10n.modelsAddConnectionSection),
+      const SizedBox(height: Spacing.xs),
       FTextField(
         key: const Key('models-template-name'),
         control: FTextFieldControl.managed(controller: _builtInName),
@@ -403,8 +407,26 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
           key: const Key('models-template-api-key'),
           control: FTextFieldControl.managed(controller: _builtInApiKey),
           label: Text(l10n.modelsAddApiKeyLabel),
-          obscureText: true,
+          obscureText: !_showBuiltInApiKey,
+          autocorrect: false,
+          enableSuggestions: false,
           description: Text(l10n.modelsAddApiKeyHint),
+          suffixBuilder: (context, style, variants) => Padding(
+            padding: style.obscureButtonPadding,
+            child: FButton.icon(
+              style: style.obscureButtonStyle,
+              semanticsLabel: _showBuiltInApiKey
+                  ? l10n.modelsSecretHideAction
+                  : l10n.modelsSecretRevealAction,
+              onPress: () =>
+                  setState(() => _showBuiltInApiKey = !_showBuiltInApiKey),
+              child: Icon(
+                _showBuiltInApiKey
+                    ? SemanticIcons.actionHideSecret
+                    : SemanticIcons.actionRevealSecret,
+              ),
+            ),
+          ),
         ),
       ] else
         Padding(
@@ -477,6 +499,8 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
 
   List<Widget> _buildCustom(BuildContext context, AppLocalizations l10n) {
     return [
+      SectionLabel(label: l10n.modelsAddConnectionSection),
+      const SizedBox(height: Spacing.xs),
       FTextField(
         key: const Key('models-custom-name'),
         control: FTextFieldControl.managed(controller: _customName),
@@ -486,7 +510,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
       FSelect<String>.rich(
         key: const Key('models-custom-protocol'),
         label: Text(l10n.modelsAddProtocolLabel),
-        format: (value) => value,
+        format: (value) => modelProtocolLabel(value),
         control: FSelectControl.lifted(
           value: _customProtocol,
           onChange: (value) {
@@ -495,7 +519,10 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
         ),
         children: [
           for (final protocol in modelProtocols)
-            FSelectItem.item(title: Text(protocol), value: protocol),
+            FSelectItem.item(
+              title: Text(modelProtocolLabel(protocol)),
+              value: protocol,
+            ),
         ],
       ),
       const SizedBox(height: Spacing.sm),
@@ -509,10 +536,30 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
         key: const Key('models-custom-api-key'),
         control: FTextFieldControl.managed(controller: _customApiKey),
         label: Text(l10n.modelsAddApiKeyLabel),
-        obscureText: true,
+        obscureText: !_showCustomApiKey,
+        autocorrect: false,
+        enableSuggestions: false,
         description: Text(l10n.modelsAddApiKeyHint),
+        suffixBuilder: (context, style, variants) => Padding(
+          padding: style.obscureButtonPadding,
+          child: FButton.icon(
+            style: style.obscureButtonStyle,
+            semanticsLabel: _showCustomApiKey
+                ? l10n.modelsSecretHideAction
+                : l10n.modelsSecretRevealAction,
+            onPress: () =>
+                setState(() => _showCustomApiKey = !_showCustomApiKey),
+            child: Icon(
+              _showCustomApiKey
+                  ? SemanticIcons.actionHideSecret
+                  : SemanticIcons.actionRevealSecret,
+            ),
+          ),
+        ),
       ),
       const SizedBox(height: Spacing.md),
+      SectionLabel(label: l10n.modelsAddTemplateModelsLabel),
+      const SizedBox(height: Spacing.xs),
       Row(
         children: [
           Expanded(
@@ -643,7 +690,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
           _discovered = const [];
         } else if (!result.ok) {
           _discoveryMessage = l10n.modelsProviderTestFailed(
-            result.classification ?? 'unknown',
+            modelProbeFailureLabel(l10n, result.classification),
           );
           _discovered = const [];
         } else if (result.items.isEmpty) {

@@ -40,7 +40,7 @@ class ModelsSettingsPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           variant: FButtonVariant.ghost,
           onPress: () => unawaited(context.push(Routes.settingsModelsAdd)),
-          child: Text(l10n.modelsAddAction),
+          child: Text(l10n.modelsAddShortAction),
         ),
       ],
       child: async.when(
@@ -105,7 +105,7 @@ class _ModelsBody extends ConsumerWidget {
                     subtitle: Text(
                       selection.isDeploymentDefault
                           ? l10n.modelsSelectionDeploymentDefaultSubtitle
-                          : '${reasoningEffortLabel(l10n, selection.reasoningEffort)} · ${selectedModel?.wireModelId ?? selection.modelId}',
+                          : '${l10n.modelsChatThinkingLabel(reasoningEffortLabel(l10n, selection.reasoningEffort))} · ${selectedModel?.wireModelId ?? selection.modelId}',
                     ),
                     prefix: selection.isDeploymentDefault
                         ? Icon(
@@ -301,8 +301,7 @@ class _ProviderSection extends ConsumerWidget {
                     subtitle: Text(
                       [
                         model.wireModelId,
-                        model.protocol,
-                        modelCapabilitySummary(model.capabilities),
+                        modelCapabilitySummary(l10n, model.capabilities),
                       ].join(' · '),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -370,7 +369,9 @@ class _ProviderSection extends ConsumerWidget {
         context,
         result.ok
             ? l10n.modelsProviderTestOk
-            : l10n.modelsProviderTestFailed(result.classification),
+            : l10n.modelsProviderTestFailed(
+                modelProbeFailureLabel(l10n, result.classification),
+              ),
       );
     } catch (error) {
       if (!context.mounted) return;
@@ -419,8 +420,9 @@ class _ProviderSection extends ConsumerWidget {
               ),
               FButton(
                 mainAxisSize: MainAxisSize.min,
+                variant: FButtonVariant.destructive,
                 onPress: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.commonConfirm),
+                child: Text(l10n.modelsProviderDeleteAction),
               ),
             ],
           ),
@@ -462,7 +464,9 @@ class _ProviderSection extends ConsumerWidget {
         context,
         result.ok
             ? l10n.modelsModelTestOk(result.latencyMs)
-            : l10n.modelsModelTestFailed(result.classification),
+            : l10n.modelsModelTestFailed(
+                modelProbeFailureLabel(l10n, result.classification),
+              ),
       );
     } catch (error) {
       if (!context.mounted) return;
@@ -483,6 +487,48 @@ class _ProviderSection extends ConsumerWidget {
     AssistantModel model,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showAppDialog<bool>(
+      context: context,
+      maxWidth: 420,
+      builder: (dialogContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.modelsModelDeleteConfirmTitle,
+            style: dialogContext.theme.typography.body.lg.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: Spacing.sm),
+          Text(
+            l10n.modelsModelDeleteConfirmDescription,
+            style: dialogContext.theme.typography.body.sm,
+          ),
+          const SizedBox(height: Spacing.lg),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: Spacing.sm,
+            runSpacing: Spacing.xs,
+            children: [
+              FButton(
+                mainAxisSize: MainAxisSize.min,
+                variant: FButtonVariant.ghost,
+                onPress: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.commonCancel),
+              ),
+              FButton(
+                mainAxisSize: MainAxisSize.min,
+                variant: FButtonVariant.destructive,
+                onPress: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.modelsModelDeleteAction),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
     try {
       await ref.read(modelsControllerProvider.notifier).deleteModel(model.id);
     } catch (error) {

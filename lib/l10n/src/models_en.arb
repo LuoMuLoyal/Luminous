@@ -69,7 +69,7 @@
   "modelsAddApiKeyHint": "Stored encrypted on the server and never shown again",
   "modelsAddOAuthUnavailable": "OAuth sign-in is not available yet. Use a compatible API key or a custom endpoint.",
   "modelsAddCloudUnavailable": "Cloud account authorization is not available yet. Use a custom API key endpoint for now.",
-  "modelsAddSaveAction": "Save provider",
+  "modelsAddSaveAction": "Save",
   "modelsAddSavingAction": "Saving…",
   "modelsAddDiscoverAction": "Discover models",
   "modelsAddDiscoveredLabel": "Discovered models",
@@ -145,5 +145,34 @@
   "modelsAddChangeTemplateAction": "Choose another provider",
   "modelsProviderMoreAction": "Provider actions",
   "modelsAddModeBuiltInDescription": "Choose a provider from the built-in catalog and enter its API key.",
-  "modelsAddModeCustomDescription": "Connect any OpenAI-, Anthropic-, or Gemini-compatible gateway or self-hosted endpoint."
+  "modelsAddModeCustomDescription": "Connect any OpenAI-, Anthropic-, or Gemini-compatible gateway or self-hosted endpoint.",
+  "modelsAddShortAction": "Add",
+  "modelsAddConnectionSection": "Connection",
+  "modelsModelMoreAction": "Model actions",
+  "modelsModelDeleteConfirmTitle": "Remove this model?",
+  "modelsModelDeleteConfirmDescription": "You will need to add it again before using it. The currently selected model cannot be removed.",
+  "modelsModelCountLabel": "{count} models",
+  "modelsCapabilityTextOnly": "Text only",
+  "modelsCapabilityTextImage": "Text, images",
+  "modelsCapabilityTools": "Tools",
+  "modelsCapabilityNoTools": "No tools",
+  "modelsTestFailureAuth": "API key is invalid or expired",
+  "modelsTestFailureRateLimit": "Rate limited. Try again later.",
+  "modelsTestFailureNotFound": "Model or endpoint not found",
+  "modelsTestFailureUpstream": "Provider temporarily unavailable",
+  "modelsTestFailureRejected": "Request rejected. Check the model and parameters.",
+  "modelsTestFailureBlocked": "Endpoint address is blocked by security policy",
+  "modelsTestFailureTimeout": "Request timed out",
+  "modelsTestFailureUnreachable": "Could not reach the provider",
+  "modelsTestFailureCredentialMissing": "API key is missing",
+  "modelsTestFailureGeneric": "Test failed",
+  "modelsSecretRevealAction": "Show API key",
+  "modelsSecretHideAction": "Hide API key",
+  "@modelsModelCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

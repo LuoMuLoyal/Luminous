@@ -69,7 +69,7 @@
   "modelsAddApiKeyHint": "服务端加密保存，保存后不会再次显示",
   "modelsAddOAuthUnavailable": "OAuth 登录暂不可用，请使用兼容的 API Key 或自定义端点。",
   "modelsAddCloudUnavailable": "云账号授权暂不可用，请暂时使用自定义 API Key 端点。",
-  "modelsAddSaveAction": "保存提供商",
+  "modelsAddSaveAction": "保存",
   "modelsAddSavingAction": "保存中…",
   "modelsAddDiscoverAction": "探测模型",
   "modelsAddDiscoveredLabel": "探测到的模型",
@@ -145,5 +145,34 @@
   "modelsAddChangeTemplateAction": "选择其他提供商",
   "modelsProviderMoreAction": "服务操作",
   "modelsAddModeBuiltInDescription": "从内置目录中选择提供商，填入 API Key 即可使用。",
-  "modelsAddModeCustomDescription": "接入任意 OpenAI、Anthropic 或 Gemini 兼容的网关与自托管服务。"
+  "modelsAddModeCustomDescription": "接入任意 OpenAI、Anthropic 或 Gemini 兼容的网关与自托管服务。",
+  "modelsAddShortAction": "添加",
+  "modelsAddConnectionSection": "连接",
+  "modelsModelMoreAction": "模型操作",
+  "modelsModelDeleteConfirmTitle": "删除这个模型？",
+  "modelsModelDeleteConfirmDescription": "删除后需要重新添加才能使用；正在被选中的模型不能删除。",
+  "modelsModelCountLabel": "{count} 个模型",
+  "modelsCapabilityTextOnly": "仅文本",
+  "modelsCapabilityTextImage": "文本、图片",
+  "modelsCapabilityTools": "工具调用",
+  "modelsCapabilityNoTools": "不支持工具",
+  "modelsTestFailureAuth": "API Key 无效或已过期",
+  "modelsTestFailureRateLimit": "请求过于频繁，请稍后再试",
+  "modelsTestFailureNotFound": "模型或端点不存在",
+  "modelsTestFailureUpstream": "服务暂时不可用",
+  "modelsTestFailureRejected": "请求被拒绝，请检查模型与参数",
+  "modelsTestFailureBlocked": "端点地址被安全策略阻止",
+  "modelsTestFailureTimeout": "请求超时",
+  "modelsTestFailureUnreachable": "无法连接到服务",
+  "modelsTestFailureCredentialMissing": "尚未填写 API Key",
+  "modelsTestFailureGeneric": "测试失败",
+  "modelsSecretRevealAction": "显示 API Key",
+  "modelsSecretHideAction": "隐藏 API Key",
+  "@modelsModelCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -59,10 +59,8 @@ class AssistantModelSelectorPill extends ConsumerWidget {
         behavior: HitTestBehavior.opaque,
         onTap: state == null ? null : onToggle,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.md,
-            vertical: Spacing.xs,
-          ),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
           decoration: BoxDecoration(
             color: context.theme.colors.secondary,
             borderRadius: BorderRadius.circular(999),
@@ -88,7 +86,7 @@ class AssistantModelSelectorPill extends ConsumerWidget {
               ),
               const SizedBox(width: Spacing.xs),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 180),
+                constraints: const BoxConstraints(maxWidth: 160),
                 child: Text(
                   label,
                   maxLines: 1,
@@ -99,6 +97,14 @@ class AssistantModelSelectorPill extends ConsumerWidget {
                         : SemanticColor.neutral.solid(context),
                   ),
                 ),
+              ),
+              const SizedBox(width: Spacing.xs),
+              Icon(
+                SemanticIcons.assistantModelPicker,
+                size: 14,
+                color: unavailable
+                    ? SemanticColor.warning.solid(context)
+                    : SemanticColor.neutral.solid(context),
               ),
             ],
           ),
@@ -241,8 +247,10 @@ class AssistantModelOptions extends ConsumerWidget {
                               subtitle: Text(
                                 [
                                   model.wireModelId,
-                                  model.protocol,
-                                  modelCapabilitySummary(model.capabilities),
+                                  modelCapabilitySummary(
+                                    l10n,
+                                    model.capabilities,
+                                  ),
                                 ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

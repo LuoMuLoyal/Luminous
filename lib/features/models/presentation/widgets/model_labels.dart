@@ -38,12 +38,57 @@ String validationErrorLabel(AppLocalizations l10n, String key) {
   };
 }
 
-String modelCapabilitySummary(ModelCapabilities capabilities) {
-  final parts = <String>[
-    capabilities.supportsImages ? 'text+image' : 'text',
-    if (capabilities.toolUse) 'tools' else 'no-tools',
-  ];
-  return parts.join(' · ');
+String modelCapabilitySummary(
+  AppLocalizations l10n,
+  ModelCapabilities capabilities,
+) {
+  final input = capabilities.supportsImages
+      ? l10n.modelsCapabilityTextImage
+      : l10n.modelsCapabilityTextOnly;
+  final tools = capabilities.toolUse
+      ? l10n.modelsCapabilityTools
+      : l10n.modelsCapabilityNoTools;
+  return '$input · $tools';
+}
+
+/// User-facing protocol names for the protocol picker and summaries.
+String modelProtocolLabel(String protocol) {
+  return switch (protocol) {
+    'openai-completions' => 'OpenAI Chat Completions',
+    'openai-responses' => 'OpenAI Responses',
+    'openai-codex-responses' => 'OpenAI Codex Responses',
+    'azure-openai-responses' => 'Azure OpenAI Responses',
+    'anthropic-messages' => 'Anthropic Messages',
+    'google-generative-ai' => 'Google Gemini',
+    'google-interactions' => 'Google Interactions',
+    'google-vertex' => 'Google Vertex AI',
+    'bedrock-converse-stream' => 'Amazon Bedrock',
+    'mistral-conversations' => 'Mistral Conversations',
+    'pi-messages' => 'Pi Messages',
+    _ => protocol,
+  };
+}
+
+/// Maps a probe classification to a short, user-readable reason instead of
+/// exposing the raw backend code.
+String modelProbeFailureLabel(AppLocalizations l10n, String? classification) {
+  return switch (classification) {
+    'auth_rejected' || 'auth_unavailable' => l10n.modelsTestFailureAuth,
+    'rate_limited' => l10n.modelsTestFailureRateLimit,
+    'model_or_endpoint_not_found' ||
+    'endpoint_missing' => l10n.modelsTestFailureNotFound,
+    'upstream_unavailable' => l10n.modelsTestFailureUpstream,
+    'request_rejected' ||
+    'bad_response' ||
+    'response_too_large' => l10n.modelsTestFailureRejected,
+    'endpoint_blocked' => l10n.modelsTestFailureBlocked,
+    'timeout' => l10n.modelsTestFailureTimeout,
+    'unreachable' ||
+    'request_failed' ||
+    'discovery_not_supported' => l10n.modelsTestFailureUnreachable,
+    'credential_missing' => l10n.modelsTestFailureCredentialMissing,
+    _ => l10n.modelsTestFailureGeneric,
+  };
 }
 
 List<String> availableEffortsFor(AssistantModel? model) {
