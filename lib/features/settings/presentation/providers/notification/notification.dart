@@ -31,6 +31,7 @@ abstract class NotificationSettingsState with _$NotificationSettingsState {
     @Default(NotificationPermissionState.unsupported)
     NotificationPermissionState permissionState,
     // -- 通知增强 --
+    @Default(false) bool proactiveAssistantEnabled,
     @Default(false) bool dndEnabled,
     @Default(TimeOfDay(hour: 22, minute: 0)) TimeOfDay? dndStartTime,
     @Default(TimeOfDay(hour: 7, minute: 0)) TimeOfDay? dndEndTime,
@@ -55,6 +56,7 @@ const _sleepReminderEnabledKey =
     PrefKeys.settingsNotificationsSleepReminderEnabled;
 const _sleepBedtimeKey = PrefKeys.settingsNotificationsSleepBedtime;
 const _sleepWakeTimeKey = PrefKeys.settingsNotificationsSleepWakeTime;
+const _proactiveAssistantKey = PrefKeys.settingsNotificationsProactiveAssistant;
 const _dndEnabledKey = PrefKeys.settingsNotificationsDndEnabled;
 const _dndStartTimeKey = PrefKeys.settingsNotificationsDndStartTime;
 const _dndEndTimeKey = PrefKeys.settingsNotificationsDndEndTime;
@@ -75,6 +77,7 @@ const _resetKeys = <String>[
   PrefKeys.settingsNotificationsSleepReminderEnabled,
   PrefKeys.settingsNotificationsSleepBedtime,
   PrefKeys.settingsNotificationsSleepWakeTime,
+  PrefKeys.settingsNotificationsProactiveAssistant,
   PrefKeys.settingsNotificationsDndEnabled,
   PrefKeys.settingsNotificationsDndStartTime,
   PrefKeys.settingsNotificationsDndEndTime,
@@ -90,6 +93,10 @@ const _legacyRemoteKeys = <String>[
   PrefKeys.settingsNotificationsSleepReminderEnabled,
   PrefKeys.settingsNotificationsSleepBedtime,
   PrefKeys.settingsNotificationsSleepWakeTime,
+  PrefKeys.settingsNotificationsProactiveAssistant,
+  PrefKeys.settingsNotificationsDndEnabled,
+  PrefKeys.settingsNotificationsDndStartTime,
+  PrefKeys.settingsNotificationsDndEndTime,
 ];
 
 int? _toMinutes(TimeOfDay? time) => NotificationUtils.toMinutes(time);
@@ -193,6 +200,10 @@ abstract class NotificationSettingsControllerCore
       isSleepReminderEnabled: remote.isSleepReminderEnabled,
       sleepBedtime: NotificationUtils.fromMinutes(remote.sleepBedtimeMinutes),
       sleepWakeTime: NotificationUtils.fromMinutes(remote.sleepWakeTimeMinutes),
+      proactiveAssistantEnabled: remote.isProactiveAssistantEnabled,
+      dndEnabled: remote.isDndEnabled,
+      dndStartTime: NotificationUtils.fromMinutes(remote.dndStartMinutes),
+      dndEndTime: NotificationUtils.fromMinutes(remote.dndEndMinutes),
     );
   }
 
@@ -230,6 +241,24 @@ abstract class NotificationSettingsControllerCore
       await scoped.set(
         _sleepWakeTimeKey,
         NotificationUtils.formatTime(value.sleepWakeTime!),
+      );
+    }
+    await scoped.set(_proactiveAssistantKey, value.proactiveAssistantEnabled);
+    await scoped.set(_dndEnabledKey, value.dndEnabled);
+    if (value.dndStartTime == null) {
+      await scoped.remove(_dndStartTimeKey);
+    } else {
+      await scoped.set(
+        _dndStartTimeKey,
+        NotificationUtils.formatTime(value.dndStartTime!),
+      );
+    }
+    if (value.dndEndTime == null) {
+      await scoped.remove(_dndEndTimeKey);
+    } else {
+      await scoped.set(
+        _dndEndTimeKey,
+        NotificationUtils.formatTime(value.dndEndTime!),
       );
     }
   }
@@ -294,9 +323,28 @@ class NotificationSettingsController extends NotificationSettingsControllerCore
                 : null),
       ),
       permissionState: permissionState,
-      dndEnabled: legacy.getOrNull<bool>(_dndEnabledKey) ?? false,
-      dndStartTime: _parseTime(legacy.getOrNull<String>(_dndStartTimeKey)),
-      dndEndTime: _parseTime(legacy.getOrNull<String>(_dndEndTimeKey)),
+      proactiveAssistantEnabled:
+          scoped.getBool(_proactiveAssistantKey) ??
+          (canConsumeLegacy
+              ? legacy.getOrNull<bool>(_proactiveAssistantKey)
+              : null) ??
+          false,
+      dndEnabled:
+          scoped.getBool(_dndEnabledKey) ??
+          (canConsumeLegacy ? legacy.getOrNull<bool>(_dndEnabledKey) : null) ??
+          false,
+      dndStartTime: _parseTime(
+        scoped.getString(_dndStartTimeKey) ??
+            (canConsumeLegacy
+                ? legacy.getOrNull<String>(_dndStartTimeKey)
+                : null),
+      ),
+      dndEndTime: _parseTime(
+        scoped.getString(_dndEndTimeKey) ??
+            (canConsumeLegacy
+                ? legacy.getOrNull<String>(_dndEndTimeKey)
+                : null),
+      ),
       notificationSoundEnabled:
           legacy.getOrNull<bool>(_soundEnabledKey) ?? true,
       notificationVibrationEnabled:
@@ -332,6 +380,10 @@ class NotificationSettingsController extends NotificationSettingsControllerCore
                   isSleepReminderEnabled: local.isSleepReminderEnabled,
                   sleepBedtime: local.sleepBedtime,
                   sleepWakeTime: local.sleepWakeTime,
+                  proactiveAssistantEnabled: local.proactiveAssistantEnabled,
+                  dndEnabled: local.dndEnabled,
+                  dndStartTime: local.dndStartTime,
+                  dndEndTime: local.dndEndTime,
                 ),
               )
               .run();

@@ -15,6 +15,10 @@ NotificationPreferencesPatch buildRemotePatch({
   required bool isSleepReminderEnabled,
   required TimeOfDay? sleepBedtime,
   required TimeOfDay? sleepWakeTime,
+  required bool proactiveAssistantEnabled,
+  required bool dndEnabled,
+  required TimeOfDay? dndStartTime,
+  required TimeOfDay? dndEndTime,
 }) {
   return NotificationPreferencesPatch(
     isHealthAlertsEnabled: healthAlerts,
@@ -23,5 +27,9 @@ NotificationPreferencesPatch buildRemotePatch({
     isSleepReminderEnabled: isSleepReminderEnabled,
     sleepBedtimeMinutes: NotificationUtils.toMinutes(sleepBedtime),
     sleepWakeTimeMinutes: NotificationUtils.toMinutes(sleepWakeTime),
+    isProactiveAssistantEnabled: proactiveAssistantEnabled,
+    isDndEnabled: dndEnabled,
+    dndStartMinutes: NotificationUtils.toMinutes(dndStartTime),
+    dndEndMinutes: NotificationUtils.toMinutes(dndEndTime),
   );
 }

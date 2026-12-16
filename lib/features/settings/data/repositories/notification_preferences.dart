@@ -40,7 +40,12 @@ class LucentNotificationPreferencesRepository
     NotificationPreferencesPatch patch,
   ) {
     return TaskEither.tryCatch(() async {
-      final response = patch.clearSleepBedtime || patch.clearSleepWakeTime
+      final needsRawNull =
+          patch.clearSleepBedtime ||
+          patch.clearSleepWakeTime ||
+          patch.clearDndStart ||
+          patch.clearDndEnd;
+      final response = needsRawNull
           ? await dio.patch<Object>(
               LucentApiPaths.notificationPreferences,
               data: patch.toJson(),
@@ -53,6 +58,10 @@ class LucentNotificationPreferencesRepository
                 isSleepReminderEnabled: patch.isSleepReminderEnabled,
                 sleepBedtimeMinutes: patch.sleepBedtimeMinutes,
                 sleepWakeTimeMinutes: patch.sleepWakeTimeMinutes,
+                isProactiveAssistantEnabled: patch.isProactiveAssistantEnabled,
+                isDndEnabled: patch.isDndEnabled,
+                dndStartMinutes: patch.dndStartMinutes,
+                dndEndMinutes: patch.dndEndMinutes,
               ),
             );
 
@@ -98,6 +107,10 @@ class LucentNotificationPreferencesRepository
       isSleepReminderEnabled: data.isSleepReminderEnabled,
       sleepBedtimeMinutes: data.sleepBedtimeMinutes?.toInt(),
       sleepWakeTimeMinutes: data.sleepWakeTimeMinutes?.toInt(),
+      isProactiveAssistantEnabled: data.isProactiveAssistantEnabled,
+      isDndEnabled: data.isDndEnabled,
+      dndStartMinutes: data.dndStartMinutes?.toInt(),
+      dndEndMinutes: data.dndEndMinutes?.toInt(),
       configured: data.configured,
       updatedAt: data.updatedAt,
     );

@@ -22,6 +22,7 @@
   "settingsSyncFailed": "同步设置失败",
   "settingsNotificationsMedicationReminders": "用药提醒",
   "settingsNotificationsHealthAlerts": "健康提醒",
+  "settingsNotificationsProactiveAssistant": "主动跟进",
   "settingsNotificationsWeeklySummary": "每周纵向洞察",
   "settingsNotificationsPermissionEnabled": "系统通知已开启",
   "settingsNotificationsPermissionDisabled": "系统通知未开启",

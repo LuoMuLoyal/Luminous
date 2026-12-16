@@ -120,6 +120,8 @@ abstract final class PrefKeys {
       'settings.notifications.legacyMigrationOwner';
   static const settingsNotificationsSleepScheduledNotificationIds =
       'settings.notifications.sleepScheduledNotificationIds';
+  static const settingsNotificationsProactiveAssistant =
+      'settings.notifications.proactiveAssistant';
   static const settingsNotificationsDndEnabled =
       'settings.notifications.dnd.enabled';
   static const settingsNotificationsDndStartTime =

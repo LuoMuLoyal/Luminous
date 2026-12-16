@@ -9,6 +9,10 @@ class NotificationPreferences {
     required this.isSleepReminderEnabled,
     required this.sleepBedtimeMinutes,
     required this.sleepWakeTimeMinutes,
+    required this.isProactiveAssistantEnabled,
+    required this.isDndEnabled,
+    required this.dndStartMinutes,
+    required this.dndEndMinutes,
     required this.configured,
     required this.updatedAt,
   });
@@ -20,6 +24,10 @@ class NotificationPreferences {
       isSleepReminderEnabled = false,
       sleepBedtimeMinutes = null,
       sleepWakeTimeMinutes = null,
+      isProactiveAssistantEnabled = false,
+      isDndEnabled = false,
+      dndStartMinutes = null,
+      dndEndMinutes = null,
       updatedAt = null;
 
   final bool isHealthAlertsEnabled;
@@ -28,6 +36,10 @@ class NotificationPreferences {
   final bool isSleepReminderEnabled;
   final int? sleepBedtimeMinutes;
   final int? sleepWakeTimeMinutes;
+  final bool isProactiveAssistantEnabled;
+  final bool isDndEnabled;
+  final int? dndStartMinutes;
+  final int? dndEndMinutes;
   final bool configured;
   final String? updatedAt;
 
@@ -38,6 +50,10 @@ class NotificationPreferences {
     bool? isSleepReminderEnabled,
     Object? sleepBedtimeMinutes = _keep,
     Object? sleepWakeTimeMinutes = _keep,
+    bool? isProactiveAssistantEnabled,
+    bool? isDndEnabled,
+    Object? dndStartMinutes = _keep,
+    Object? dndEndMinutes = _keep,
     bool? configured,
     Object? updatedAt = _keep,
   }) {
@@ -56,6 +72,15 @@ class NotificationPreferences {
       sleepWakeTimeMinutes: identical(sleepWakeTimeMinutes, _keep)
           ? this.sleepWakeTimeMinutes
           : sleepWakeTimeMinutes as int?,
+      isProactiveAssistantEnabled:
+          isProactiveAssistantEnabled ?? this.isProactiveAssistantEnabled,
+      isDndEnabled: isDndEnabled ?? this.isDndEnabled,
+      dndStartMinutes: identical(dndStartMinutes, _keep)
+          ? this.dndStartMinutes
+          : dndStartMinutes as int?,
+      dndEndMinutes: identical(dndEndMinutes, _keep)
+          ? this.dndEndMinutes
+          : dndEndMinutes as int?,
       configured: configured ?? this.configured,
       updatedAt: identical(updatedAt, _keep)
           ? this.updatedAt
@@ -75,6 +100,14 @@ class NotificationPreferences {
       sleepWakeTimeMinutes: patch.clearSleepWakeTime
           ? null
           : patch.sleepWakeTimeMinutes ?? sleepWakeTimeMinutes,
+      isProactiveAssistantEnabled: patch.isProactiveAssistantEnabled,
+      isDndEnabled: patch.isDndEnabled,
+      dndStartMinutes: patch.clearDndStart
+          ? null
+          : patch.dndStartMinutes ?? dndStartMinutes,
+      dndEndMinutes: patch.clearDndEnd
+          ? null
+          : patch.dndEndMinutes ?? dndEndMinutes,
     );
   }
 
@@ -90,8 +123,14 @@ class NotificationPreferencesPatch {
     this.isSleepReminderEnabled,
     this.sleepBedtimeMinutes,
     this.sleepWakeTimeMinutes,
+    this.isProactiveAssistantEnabled,
+    this.isDndEnabled,
+    this.dndStartMinutes,
+    this.dndEndMinutes,
     this.clearSleepBedtime = false,
     this.clearSleepWakeTime = false,
+    this.clearDndStart = false,
+    this.clearDndEnd = false,
   });
 
   final bool? isHealthAlertsEnabled;
@@ -100,8 +139,14 @@ class NotificationPreferencesPatch {
   final bool? isSleepReminderEnabled;
   final int? sleepBedtimeMinutes;
   final int? sleepWakeTimeMinutes;
+  final bool? isProactiveAssistantEnabled;
+  final bool? isDndEnabled;
+  final int? dndStartMinutes;
+  final int? dndEndMinutes;
   final bool clearSleepBedtime;
   final bool clearSleepWakeTime;
+  final bool clearDndStart;
+  final bool clearDndEnd;
 
   Map<String, Object?> toJson() {
     final json = <String, Object?>{};
@@ -126,6 +171,18 @@ class NotificationPreferencesPatch {
       json['sleepWakeTimeMinutes'] = clearSleepWakeTime
           ? null
           : sleepWakeTimeMinutes;
+    }
+    if (isProactiveAssistantEnabled != null) {
+      json['isProactiveAssistantEnabled'] = isProactiveAssistantEnabled;
+    }
+    if (isDndEnabled != null) {
+      json['isDndEnabled'] = isDndEnabled;
+    }
+    if (clearDndStart || dndStartMinutes != null) {
+      json['dndStartMinutes'] = clearDndStart ? null : dndStartMinutes;
+    }
+    if (clearDndEnd || dndEndMinutes != null) {
+      json['dndEndMinutes'] = clearDndEnd ? null : dndEndMinutes;
     }
     return json;
   }

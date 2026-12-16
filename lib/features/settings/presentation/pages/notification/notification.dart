@@ -95,6 +95,24 @@ class NotificationSettingsPage extends ConsumerWidget {
                   ),
                 ),
                 FTile(
+                  key: const Key('notification-switch-proactive-assistant'),
+                  title: Text(l10n.settingsNotificationsProactiveAssistant),
+                  enabled: !settingsAsync.isLoading,
+                  onPress: !settingsAsync.isLoading
+                      ? () => controller.setProactiveAssistantEnabled(
+                          !settings.proactiveAssistantEnabled,
+                        )
+                      : null,
+                  suffix: FSwitch(
+                    value: settings.proactiveAssistantEnabled,
+                    enabled: !settingsAsync.isLoading,
+                    onChange: settingsAsync.isLoading
+                        ? null
+                        : (value) =>
+                              controller.setProactiveAssistantEnabled(value),
+                  ),
+                ),
+                FTile(
                   key: const Key('notification-switch-sound'),
                   title: Text(l10n.settingsNotificationsSound),
                   enabled: !settingsAsync.isLoading,

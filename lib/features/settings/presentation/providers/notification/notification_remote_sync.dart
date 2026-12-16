@@ -1,8 +1,8 @@
 part of 'notification.dart';
 
-/// 远程同步偏好 setter 分组:健康提醒、周报、喝水、睡眠提醒与睡眠时间经
-/// [notificationPreferencesRepositoryProvider] 写入远端,本地 SharedPreferences
-/// 仅作缓存与离线回退。
+/// 远程同步偏好 setter 分组:健康提醒、周报、喝水、睡眠提醒与睡眠时间、主动跟进、
+/// 免打扰经 [notificationPreferencesRepositoryProvider] 写入远端,本地
+/// SharedPreferences 仅作缓存与离线回退。
 ///
 /// 串行化与写回机制([_saveRemotePreference] / [_performRemotePreference] /
 /// [_applyRemote] / [_cacheRemote] / [_writeRemoteLocal])保留在主文件类体中,
@@ -26,6 +26,13 @@ mixin NotificationRemoteSync on NotificationSettingsControllerCore {
     await _saveRemotePreference(
       patch: NotificationPreferencesPatch(isWaterRemindersEnabled: enabled),
       update: (current) => current.copyWith(waterReminders: enabled),
+    );
+  }
+
+  Future<void> setProactiveAssistantEnabled(bool enabled) async {
+    await _saveRemotePreference(
+      patch: NotificationPreferencesPatch(isProactiveAssistantEnabled: enabled),
+      update: (current) => current.copyWith(proactiveAssistantEnabled: enabled),
     );
   }
 
@@ -71,6 +78,48 @@ mixin NotificationRemoteSync on NotificationSettingsControllerCore {
         clearSleepWakeTime: time == null,
       ),
       update: (current) => current.copyWith(sleepWakeTime: time),
+    );
+  }
+
+  Future<void> setDndEnabled(bool enabled) async {
+    final current = state.asData?.value ?? const NotificationSettingsState();
+    TimeOfDay? start = current.dndStartTime;
+    TimeOfDay? end = current.dndEndTime;
+    if (enabled) {
+      start ??= const TimeOfDay(hour: 22, minute: 0);
+      end ??= const TimeOfDay(hour: 7, minute: 0);
+    }
+    await _saveRemotePreference(
+      patch: NotificationPreferencesPatch(
+        isDndEnabled: enabled,
+        dndStartMinutes: _toMinutes(start),
+        dndEndMinutes: _toMinutes(end),
+      ),
+      update: (value) => value.copyWith(
+        dndEnabled: enabled,
+        dndStartTime: start,
+        dndEndTime: end,
+      ),
+    );
+  }
+
+  Future<void> setDndStartTime(TimeOfDay? time) async {
+    await _saveRemotePreference(
+      patch: NotificationPreferencesPatch(
+        dndStartMinutes: _toMinutes(time),
+        clearDndStart: time == null,
+      ),
+      update: (current) => current.copyWith(dndStartTime: time),
+    );
+  }
+
+  Future<void> setDndEndTime(TimeOfDay? time) async {
+    await _saveRemotePreference(
+      patch: NotificationPreferencesPatch(
+        dndEndMinutes: _toMinutes(time),
+        clearDndEnd: time == null,
+      ),
+      update: (current) => current.copyWith(dndEndTime: time),
     );
   }
 }

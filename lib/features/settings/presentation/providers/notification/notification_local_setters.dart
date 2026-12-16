@@ -3,9 +3,9 @@ part of 'notification.dart';
 /// 本地偏好 setter 分组:写入 SharedPreferences 的本地设置项。
 ///
 /// 与远程同步相关的 setter 在 [NotificationRemoteSync] 中,本 mixin 只负责
-/// 纯本地持久化的设置(药物提醒、睡眠提醒、免打扰、声音/震动、提前时间)与
-/// [reset]。与主文件共享同一 library scope,可直接访问私有常量与
-/// [NotificationSettingsControllerCore._save]。
+/// 纯本地持久化的设置(药物提醒、睡眠提醒开关副本、声音/震动、提前时间)与
+/// [reset]。免打扰与主动跟进已上云。与主文件共享同一 library scope,可直接
+/// 访问私有常量与 [NotificationSettingsControllerCore._save]。
 mixin NotificationLocalSetters on NotificationSettingsControllerCore {
   Future<void> setMedicationReminders(bool enabled) async {
     final next = (state.asData?.value ?? const NotificationSettingsState())
@@ -22,77 +22,6 @@ mixin NotificationLocalSetters on NotificationSettingsControllerCore {
     await _save(
       next,
       update: (preferences) => preferences.set(_sleepRemindersKey, enabled),
-    );
-  }
-
-  Future<void> setDndEnabled(bool enabled) async {
-    final current = state.asData?.value ?? const NotificationSettingsState();
-    // Mirror `setSleepReminderEnabled`: seed defaults when first enabled so
-    // the sub-page and list page agree on a concrete time range.
-    TimeOfDay? start = current.dndStartTime;
-    TimeOfDay? end = current.dndEndTime;
-    if (enabled) {
-      start ??= const TimeOfDay(hour: 22, minute: 0);
-      end ??= const TimeOfDay(hour: 7, minute: 0);
-    }
-    final next = current.copyWith(
-      dndEnabled: enabled,
-      dndStartTime: start,
-      dndEndTime: end,
-    );
-    await _save(
-      next,
-      update: (preferences) async {
-        await preferences.set(_dndEnabledKey, enabled);
-        if (start != null) {
-          await preferences.set(
-            _dndStartTimeKey,
-            NotificationUtils.formatTime(start),
-          );
-        }
-        if (end != null) {
-          await preferences.set(
-            _dndEndTimeKey,
-            NotificationUtils.formatTime(end),
-          );
-        }
-      },
-    );
-  }
-
-  Future<void> setDndStartTime(TimeOfDay? time) async {
-    final next = (state.asData?.value ?? const NotificationSettingsState())
-        .copyWith(dndStartTime: time);
-    await _save(
-      next,
-      update: (preferences) async {
-        if (time == null) {
-          await preferences.remove(_dndStartTimeKey);
-        } else {
-          await preferences.set(
-            _dndStartTimeKey,
-            NotificationUtils.formatTime(time),
-          );
-        }
-      },
-    );
-  }
-
-  Future<void> setDndEndTime(TimeOfDay? time) async {
-    final next = (state.asData?.value ?? const NotificationSettingsState())
-        .copyWith(dndEndTime: time);
-    await _save(
-      next,
-      update: (preferences) async {
-        if (time == null) {
-          await preferences.remove(_dndEndTimeKey);
-        } else {
-          await preferences.set(
-            _dndEndTimeKey,
-            NotificationUtils.formatTime(time),
-          );
-        }
-      },
     );
   }
 
@@ -133,16 +62,24 @@ mixin NotificationLocalSetters on NotificationSettingsControllerCore {
           isWeeklyInsightEnabled: false,
           isWaterRemindersEnabled: true,
           isSleepReminderEnabled: false,
+          isProactiveAssistantEnabled: false,
+          isDndEnabled: false,
           clearSleepBedtime: true,
           clearSleepWakeTime: true,
+          clearDndStart: true,
+          clearDndEnd: true,
         ),
         update: (current) => current.copyWith(
           healthAlerts: true,
           weeklySummary: false,
           waterReminders: true,
           isSleepReminderEnabled: false,
+          proactiveAssistantEnabled: false,
+          dndEnabled: false,
           sleepBedtime: null,
           sleepWakeTime: null,
+          dndStartTime: null,
+          dndEndTime: null,
         ),
       );
     }

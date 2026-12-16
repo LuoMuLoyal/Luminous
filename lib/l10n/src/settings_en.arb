@@ -22,6 +22,7 @@
   "settingsSyncFailed": "Failed to sync settings",
   "settingsNotificationsMedicationReminders": "Medication reminders",
   "settingsNotificationsHealthAlerts": "Health alerts",
+  "settingsNotificationsProactiveAssistant": "Proactive follow-ups",
   "settingsNotificationsWeeklySummary": "Weekly longitudinal insights",
   "settingsNotificationsPermissionEnabled": "System notifications are enabled",
   "settingsNotificationsPermissionDisabled": "System notifications are disabled",
