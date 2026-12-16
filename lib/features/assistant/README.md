@@ -30,6 +30,9 @@ owner: frontend
 - proposal 决策必须经后端 `confirmProposals` 恢复挂起的 graph thread,成功后 emit 对应 `DataChangeTopic`(dailyRecords/userSettings)驱动其他 feature 刷新。
 - 对话输入栏的模型 / 推理强度选择器由 `lib/app/composition/models/chat_model_selector.dart` 注入(composition 缝),展示层不 import `models` feature;选择变更后刷新 assistant capabilities,availability 缺失时显示不可用提示并引导到 `/settings/ai/models`。
 - 助手能力映射 `model` / `inputModalities` 与消息 `generatedBy` / `attachmentIds` / `attachments`;`generatedBy` 以非敏感来源行显示在气泡下方,历史消息图片按附件 URL 作为 `ChatMedia` 渲染。
+- 图片输入走既有私有附件链路:`AssistantAttachmentsRepository` 在 data 层封装 presign → PUT → complete(`core/network/client/object_upload.dart` 的 `putPresignedBytes`);会话中暂存为 `pendingImages`,上传失败保留缩略图并可重试,有上传中/失败图片时禁止发送。
+- 图片入口按模型能力门控:`capabilities.supportsImages` 为 false 时图库/拍照按钮禁用并带说明;每消息上限 4 张、单图 10 MiB、总计 20 MiB(服务端仍重验),超过 2 MiB 的非 GIF 图片先经 `ImageCompressor` 压缩为 JPEG。支持仅图片无文字发送(自定义 `sendButtonBuilder`,在有待发送图片时启用);发送时把已上传 `attachmentIds` 写入用户消息,发送后清空草稿。
+- 工具停用原因 `model_auth_required` / `model_tool_unsupported` 分别本地化为「需要重新授权」「当前模型不支持工具调用」。
 
 ## 依赖禁区
 - 不 import 任何其他 feature;跨 feature 感知只经 `dataChangeBusProvider` emit。

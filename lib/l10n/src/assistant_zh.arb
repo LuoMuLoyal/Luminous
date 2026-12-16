@@ -185,7 +185,32 @@
   "assistantEnginePillSemantics": "助手引擎：{mode}。点击切换。",
   "@assistantEnginePillSemantics": {
     "placeholders": {
-      "mode": { "type": "String" }
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantToolDisabledModelAuth": "模型需要重新授权",
+  "assistantToolDisabledModelToolUnsupported": "当前模型不支持工具调用",
+  "assistantSendAction": "发送",
+  "assistantImageAddAction": "添加图片",
+  "assistantImageGalleryAction": "选择照片",
+  "assistantImageCameraAction": "拍照",
+  "assistantImageRemoveAction": "移除图片",
+  "assistantImageRetryAction": "重试上传",
+  "assistantImageUploadingLabel": "图片上传中",
+  "assistantImageUploadFailed": "图片上传失败",
+  "assistantImageUnsupportedToast": "不支持此图片格式",
+  "assistantImageTooManyToast": "每条消息最多添加 {count} 张图片",
+  "assistantImageTooLargeToast": "图片过大，无法上传",
+  "assistantImageModelUnsupported": "当前模型不支持图片输入",
+  "assistantImageSwitchModelHint": "请切换到支持图片的模型或移除图片后再发送。",
+  "assistantImagePickFailedToast": "无法打开图片选择器",
+  "@assistantImageTooManyToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
     }
   }
 }

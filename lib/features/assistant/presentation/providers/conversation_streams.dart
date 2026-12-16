@@ -45,6 +45,7 @@ mixin ConversationStreams on Notifier<AssistantState> {
           isLoadingConversation: false,
           conversationId: value?.id,
           messages: value?.messages ?? const <AssistantMessage>[],
+          pendingImages: const <AssistantPendingImage>[],
           streamingDraft: '',
           conversationError: null,
           sendError: null,

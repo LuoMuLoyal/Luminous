@@ -532,3 +532,70 @@ class AssistantAttachmentView {
 
   bool get isReady => status == 'ready' && url != null;
 }
+
+enum AssistantPendingImageStatus { uploading, ready, failed }
+
+/// A picked image in the composer before/while it is uploaded as a private
+/// attachment. [bytes] stay in memory for the thumbnail and for retry; they
+/// are never persisted or logged.
+@immutable
+class AssistantPendingImage {
+  const AssistantPendingImage({
+    required this.localId,
+    required this.bytes,
+    required this.contentType,
+    required this.status,
+    this.attachmentId,
+    this.url,
+  });
+
+  final String localId;
+  final Uint8List bytes;
+  final String contentType;
+  final AssistantPendingImageStatus status;
+  final String? attachmentId;
+  final String? url;
+
+  int get sizeBytes => bytes.length;
+
+  bool get isReady =>
+      status == AssistantPendingImageStatus.ready &&
+      attachmentId != null &&
+      url != null;
+
+  AssistantAttachmentView? toAttachmentView() {
+    final id = attachmentId;
+    final viewUrl = url;
+    if (!isReady || id == null || viewUrl == null) return null;
+    return AssistantAttachmentView(
+      id: id,
+      status: 'ready',
+      contentType: contentType,
+      sizeBytes: sizeBytes,
+      url: viewUrl,
+    );
+  }
+
+  AssistantPendingImage copyWith({
+    AssistantPendingImageStatus? status,
+    String? attachmentId,
+    String? url,
+  }) {
+    return AssistantPendingImage(
+      localId: localId,
+      bytes: bytes,
+      contentType: contentType,
+      status: status ?? this.status,
+      attachmentId: attachmentId ?? this.attachmentId,
+      url: url ?? this.url,
+    );
+  }
+}
+
+/// Why an image could not be added to the composer.
+enum AssistantImageAddFailure {
+  unsupportedModel,
+  tooMany,
+  tooLarge,
+  unsupportedType,
+}

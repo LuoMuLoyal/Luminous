@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:clock/clock.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart' as lucent;
@@ -14,9 +16,13 @@ part 'lucent.g.dart';
 
 @riverpod
 AssistantRemoteDataSource assistantRemoteDataSource(Ref ref) {
-  final api = ref.watch(lucentClientProvider).assistant;
+  final client = ref.watch(lucentClientProvider);
   final dio = ref.watch(lucentDioClientProvider).dio;
-  return AssistantRemoteDataSource(api: api, dio: dio);
+  return AssistantRemoteDataSource(
+    api: client.assistant,
+    filesApi: client.files,
+    dio: dio,
+  );
 }
 
 @riverpod
@@ -25,7 +31,14 @@ AssistantRepository assistantRepository(Ref ref) {
   return LucentAssistantRepository(dataSource: dataSource);
 }
 
-class LucentAssistantRepository implements AssistantRepository {
+@riverpod
+AssistantAttachmentsRepository assistantAttachmentsRepository(Ref ref) {
+  final dataSource = ref.watch(assistantRemoteDataSourceProvider);
+  return LucentAssistantRepository(dataSource: dataSource);
+}
+
+class LucentAssistantRepository
+    implements AssistantRepository, AssistantAttachmentsRepository {
   LucentAssistantRepository({required this.dataSource});
 
   final AssistantRemoteDataSource dataSource;
@@ -112,6 +125,26 @@ class LucentAssistantRepository implements AssistantRepository {
       ),
       (error, stackTrace) => LucentErrorMapper.fromObject(error),
     );
+  }
+
+  @override
+  TaskEither<LucentFailure, AssistantAttachmentView> uploadImageAttachment({
+    required Uint8List bytes,
+    required String contentType,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.uploadImageAttachment(
+        bytes: bytes,
+        contentType: contentType,
+      );
+      return AssistantAttachmentView(
+        id: dto.id,
+        status: dto.status.value,
+        contentType: dto.contentType,
+        sizeBytes: dto.sizeBytes,
+        url: dto.url,
+      );
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override

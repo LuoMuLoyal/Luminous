@@ -185,7 +185,32 @@
   "assistantEnginePillSemantics": "Assistant engine: {mode}. Activate to change.",
   "@assistantEnginePillSemantics": {
     "placeholders": {
-      "mode": { "type": "String" }
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantToolDisabledModelAuth": "Model needs re-authorization",
+  "assistantToolDisabledModelToolUnsupported": "Current model does not support tools",
+  "assistantSendAction": "Send",
+  "assistantImageAddAction": "Add image",
+  "assistantImageGalleryAction": "Choose photo",
+  "assistantImageCameraAction": "Take photo",
+  "assistantImageRemoveAction": "Remove image",
+  "assistantImageRetryAction": "Retry upload",
+  "assistantImageUploadingLabel": "Uploading image",
+  "assistantImageUploadFailed": "Image upload failed",
+  "assistantImageUnsupportedToast": "This image format isn't supported",
+  "assistantImageTooManyToast": "You can attach up to {count} images",
+  "assistantImageTooLargeToast": "Image is too large",
+  "assistantImageModelUnsupported": "The selected model doesn't accept images",
+  "assistantImageSwitchModelHint": "Switch to a model that accepts images or remove them before sending.",
+  "assistantImagePickFailedToast": "Couldn't open the photo picker",
+  "@assistantImageTooManyToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
     }
   }
 }

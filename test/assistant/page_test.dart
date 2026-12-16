@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/core/design/design.dart';
@@ -19,6 +20,7 @@ import 'package:luminous/features/assistant/data/repositories/lucent.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/pages/page.dart';
+import 'package:luminous/features/assistant/presentation/widgets/composer/assistant_image_controls.dart';
 import 'package:luminous/features/assistant/presentation/widgets/sections/assistant_greeting.dart';
 import 'package:luminous/features/assistant/presentation/widgets/shared/loading_view.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
@@ -34,6 +36,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
+import 'controller_test_helpers.dart';
 
 // The gen_ai chat surface renders with framework (`package:flutter/material.dart`)
 // widgets, while the surrounding app is built from `material_ui` / Forui. The
@@ -904,6 +907,78 @@ void main() {
     expect(find.byType(AssistantLoadingView), findsNothing);
     expect(_assistantInputTextField(), findsOneWidget);
   });
+
+  testWidgets('image picker uploads, previews and removes an image', (
+    tester,
+  ) async {
+    KvTestStore.install(seed: const <String, Object>{});
+    final attachments = FakeAssistantAttachmentsRepository();
+    var pickCalls = 0;
+    await tester.pumpWidget(
+      _buildTestApp(
+        repository: _ImageAssistantRepository(),
+        attachmentsRepository: attachments,
+        imagePicker: (source) async {
+          pickCalls++;
+          return XFile.fromData(
+            Uint8List.fromList(<int>[1, 2, 3, 4]),
+            name: 'photo.png',
+            mimeType: 'image/png',
+          );
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('assistant-image-gallery')));
+    await tester.pumpAndSettle();
+
+    expect(pickCalls, 1);
+    expect(attachments.uploadCalls, 1);
+    expect(find.byKey(const Key('assistant-image-gallery')), findsOneWidget);
+    final removeFinder = find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'assistant-image-remove-',
+          ),
+    );
+    expect(removeFinder, findsOneWidget);
+
+    await tester.tap(removeFinder);
+    await tester.pumpAndSettle();
+    expect(removeFinder, findsNothing);
+  });
+
+  testWidgets('text-only model disables the image picker', (tester) async {
+    KvTestStore.install(seed: const <String, Object>{});
+    var pickCalls = 0;
+    await tester.pumpWidget(
+      _buildTestApp(
+        repository: _FakeAssistantRepository(),
+        imagePicker: (source) async {
+          pickCalls++;
+          return null;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<FButton>(
+      find.descendant(
+        of: find.byKey(const Key('assistant-image-gallery')),
+        matching: find.byType(FButton),
+      ),
+    );
+    expect(button.onPress, isNull);
+
+    await tester.tap(
+      find.byKey(const Key('assistant-image-gallery')),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(pickCalls, 0);
+  });
 }
 
 class _SignedOutAuthSessionNotifier extends AuthSessionNotifier {
@@ -1088,15 +1163,52 @@ class _MemoryEnabledAssistantRepository extends _FakeAssistantRepository {
   }
 }
 
+class _ImageAssistantRepository extends _FakeAssistantRepository {
+  static const _imageCapabilities = AssistantCapabilities(
+    phase: 'phase_1',
+    assistantEnabled: true,
+    assistantMemoryEnabled: false,
+    assistantContext: AssistantContextAccess(
+      healthProfile: true,
+      dailyRecords: true,
+      sleepRecords: true,
+      currentMedicines: true,
+    ),
+    chatModelConfigured: true,
+    interactiveChatReady: true,
+    langGraphReady: true,
+    streamingSupported: true,
+    streamingTransport: 'sse',
+    markdownRenderingRecommended: true,
+    ragEnabled: false,
+    tools: <AssistantToolCapability>[],
+    inputModalities: <String>['text', 'image'],
+    updatedAt: null,
+  );
+
+  @override
+  TaskEither<LucentFailure, AssistantCapabilities> getCapabilities() {
+    return TaskEither.right(_imageCapabilities);
+  }
+}
+
 Widget _buildTestApp({
   required AssistantRepository repository,
   DailyRecordRepository? dailyRecordRepository,
   UserSettingsController? settingsController,
+  AssistantAttachmentsRepository? attachmentsRepository,
+  AssistantImagePicker? imagePicker,
 }) {
   return ProviderScope(
     overrides: [
       authSessionProvider.overrideWith(() => _SignedInAuthSessionNotifier()),
       assistantRepositoryProvider.overrideWithValue(repository),
+      if (attachmentsRepository != null)
+        assistantAttachmentsRepositoryProvider.overrideWithValue(
+          attachmentsRepository,
+        ),
+      if (imagePicker != null)
+        assistantImagePickerProvider.overrideWithValue(imagePicker),
       dailyRecordRepositoryProvider.overrideWithValue(
         dailyRecordRepository ?? _FakeDailyRecordRepository(),
       ),

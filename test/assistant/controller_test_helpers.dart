@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
@@ -17,8 +18,10 @@ class FakeAssistantRepository implements AssistantRepository {
     this.latestConversation,
     this.streamOverride,
     this.regenerateStream,
+    this.inputModalities = const <String>[],
   });
 
+  final List<String> inputModalities;
   AssistantConversation? latestConversation;
   Stream<AssistantGenerationEvent>? streamOverride;
 
@@ -78,6 +81,7 @@ class FakeAssistantRepository implements AssistantRepository {
         markdownRenderingRecommended: true,
         ragEnabled: true,
         tools: const <AssistantToolCapability>[],
+        inputModalities: inputModalities,
         updatedAt: DateTime(2026, 6, 10),
       ),
     );
@@ -367,5 +371,39 @@ class ErrorThrowingRepository implements AssistantRepository {
     String? note,
   }) {
     throw UnimplementedError();
+  }
+}
+
+/// Fake attachment uploader: returns a ready attachment or a retryable failure.
+class FakeAssistantAttachmentsRepository
+    implements AssistantAttachmentsRepository {
+  FakeAssistantAttachmentsRepository({this.failNext = false});
+
+  bool failNext;
+  int uploadCalls = 0;
+  final List<String> uploadedTypes = <String>[];
+  Completer<void>? gate;
+
+  @override
+  TaskEither<LucentFailure, AssistantAttachmentView> uploadImageAttachment({
+    required Uint8List bytes,
+    required String contentType,
+  }) {
+    return TaskEither.tryCatch(() async {
+      uploadCalls++;
+      uploadedTypes.add(contentType);
+      await gate?.future;
+      if (failNext) {
+        failNext = false;
+        throw LucentFailure.business(message: 'upload failed');
+      }
+      return AssistantAttachmentView(
+        id: 'att-$uploadCalls',
+        status: 'ready',
+        contentType: contentType,
+        sizeBytes: bytes.length,
+        url: 'https://example.test/att-$uploadCalls.png',
+      );
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 }

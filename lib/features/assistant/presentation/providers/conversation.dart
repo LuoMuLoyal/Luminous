@@ -49,6 +49,7 @@ abstract class AssistantState with _$AssistantState {
     String? conversationId,
     @Default([]) List<AssistantConversationSummary> recentConversations,
     @Default([]) List<AssistantMessage> messages,
+    @Default([]) List<AssistantPendingImage> pendingImages,
     @Default('') String streamingDraft,
   }) = _AssistantState;
 

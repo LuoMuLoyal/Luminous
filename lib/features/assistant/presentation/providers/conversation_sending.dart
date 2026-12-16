@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
+import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
@@ -10,23 +14,183 @@ import 'package:luminous/features/assistant/presentation/providers/conversation_
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
+/// Private-attachment limits mirrored from the backend contract. The server
+/// re-validates; these keep the composer from staging an obviously invalid
+/// batch.
+const int assistantMaxImagesPerMessage = 4;
+const int assistantMaxImageTotalBytes = 20 * 1024 * 1024;
+const int assistantMaxImageBytes = 10 * 1024 * 1024;
+
+const Set<String> assistantAllowedImageTypes = <String>{
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+};
+
 mixin MessageSending on Notifier<AssistantState>, ConversationStreams {
   Future<void> sendMessage(String input) async {
     await sendMessageInternal(input.trim(), appendUserMessage: true);
+  }
+
+  /// Stages a picked image and uploads it as a private attachment. Returns a
+  /// rejection reason when the image cannot be added; upload failures stay in
+  /// [AssistantState.pendingImages] as retryable failed items.
+  Future<AssistantImageAddFailure?> addPendingImage({
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    final capabilities = state.capabilities;
+    if (capabilities == null || !capabilities.supportsImages) {
+      return AssistantImageAddFailure.unsupportedModel;
+    }
+    if (state.pendingImages.length >= assistantMaxImagesPerMessage) {
+      return AssistantImageAddFailure.tooMany;
+    }
+    final currentTotal = state.pendingImages.fold<int>(
+      0,
+      (sum, image) => sum + image.sizeBytes,
+    );
+    if (currentTotal + bytes.length > assistantMaxImageTotalBytes ||
+        bytes.length > assistantMaxImageBytes) {
+      return AssistantImageAddFailure.tooLarge;
+    }
+
+    var uploadBytes = bytes;
+    var uploadType = contentType;
+    if (contentType != 'image/gif' && bytes.length > 2 * 1024 * 1024) {
+      uploadBytes = await ImageCompressor.compressForUpload(bytes);
+      uploadType = 'image/jpeg';
+    }
+
+    final localId =
+        'img-${clock.now().microsecondsSinceEpoch}-${state.pendingImages.length}';
+    final pending = AssistantPendingImage(
+      localId: localId,
+      bytes: uploadBytes,
+      contentType: uploadType,
+      status: AssistantPendingImageStatus.uploading,
+    );
+    state = state.copyWith(
+      pendingImages: <AssistantPendingImage>[...state.pendingImages, pending],
+    );
+    await _uploadPendingImage(localId);
+    return null;
+  }
+
+  Future<void> retryPendingImage(String localId) async {
+    final target = state.pendingImages
+        .where((image) => image.localId == localId)
+        .firstOrNull;
+    if (target == null ||
+        target.status == AssistantPendingImageStatus.uploading) {
+      return;
+    }
+    _replacePending(
+      localId,
+      target.copyWith(status: AssistantPendingImageStatus.uploading),
+    );
+    await _uploadPendingImage(localId);
+  }
+
+  void removePendingImage(String localId) {
+    state = state.copyWith(
+      pendingImages: state.pendingImages
+          .where((image) => image.localId != localId)
+          .toList(growable: false),
+    );
+  }
+
+  void _replacePending(String localId, AssistantPendingImage next) {
+    state = state.copyWith(
+      pendingImages: state.pendingImages
+          .map((image) => image.localId == localId ? next : image)
+          .toList(growable: false),
+    );
+  }
+
+  Future<void> _uploadPendingImage(String localId) async {
+    final target = state.pendingImages
+        .where((image) => image.localId == localId)
+        .firstOrNull;
+    if (target == null) return;
+    final result = await ref
+        .read(assistantAttachmentsRepositoryProvider)
+        .uploadImageAttachment(
+          bytes: target.bytes,
+          contentType: target.contentType,
+        )
+        .run();
+    if (!state.pendingImages.any((image) => image.localId == localId)) {
+      return;
+    }
+    switch (result) {
+      case Left(:final value):
+        ref
+            .read(talkerProvider)
+            .warning(
+              'AssistantController.uploadPendingImage failed: ${value.code}',
+            );
+        _replacePending(
+          localId,
+          target.copyWith(status: AssistantPendingImageStatus.failed),
+        );
+      case Right(:final value):
+        _replacePending(
+          localId,
+          target.copyWith(
+            status: AssistantPendingImageStatus.ready,
+            attachmentId: value.id,
+            url: value.url,
+          ),
+        );
+    }
   }
 
   Future<void> sendMessageInternal(
     String trimmed, {
     required bool appendUserMessage,
   }) async {
-    if (trimmed.isEmpty || state.isSending || state.isLoadingConversation) {
-      return;
-    }
-
     final capabilities = state.capabilities;
     if (capabilities == null || !capabilities.canSendMessages) {
       return;
     }
+    final pending = state.pendingImages;
+    final hasUploading = pending.any(
+      (image) => image.status == AssistantPendingImageStatus.uploading,
+    );
+    final hasFailed = pending.any(
+      (image) => image.status == AssistantPendingImageStatus.failed,
+    );
+    final readyImages = pending
+        .where((image) => image.isReady)
+        .toList(growable: false);
+    final lastUserHasPendingRetry =
+        !appendUserMessage &&
+        state.messages.isNotEmpty &&
+        state.messages.last.role == AssistantMessageRole.user &&
+        state.messages.last.attachmentIds.isNotEmpty;
+    if (state.isSending ||
+        state.isLoadingConversation ||
+        hasUploading ||
+        hasFailed) {
+      return;
+    }
+    if (readyImages.isNotEmpty && !capabilities.supportsImages) {
+      return;
+    }
+    if (trimmed.isEmpty && readyImages.isEmpty && !lastUserHasPendingRetry) {
+      return;
+    }
+
+    final attachmentViews = readyImages
+        .map((image) => image.toAttachmentView())
+        .whereType<AssistantAttachmentView>()
+        .toList(growable: false);
+    final attachmentIds = readyImages
+        .map((image) => image.attachmentId)
+        .whereType<String>()
+        .toList(growable: false);
 
     final nextMessages = appendUserMessage
         ? <AssistantMessage>[
@@ -35,12 +199,15 @@ mixin MessageSending on Notifier<AssistantState>, ConversationStreams {
               role: AssistantMessageRole.user,
               content: trimmed,
               createdAt: clock.now(),
+              attachmentIds: attachmentIds,
+              attachments: attachmentViews,
             ),
           ]
         : List<AssistantMessage>.of(state.messages);
 
     state = state.copyWith(
       messages: nextMessages,
+      pendingImages: const <AssistantPendingImage>[],
       isSending: true,
       sendError: null,
       sendErrorType: null,

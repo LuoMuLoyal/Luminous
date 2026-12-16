@@ -51,6 +51,8 @@ String assistantToolDisabledReasonText(
     'chat_disabled' => l10n.assistantToolDisabledChat,
     'context_disabled' => l10n.assistantToolDisabledContext,
     'model_not_configured' => l10n.assistantToolDisabledModel,
+    'model_auth_required' => l10n.assistantToolDisabledModelAuth,
+    'model_tool_unsupported' => l10n.assistantToolDisabledModelToolUnsupported,
     'not_implemented' => l10n.assistantToolDisabledNotImplemented,
     'retrieval_unavailable' => l10n.assistantToolDisabledRetrievalUnavailable,
     '' =>

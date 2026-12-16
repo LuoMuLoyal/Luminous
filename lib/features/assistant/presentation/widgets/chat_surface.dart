@@ -17,6 +17,7 @@ import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
 import 'package:luminous/features/assistant/presentation/widgets/chat_adapter.dart';
+import 'package:luminous/features/assistant/presentation/widgets/composer/assistant_image_controls.dart';
 import 'package:luminous/features/assistant/presentation/widgets/sections/above_composer.dart';
 import 'package:luminous/features/assistant/presentation/widgets/shared/engine_pill.dart';
 import 'package:luminous/features/assistant/presentation/widgets/views/empty_conversation.dart';
@@ -158,6 +159,20 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
     final lastFailedInput = ref.watch(
       assistantControllerProvider.select((s) => s.lastFailedInput),
     );
+    final pendingImages = ref.watch(
+      assistantControllerProvider.select((s) => s.pendingImages),
+    );
+    final pendingBlocked = pendingImages.any(
+      (image) =>
+          image.status == AssistantPendingImageStatus.uploading ||
+          image.status == AssistantPendingImageStatus.failed,
+    );
+    final readyImages = pendingImages.where((image) => image.isReady).length;
+    final canSendImages =
+        capabilities.canSendMessages &&
+        capabilities.supportsImages &&
+        readyImages > 0 &&
+        !pendingBlocked;
 
     // Mirror the SSE lifecycle onto gen_ai's open-stream bookkeeping, which is
     // what drives the streaming caret and hides the turn's action row. The
@@ -271,6 +286,62 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
           hintText: l10n.assistantComposerPlaceholder,
         ),
         maxLines: 5,
+        sendButtonBuilder: (onSend) {
+          return ValueListenableBuilder<TextEditingValue>(
+            valueListenable: widget.inputController,
+            builder: (context, value, child) {
+              final hasText = value.text.trim().isNotEmpty;
+              final enabled =
+                  capabilities.canSendMessages &&
+                  !pendingBlocked &&
+                  (hasText || canSendImages);
+              return FTooltip(
+                tipBuilder: (context, controller) =>
+                    Text(l10n.assistantSendAction),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: KeyedSubtree(
+                    key: ValueKey(
+                      enabled
+                          ? 'send-stop-button-enabled'
+                          : 'send-stop-button-disabled',
+                    ),
+                    child: FButton(
+                      key: const Key('assistant-send-button'),
+                      variant: FButtonVariant.primary,
+                      size: FButtonSizeVariant.sm,
+                      semanticsLabel: l10n.assistantSendAction,
+                      onPress: !enabled
+                          ? null
+                          : () {
+                              if (hasText) {
+                                onSend();
+                                return;
+                              }
+                              if (_engineExpanded || _modelExpanded) {
+                                setState(() {
+                                  _engineExpanded = false;
+                                  _modelExpanded = false;
+                                });
+                              }
+                              if (isSending) return;
+                              unawaited(widget.onSend(''));
+                            },
+                      child: Icon(
+                        FLucideIcons.arrowUp,
+                        size: 18,
+                        color: enabled
+                            ? SemanticColor.primary.foreground(context)
+                            : SemanticColor.neutral.solid(context),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
         // The engine options render *above* the field: `attachmentPreviewBuilder`
         // is the only slot the package places between the message list and the
         // text field, so the expanded choices read as part of the composer.
@@ -278,12 +349,13 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
           alignment: Alignment.bottomLeft,
-          child: !_engineExpanded && !_modelExpanded
+          child: !_engineExpanded && !_modelExpanded && pendingImages.isEmpty
               ? const SizedBox(width: double.infinity)
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const AssistantPendingImagesPreview(),
                     if (_modelExpanded) const AssistantModelOptions(),
                     if (_engineExpanded) const AssistantEngineOptions(),
                   ],
@@ -299,6 +371,7 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
             runSpacing: Spacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              const AssistantImagePickerActions(),
               AssistantModelSelectorPill(
                 expanded: _modelExpanded,
                 onToggle: _toggleModel,

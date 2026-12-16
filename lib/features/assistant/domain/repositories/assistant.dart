@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -77,5 +79,15 @@ abstract interface class AssistantRepository {
     required List<String> proposalIds,
     required String decision,
     String? note,
+  });
+}
+
+/// Private image attachment upload seam for the assistant composer.
+abstract interface class AssistantAttachmentsRepository {
+  /// Uploads one image through the private attachment flow (presign → PUT →
+  /// complete) and returns the ready attachment view.
+  TaskEither<LucentFailure, AssistantAttachmentView> uploadImageAttachment({
+    required Uint8List bytes,
+    required String contentType,
   });
 }

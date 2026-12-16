@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:lucent_api/lucent_api.dart' as lucent;
+import 'package:luminous/core/network/client/object_upload.dart';
 import 'package:luminous/core/network/client/sse.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/map_utils.dart';
@@ -40,10 +43,52 @@ class AssistantRemoteResultEvent extends AssistantRemoteEvent {
 }
 
 class AssistantRemoteDataSource {
-  AssistantRemoteDataSource({required this.api, required this.dio});
+  AssistantRemoteDataSource({
+    required this.api,
+    required this.dio,
+    this.filesApi,
+  });
 
   final lucent.AssistantApi api;
+  final lucent.FilesApi? filesApi;
   final Dio dio;
+
+  /// Presigns, PUTs and completes one private image attachment.
+  Future<lucent.AttachmentResponse> uploadImageAttachment({
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    final api = filesApi;
+    if (api == null) {
+      throw StateError('FilesApi is unavailable for attachment upload.');
+    }
+    final presign = await api.createAttachmentUpload(
+      createAttachmentUploadRequest: lucent.CreateAttachmentUploadRequest(
+        contentType: contentType,
+        sizeBytes: bytes.length,
+      ),
+    );
+    final body = presign.data;
+    if (body == null) {
+      throw StateError('createAttachmentUpload response was empty.');
+    }
+    if (bytes.length > body.maxSizeBytes) {
+      throw StateError('attachment exceeds maxSizeBytes');
+    }
+    await putPresignedBytes(
+      dio,
+      uploadUrl: body.uploadUrl,
+      headers: body.headers,
+      bytes: bytes,
+      contentType: body.contentType,
+    );
+    final completed = await api.completeAttachmentUpload(id: body.attachmentId);
+    final attachment = completed.data;
+    if (attachment == null) {
+      throw StateError('completeAttachmentUpload response was empty.');
+    }
+    return attachment;
+  }
 
   Future<lucent.AssistantCapabilitiesResponse> getCapabilities() async {
     final response = await api.getCapabilities();

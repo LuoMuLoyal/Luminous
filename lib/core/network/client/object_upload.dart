@@ -178,19 +178,41 @@ Future<void> putPresignedObject(
   required Uint8List bytes,
   required String contentType,
   int? sizeBytes,
+}) {
+  return putPresignedBytes(
+    dio,
+    uploadUrl: upload.uploadUrl,
+    headers: upload.headers,
+    bytes: bytes,
+    contentType: contentType,
+    sizeBytes: sizeBytes,
+  );
+}
+
+/// PUTs [bytes] to a presigned object-storage URL with its signed headers.
+///
+/// Shared by generic file uploads and private attachment uploads, which return
+/// a URL + headers without the generic bucket/object-key envelope.
+Future<void> putPresignedBytes(
+  Dio dio, {
+  required String uploadUrl,
+  required Map<String, String> headers,
+  required Uint8List bytes,
+  required String contentType,
+  int? sizeBytes,
 }) async {
   try {
     // Deliberately untyped `put`: the response body is object storage's, not
     // ours, and nothing reads it.
     await dio.put(
-      upload.uploadUrl,
+      uploadUrl,
       data: bytes,
       options: Options(
         headers: <String, Object?>{
-          ...upload.headers,
+          ...headers,
           Headers.contentLengthHeader: sizeBytes ?? bytes.length,
         },
-        contentType: upload.headers[Headers.contentTypeHeader] ?? contentType,
+        contentType: headers[Headers.contentTypeHeader] ?? contentType,
         extra: const <String, Object?>{
           'skipAuthorization': true,
           'skipAuthRefresh': true,

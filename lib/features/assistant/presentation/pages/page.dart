@@ -31,7 +31,6 @@ class AssistantPage extends HookConsumerWidget {
     }, [scrollController]);
 
     Future<void> handleSend(String text) async {
-      if (text.trim().isEmpty) return;
       await ref.read(assistantControllerProvider.notifier).sendMessage(text);
     }
 
