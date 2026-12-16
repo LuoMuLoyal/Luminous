@@ -38,6 +38,7 @@ class AssistantToolCapability {
     required this.enabled,
     required this.implemented,
     required this.disabledReason,
+    this.disabledMessage,
   });
 
   final String id;
@@ -46,6 +47,15 @@ class AssistantToolCapability {
   final bool enabled;
   final bool implemented;
   final String? disabledReason;
+  final String? disabledMessage;
+}
+
+@immutable
+class AssistantDeploymentNotice {
+  const AssistantDeploymentNotice({required this.code, required this.message});
+
+  final String code;
+  final String message;
 }
 
 /// Read model for an MCP / external connector tool under capabilities.
@@ -121,6 +131,9 @@ class AssistantCapabilities {
     required this.streamingTransport,
     required this.markdownRenderingRecommended,
     required this.ragEnabled,
+    this.memoryAvailable = false,
+    this.memoryUnavailableReason,
+    this.deploymentNotices = const <AssistantDeploymentNotice>[],
     required this.tools,
     this.externalServers = const <AssistantExternalServer>[],
     this.skills = const <AssistantSkillCapability>[],
@@ -140,6 +153,11 @@ class AssistantCapabilities {
   final String streamingTransport;
   final bool markdownRenderingRecommended;
   final bool ragEnabled;
+  final bool memoryAvailable;
+
+  /// Stable code (e.g. memory_disabled); localize in presentation, never show raw.
+  final String? memoryUnavailableReason;
+  final List<AssistantDeploymentNotice> deploymentNotices;
   final List<AssistantToolCapability> tools;
   final List<AssistantExternalServer> externalServers;
   final List<AssistantSkillCapability> skills;

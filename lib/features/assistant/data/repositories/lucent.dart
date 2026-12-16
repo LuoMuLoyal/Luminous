@@ -252,6 +252,16 @@ class LucentAssistantRepository
       streamingTransport: dto.streamingTransport.value,
       markdownRenderingRecommended: dto.markdownRenderingRecommended,
       ragEnabled: dto.ragEnabled,
+      memoryAvailable: dto.memoryAvailable,
+      memoryUnavailableReason: dto.memoryUnavailableReason,
+      deploymentNotices: dto.deploymentNotices
+          .map(
+            (notice) => AssistantDeploymentNotice(
+              code: notice.code,
+              message: notice.message,
+            ),
+          )
+          .toList(growable: false),
       model: dto.model == null
           ? null
           : AssistantEffectiveModel(
@@ -291,6 +301,7 @@ class LucentAssistantRepository
               enabled: tool.enabled,
               implemented: tool.implemented,
               disabledReason: tool.disabledReason?.value,
+              disabledMessage: tool.disabledMessage,
             ),
           )
           .toList(growable: false),
