@@ -94,17 +94,21 @@ class TodayBriefingNotifier extends AsyncNotifier<TodayBriefingCardState> {
       _cancelRetryTimer();
     });
     ref.onResume(() {
-      Future<void>.microtask(() {
-        if (!_disposed) _scheduleRetryIfNeeded();
-      });
+      unawaited(
+        Future<void>.microtask(() {
+          if (!_disposed) _scheduleRetryIfNeeded();
+        }),
+      );
     });
 
     _lifecycleListener = AppLifecycleListener(
       onStateChange: (state) {
         if (state == AppLifecycleState.resumed) {
-          Future<void>.microtask(() {
-            if (!_disposed) unawaited(_refreshOnResume());
-          });
+          unawaited(
+            Future<void>.microtask(() {
+              if (!_disposed) unawaited(_refreshOnResume());
+            }),
+          );
         } else if (state == AppLifecycleState.paused) {
           _cancelRetryTimer();
         }
@@ -161,10 +165,7 @@ class TodayBriefingNotifier extends AsyncNotifier<TodayBriefingCardState> {
   Future<TodayBriefing> _readOnlyAnalysis(DateTime targetDate) async {
     final repo = ref.read(todayBriefingRepositoryProvider);
     final result = await repo.read(targetDate).run();
-    return result.fold(
-      (failure) => throw failure,
-      (analysis) => analysis,
-    );
+    return result.fold((failure) => throw failure, (analysis) => analysis);
   }
 
   TodayBriefingCardState _mapToCardState(
@@ -200,7 +201,10 @@ class TodayBriefingNotifier extends AsyncNotifier<TodayBriefingCardState> {
     );
   }
 
-  bool _sameCard(TodayBriefingCardState? previous, TodayBriefingCardState next) {
+  bool _sameCard(
+    TodayBriefingCardState? previous,
+    TodayBriefingCardState next,
+  ) {
     if (previous == null) return false;
     return previous.status == next.status &&
         previous.materializationStatus == next.materializationStatus &&
@@ -219,7 +223,7 @@ class TodayBriefingNotifier extends AsyncNotifier<TodayBriefingCardState> {
     _cancelRetryTimer();
     try {
       final state = await _fetch(clock.now());
-      if (!_disposed) {
+      if (!_disposed && _isAuthenticated) {
         _lastState = state;
         this.state = AsyncData(state);
         _scheduleRetryIfNeeded();
@@ -258,7 +262,7 @@ class TodayBriefingNotifier extends AsyncNotifier<TodayBriefingCardState> {
     final previous = _lastState;
     try {
       final state = await _fetch(clock.now());
-      if (_disposed) return;
+      if (_disposed || !_isAuthenticated) return;
       _lastState = state;
       if (!_sameCard(previous, state)) {
         this.state = AsyncData(state);
@@ -385,16 +389,15 @@ class TodayBriefingNotifier extends AsyncNotifier<TodayBriefingCardState> {
     final previous = _lastState;
     try {
       final analysis = await _readOnlyAnalysis(targetDate);
-      if (_disposed || generation != _retryGeneration) return;
+      if (_disposed || !_isAuthenticated || generation != _retryGeneration) {
+        return;
+      }
       // The card belongs to the target date; never write yesterday's pending
       // result into today's card after midnight.
       if (!_sameLocalDate(clock.now(), targetDate)) return;
       if (analysis.date != targetKey) return;
 
-      final nextState = _mapToCardState(
-        analysis,
-        previous: previous?.analysis,
-      );
+      final nextState = _mapToCardState(analysis, previous: previous?.analysis);
       _lastState = nextState;
       _lastAnalysis = analysis;
       _lastTargetDate = targetDate;
