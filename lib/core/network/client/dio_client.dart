@@ -52,6 +52,7 @@ class LucentClient {
   TodaySuggestionApi get todaySuggestion => _api.getTodaySuggestionApi();
   UserHealthContextApi get userHealthContext => _api.getUserHealthContextApi();
   UserSettingsApi get userSettings => _api.getUserSettingsApi();
+  UserModelsApi get userModels => _api.getUserModelsApi();
 }
 
 /// Unified entry point for the Luminous Lucent API client.

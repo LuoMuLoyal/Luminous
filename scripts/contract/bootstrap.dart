@@ -267,6 +267,13 @@ File _sanitizePrimitiveUnions(File source, Directory outputDir) {
           node.remove(key);
         }
       }
+      // dart-dio renders an enum property's `default` as
+      // `const EnumType._('value')`, which is invalid Dart for a Dart enum.
+      // Dropping the default in the generation-only view keeps the field
+      // optional without changing the wire contract.
+      if (node.containsKey('enum') && node.containsKey('default')) {
+        node.remove('default');
+      }
       for (final value in node.values) {
         walk(value);
       }

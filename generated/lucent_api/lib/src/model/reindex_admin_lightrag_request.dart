@@ -18,7 +18,7 @@ part 'reindex_admin_lightrag_request.g.dart';
 class ReindexAdminLightragRequest {
   /// Returns a new [ReindexAdminLightragRequest] instance.
   ReindexAdminLightragRequest({
-    this.workspace = const ReindexAdminLightragRequestWorkspaceEnum._('qa'),
+    this.workspace,
 
     this.reset = false,
 
@@ -28,7 +28,6 @@ class ReindexAdminLightragRequest {
   });
 
   @JsonKey(
-    defaultValue: 'qa',
     name: r'workspace',
     required: false,
     includeIfNull: false,
