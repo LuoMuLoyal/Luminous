@@ -146,6 +146,7 @@ export 'package:lucent_api/src/model/assistant_capabilities_response_model.dart'
 export 'package:lucent_api/src/model/assistant_capabilities_response_model_capabilities.dart';
 export 'package:lucent_api/src/model/assistant_capabilities_response_skills.dart';
 export 'package:lucent_api/src/model/assistant_capabilities_response_tools.dart';
+export 'package:lucent_api/src/model/assistant_capabilities_response_deployment_notices.dart';
 export 'package:lucent_api/src/model/assistant_clear_memory_response.dart';
 export 'package:lucent_api/src/model/assistant_clear_result_response.dart';
 export 'package:lucent_api/src/model/assistant_confirm_result_response.dart';

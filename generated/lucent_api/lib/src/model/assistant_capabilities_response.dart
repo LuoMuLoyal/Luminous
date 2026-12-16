@@ -8,6 +8,7 @@ import 'package:lucent_api/src/model/assistant_capabilities_response_tools.dart'
 import 'package:lucent_api/src/model/assistant_capabilities_response_assistant_context.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_skills.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_model.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_deployment_notices.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -48,6 +49,12 @@ class AssistantCapabilitiesResponse {
     required this.markdownRenderingRecommended,
 
     required this.ragEnabled,
+
+    this.memoryAvailable = false,
+
+    this.memoryUnavailableReason,
+
+    this.deploymentNotices = const [],
 
     required this.tools,
 
@@ -128,6 +135,32 @@ class AssistantCapabilitiesResponse {
   @JsonKey(name: r'ragEnabled', required: true, includeIfNull: false)
   final bool ragEnabled;
 
+  /// Whether the Mem0 memory sidecar is enabled and credentialed.
+  @JsonKey(
+    name: r'memoryAvailable',
+    required: false,
+    includeIfNull: false,
+    defaultValue: false,
+  )
+  final bool memoryAvailable;
+
+  /// Stable code when user memory is on but the sidecar is off.
+  @JsonKey(
+    name: r'memoryUnavailableReason',
+    required: false,
+    includeIfNull: true,
+  )
+  final String? memoryUnavailableReason;
+
+  /// Deployment-level capability notices for UI banners.
+  @JsonKey(
+    name: r'deploymentNotices',
+    required: false,
+    includeIfNull: false,
+    defaultValue: <AssistantCapabilitiesResponseDeploymentNotices>[],
+  )
+  final List<AssistantCapabilitiesResponseDeploymentNotices> deploymentNotices;
+
   /// Tool-by-tool capability breakdown after combining system state and user permissions.
   @JsonKey(name: r'tools', required: true, includeIfNull: false)
   final List<AssistantCapabilitiesResponseTools> tools;
@@ -161,6 +194,9 @@ class AssistantCapabilitiesResponse {
           other.streamingTransport == streamingTransport &&
           other.markdownRenderingRecommended == markdownRenderingRecommended &&
           other.ragEnabled == ragEnabled &&
+          other.memoryAvailable == memoryAvailable &&
+          other.memoryUnavailableReason == memoryUnavailableReason &&
+          other.deploymentNotices == deploymentNotices &&
           other.tools == tools &&
           other.externalServers == externalServers &&
           other.skills == skills &&
@@ -181,6 +217,9 @@ class AssistantCapabilitiesResponse {
       streamingTransport.hashCode +
       markdownRenderingRecommended.hashCode +
       ragEnabled.hashCode +
+      memoryAvailable.hashCode +
+      (memoryUnavailableReason == null ? 0 : memoryUnavailableReason.hashCode) +
+      deploymentNotices.hashCode +
       tools.hashCode +
       externalServers.hashCode +
       skills.hashCode +

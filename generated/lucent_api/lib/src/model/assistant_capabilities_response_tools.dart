@@ -29,6 +29,8 @@ class AssistantCapabilitiesResponseTools {
     required this.implemented,
 
     required this.disabledReason,
+
+    this.disabledMessage,
   });
 
   /// Stable tool identifier exposed to the client.
@@ -72,6 +74,10 @@ class AssistantCapabilitiesResponseTools {
   )
   final AssistantCapabilitiesResponseToolsDisabledReasonEnum? disabledReason;
 
+  /// English prose explaining why the tool is disabled; null when enabled.
+  @JsonKey(name: r'disabledMessage', required: false, includeIfNull: true)
+  final String? disabledMessage;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -81,13 +87,15 @@ class AssistantCapabilitiesResponseTools {
           other.permittedByUser == permittedByUser &&
           other.enabled == enabled &&
           other.implemented == implemented &&
-          other.disabledReason == disabledReason;
+          other.disabledReason == disabledReason &&
+          other.disabledMessage == disabledMessage;
 
   @override
   int get hashCode =>
       name.hashCode +
       requiredContextSources.hashCode +
       permittedByUser.hashCode +
+      (disabledMessage == null ? 0 : disabledMessage.hashCode) +
       enabled.hashCode +
       implemented.hashCode +
       (disabledReason == null ? 0 : disabledReason.hashCode);
@@ -208,6 +216,10 @@ enum AssistantCapabilitiesResponseToolsDisabledReasonEnum {
   notImplemented(r'not_implemented'),
   @JsonValue(r'retrieval_unavailable')
   retrievalUnavailable(r'retrieval_unavailable'),
+  @JsonValue(r'ontology_unavailable')
+  ontologyUnavailable(r'ontology_unavailable'),
+  @JsonValue(r'hypergraph_unavailable')
+  hypergraphUnavailable(r'hypergraph_unavailable'),
   @JsonValue(r'connector_unavailable')
   connectorUnavailable(r'connector_unavailable'),
   @JsonValue(r'connector_auth_expired')
