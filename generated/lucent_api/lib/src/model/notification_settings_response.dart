@@ -30,6 +30,14 @@ class NotificationSettingsResponse {
 
     required this.sleepWakeTimeMinutes,
 
+    required this.isProactiveAssistantEnabled,
+
+    required this.isDndEnabled,
+
+    required this.dndStartMinutes,
+
+    required this.dndEndMinutes,
+
     required this.configured,
 
     required this.updatedAt,
@@ -69,6 +77,26 @@ class NotificationSettingsResponse {
   @JsonKey(name: r'sleepWakeTimeMinutes', required: true, includeIfNull: true)
   final int? sleepWakeTimeMinutes;
 
+  @JsonKey(
+    name: r'isProactiveAssistantEnabled',
+    required: true,
+    includeIfNull: false,
+  )
+  final bool isProactiveAssistantEnabled;
+
+  @JsonKey(name: r'isDndEnabled', required: true, includeIfNull: false)
+  final bool isDndEnabled;
+
+  // minimum: -9007199254740991
+  // maximum: 9007199254740991
+  @JsonKey(name: r'dndStartMinutes', required: true, includeIfNull: true)
+  final int? dndStartMinutes;
+
+  // minimum: -9007199254740991
+  // maximum: 9007199254740991
+  @JsonKey(name: r'dndEndMinutes', required: true, includeIfNull: true)
+  final int? dndEndMinutes;
+
   /// Whether the user has a persisted preference row.
   @JsonKey(name: r'configured', required: true, includeIfNull: false)
   final bool configured;
@@ -86,6 +114,10 @@ class NotificationSettingsResponse {
           other.isSleepReminderEnabled == isSleepReminderEnabled &&
           other.sleepBedtimeMinutes == sleepBedtimeMinutes &&
           other.sleepWakeTimeMinutes == sleepWakeTimeMinutes &&
+          other.isProactiveAssistantEnabled == isProactiveAssistantEnabled &&
+          other.isDndEnabled == isDndEnabled &&
+          other.dndStartMinutes == dndStartMinutes &&
+          other.dndEndMinutes == dndEndMinutes &&
           other.configured == configured &&
           other.updatedAt == updatedAt;
 
@@ -97,6 +129,10 @@ class NotificationSettingsResponse {
       isSleepReminderEnabled.hashCode +
       (sleepBedtimeMinutes == null ? 0 : sleepBedtimeMinutes.hashCode) +
       (sleepWakeTimeMinutes == null ? 0 : sleepWakeTimeMinutes.hashCode) +
+      isProactiveAssistantEnabled.hashCode +
+      isDndEnabled.hashCode +
+      (dndStartMinutes == null ? 0 : dndStartMinutes.hashCode) +
+      (dndEndMinutes == null ? 0 : dndEndMinutes.hashCode) +
       configured.hashCode +
       (updatedAt == null ? 0 : updatedAt.hashCode);
 

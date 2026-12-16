@@ -29,6 +29,14 @@ class PatchRequest {
     this.sleepBedtimeMinutes,
 
     this.sleepWakeTimeMinutes,
+
+    this.isProactiveAssistantEnabled,
+
+    this.isDndEnabled,
+
+    this.dndStartMinutes,
+
+    this.dndEndMinutes,
   });
 
   /// Enable health-rule notifications.
@@ -75,6 +83,30 @@ class PatchRequest {
   @JsonKey(name: r'sleepWakeTimeMinutes', required: false, includeIfNull: false)
   final int? sleepWakeTimeMinutes;
 
+  /// Enable proactive assistant follow-ups (tickets wake).
+  @JsonKey(
+    name: r'isProactiveAssistantEnabled',
+    required: false,
+    includeIfNull: false,
+  )
+  final bool? isProactiveAssistantEnabled;
+
+  /// Enable do-not-disturb quiet hours for proactive wake.
+  @JsonKey(name: r'isDndEnabled', required: false, includeIfNull: false)
+  final bool? isDndEnabled;
+
+  /// DND start as minutes after local midnight.
+  // minimum: 0
+  // maximum: 1439
+  @JsonKey(name: r'dndStartMinutes', required: false, includeIfNull: false)
+  final int? dndStartMinutes;
+
+  /// DND end as minutes after local midnight.
+  // minimum: 0
+  // maximum: 1439
+  @JsonKey(name: r'dndEndMinutes', required: false, includeIfNull: false)
+  final int? dndEndMinutes;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -84,7 +116,11 @@ class PatchRequest {
           other.isWaterRemindersEnabled == isWaterRemindersEnabled &&
           other.isSleepReminderEnabled == isSleepReminderEnabled &&
           other.sleepBedtimeMinutes == sleepBedtimeMinutes &&
-          other.sleepWakeTimeMinutes == sleepWakeTimeMinutes;
+          other.sleepWakeTimeMinutes == sleepWakeTimeMinutes &&
+          other.isProactiveAssistantEnabled == isProactiveAssistantEnabled &&
+          other.isDndEnabled == isDndEnabled &&
+          other.dndStartMinutes == dndStartMinutes &&
+          other.dndEndMinutes == dndEndMinutes;
 
   @override
   int get hashCode =>
@@ -93,7 +129,11 @@ class PatchRequest {
       isWaterRemindersEnabled.hashCode +
       isSleepReminderEnabled.hashCode +
       (sleepBedtimeMinutes == null ? 0 : sleepBedtimeMinutes.hashCode) +
-      (sleepWakeTimeMinutes == null ? 0 : sleepWakeTimeMinutes.hashCode);
+      (sleepWakeTimeMinutes == null ? 0 : sleepWakeTimeMinutes.hashCode) +
+      isProactiveAssistantEnabled.hashCode +
+      isDndEnabled.hashCode +
+      (dndStartMinutes == null ? 0 : dndStartMinutes.hashCode) +
+      (dndEndMinutes == null ? 0 : dndEndMinutes.hashCode);
 
   factory PatchRequest.fromJson(Map<String, dynamic> json) =>
       _$PatchRequestFromJson(json);
