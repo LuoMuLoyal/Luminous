@@ -102,6 +102,9 @@ String assistantDeploymentNoticeText(
     'memory_disabled' => l10n.assistantCapabilitiesNoticeMemoryDisabled,
     'operator_ai_unconfigured' =>
       l10n.assistantCapabilitiesNoticeModelUnconfigured,
+    'vector_disabled' => l10n.assistantCapabilitiesNoticeVectorDisabled,
+    'vector_extension_missing' =>
+      l10n.assistantCapabilitiesNoticeVectorExtensionMissing,
     _ => notice.message,
   };
 }

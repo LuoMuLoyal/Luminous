@@ -149,6 +149,9 @@
   "assistantCapabilitiesNoticeHypergraphDisabled": "知识超图不可用",
   "assistantCapabilitiesNoticeMemoryDisabled": "记忆服务未启用",
   "assistantCapabilitiesNoticeModelUnconfigured": "模型未配置",
+  "assistantCapabilitiesNoticeVectorDisabled": "段落语义搜索不可用",
+  "assistantCapabilitiesNoticeVectorExtensionMissing": "段落搜索需要数据库扩展支持",
+
   "assistantCapabilitiesEnabledValue": "已启用",
   "assistantCapabilitiesDisabledValue": "已关闭",
   "assistantToolEnabledLabel": "可用",

@@ -149,6 +149,9 @@
   "assistantCapabilitiesNoticeHypergraphDisabled": "Knowledge hypergraph unavailable",
   "assistantCapabilitiesNoticeMemoryDisabled": "Memory service unavailable",
   "assistantCapabilitiesNoticeModelUnconfigured": "Model not configured",
+  "assistantCapabilitiesNoticeVectorDisabled": "Passage search unavailable",
+  "assistantCapabilitiesNoticeVectorExtensionMissing": "Passage search needs database support",
+
   "assistantCapabilitiesEnabledValue": "Enabled",
   "assistantCapabilitiesDisabledValue": "Disabled",
   "assistantToolEnabledLabel": "Available",
