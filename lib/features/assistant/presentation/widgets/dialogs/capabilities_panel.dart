@@ -111,6 +111,11 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
               enabled: capabilities.assistantMemoryEnabled,
             ),
             _SummaryRow(
+              label: l10n.assistantCapabilitiesMemoryServiceLabel,
+              icon: SemanticIcons.assistantMemory,
+              enabled: capabilities.memoryAvailable,
+            ),
+            _SummaryRow(
               label: l10n.assistantCapabilitiesRagLabel,
               icon: SemanticIcons.assistantKnowledge,
               enabled: capabilities.ragEnabled,
@@ -131,6 +136,23 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (capabilities.deploymentNotices.isNotEmpty) ...[
+                      _SectionHeader(
+                        title: l10n.assistantCapabilitiesDeploymentNoticesTitle,
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                      for (final notice in capabilities.deploymentNotices)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Spacing.sm),
+                          child: Text(
+                            assistantDeploymentNoticeText(l10n, notice),
+                            style: typography.body.sm.copyWith(
+                              color: SemanticColor.neutral.solid(context),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: Spacing.md),
+                    ],
                     _SectionHeader(
                       title: l10n.assistantCapabilitiesToolsTitle,
                       trailing: l10n.assistantCapabilitiesToolsCount(

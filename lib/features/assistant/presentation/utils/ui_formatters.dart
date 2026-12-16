@@ -55,6 +55,8 @@ String assistantToolDisabledReasonText(
     'model_tool_unsupported' => l10n.assistantToolDisabledModelToolUnsupported,
     'not_implemented' => l10n.assistantToolDisabledNotImplemented,
     'retrieval_unavailable' => l10n.assistantToolDisabledRetrievalUnavailable,
+    'ontology_unavailable' => l10n.assistantToolDisabledOntologyUnavailable,
+    'hypergraph_unavailable' => l10n.assistantToolDisabledHypergraphUnavailable,
     '' =>
       implemented
           ? l10n.assistantToolDisabledGeneric
@@ -63,8 +65,8 @@ String assistantToolDisabledReasonText(
   };
 }
 
-/// F-10 能力详情:工具状态文案 —— enabled 显示「可用」,disabled 显示
-/// disabledReason 翻译。
+/// F-10 能力详情:工具状态文案 —— enabled 显示「可用」;disabled 用
+/// disabledReason 走 l10n。未知 reason 才回落服务端 disabledMessage（英文兜底）。
 String assistantToolStatusText(
   AppLocalizations l10n,
   AssistantToolCapability tool,
@@ -72,11 +74,36 @@ String assistantToolStatusText(
   if (tool.enabled) {
     return l10n.assistantToolEnabledLabel;
   }
-  return assistantToolDisabledReasonText(
+  final raw = tool.disabledReason?.trim() ?? '';
+  final localized = assistantToolDisabledReasonText(
     l10n,
     tool.disabledReason,
     implemented: tool.implemented,
   );
+  // Unknown codes fall through as the raw string — prefer server prose then.
+  if (raw.isNotEmpty && localized == raw) {
+    final fallback = tool.disabledMessage?.trim();
+    if (fallback != null && fallback.isNotEmpty) {
+      return fallback;
+    }
+  }
+  return localized;
+}
+
+/// Deployment notice code → l10n; unknown codes keep the server English message.
+String assistantDeploymentNoticeText(
+  AppLocalizations l10n,
+  AssistantDeploymentNotice notice,
+) {
+  return switch (notice.code) {
+    'retrieval_disabled' => l10n.assistantCapabilitiesNoticeRetrievalDisabled,
+    'ontology_disabled' => l10n.assistantCapabilitiesNoticeOntologyDisabled,
+    'hypergraph_disabled' => l10n.assistantCapabilitiesNoticeHypergraphDisabled,
+    'memory_disabled' => l10n.assistantCapabilitiesNoticeMemoryDisabled,
+    'operator_ai_unconfigured' =>
+      l10n.assistantCapabilitiesNoticeModelUnconfigured,
+    _ => notice.message,
+  };
 }
 
 /// External connector status: ready → available; failures → actionable hints.
