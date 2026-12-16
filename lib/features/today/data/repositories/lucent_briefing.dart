@@ -33,7 +33,7 @@ class LucentTodayBriefingRepository implements TodayBriefingRepository {
   TaskEither<LucentFailure, TodayBriefing> read(DateTime date) {
     return TaskEither.tryCatch(() async {
       final dto = await dataSource.read(date: _formatDate(date));
-      return _mapReadDataDto(dto);
+      return _mapReadDataDto(dto, date: date);
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -41,7 +41,7 @@ class LucentTodayBriefingRepository implements TodayBriefingRepository {
   TaskEither<LucentFailure, TodayBriefing> refresh(DateTime date) {
     return TaskEither.tryCatch(() async {
       final dto = await dataSource.refresh(date: _formatDate(date));
-      return _mapReadDataDto(dto);
+      return _mapReadDataDto(dto, date: date);
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -76,14 +76,17 @@ class LucentTodayBriefingRepository implements TodayBriefingRepository {
     }
   }
 
-  TodayBriefing _mapReadDataDto(lucent.AnalysisReadResponse dto) {
+  TodayBriefing _mapReadDataDto(
+    lucent.AnalysisReadResponse dto, {
+    required DateTime date,
+  }) {
     final analysis = dto.analysis;
     final status = _mapMaterializationStatus(dto.status);
     final sourceVersion = dto.sourceVersion.toInt();
     final computedVersion = dto.computedVersion.toInt();
     if (analysis == null) {
       return TodayBriefing(
-        date: _formatDate(DateTime.now()),
+        date: _formatDate(date),
         generatedAt: parseDateTimeOrEpoch(dto.computedAt),
         summary: '',
         bullets: const [],
@@ -93,6 +96,7 @@ class LucentTodayBriefingRepository implements TodayBriefingRepository {
         briefingGenerated: false,
         sourceVersion: sourceVersion,
         computedVersion: computedVersion,
+        retryAfterSeconds: dto.retryAfterSeconds?.toInt(),
       );
     }
     return _mapAnalysis(
@@ -101,6 +105,7 @@ class LucentTodayBriefingRepository implements TodayBriefingRepository {
       computedAt: parseDateTimeOrNull(dto.computedAt),
       sourceVersion: sourceVersion,
       computedVersion: computedVersion,
+      retryAfterSeconds: dto.retryAfterSeconds?.toInt(),
     );
   }
 
@@ -111,6 +116,7 @@ class LucentTodayBriefingRepository implements TodayBriefingRepository {
     DateTime? computedAt,
     int sourceVersion = 0,
     int computedVersion = 0,
+    int? retryAfterSeconds,
   }) {
     return TodayBriefing(
       date: dto.date,
@@ -123,6 +129,7 @@ class LucentTodayBriefingRepository implements TodayBriefingRepository {
       briefingGenerated: dto.briefingGenerated,
       sourceVersion: sourceVersion,
       computedVersion: computedVersion,
+      retryAfterSeconds: retryAfterSeconds,
     );
   }
 

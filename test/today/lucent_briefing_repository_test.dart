@@ -84,6 +84,7 @@ lucent.AnalysisReadResponse _buildReadDto({
       lucent.AnalysisReadResponseStatusEnum.ready,
   lucent.AnalysisReadResponseAnalysis? analysis,
   String? computedAt = '2026-07-10T08:00:00.000Z',
+  num? retryAfterSeconds,
 }) {
   return lucent.AnalysisReadResponse(
     status: status,
@@ -91,7 +92,7 @@ lucent.AnalysisReadResponse _buildReadDto({
     sourceVersion: 1,
     computedVersion: 1,
     computedAt: computedAt,
-    retryAfterSeconds: null,
+    retryAfterSeconds: retryAfterSeconds,
   );
 }
 
@@ -182,6 +183,21 @@ void main() {
         // false;展示层不得据此宣称「规则摘要」(摘要正文为空即为无内容)。
         expect(analysis.summary, '');
         expect(analysis.briefingGenerated, isFalse);
+      });
+
+      test('keeps retryAfterSeconds and requested date for pending read', () async {
+        dataSource.readResult = _buildReadDto(
+          status: lucent.AnalysisReadResponseStatusEnum.pending,
+          analysis: null,
+          retryAfterSeconds: 12,
+        );
+
+        final analysis = await expectTaskRight(
+          repo.read(DateTime(2026, 7, 11)),
+        );
+
+        expect(analysis.retryAfterSeconds, 12);
+        expect(analysis.date, '2026-07-11');
       });
 
       test('maps stale read DTO', () async {

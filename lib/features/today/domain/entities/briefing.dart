@@ -12,6 +12,7 @@ class TodayBriefing {
     this.briefingGenerated = true,
     this.sourceVersion = 0,
     this.computedVersion = 0,
+    this.retryAfterSeconds,
   });
 
   final String date;
@@ -29,6 +30,9 @@ class TodayBriefing {
 
   /// Backend computed version for the materialized analysis.
   final int computedVersion;
+
+  /// Server hint for when a pending analysis may be read again (read-only).
+  final int? retryAfterSeconds;
 }
 
 class TodayBriefingBullet {

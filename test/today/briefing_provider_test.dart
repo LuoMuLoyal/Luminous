@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -625,6 +627,224 @@ void main() {
       expect(identical(firstState, secondState), isTrue);
     },
   );
+
+  testWidgets('scheduled read-only follow-up runs once and stops on ready', (
+    tester,
+  ) async {
+    final fixedNow = DateTime(2026, 12, 15, 10);
+    final pending = TodayBriefing(
+      date: '2026-12-15',
+      generatedAt: generatedAt,
+      summary: 'Old summary.',
+      bullets: const [],
+      actionLabel: '',
+      confidenceNote: '',
+      materializationStatus: TodayBriefingMaterializationStatus.pending,
+      briefingGenerated: true,
+      sourceVersion: 1,
+      computedVersion: 1,
+      retryAfterSeconds: 3,
+    );
+    final ready = TodayBriefing(
+      date: '2026-12-15',
+      generatedAt: generatedAt.add(const Duration(seconds: 3)),
+      summary: 'Fresh summary.',
+      bullets: const [],
+      actionLabel: '',
+      confidenceNote: '',
+      materializationStatus: TodayBriefingMaterializationStatus.ready,
+      briefingGenerated: true,
+      sourceVersion: 2,
+      computedVersion: 2,
+    );
+    final repository = _SequenceTodayBriefingRepository([pending, ready]);
+
+    await withClock(Clock.fixed(fixedNow), () async {
+      final container = ProviderContainer(
+        overrides: [
+          authSessionProvider.overrideWith(SignedInAuthSessionNotifier.new),
+          userSettingsControllerProvider.overrideWith(
+            EnabledUserSettingsController.new,
+          ),
+          todayBriefingRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(userSettingsControllerProvider.future);
+      final first = await container.read(
+        todayBriefingAnalysisControllerProvider.future,
+      );
+      expect(
+        first.materializationStatus,
+        TodayBriefingMaterializationStatus.pending,
+      );
+      expect(repository.readCount, 1);
+
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+
+      final state = container
+          .read(todayBriefingAnalysisControllerProvider)
+          .requireValue;
+      expect(
+        state.materializationStatus,
+        TodayBriefingMaterializationStatus.ready,
+      );
+      expect(state.analysis?.summary, 'Fresh summary.');
+      expect(repository.readCount, 2);
+
+      await tester.pump(const Duration(seconds: 30));
+      expect(repository.readCount, 2);
+    });
+  });
+
+  testWidgets('pending without retryAfterSeconds does not poll', (tester) async {
+    final repository = _CallCountingTodayBriefingRepository(
+      TodayBriefing(
+        date: '2026-12-15',
+        generatedAt: generatedAt,
+        summary: 'Old summary.',
+        bullets: const [],
+        actionLabel: '',
+        confidenceNote: '',
+        materializationStatus: TodayBriefingMaterializationStatus.pending,
+        briefingGenerated: true,
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        authSessionProvider.overrideWith(SignedInAuthSessionNotifier.new),
+        userSettingsControllerProvider.overrideWith(
+          EnabledUserSettingsController.new,
+        ),
+        todayBriefingRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(userSettingsControllerProvider.future);
+    await container.read(todayBriefingAnalysisControllerProvider.future);
+    expect(repository.readCount, 1);
+
+    await tester.pump(const Duration(seconds: 60));
+    expect(repository.readCount, 1);
+  });
+
+  testWidgets('follow-up failure keeps existing card', (tester) async {
+    final fixedNow = DateTime(2026, 12, 15, 10);
+    final pending = TodayBriefing(
+      date: '2026-12-15',
+      generatedAt: generatedAt,
+      summary: 'Old summary.',
+      bullets: const [],
+      actionLabel: '',
+      confidenceNote: '',
+      materializationStatus: TodayBriefingMaterializationStatus.pending,
+      briefingGenerated: true,
+      retryAfterSeconds: 1,
+    );
+    final repository = _PendingThenFailingRepository(pending);
+
+    await withClock(Clock.fixed(fixedNow), () async {
+      final container = ProviderContainer(
+        overrides: [
+          authSessionProvider.overrideWith(SignedInAuthSessionNotifier.new),
+          userSettingsControllerProvider.overrideWith(
+            EnabledUserSettingsController.new,
+          ),
+          todayBriefingRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(userSettingsControllerProvider.future);
+      await container.read(todayBriefingAnalysisControllerProvider.future);
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      final state = container
+          .read(todayBriefingAnalysisControllerProvider)
+          .requireValue;
+      expect(state.analysis?.summary, 'Old summary.');
+      expect(
+        state.materializationStatus,
+        TodayBriefingMaterializationStatus.pending,
+      );
+      expect(repository.readCount, 2);
+    });
+  });
+
+  testWidgets('cross-midnight pending follow-up does not write yesterday card', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 15, 23, 59, 58);
+    final pending = TodayBriefing(
+      date: '2026-12-15',
+      generatedAt: generatedAt,
+      summary: 'Yesterday summary.',
+      bullets: const [],
+      actionLabel: '',
+      confidenceNote: '',
+      materializationStatus: TodayBriefingMaterializationStatus.pending,
+      briefingGenerated: true,
+      retryAfterSeconds: 5,
+    );
+    final repository = _CallCountingTodayBriefingRepository(pending);
+
+    await withClock(Clock(() => now), () async {
+      final container = ProviderContainer(
+        overrides: [
+          authSessionProvider.overrideWith(SignedInAuthSessionNotifier.new),
+          userSettingsControllerProvider.overrideWith(
+            EnabledUserSettingsController.new,
+          ),
+          todayBriefingRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(userSettingsControllerProvider.future);
+      await container.read(todayBriefingAnalysisControllerProvider.future);
+      expect(repository.readCount, 1);
+
+      now = DateTime(2026, 12, 16, 0, 0, 4);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+
+      expect(repository.readCount, 1);
+      final state = container
+          .read(todayBriefingAnalysisControllerProvider)
+          .requireValue;
+      expect(state.analysis?.summary, 'Yesterday summary.');
+    });
+  });
+}
+
+
+class _PendingThenFailingRepository implements TodayBriefingRepository {
+  _PendingThenFailingRepository(this.initial);
+
+  final TodayBriefing initial;
+  int readCount = 0;
+
+  @override
+  TaskEither<LucentFailure, TodayBriefing> read(DateTime date) {
+    readCount++;
+    if (readCount == 1) return TaskEither.right(initial);
+    return TaskEither.left(
+      const LucentFailure(kind: LucentFailureKind.network, message: 'offline'),
+    );
+  }
+
+  @override
+  TaskEither<LucentFailure, TodayBriefing> refresh(DateTime date) =>
+      TaskEither.right(initial);
+
+  @override
+  TaskEither<LucentFailure, TodayBriefing> generate({String? date}) =>
+      TaskEither.right(initial);
+
+  @override
+  Stream<TodayBriefingEvent> generateStream({String? date}) async* {
+    yield TodayBriefingResultEvent(initial);
+  }
 }
 
 class _StaticTodayBriefingRepository implements TodayBriefingRepository {
@@ -655,6 +875,7 @@ class _SequenceTodayBriefingRepository implements TodayBriefingRepository {
 
   final List<TodayBriefing> analyses;
   var _index = 0;
+  int readCount = 0;
 
   TodayBriefing get _next {
     final analysis = analyses[_index];
@@ -665,8 +886,10 @@ class _SequenceTodayBriefingRepository implements TodayBriefingRepository {
   }
 
   @override
-  TaskEither<LucentFailure, TodayBriefing> read(DateTime date) =>
-      TaskEither.right(_next);
+  TaskEither<LucentFailure, TodayBriefing> read(DateTime date) {
+    readCount++;
+    return TaskEither.right(_next);
+  }
 
   @override
   TaskEither<LucentFailure, TodayBriefing> refresh(DateTime date) =>
