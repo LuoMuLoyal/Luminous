@@ -192,6 +192,7 @@ lucent.AssistantCapabilitiesResponseTools _tool({
     enabled: enabled,
     implemented: implemented,
     disabledReason: disabledReason,
+    disabledMessage: null,
   );
 }
 
@@ -263,6 +264,9 @@ lucent.AssistantCapabilitiesResponse _capabilitiesDto({
     streamingTransport: transport,
     markdownRenderingRecommended: markdown,
     ragEnabled: rag,
+    memoryAvailable: false,
+    memoryUnavailableReason: null,
+    deploymentNotices: const [],
     tools: tools ?? [_tool()],
     externalServers: externalServers ?? const [],
     skills: skills ?? const [],

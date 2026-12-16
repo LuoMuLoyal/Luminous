@@ -1,5 +1,5 @@
 //
-// Hand-extended for capability-off notices (regenerate with OpenAPI later).
+// AUTO-GENERATED FILE, DO NOT MODIFY!
 //
 
 // ignore_for_file: unused_element
@@ -16,14 +16,18 @@ part 'assistant_capabilities_response_deployment_notices.g.dart';
   explicitToJson: true,
 )
 class AssistantCapabilitiesResponseDeploymentNotices {
+  /// Returns a new [AssistantCapabilitiesResponseDeploymentNotices] instance.
   AssistantCapabilitiesResponseDeploymentNotices({
     required this.code,
+
     required this.message,
   });
 
+  /// Stable notice code for client l10n.
   @JsonKey(name: r'code', required: true, includeIfNull: false)
   final String code;
 
+  /// English fallback prose; not a substitute for client l10n.
   @JsonKey(name: r'message', required: true, includeIfNull: false)
   final String message;
 
@@ -45,5 +49,7 @@ class AssistantCapabilitiesResponseDeploymentNotices {
       _$AssistantCapabilitiesResponseDeploymentNoticesToJson(this);
 
   @override
-  String toString() => toJson().toString();
+  String toString() {
+    return toJson().toString();
+  }
 }

@@ -30,7 +30,7 @@ class AssistantCapabilitiesResponseTools {
 
     required this.disabledReason,
 
-    this.disabledMessage,
+    required this.disabledMessage,
   });
 
   /// Stable tool identifier exposed to the client.
@@ -74,8 +74,8 @@ class AssistantCapabilitiesResponseTools {
   )
   final AssistantCapabilitiesResponseToolsDisabledReasonEnum? disabledReason;
 
-  /// English prose explaining why the tool is disabled; null when enabled.
-  @JsonKey(name: r'disabledMessage', required: false, includeIfNull: true)
+  /// English fallback prose when disabled; clients should localize disabledReason first.
+  @JsonKey(name: r'disabledMessage', required: true, includeIfNull: true)
   final String? disabledMessage;
 
   @override
@@ -95,10 +95,10 @@ class AssistantCapabilitiesResponseTools {
       name.hashCode +
       requiredContextSources.hashCode +
       permittedByUser.hashCode +
-      (disabledMessage == null ? 0 : disabledMessage.hashCode) +
       enabled.hashCode +
       implemented.hashCode +
-      (disabledReason == null ? 0 : disabledReason.hashCode);
+      (disabledReason == null ? 0 : disabledReason.hashCode) +
+      (disabledMessage == null ? 0 : disabledMessage.hashCode);
 
   factory AssistantCapabilitiesResponseTools.fromJson(
     Map<String, dynamic> json,

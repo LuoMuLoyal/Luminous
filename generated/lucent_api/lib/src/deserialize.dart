@@ -28,10 +28,13 @@ import 'package:lucent_api/src/model/admin_connector_probe_response_connector.da
 import 'package:lucent_api/src/model/admin_connector_summary.dart';
 import 'package:lucent_api/src/model/admin_dependencies.dart';
 import 'package:lucent_api/src/model/admin_dependencies_capabilities.dart';
+import 'package:lucent_api/src/model/admin_dependencies_capabilities_sidecar_backends.dart';
 import 'package:lucent_api/src/model/admin_dependencies_health.dart';
 import 'package:lucent_api/src/model/admin_dependencies_health_details_value.dart';
 import 'package:lucent_api/src/model/admin_dependencies_lightrag.dart';
 import 'package:lucent_api/src/model/admin_dependencies_mem0.dart';
+import 'package:lucent_api/src/model/admin_dependencies_postgres_extensions.dart';
+import 'package:lucent_api/src/model/admin_dependencies_postgres_extensions_extensions.dart';
 import 'package:lucent_api/src/model/admin_dependencies_semantica.dart';
 import 'package:lucent_api/src/model/admin_export_retry_response.dart';
 import 'package:lucent_api/src/model/admin_knowledge_imports_summary.dart';
@@ -101,6 +104,7 @@ import 'package:lucent_api/src/model/analysis_refresh_ready_data_analysis_metric
 import 'package:lucent_api/src/model/app_info_response.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_assistant_context.dart';
+import 'package:lucent_api/src/model/assistant_capabilities_response_deployment_notices.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_external_servers.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_external_servers_tools.dart';
 import 'package:lucent_api/src/model/assistant_capabilities_response_model.dart';
@@ -724,6 +728,11 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'AdminDependenciesCapabilitiesSidecarBackends':
+      return AdminDependenciesCapabilitiesSidecarBackends.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'AdminDependenciesHealth':
       return AdminDependenciesHealth.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -737,6 +746,16 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'AdminDependenciesMem0':
       return AdminDependenciesMem0.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminDependenciesPostgresExtensions':
+      return AdminDependenciesPostgresExtensions.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AdminDependenciesPostgresExtensionsExtensions':
+      return AdminDependenciesPostgresExtensionsExtensions.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'AdminDependenciesSemantica':
       return AdminDependenciesSemantica.fromJson(value as Map<String, dynamic>)
@@ -1006,6 +1025,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'AssistantCapabilitiesResponseAssistantContext':
       return AssistantCapabilitiesResponseAssistantContext.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'AssistantCapabilitiesResponseDeploymentNotices':
+      return AssistantCapabilitiesResponseDeploymentNotices.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;

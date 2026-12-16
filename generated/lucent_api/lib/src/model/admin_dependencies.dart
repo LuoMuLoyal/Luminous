@@ -7,6 +7,7 @@ import 'package:lucent_api/src/model/admin_dependencies_mem0.dart';
 import 'package:lucent_api/src/model/admin_dependencies_capabilities.dart';
 import 'package:lucent_api/src/model/admin_dependencies_health.dart';
 import 'package:lucent_api/src/model/admin_dependencies_lightrag.dart';
+import 'package:lucent_api/src/model/admin_dependencies_postgres_extensions.dart';
 import 'package:lucent_api/src/model/admin_dependencies_semantica.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -29,6 +30,8 @@ class AdminDependencies {
 
     required this.mem0,
 
+    required this.postgresExtensions,
+
     required this.capabilities,
 
     required this.health,
@@ -44,6 +47,9 @@ class AdminDependencies {
 
   @JsonKey(name: r'mem0', required: true, includeIfNull: false)
   final AdminDependenciesMem0 mem0;
+
+  @JsonKey(name: r'postgresExtensions', required: true, includeIfNull: false)
+  final AdminDependenciesPostgresExtensions postgresExtensions;
 
   /// Self-host capability catalog resolved against env / runtime snapshot.
   @JsonKey(name: r'capabilities', required: true, includeIfNull: false)
@@ -63,6 +69,7 @@ class AdminDependencies {
           other.lightrag == lightrag &&
           other.semantica == semantica &&
           other.mem0 == mem0 &&
+          other.postgresExtensions == postgresExtensions &&
           other.capabilities == capabilities &&
           other.health == health &&
           other.generatedAt == generatedAt;
@@ -72,6 +79,7 @@ class AdminDependencies {
       lightrag.hashCode +
       semantica.hashCode +
       mem0.hashCode +
+      postgresExtensions.hashCode +
       capabilities.hashCode +
       health.hashCode +
       generatedAt.hashCode;
