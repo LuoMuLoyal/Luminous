@@ -316,6 +316,9 @@ import 'package:lucent_api/src/model/import_connectors_request.dart';
 import 'package:lucent_api/src/model/import_connectors_request_mcp_servers_value.dart';
 import 'package:lucent_api/src/model/ingredient_reactions_response.dart';
 import 'package:lucent_api/src/model/ingredient_reactions_response_reactions.dart';
+import 'package:lucent_api/src/model/invoke_runner_request.dart';
+import 'package:lucent_api/src/model/invoke_runner_response.dart';
+import 'package:lucent_api/src/model/invoke_runner_response_error.dart';
 import 'package:lucent_api/src/model/layout_list_response.dart';
 import 'package:lucent_api/src/model/layout_list_response_surfaces_value.dart';
 import 'package:lucent_api/src/model/layout_response.dart';
@@ -433,7 +436,10 @@ import 'package:lucent_api/src/model/notification_list_response.dart';
 import 'package:lucent_api/src/model/notification_list_response_items.dart';
 import 'package:lucent_api/src/model/notification_settings_response.dart';
 import 'package:lucent_api/src/model/o_auth_authorize_response.dart';
+import 'package:lucent_api/src/model/pair_runner_request.dart';
+import 'package:lucent_api/src/model/pair_runner_response.dart';
 import 'package:lucent_api/src/model/patch_request.dart';
+import 'package:lucent_api/src/model/patch_runner_request.dart';
 import 'package:lucent_api/src/model/preview_clinic_summary_request.dart';
 import 'package:lucent_api/src/model/problem_details_dto.dart';
 import 'package:lucent_api/src/model/put_model_selection_request.dart';
@@ -498,6 +504,11 @@ import 'package:lucent_api/src/model/run_layout_surface_turn_request.dart';
 import 'package:lucent_api/src/model/run_layout_surface_turn_request_document.dart';
 import 'package:lucent_api/src/model/run_risk_check_request.dart';
 import 'package:lucent_api/src/model/run_risk_check_request_candidate.dart';
+import 'package:lucent_api/src/model/runner_deleted_response.dart';
+import 'package:lucent_api/src/model/runner_device_list_response.dart';
+import 'package:lucent_api/src/model/runner_device_list_response_items.dart';
+import 'package:lucent_api/src/model/runner_device_response.dart';
+import 'package:lucent_api/src/model/runner_pairing_code_response.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
 import 'package:lucent_api/src/model/send_admin_notifications_request.dart';
 import 'package:lucent_api/src/model/send_verification_code_request.dart';
@@ -1919,6 +1930,15 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'InvokeRunnerRequest':
+      return InvokeRunnerRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'InvokeRunnerResponse':
+      return InvokeRunnerResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'InvokeRunnerResponseError':
+      return InvokeRunnerResponseError.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'LayoutListResponse':
       return LayoutListResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2422,8 +2442,17 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'OAuthAuthorizeResponse':
       return OAuthAuthorizeResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'PairRunnerRequest':
+      return PairRunnerRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PairRunnerResponse':
+      return PairRunnerResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'PatchRequest':
       return PatchRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'PatchRunnerRequest':
+      return PatchRunnerRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'PreviewClinicSummaryRequest':
       return PreviewClinicSummaryRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2685,6 +2714,23 @@ ReturnType deserialize<ReturnType, BaseType>(
       return RunRiskCheckRequestCandidate.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'RunnerDeletedResponse':
+      return RunnerDeletedResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RunnerDeviceListResponse':
+      return RunnerDeviceListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RunnerDeviceListResponseItems':
+      return RunnerDeviceListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'RunnerDeviceResponse':
+      return RunnerDeviceResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RunnerPairingCodeResponse':
+      return RunnerPairingCodeResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'SaveLayoutRequest':
       return SaveLayoutRequest.fromJson(value as Map<String, dynamic>)

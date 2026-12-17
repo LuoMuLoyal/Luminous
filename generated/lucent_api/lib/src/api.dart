@@ -29,6 +29,7 @@ import 'package:lucent_api/src/api/notifications_api.dart';
 import 'package:lucent_api/src/api/product_events_api.dart';
 import 'package:lucent_api/src/api/reminder_deliveries_api.dart';
 import 'package:lucent_api/src/api/reports_api.dart';
+import 'package:lucent_api/src/api/runners_api.dart';
 import 'package:lucent_api/src/api/skills_api.dart';
 import 'package:lucent_api/src/api/today_analysis_api.dart';
 import 'package:lucent_api/src/api/today_suggestion_api.dart';
@@ -289,6 +290,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   ReportsApi getReportsApi() {
     return ReportsApi(dio);
+  }
+
+  /// Get RunnersApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  RunnersApi getRunnersApi() {
+    return RunnersApi(dio);
   }
 
   /// Get SkillsApi instance, base route and serializer can be overridden by a given but be careful,
