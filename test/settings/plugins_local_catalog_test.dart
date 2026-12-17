@@ -13,6 +13,7 @@ void main() {
       OfficialPluginIds.safetyTip,
       OfficialPluginIds.ocr,
       OfficialPluginIds.medicationSkill,
+      OfficialPluginIds.notesConnector,
     ]);
     expect(
       items
