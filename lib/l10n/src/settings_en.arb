@@ -558,6 +558,14 @@
   "settingsPluginsLoadErrorTitle": "Couldn't load plugins",
   "settingsPluginsLoadErrorDescription": "Check the network and try again.",
   "settingsPluginsToggleFailedToast": "Couldn't update plugin",
+  "settingsPluginsEnableConfirmTitle": "Enable {name}?",
+  "@settingsPluginsEnableConfirmTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "settingsPluginsPermissionsIntro": "This will use:",
+  "settingsPluginsEnableConfirmAction": "Enable",
   "settingsPluginsKindBuiltin": "Built-in",
   "settingsPluginsKindDeclarative": "Declarative",
   "settingsPluginsKindServer": "Server"
