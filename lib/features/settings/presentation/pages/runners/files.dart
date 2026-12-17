@@ -2,19 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
-import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
-import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/domain/entities/runner.dart';
 import 'package:luminous/features/settings/presentation/providers/runners/detail.dart';
-import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:settings_ui/settings_ui.dart';
 
-/// Files-like browser for a runner workspace (Apple HIG file management).
+/// Workspace browser: [settings_ui] list chrome over remote `dir.list` data.
+///
+/// Local filesystem explorer packages do not apply — entries come from an
+/// online lucent-runner via invoke, not the phone's disk.
 class RunnerFilesPage extends ConsumerStatefulWidget {
   const RunnerFilesPage({super.key, required this.id});
 
@@ -90,74 +91,37 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
               if (a.isDir != b.isDir) return a.isDir ? -1 : 1;
               return a.name.toLowerCase().compareTo(b.name.toLowerCase());
             });
-          return SingleChildScrollView(
-            child: ResponsiveContentFrame(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: settingsPageVerticalPadding(context),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: Spacing.sm,
-                        right: Spacing.sm,
-                        bottom: Spacing.md,
+          return SettingsList(
+            applicationType: ApplicationType.material,
+            sections: [
+              SettingsSection(
+                title: Text(_breadcrumbLabel(listing.path)),
+                tiles: [
+                  for (final entry in sorted)
+                    if (entry.isDir)
+                      SettingsTile.navigation(
+                        key: Key('runner-file-${entry.path}'),
+                        leading: const Icon(SemanticIcons.runnerFolder),
+                        title: Text(entry.name),
+                        onPressed: (_) => setState(() {
+                          _path = _relativeFromListing(entry.path);
+                        }),
+                      )
+                    else
+                      SettingsTile(
+                        key: Key('runner-file-${entry.path}'),
+                        leading: const Icon(SemanticIcons.runnerFile),
+                        title: Text(entry.name),
+                        value: Text(_formatSize(entry.size)),
                       ),
-                      child: Text(
-                        _breadcrumbLabel(listing.path),
-                        style: context.theme.typography.body.xs.copyWith(
-                          color: SemanticColor.neutral.solid(context),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  if (listing.truncated)
+                    SettingsTile(
+                      title: Text(l10n.settingsRunnersFilesTruncated),
+                      enabled: false,
                     ),
-                    FTileGroup(
-                      style: settingsTileGroup(context.theme),
-                      children: [
-                        for (final entry in sorted)
-                          FTile(
-                            key: Key('runner-file-${entry.path}'),
-                            title: Text(entry.name),
-                            subtitle: entry.isDir
-                                ? null
-                                : Text(_formatSize(entry.size)),
-                            prefix: Icon(
-                              entry.isDir
-                                  ? SemanticIcons.runnerFolder
-                                  : SemanticIcons.runnerFile,
-                            ),
-                            suffix: entry.isDir
-                                ? const Icon(SemanticIcons.actionNext)
-                                : null,
-                            onPress: entry.isDir
-                                ? () => setState(() {
-                                    _path = _relativeFromListing(entry.path);
-                                  })
-                                : null,
-                          ),
-                      ],
-                    ),
-                    if (listing.truncated)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: Spacing.lg,
-                          left: Spacing.sm,
-                          right: Spacing.sm,
-                        ),
-                        child: Text(
-                          l10n.settingsRunnersFilesTruncated,
-                          style: context.theme.typography.body.xs.copyWith(
-                            color: SemanticColor.neutral.solid(context),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                ],
               ),
-            ),
+            ],
           );
         },
       ),
@@ -172,7 +136,6 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
     });
   }
 
-  /// Prefer a workspace-relative path for the next dir.list call.
   String _relativeFromListing(String entryAbs) {
     if (_path == '.' || _path.isEmpty) {
       return p.basename(entryAbs);

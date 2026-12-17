@@ -5,21 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
-import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
-import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/domain/entities/runner.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/runners/list.dart';
 import 'package:luminous/features/settings/presentation/routes.dart';
-import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:settings_ui/settings_ui.dart';
 
-/// Paired lucent-runner devices: list + brief pairing sheet (Apple HIG settings).
+/// Paired lucent-runner devices via [settings_ui] (Apple HIG Settings).
 class RunnersSettingsPage extends ConsumerWidget {
   const RunnersSettingsPage({super.key});
 
@@ -66,59 +64,30 @@ class RunnersSettingsPage extends ConsumerWidget {
               onAction: () => unawaited(_showPairSheet(context, ref)),
             );
           }
-          return SingleChildScrollView(
-            child: ResponsiveContentFrame(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: settingsPageVerticalPadding(context),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: Spacing.sm,
-                        right: Spacing.sm,
-                        bottom: Spacing.lg,
+          return SettingsList(
+            applicationType: ApplicationType.material,
+            sections: [
+              SettingsSection(
+                title: Text(l10n.settingsRunnersDescription),
+                tiles: [
+                  for (final item in items)
+                    SettingsTile.navigation(
+                      key: Key('settings-runner-row-${item.id}'),
+                      leading: Icon(
+                        SemanticIcons.settingsRunner,
+                        color: item.online
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      child: Text(
-                        l10n.settingsRunnersDescription,
-                        style: context.theme.typography.body.xs.copyWith(
-                          color: SemanticColor.neutral.solid(context),
-                        ),
+                      title: Text(item.displayName),
+                      description: Text(_subtitle(l10n, item)),
+                      onPressed: (context) => unawaited(
+                        SettingsRunnerDetailRoute(id: item.id).push(context),
                       ),
                     ),
-                    FTileGroup(
-                      style: settingsTileGroup(context.theme),
-                      children: [
-                        for (final item in items)
-                          FTile(
-                            key: Key('settings-runner-row-${item.id}'),
-                            title: Text(item.displayName),
-                            subtitle: Text(
-                              _subtitle(l10n, item),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            prefix: Icon(
-                              SemanticIcons.settingsRunner,
-                              color: item.online
-                                  ? SemanticColor.primary.solid(context)
-                                  : SemanticColor.neutral.solid(context),
-                            ),
-                            suffix: const Icon(SemanticIcons.actionNext),
-                            onPress: () => unawaited(
-                              SettingsRunnerDetailRoute(
-                                id: item.id,
-                              ).push(context),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
+                ],
               ),
-            ),
+            ],
           );
         },
       ),

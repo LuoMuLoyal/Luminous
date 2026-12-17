@@ -1,27 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
-import 'package:luminous/core/widgets/common/control/settings/label.dart';
-import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
+import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
-import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/domain/entities/runner.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/runners/detail.dart';
 import 'package:luminous/features/settings/presentation/providers/runners/list.dart';
 import 'package:luminous/features/settings/presentation/routes.dart';
-import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:settings_ui/settings_ui.dart';
 
-/// One paired runner: status, permission tier, capabilities, workspace browse.
+/// One paired runner via [settings_ui] sections (status, tier, capabilities).
 class RunnerDetailPage extends ConsumerWidget {
   const RunnerDetailPage({super.key, required this.id});
 
@@ -64,123 +61,97 @@ class RunnerDetailPage extends ConsumerWidget {
               icon: SemanticIcons.statusWarning,
             );
           }
-          return SingleChildScrollView(
-            child: ResponsiveContentFrame(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: settingsPageVerticalPadding(context),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SectionLabel(label: l10n.settingsRunnersStatusSection),
-                    SizedBox(height: context.titleContentGap),
-                    FTileGroup(
-                      style: settingsTileGroup(context.theme),
-                      children: [
-                        FTile(
-                          title: Text(l10n.settingsRunnersStatusLabel),
-                          details: Text(
-                            runner.online
-                                ? l10n.settingsRunnersStatusOnline
-                                : l10n.settingsRunnersStatusOffline,
-                          ),
-                        ),
-                        FTile(
-                          title: Text(l10n.settingsRunnersPlatformLabel),
-                          details: Text(runner.platform),
-                        ),
-                        FTile(
-                          title: Text(l10n.settingsRunnersBrowseFilesAction),
-                          subtitle: Text(
-                            l10n.settingsRunnersBrowseFilesSubtitle,
-                          ),
-                          suffix: const Icon(SemanticIcons.actionNext),
-                          onPress: () => unawaited(
-                            SettingsRunnerFilesRoute(id: id).push(context),
-                          ),
-                        ),
-                      ],
+          return SettingsList(
+            applicationType: ApplicationType.material,
+            sections: [
+              SettingsSection(
+                title: Text(l10n.settingsRunnersStatusSection),
+                tiles: [
+                  SettingsTile(
+                    title: Text(l10n.settingsRunnersStatusLabel),
+                    value: Text(
+                      runner.online
+                          ? l10n.settingsRunnersStatusOnline
+                          : l10n.settingsRunnersStatusOffline,
                     ),
-                    const SizedBox(height: Spacing.xl),
-                    SectionLabel(label: l10n.settingsRunnersTierSection),
-                    SizedBox(height: context.titleContentGap),
-                    FTileGroup(
-                      style: settingsTileGroup(context.theme),
-                      children: [
-                        for (final tier in const [
-                          RunnerPermissionTier.ask,
-                          RunnerPermissionTier.full,
-                          RunnerPermissionTier.restricted,
-                        ])
-                          FTile(
-                            title: Text(_tierTitle(l10n, tier)),
-                            subtitle: Text(_tierSubtitle(l10n, tier)),
-                            suffix: runner.permissionTier == tier
-                                ? Icon(
-                                    SemanticIcons.statusDone,
-                                    color: SemanticColor.primary.solid(context),
-                                  )
-                                : null,
-                            onPress: runner.permissionTier == tier
-                                ? null
-                                : () => unawaited(
-                                    _patchRunner(
-                                      context,
-                                      ref,
-                                      runner,
-                                      permissionTier: tier,
-                                    ),
-                                  ),
-                          ),
-                      ],
+                  ),
+                  SettingsTile(
+                    title: Text(l10n.settingsRunnersPlatformLabel),
+                    value: Text(runner.platform),
+                  ),
+                  SettingsTile.navigation(
+                    leading: const Icon(SemanticIcons.runnerFolder),
+                    title: Text(l10n.settingsRunnersBrowseFilesAction),
+                    description: Text(l10n.settingsRunnersBrowseFilesSubtitle),
+                    onPressed: (context) => unawaited(
+                      SettingsRunnerFilesRoute(id: id).push(context),
                     ),
-                    const SizedBox(height: Spacing.xl),
-                    SectionLabel(
-                      label: l10n.settingsRunnersCapabilitiesSection,
-                    ),
-                    SizedBox(height: context.titleContentGap),
-                    FTileGroup(
-                      style: settingsTileGroup(context.theme),
-                      children: [
-                        for (final capability in RunnerCapabilityIds.all)
-                          FTile(
-                            title: Text(_capabilityLabel(l10n, capability)),
-                            subtitle: Text(capability),
-                            suffix: FSwitch(
-                              value: runner.approvedCapabilities.contains(
-                                capability,
-                              ),
-                              onChange: (value) => unawaited(
-                                _toggleCapability(
-                                  context,
-                                  ref,
-                                  runner,
-                                  capability,
-                                  value,
-                                ),
+                  ),
+                ],
+              ),
+              SettingsSection(
+                title: Text(l10n.settingsRunnersTierSection),
+                tiles: [
+                  for (final tier in const [
+                    RunnerPermissionTier.ask,
+                    RunnerPermissionTier.full,
+                    RunnerPermissionTier.restricted,
+                  ])
+                    SettingsTile(
+                      title: Text(_tierTitle(l10n, tier)),
+                      description: Text(_tierSubtitle(l10n, tier)),
+                      trailing: runner.permissionTier == tier
+                          ? Icon(
+                              SemanticIcons.statusDone,
+                              color: Theme.of(context).colorScheme.primary,
+                            )
+                          : null,
+                      onPressed: runner.permissionTier == tier
+                          ? null
+                          : (context) => unawaited(
+                              _patchRunner(
+                                context,
+                                ref,
+                                runner,
+                                permissionTier: tier,
                               ),
                             ),
-                          ),
-                      ],
                     ),
-                    const SizedBox(height: Spacing.xl),
-                    SectionLabel(label: l10n.settingsRunnersDangerSection),
-                    SizedBox(height: context.titleContentGap),
-                    FTileGroup(
-                      style: settingsTileGroup(context.theme),
-                      children: [
-                        FTile(
-                          title: Text(l10n.settingsRunnersUnpairAction),
-                          onPress: () =>
-                              unawaited(_confirmUnpair(context, ref, runner)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                ],
               ),
-            ),
+              SettingsSection(
+                title: Text(l10n.settingsRunnersCapabilitiesSection),
+                tiles: [
+                  for (final capability in RunnerCapabilityIds.all)
+                    SettingsTile.switchTile(
+                      title: Text(_capabilityLabel(l10n, capability)),
+                      description: Text(capability),
+                      initialValue: runner.approvedCapabilities.contains(
+                        capability,
+                      ),
+                      onToggle: (value) => unawaited(
+                        _toggleCapability(
+                          context,
+                          ref,
+                          runner,
+                          capability,
+                          value,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              SettingsSection(
+                title: Text(l10n.settingsRunnersDangerSection),
+                tiles: [
+                  SettingsTile(
+                    title: Text(l10n.settingsRunnersUnpairAction),
+                    onPressed: (context) =>
+                        unawaited(_confirmUnpair(context, ref, runner)),
+                  ),
+                ],
+              ),
+            ],
           );
         },
       ),
@@ -233,31 +204,30 @@ Future<void> _patchRunner(
   List<String>? approvedCapabilities,
 }) async {
   final l10n = AppLocalizations.of(context)!;
-  final either = await ref
-      .read(runnersRepositoryProvider)
-      .update(
-        runnerId: runner.id,
-        permissionTier: permissionTier,
-        approvedCapabilities: approvedCapabilities,
-      )
-      .run();
-  if (!context.mounted) return;
-  await either.fold(
-    (failure) async {
-      await Toast.show(
-        context,
-        userMessageFromError(
-          failure,
-          fallback: l10n.settingsRunnersUpdateFailedToast,
-          l10n: l10n,
-        ),
-      );
-    },
-    (_) async {
-      ref.invalidate(runnerByIdProvider(runner.id));
-      ref.invalidate(runnersListProvider);
-    },
-  );
+  try {
+    await unwrapFailure(
+      ref
+          .read(runnersRepositoryProvider)
+          .update(
+            runnerId: runner.id,
+            permissionTier: permissionTier,
+            approvedCapabilities: approvedCapabilities,
+          )
+          .run(),
+    );
+    ref.invalidate(runnerByIdProvider(runner.id));
+    ref.invalidate(runnersListProvider);
+  } catch (error) {
+    if (!context.mounted) return;
+    await Toast.show(
+      context,
+      userMessageFromError(
+        error,
+        fallback: l10n.settingsRunnersUpdateFailedToast,
+        l10n: l10n,
+      ),
+    );
+  }
 }
 
 Future<void> _toggleCapability(
@@ -290,26 +260,23 @@ Future<void> _confirmUnpair(
   );
   if (!confirmed || !context.mounted) return;
 
-  final either = await ref
-      .read(runnersRepositoryProvider)
-      .delete(runner.id)
-      .run();
-  if (!context.mounted) return;
-  await either.fold(
-    (failure) async {
-      await Toast.show(
-        context,
-        userMessageFromError(
-          failure,
-          fallback: l10n.settingsRunnersUnpairFailedToast,
-          l10n: l10n,
-        ),
-      );
-    },
-    (_) async {
-      ref.invalidate(runnersListProvider);
-      await Toast.show(context, l10n.settingsRunnersUnpairSuccessToast);
-      if (context.mounted) Navigator.of(context).pop();
-    },
-  );
+  try {
+    await unwrapFailure(
+      ref.read(runnersRepositoryProvider).delete(runner.id).run(),
+    );
+    ref.invalidate(runnersListProvider);
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    await Toast.show(context, l10n.settingsRunnersUnpairSuccessToast);
+  } catch (error) {
+    if (!context.mounted) return;
+    await Toast.show(
+      context,
+      userMessageFromError(
+        error,
+        fallback: l10n.settingsRunnersUnpairFailedToast,
+        l10n: l10n,
+      ),
+    );
+  }
 }
