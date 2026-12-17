@@ -11,7 +11,9 @@ import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/settings/domain/entities/plugin.dart';
+import 'package:luminous/features/settings/domain/services/plugin_connector_sync.dart';
 import 'package:luminous/features/settings/domain/services/plugin_skill_sync.dart';
+import 'package:luminous/features/settings/presentation/providers/connectors/list.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/plugins/list.dart';
 import 'package:luminous/features/settings/presentation/providers/skills/list.dart';
@@ -195,9 +197,15 @@ Future<void> _setEnabled(
       enabled: enabled,
       skills: ref.read(skillsRepositoryProvider),
     );
+    await syncPluginConnectorContributions(
+      directory: entry.directory,
+      enabled: enabled,
+      connectors: ref.read(connectorsRepositoryProvider),
+    );
     // Switch state is the success feedback (`feedback.md`); no toast on OK.
     ref.invalidate(pluginsListProvider);
     ref.invalidate(skillsListProvider);
+    ref.invalidate(connectorsListProvider);
   } catch (error) {
     ref.invalidate(pluginsListProvider);
     if (!context.mounted) return;
