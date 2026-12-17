@@ -547,5 +547,18 @@
   "settingsRunnersUnpairConfirmTitle": "解除此 Runner？",
   "settingsRunnersUnpairConfirmMessage": "助手将无法再使用这台电脑上的工作区与命令",
   "settingsRunnersUnpairSuccessToast": "已解除配对",
-  "settingsRunnersUnpairFailedToast": "解除失败"
+  "settingsRunnersUnpairFailedToast": "解除失败",
+
+  "settingsPluginsTitle": "插件",
+  "settingsPluginsSubtitle": "官方内置能力的启用与关闭",
+  "settingsPluginsSectionTitle": "官方",
+  "settingsPluginsDescription": "关闭后对应界面与功能会隐藏，可随时重新打开。",
+  "settingsPluginsEmptyTitle": "暂无可用插件",
+  "settingsPluginsEmptyDescription": "当前应用版本没有兼容的官方插件。",
+  "settingsPluginsLoadErrorTitle": "无法加载插件",
+  "settingsPluginsLoadErrorDescription": "请检查网络后重试。",
+  "settingsPluginsToggleFailedToast": "无法更新插件",
+  "settingsPluginsKindBuiltin": "内置",
+  "settingsPluginsKindDeclarative": "声明式",
+  "settingsPluginsKindServer": "服务端"
 }

@@ -547,5 +547,18 @@
   "settingsRunnersUnpairConfirmTitle": "Unpair this runner?",
   "settingsRunnersUnpairConfirmMessage": "The assistant will lose access to this computer's workspace and commands.",
   "settingsRunnersUnpairSuccessToast": "Unpaired",
-  "settingsRunnersUnpairFailedToast": "Couldn't unpair"
+  "settingsRunnersUnpairFailedToast": "Couldn't unpair",
+
+  "settingsPluginsTitle": "Plugins",
+  "settingsPluginsSubtitle": "Enable or disable official built-in features",
+  "settingsPluginsSectionTitle": "Official",
+  "settingsPluginsDescription": "Turning a plugin off hides its UI and features. You can turn it back on anytime.",
+  "settingsPluginsEmptyTitle": "No plugins available",
+  "settingsPluginsEmptyDescription": "No official plugins are compatible with this app version.",
+  "settingsPluginsLoadErrorTitle": "Couldn't load plugins",
+  "settingsPluginsLoadErrorDescription": "Check the network and try again.",
+  "settingsPluginsToggleFailedToast": "Couldn't update plugin",
+  "settingsPluginsKindBuiltin": "Built-in",
+  "settingsPluginsKindDeclarative": "Declarative",
+  "settingsPluginsKindServer": "Server"
 }
