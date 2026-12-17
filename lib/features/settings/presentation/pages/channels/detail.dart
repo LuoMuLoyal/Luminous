@@ -143,6 +143,24 @@ class ChannelDetailPage extends ConsumerWidget {
                       ),
                 ],
               ),
+              if (bindings.isNotEmpty)
+                SettingsSection(
+                  title: Text(l10n.settingsChannelsOutboundSection),
+                  tiles: [
+                    for (var i = 0; i < bindings.length; i++)
+                      SettingsTile.navigation(
+                        key: Key('settings-channel-send-${bindings[i].id}'),
+                        title: Text(l10n.settingsChannelsOutboundSendTitle),
+                        titleDescription: Text(bindings[i].platformUserId),
+                        description: i == bindings.length - 1
+                            ? Text(l10n.settingsChannelsOutboundSectionFooter)
+                            : null,
+                        onPressed: (context) => unawaited(
+                          _showSendSheet(context, ref, id, bindings[i]),
+                        ),
+                      ),
+                  ],
+                ),
             ],
           );
         },
@@ -239,6 +257,21 @@ Future<void> _showPairSheet(
     side: FLayout.btt,
     mainAxisMaxRatio: 0.6,
     builder: (sheetContext) => _ChannelPairSheet(channelId: channelId),
+  );
+}
+
+Future<void> _showSendSheet(
+  BuildContext context,
+  WidgetRef ref,
+  String channelId,
+  ChannelBinding binding,
+) async {
+  await showFSheet<void>(
+    context: context,
+    side: FLayout.btt,
+    mainAxisMaxRatio: 0.7,
+    builder: (sheetContext) =>
+        _ChannelSendSheet(channelId: channelId, binding: binding),
   );
 }
 
@@ -599,6 +632,128 @@ class _ChannelBotConfigSheetState
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChannelSendSheet extends ConsumerStatefulWidget {
+  const _ChannelSendSheet({required this.channelId, required this.binding});
+
+  final String channelId;
+  final ChannelBinding binding;
+
+  @override
+  ConsumerState<_ChannelSendSheet> createState() => _ChannelSendSheetState();
+}
+
+class _ChannelSendSheetState extends ConsumerState<_ChannelSendSheet> {
+  late final TextEditingController _textController;
+  var _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final l10n = AppLocalizations.of(context)!;
+    final text = _textController.text.trim();
+    if (text.isEmpty) {
+      await Toast.show(context, l10n.settingsChannelsOutboundEmptyToast);
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await unwrapFailure(
+        ref
+            .read(channelsRepositoryProvider)
+            .sendMessage(
+              channel: widget.channelId,
+              bindingId: widget.binding.id,
+              text: text,
+            )
+            .run(),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      await Toast.show(context, l10n.settingsChannelsOutboundDoneToast);
+    } catch (error) {
+      if (!mounted) return;
+      await Toast.show(
+        context,
+        userMessageFromError(
+          error,
+          fallback: l10n.settingsChannelsOutboundFailedToast,
+          l10n: l10n,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.xl,
+          Spacing.lg,
+          Spacing.xl,
+          Spacing.xl,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Center(child: SheetDragHandle()),
+            Text(
+              l10n.settingsChannelsOutboundSheetTitle,
+              style: context.theme.typography.display.sm,
+            ),
+            const SizedBox(height: Spacing.sm),
+            Text(
+              l10n.settingsChannelsOutboundSheetHint(
+                widget.binding.platformUserId,
+              ),
+              style: context.theme.typography.body.sm.copyWith(
+                color: SemanticColor.neutral.solid(context),
+              ),
+            ),
+            const SizedBox(height: Spacing.lg),
+            FTextField(
+              control: FTextFieldControl.managed(controller: _textController),
+              label: Text(l10n.settingsChannelsOutboundTextLabel),
+              hint: l10n.settingsChannelsOutboundTextHint,
+              minLines: 3,
+              maxLines: 6,
+            ),
+            const SizedBox(height: Spacing.xl),
+            Row(
+              children: [
+                FButton(
+                  variant: FButtonVariant.ghost,
+                  onPress: _sending ? null : () => Navigator.of(context).pop(),
+                  child: Text(l10n.commonCancel),
+                ),
+                const Spacer(),
+                FButton(
+                  onPress: _sending ? null : () => unawaited(_send()),
+                  child: Text(l10n.settingsChannelsOutboundSendAction),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
