@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/features/auth/presentation/controllers/oauth_webview.dart';
 
 void main() {
-  final callback = Uri.parse('https://api.luminous.app/login/oauth/qq');
+  final callback = Uri.parse('https://api.example.com/login/oauth/qq');
 
   group('isOAuthCallbackNavigation', () {
     test('matches the callback URL with code/state appended', () {
       expect(
         isOAuthCallbackNavigation(
-          Uri.parse('https://api.luminous.app/login/oauth/qq?code=c&state=s'),
+          Uri.parse('https://api.example.com/login/oauth/qq?code=c&state=s'),
           callback,
         ),
         isTrue,
@@ -28,7 +28,7 @@ void main() {
     test('ignores query parameters', () {
       expect(
         isOAuthCallbackNavigation(
-          Uri.parse('https://api.luminous.app/login/oauth/qq'),
+          Uri.parse('https://api.example.com/login/oauth/qq'),
           callback,
         ),
         isTrue,
@@ -38,7 +38,7 @@ void main() {
     test('rejects a different path', () {
       expect(
         isOAuthCallbackNavigation(
-          Uri.parse('https://api.luminous.app/login/oauth/google?code=c'),
+          Uri.parse('https://api.example.com/login/oauth/google?code=c'),
           callback,
         ),
         isFalse,
@@ -58,7 +58,7 @@ void main() {
     test('rejects a different scheme', () {
       expect(
         isOAuthCallbackNavigation(
-          Uri.parse('http://api.luminous.app/login/oauth/qq?code=c'),
+          Uri.parse('http://api.example.com/login/oauth/qq?code=c'),
           callback,
         ),
         isFalse,

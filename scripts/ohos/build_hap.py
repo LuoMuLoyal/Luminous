@@ -206,7 +206,7 @@ def build_web(env: dict[str, str], *, release: bool) -> None:
     dart_defines = {
         "LUCENT_BASE_URL": base_url,
         "SENTRY_DSN": os.environ.get("SENTRY_DSN", ""),
-        "SUPPORT_EMAIL": os.environ.get("SUPPORT_EMAIL", "support@luminous.app"),
+        "SUPPORT_EMAIL": os.environ.get("SUPPORT_EMAIL", ""),
     }
     cmd = [
         flutter, "build", "web",

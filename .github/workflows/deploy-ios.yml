@@ -140,7 +140,7 @@ jobs:
         env:
           LUCENT_BASE_URL: ${{ secrets.LUCENT_BASE_URL }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL || 'support@luminous.app' }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL || '' }}
           JPUSH_APP_KEY: ${{ secrets.JPUSH_APP_KEY }}
           WECHAT_IOS_UNIVERSAL_LINK: ${{ vars.WECHAT_IOS_UNIVERSAL_LINK }}
         run: |

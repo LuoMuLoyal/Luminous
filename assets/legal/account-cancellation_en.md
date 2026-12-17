@@ -47,4 +47,4 @@ After cancellation, your account and data will be restored to normal use.
 
 ## Contact
 
-If you have any questions about the cancellation process, please contact us via "Help & Support" in the App or email support@luminous.app.
+If you have any questions about the cancellation process, please contact us via "Help & Support" in the App .

@@ -78,7 +78,7 @@ jobs:
         env:
           LUCENT_BASE_URL: ${{ secrets.LUCENT_BASE_URL }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL || 'support@luminous.app' }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL || '' }}
         run: |
           flutter build windows --release \
             --dart-define=LUCENT_BASE_URL="${LUCENT_BASE_URL}" \

@@ -55,4 +55,4 @@ To exercise these rights, please contact us via "Help & Support" in the App.
 
 ## Contact
 
-If you have any questions about this statement, please contact us via "Help & Support" in the App or email support@luminous.app.
+If you have any questions about this statement, please contact us via "Help & Support" in the App .

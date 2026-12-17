@@ -30,7 +30,7 @@ void main() {
     test('matches the configured host case-insensitively', () {
       expect(
         isAcceptedDeepLink(
-          Uri.parse('https://api.luminous.app/login/oauth/qq'),
+          Uri.parse('https://api.example.com/login/oauth/qq'),
           host: 'API.Luminous.App',
         ),
         isTrue,
@@ -41,7 +41,7 @@ void main() {
       expect(
         isAcceptedDeepLink(
           Uri.parse('https://evil.example.com/login/oauth/qq'),
-          host: 'api.luminous.app',
+          host: 'api.example.com',
         ),
         isFalse,
       );
@@ -53,7 +53,7 @@ void main() {
       expect(
         isAcceptedDeepLink(
           Uri.parse('com.devluo.luminous://login/oauth/qq'),
-          host: 'api.luminous.app',
+          host: 'api.example.com',
           scheme: 'com.devluo.luminous',
         ),
         isTrue,
@@ -64,7 +64,7 @@ void main() {
       expect(
         isAcceptedDeepLink(
           Uri.parse('evil://login/oauth/qq'),
-          host: 'api.luminous.app',
+          host: 'api.example.com',
           scheme: 'com.devluo.luminous',
         ),
         isFalse,
@@ -75,7 +75,7 @@ void main() {
       expect(
         isAcceptedDeepLink(
           Uri.parse('com.devluo.luminous://login/oauth/qq'),
-          host: 'api.luminous.app',
+          host: 'api.example.com',
           scheme: '',
         ),
         isFalse,
@@ -86,7 +86,7 @@ void main() {
   group('deepLinkStream', () {
     test('replays the cold-start link as the first event', () async {
       final source = FakeDeepLinkSource(
-        initial: Uri.parse('https://api.luminous.app/login/oauth/qq?code=c1'),
+        initial: Uri.parse('https://api.example.com/login/oauth/qq?code=c1'),
       );
       addTearDown(source.dispose);
 
@@ -114,7 +114,7 @@ void main() {
       final events = _uris(container);
       await pumpEventQueue();
 
-      source.emit(Uri.parse('https://api.luminous.app/login/oauth/google'));
+      source.emit(Uri.parse('https://api.example.com/login/oauth/google'));
       await pumpEventQueue();
 
       expect(events, hasLength(1));
@@ -128,7 +128,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           deepLinkSourceProvider.overrideWithValue(source),
-          deepLinkHostProvider.overrideWithValue('api.luminous.app'),
+          deepLinkHostProvider.overrideWithValue('api.example.com'),
         ],
       );
       addTearDown(container.dispose);
@@ -137,11 +137,11 @@ void main() {
       await pumpEventQueue();
 
       source.emit(Uri.parse('https://evil.example.com/login/oauth/qq'));
-      source.emit(Uri.parse('https://api.luminous.app/login/oauth/qq'));
+      source.emit(Uri.parse('https://api.example.com/login/oauth/qq'));
       await pumpEventQueue();
 
       expect(events, hasLength(1));
-      expect(events.single.host, 'api.luminous.app');
+      expect(events.single.host, 'api.example.com');
     });
 
     test(

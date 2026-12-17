@@ -74,7 +74,7 @@ flutter run \
 |----------|--------|--------|-------------|
 | `LUCENT_BASE_URL` | GitHub Secrets | `deploy-android` / `deploy-ios` / `deploy-web` | Backend API base URL。三个发布工作流都要求非空，缺失直接失败 |
 | `SENTRY_DSN` | GitHub Secrets | 同上 | Sentry DSN（可选：未设置则禁用 Sentry） |
-| `SUPPORT_EMAIL` | GitHub Variables | 同上 | 帮助页反馈邮箱，默认 `support@luminous.app`（后端 `AppInfo.supportEmail` 优先） |
+| `SUPPORT_EMAIL` | GitHub Variables | 同上 | 帮助页反馈邮箱，默认空（后端 `AppInfo.supportEmail` 优先） |
 | `JPUSH_APP_KEY` | GitHub Secrets | `deploy-android` / `deploy-ios` | JPush AppKey；Android 侧同时作为 Gradle 环境变量填 manifest，缺失则推送静默禁用 |
 | `WECHAT_MOBILE_APP_ID` | GitHub Secrets | `deploy-android` / `deploy-ios` | 微信开放平台 AppId；iOS 侧同时写入 `ios/Flutter/Wechat.xcconfig` 供 `CFBundleURLSchemes` 展开 |
 | `WECHAT_IOS_UNIVERSAL_LINK` | GitHub Variables | `deploy-ios` | 微信 Universal Link；仍需在 Apple 账号侧配置 Associated Domains 才可用 |

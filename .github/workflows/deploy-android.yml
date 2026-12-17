@@ -95,7 +95,7 @@ jobs:
         env:
           LUCENT_BASE_URL: ${{ secrets.LUCENT_BASE_URL }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL || 'support@luminous.app' }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL || '' }}
           WECHAT_MOBILE_APP_ID: ${{ secrets.WECHAT_MOBILE_APP_ID }}
         run: |
           # --split-per-abi: one self-contained APK per ABI, each carrying its own

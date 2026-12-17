@@ -5,7 +5,7 @@ void main() {
   group('parseOAuthDeepLink', () {
     test('parses an https callback link', () {
       final link = parseOAuthDeepLink(
-        Uri.parse('https://api.luminous.app/login/oauth/qq?code=c1&state=s1'),
+        Uri.parse('https://api.example.com/login/oauth/qq?code=c1&state=s1'),
       );
 
       expect(link, isNotNull);
@@ -38,7 +38,7 @@ void main() {
     test('parses google callbacks', () {
       final link = parseOAuthDeepLink(
         Uri.parse(
-          'https://api.luminous.app/login/oauth/google?code=c3&state=s3',
+          'https://api.example.com/login/oauth/google?code=c3&state=s3',
         ),
       );
 
@@ -56,7 +56,7 @@ void main() {
     test('carries returnTo when present', () {
       final link = parseOAuthDeepLink(
         Uri.parse(
-          'https://api.luminous.app/login/oauth/qq'
+          'https://api.example.com/login/oauth/qq'
           '?code=c1&state=s1&returnTo=%2Frecord%2F123',
         ),
       );
@@ -66,7 +66,7 @@ void main() {
 
     test('returns null for a non-OAuth path', () {
       expect(
-        parseOAuthDeepLink(Uri.parse('https://api.luminous.app/record/123')),
+        parseOAuthDeepLink(Uri.parse('https://api.example.com/record/123')),
         isNull,
       );
     });
@@ -74,7 +74,7 @@ void main() {
     test('returns null when code is missing', () {
       expect(
         parseOAuthDeepLink(
-          Uri.parse('https://api.luminous.app/login/oauth/qq?state=s1'),
+          Uri.parse('https://api.example.com/login/oauth/qq?state=s1'),
         ),
         isNull,
       );
@@ -82,7 +82,7 @@ void main() {
 
     test('uses fallbackState for a bare-code payload', () {
       final link = parseOAuthDeepLink(
-        Uri.parse('https://api.luminous.app/login/oauth/wechat?code=c9'),
+        Uri.parse('https://api.example.com/login/oauth/wechat?code=c9'),
         fallbackState: 'fallback',
       );
 

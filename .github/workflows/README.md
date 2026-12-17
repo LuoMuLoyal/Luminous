@@ -75,7 +75,7 @@ drift worker（只有 `lib/core/database/connection_web.dart` 消费），移动
 | --- | --- | --- | --- | --- |
 | `LUCENT_BASE_URL` | Secret（必填） | ✅ | ✅ | ✅ |
 | `SENTRY_DSN` | Secret | ✅ | ✅ | ✅ |
-| `SUPPORT_EMAIL` | Variable（默认 `support@luminous.app`） | ✅ | ✅ | ✅ |
+| `SUPPORT_EMAIL` | Variable（默认空） | ✅ | ✅ | ✅ |
 | `JPUSH_APP_KEY` | Secret | ✅ Dart define + Gradle/manifest | ✅ Dart define | — |
 | `WECHAT_MOBILE_APP_ID` | Secret | ✅ Dart define | ✅ Dart define + `Wechat.xcconfig` | — |
 | `WECHAT_IOS_UNIVERSAL_LINK` | Variable | — | ✅ Dart define | — |
