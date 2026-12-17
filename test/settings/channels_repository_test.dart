@@ -74,6 +74,21 @@ class _FakeChannelsRemote extends ChannelsRemoteDataSource {
   Future<void> deleteBot(String channel) async {
     lastDeletedId = channel;
   }
+
+  String? lastSendChannel;
+  String? lastSendBindingId;
+  String? lastSendText;
+
+  @override
+  Future<void> sendMessage({
+    required String channel,
+    required String bindingId,
+    required String text,
+  }) async {
+    lastSendChannel = channel;
+    lastSendBindingId = bindingId;
+    lastSendText = text;
+  }
 }
 
 void main() {
@@ -152,5 +167,18 @@ void main() {
     expect(remote.lastSaveRequest?.secrets?['appId'], 'id');
     expect(saved.hasSecrets, isTrue);
     expect(saved.config?['domain'], 'open.feishu.cn');
+  });
+
+  test('sendMessage forwards channel binding and text', () async {
+    await expectTaskRight(
+      repo.sendMessage(
+        channel: 'telegram',
+        bindingId: 'bind-1',
+        text: 'hello from settings',
+      ),
+    );
+    expect(remote.lastSendChannel, 'telegram');
+    expect(remote.lastSendBindingId, 'bind-1');
+    expect(remote.lastSendText, 'hello from settings');
   });
 }

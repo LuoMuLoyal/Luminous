@@ -12,10 +12,9 @@ part 'channels.g.dart';
 
 @riverpod
 ChannelsRepository channelsRepository(Ref ref) {
+  final client = ref.watch(lucentClientProvider);
   return LucentChannelsRepository(
-    dataSource: ChannelsRemoteDataSource(
-      api: ref.watch(lucentClientProvider).channels,
-    ),
+    dataSource: ChannelsRemoteDataSource(api: client.channels),
   );
 }
 
@@ -97,6 +96,22 @@ class LucentChannelsRepository implements ChannelsRepository {
   TaskEither<LucentFailure, Unit> deleteBot(String channel) {
     return TaskEither.tryCatch(() async {
       await dataSource.deleteBot(channel);
+      return unit;
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, Unit> sendMessage({
+    required String channel,
+    required String bindingId,
+    required String text,
+  }) {
+    return TaskEither.tryCatch(() async {
+      await dataSource.sendMessage(
+        channel: channel,
+        bindingId: bindingId,
+        text: text,
+      );
       return unit;
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }

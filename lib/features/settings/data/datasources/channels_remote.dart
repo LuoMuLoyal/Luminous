@@ -50,6 +50,21 @@ class ChannelsRemoteDataSource {
     await api.deleteChannelBot(channel: channel);
   }
 
+  Future<void> sendMessage({
+    required String channel,
+    required String bindingId,
+    required String text,
+  }) async {
+    final response = await api.sendChannelMessage(
+      sendChannelMessageRequest: SendChannelMessageRequest(
+        channel: channel,
+        bindingId: bindingId,
+        text: text,
+      ),
+    );
+    _require(response.data, 'sendChannelMessage');
+  }
+
   T _require<T>(T? data, String operation) {
     if (data == null) {
       throw LucentFailure.network(
