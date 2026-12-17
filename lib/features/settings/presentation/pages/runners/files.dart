@@ -1,21 +1,30 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/settings/domain/entities/runner.dart';
+import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/runners/detail.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:settings_ui/settings_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Workspace browser: [settings_ui] list chrome over remote `dir.list` data.
 ///
 /// Local filesystem explorer packages do not apply — entries come from an
-/// online lucent-runner via invoke, not the phone's disk.
+/// online lucent-runner via invoke, not the phone's disk. Tapping a file
+/// fetches via `file.fetch` and opens the system share sheet.
 class RunnerFilesPage extends ConsumerStatefulWidget {
   const RunnerFilesPage({super.key, required this.id});
 
@@ -28,6 +37,7 @@ class RunnerFilesPage extends ConsumerStatefulWidget {
 class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
   /// Relative path from workspace root; `.` lists the root.
   String _path = '.';
+  bool _sharing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +123,10 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
                         leading: const Icon(SemanticIcons.runnerFile),
                         title: Text(entry.name),
                         value: Text(_formatSize(entry.size)),
+                        description: Text(l10n.settingsRunnersFilesShareAction),
+                        onPressed: _sharing
+                            ? null
+                            : (_) => unawaited(_shareFile(context, entry)),
                       ),
                   if (listing.truncated)
                     SettingsTile(
@@ -126,6 +140,52 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
         },
       ),
     );
+  }
+
+  Future<void> _shareFile(BuildContext context, RunnerDirEntry entry) async {
+    final l10n = AppLocalizations.of(context)!;
+    // Soft cap for phone share sheet; runner hard max is higher.
+    if (entry.size > 8 * 1024 * 1024) {
+      await Toast.show(context, l10n.settingsRunnersFilesTooLargeToast);
+      return;
+    }
+    setState(() => _sharing = true);
+    try {
+      final relative = _relativeFromListing(entry.path);
+      final fetched = await unwrapFailure(
+        ref
+            .read(runnersRepositoryProvider)
+            .fetchFile(runnerId: widget.id, path: relative)
+            .run(),
+      );
+      final dir = await getTemporaryDirectory();
+      final safeName = p
+          .basename(fetched.path)
+          .replaceAll(RegExp(r'[^\w.\-]'), '_');
+      final file = File(
+        '${dir.path}/runner-$safeName-${DateTime.now().millisecondsSinceEpoch}',
+      );
+      await file.writeAsBytes(fetched.bytes, flush: true);
+      if (!context.mounted) return;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, name: p.basename(fetched.path))],
+          subject: p.basename(fetched.path),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      await Toast.show(
+        context,
+        userMessageFromError(
+          error,
+          fallback: l10n.settingsRunnersFilesShareFailedToast,
+          l10n: l10n,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
   }
 
   void _goUp() {

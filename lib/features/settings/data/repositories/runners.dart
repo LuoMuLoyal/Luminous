@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/core/network/client/client_providers.dart';
@@ -149,6 +151,29 @@ class LucentRunnersRepository implements RunnersRepository {
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
+  @override
+  TaskEither<LucentFailure, RunnerFetchedFile> fetchFile({
+    required String runnerId,
+    required String path,
+    int? maxBytes,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.invoke(
+        runnerId: runnerId,
+        request: lucent.InvokeRunnerRequest(
+          command: RunnerCapabilityIds.fileFetch,
+          params: <String, Object>{'path': path, 'maxBytes': ?maxBytes},
+        ),
+      );
+      if (!dto.ok) {
+        throw LucentFailure.unknown(
+          message: dto.error?.message ?? dto.error?.code ?? 'file.fetch failed',
+        );
+      }
+      return _mapFetchedFile(dto.result, fallbackPath: path);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
   static RunnerDevice _mapListItem(lucent.RunnerDeviceListResponseItems dto) {
     return RunnerDevice(
       id: dto.id,
@@ -180,6 +205,35 @@ class LucentRunnersRepository implements RunnersRepository {
       lastSeenAt: _parseOptionalDate(dto.lastSeenAt),
       createdAt: DateTime.parse(dto.createdAt),
       online: dto.online,
+    );
+  }
+
+  static RunnerFetchedFile _mapFetchedFile(
+    Object? raw, {
+    required String fallbackPath,
+  }) {
+    if (raw is! Map) {
+      throw const FormatException('file.fetch result must be an object');
+    }
+    final map = Map<String, dynamic>.from(raw);
+    if (map['ok'] == false) {
+      throw LucentFailure.unknown(
+        message:
+            map['message'] as String? ??
+            map['code'] as String? ??
+            'fetch failed',
+      );
+    }
+    final encoding = map['encoding'] as String? ?? 'base64';
+    final content = map['content'] as String? ?? '';
+    final bytes = encoding == 'utf8'
+        ? utf8.encode(content)
+        : base64Decode(content);
+    return RunnerFetchedFile(
+      path: map['path'] as String? ?? fallbackPath,
+      bytes: List<int>.unmodifiable(bytes),
+      encoding: encoding,
+      isText: map['isText'] == true,
     );
   }
 

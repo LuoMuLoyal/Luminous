@@ -172,4 +172,23 @@ void main() {
     expect(listing.entries.single.name, 'AGENTS.md');
     expect(listing.entries.single.isFile, isTrue);
   });
+
+  test('fetchFile decodes base64 content', () async {
+    remote.invokeResponse = lucent.InvokeRunnerResponse(
+      id: 'inv-2',
+      ok: true,
+      result: <String, Object?>{
+        'ok': true,
+        'path': r'C:\Users\u\Luminous\note.txt',
+        'encoding': 'base64',
+        'content': 'aGVsbG8=',
+        'isText': true,
+      },
+    );
+    final file = await expectTaskRight(
+      repo.fetchFile(runnerId: 'r1', path: 'note.txt'),
+    );
+    expect(file.bytes, 'hello'.codeUnits);
+    expect(file.isText, isTrue);
+  });
 }

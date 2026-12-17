@@ -34,4 +34,10 @@ abstract class RunnersRepository {
     String? pageToken,
     int? maxEntries,
   });
+
+  TaskEither<LucentFailure, RunnerFetchedFile> fetchFile({
+    required String runnerId,
+    required String path,
+    int? maxBytes,
+  });
 }

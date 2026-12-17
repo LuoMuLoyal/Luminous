@@ -119,3 +119,18 @@ class RunnerDirListing {
   final bool truncated;
   final String? nextPageToken;
 }
+
+@immutable
+class RunnerFetchedFile {
+  const RunnerFetchedFile({
+    required this.path,
+    required this.bytes,
+    required this.encoding,
+    required this.isText,
+  });
+
+  final String path;
+  final List<int> bytes;
+  final String encoding;
+  final bool isText;
+}
