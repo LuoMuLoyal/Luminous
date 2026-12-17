@@ -57,13 +57,39 @@ class ChannelPairingCode {
   final String channel;
 }
 
-/// One directory row with binding count for the settings list.
+@immutable
+class ChannelBot {
+  const ChannelBot({
+    required this.id,
+    required this.channel,
+    required this.enabled,
+    required this.hasSecrets,
+    required this.config,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String channel;
+  final bool enabled;
+  final bool hasSecrets;
+  final Map<String, Object>? config;
+  final DateTime updatedAt;
+}
+
+/// One directory row with binding count + bot enable state.
 @immutable
 class ChannelListEntry {
-  const ChannelListEntry({required this.directory, required this.bindings});
+  const ChannelListEntry({
+    required this.directory,
+    required this.bindings,
+    this.bot,
+  });
 
   final ChannelDirectoryItem directory;
   final List<ChannelBinding> bindings;
+  final ChannelBot? bot;
 
   int get bindingCount => bindings.length;
+
+  bool get botEnabled => bot?.enabled ?? false;
 }

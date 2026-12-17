@@ -8,9 +8,21 @@ abstract class ChannelsRepository {
 
   TaskEither<LucentFailure, List<ChannelBinding>> listBindings();
 
+  TaskEither<LucentFailure, List<ChannelBot>> listBots();
+
   TaskEither<LucentFailure, ChannelPairingCode> createPairingCode({
     String? channel,
   });
 
   TaskEither<LucentFailure, Unit> deleteBinding(String bindingId);
+
+  TaskEither<LucentFailure, ChannelBot> saveBot({
+    required String channel,
+    required bool enabled,
+    Map<String, String>? secrets,
+    bool? clearSecrets,
+    Map<String, Object>? config,
+  });
+
+  TaskEither<LucentFailure, Unit> deleteBot(String channel);
 }
