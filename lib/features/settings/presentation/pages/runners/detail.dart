@@ -142,6 +142,76 @@ class RunnerDetailPage extends ConsumerWidget {
                 ],
               ),
               SettingsSection(
+                title: Text(l10n.settingsRunnersMemorySection),
+                tiles: [
+                  for (final mode in const [
+                    RunnerMemoryMode.both,
+                    RunnerMemoryMode.local,
+                    RunnerMemoryMode.mem0,
+                    RunnerMemoryMode.none,
+                  ])
+                    SettingsTile(
+                      title: Text(_memoryTitle(l10n, mode)),
+                      description: Text(_memorySubtitle(l10n, mode)),
+                      trailing: runner.memoryMode == mode
+                          ? Icon(
+                              SemanticIcons.statusDone,
+                              color: Theme.of(context).colorScheme.primary,
+                            )
+                          : null,
+                      onPressed: runner.memoryMode == mode
+                          ? null
+                          : (context) => unawaited(
+                              _patchRunner(
+                                context,
+                                ref,
+                                runner,
+                                memoryMode: mode,
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+              SettingsSection(
+                title: Text(l10n.settingsRunnersPackSection),
+                tiles: [
+                  for (final pack in const [
+                    RunnerWorkspacePack.openclaw,
+                    RunnerWorkspacePack.minimal,
+                    RunnerWorkspacePack.none,
+                  ])
+                    SettingsTile(
+                      title: Text(_packTitle(l10n, pack)),
+                      description: Text(_packSubtitle(l10n, pack)),
+                      trailing: runner.workspacePack == pack
+                          ? Icon(
+                              SemanticIcons.statusDone,
+                              color: Theme.of(context).colorScheme.primary,
+                            )
+                          : null,
+                      onPressed: runner.workspacePack == pack
+                          ? null
+                          : (context) => unawaited(
+                              _patchRunner(
+                                context,
+                                ref,
+                                runner,
+                                workspacePack: pack,
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+              if (runner.permissionTier == RunnerPermissionTier.ask)
+                SettingsSection(
+                  title: Text(l10n.settingsRunnersTierAsk),
+                  tiles: [
+                    SettingsTile(
+                      title: Text(l10n.settingsRunnersShellConfirmHint),
+                    ),
+                  ],
+                ),
+              SettingsSection(
                 title: Text(l10n.settingsRunnersDangerSection),
                 tiles: [
                   SettingsTile(
@@ -194,6 +264,44 @@ class RunnerDetailPage extends ConsumerWidget {
       _ => id,
     };
   }
+
+  static String _memoryTitle(AppLocalizations l10n, RunnerMemoryMode mode) {
+    return switch (mode) {
+      RunnerMemoryMode.both => l10n.settingsRunnersMemoryBoth,
+      RunnerMemoryMode.local => l10n.settingsRunnersMemoryLocal,
+      RunnerMemoryMode.mem0 => l10n.settingsRunnersMemoryMem0,
+      RunnerMemoryMode.none => l10n.settingsRunnersMemoryNone,
+      RunnerMemoryMode.unknown => l10n.settingsRunnersMemoryBoth,
+    };
+  }
+
+  static String _memorySubtitle(AppLocalizations l10n, RunnerMemoryMode mode) {
+    return switch (mode) {
+      RunnerMemoryMode.both => l10n.settingsRunnersMemoryBothSubtitle,
+      RunnerMemoryMode.local => l10n.settingsRunnersMemoryLocalSubtitle,
+      RunnerMemoryMode.mem0 => l10n.settingsRunnersMemoryMem0Subtitle,
+      RunnerMemoryMode.none => l10n.settingsRunnersMemoryNoneSubtitle,
+      RunnerMemoryMode.unknown => l10n.settingsRunnersMemoryBothSubtitle,
+    };
+  }
+
+  static String _packTitle(AppLocalizations l10n, RunnerWorkspacePack pack) {
+    return switch (pack) {
+      RunnerWorkspacePack.openclaw => l10n.settingsRunnersPackOpenclaw,
+      RunnerWorkspacePack.minimal => l10n.settingsRunnersPackMinimal,
+      RunnerWorkspacePack.none => l10n.settingsRunnersPackNone,
+      RunnerWorkspacePack.unknown => l10n.settingsRunnersPackOpenclaw,
+    };
+  }
+
+  static String _packSubtitle(AppLocalizations l10n, RunnerWorkspacePack pack) {
+    return switch (pack) {
+      RunnerWorkspacePack.openclaw => l10n.settingsRunnersPackOpenclawSubtitle,
+      RunnerWorkspacePack.minimal => l10n.settingsRunnersPackMinimalSubtitle,
+      RunnerWorkspacePack.none => l10n.settingsRunnersPackNoneSubtitle,
+      RunnerWorkspacePack.unknown => l10n.settingsRunnersPackOpenclawSubtitle,
+    };
+  }
 }
 
 Future<void> _patchRunner(
@@ -202,6 +310,8 @@ Future<void> _patchRunner(
   RunnerDevice runner, {
   RunnerPermissionTier? permissionTier,
   List<String>? approvedCapabilities,
+  RunnerMemoryMode? memoryMode,
+  RunnerWorkspacePack? workspacePack,
 }) async {
   final l10n = AppLocalizations.of(context)!;
   try {
@@ -212,6 +322,8 @@ Future<void> _patchRunner(
             runnerId: runner.id,
             permissionTier: permissionTier,
             approvedCapabilities: approvedCapabilities,
+            memoryMode: memoryMode,
+            workspacePack: workspacePack,
           )
           .run(),
     );
