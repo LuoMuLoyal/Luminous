@@ -1,0 +1,65 @@
+# Simulated official plugins for Settings → AI → Plugins captures.
+directory:
+  - id: luminous.safety-tip
+    name:
+      zh-CN: 用药安全提示
+      en-US: Medication safety tip
+    description:
+      zh-CN: 在用药页展示经审核的用药安全提示卡片。
+      en-US: Shows a curated medication safety tip card.
+    publisher: luminous
+    tier: official
+    kind: builtin
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.safety-tip/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: false
+    permissions:
+      - scope: medicine.read
+        reason: 加载用药安全提示文案
+  - id: luminous.ocr
+    name:
+      zh-CN: 药盒 OCR
+      en-US: Medicine box OCR
+    description:
+      zh-CN: 设备端离线 OCR，用于识别药盒文字。
+      en-US: On-device OCR for medicine box text.
+    publisher: luminous
+    tier: official
+    kind: builtin
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.ocr/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: true
+    enabled: true
+    permissions:
+      - scope: device.camera
+        reason: 拍摄药盒照片以供本地 OCR
+  - id: luminous.medication-skill
+    name:
+      zh-CN: 用药助手技能
+      en-US: Medication coach skill
+    description:
+      zh-CN: 向助手注入用药安全沟通技能。
+      en-US: Adds a medication-safety coaching skill.
+    publisher: luminous
+    tier: official
+    kind: declarative
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.medication-skill/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: false
+    permissions:
+      - scope: assistant.skills
+        reason: 安装并启用用药安全沟通技能

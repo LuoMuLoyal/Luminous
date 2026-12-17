@@ -41,9 +41,11 @@ import 'package:luminous/features/scan/domain/repositories/scan.dart';
 import 'package:luminous/features/search/domain/entities/entities.dart';
 import 'package:luminous/features/search/domain/repositories/search.dart';
 import 'package:luminous/features/settings/domain/entities/connector.dart';
+import 'package:luminous/features/settings/domain/entities/plugin.dart';
 import 'package:luminous/features/settings/domain/entities/skill.dart';
 import 'package:luminous/features/settings/domain/entities/user_settings.dart';
 import 'package:luminous/features/settings/domain/repositories/connectors.dart';
+import 'package:luminous/features/settings/domain/repositories/plugins.dart';
 import 'package:luminous/features/settings/domain/repositories/skills.dart';
 import 'package:luminous/features/settings/domain/repositories/user_settings.dart';
 import 'package:luminous/features/support/domain/entities/app_info.dart';
@@ -1634,6 +1636,116 @@ class SimulatedSkillsRepository implements SkillsRepository {
   @override
   TaskEither<LucentFailure, Unit> uninstall(String id) {
     return TaskEither.right(unit);
+  }
+}
+
+// ── 9b. Official plugins ────────────────────────────────────────────────────
+
+YamlMap get _pluginsFixture => loadFixtureYaml('plugins.yaml');
+
+PluginTier _pluginTier(String raw) => switch (raw) {
+  'community' => PluginTier.community,
+  'private' => PluginTier.private,
+  'official' => PluginTier.official,
+  _ => PluginTier.unknown,
+};
+
+PluginKind _pluginKind(String raw) => switch (raw) {
+  'declarative' => PluginKind.declarative,
+  'server' => PluginKind.server,
+  'builtin' => PluginKind.builtin,
+  _ => PluginKind.unknown,
+};
+
+PluginDirectoryItem _pluginDirectoryFromYaml(YamlMap map) {
+  final name = map['name'] as YamlMap;
+  final description = map['description'] as YamlMap?;
+  final permissions = map['permissions'] as YamlList? ?? YamlList();
+  return PluginDirectoryItem(
+    id: map['id'] as String,
+    name: {for (final entry in name.entries) '${entry.key}': '${entry.value}'},
+    description: description == null
+        ? null
+        : {
+            for (final entry in description.entries)
+              '${entry.key}': '${entry.value}',
+          },
+    publisher: map['publisher'] as String,
+    tier: _pluginTier('${map['tier']}'),
+    kind: _pluginKind('${map['kind']}'),
+    version: '${map['version']}',
+    minAppVersion: '${map['minAppVersion']}',
+    pluginApi: '${map['pluginApi']}',
+    path: '${map['path']}',
+    permissions: [
+      for (final item in permissions)
+        PluginPermission(
+          scope: (item as YamlMap)['scope'] as String,
+          reason: '${item['reason']}',
+          resources: [
+            for (final resource in item['resources'] as YamlList? ?? YamlList())
+              '$resource',
+          ],
+        ),
+    ],
+    removable: map['removable'] as bool? ?? true,
+    safetyCritical: map['safetyCritical'] as bool? ?? false,
+    defaultEnabled: map['defaultEnabled'] as bool? ?? false,
+  );
+}
+
+List<PluginDirectoryItem> get _simulatedPluginDirectory => [
+  for (final item in _pluginsFixture['directory'] as YamlList)
+    _pluginDirectoryFromYaml(item as YamlMap),
+];
+
+List<PluginInstallState> get _simulatedPluginInstalls {
+  final now = DateTime.parse('2026-12-17T00:00:00.000Z');
+  return [
+    for (final item in _pluginsFixture['directory'] as YamlList)
+      PluginInstallState(
+        pluginId: (item as YamlMap)['id'] as String,
+        version: '${item['version']}',
+        enabled:
+            item['enabled'] as bool? ??
+            item['defaultEnabled'] as bool? ??
+            false,
+        revision: 1,
+        updatedAt: now,
+      ),
+  ];
+}
+
+/// Fake [PluginsRepository] for `/settings/ai/plugins` captures.
+class SimulatedPluginsRepository implements PluginsRepository {
+  @override
+  TaskEither<LucentFailure, List<PluginDirectoryItem>> listDirectory({
+    required String appVersion,
+  }) {
+    return TaskEither.right(_simulatedPluginDirectory);
+  }
+
+  @override
+  TaskEither<LucentFailure, List<PluginInstallState>> listInstalls() {
+    return TaskEither.right(_simulatedPluginInstalls);
+  }
+
+  @override
+  TaskEither<LucentFailure, PluginInstallState> saveInstall({
+    required String pluginId,
+    required String version,
+    required bool enabled,
+    int? ifVersion,
+  }) {
+    return TaskEither.right(
+      PluginInstallState(
+        pluginId: pluginId,
+        version: version,
+        enabled: enabled,
+        revision: (ifVersion ?? 0) + 1,
+        updatedAt: DateTime.parse('2026-12-17T00:00:00.000Z'),
+      ),
+    );
   }
 }
 

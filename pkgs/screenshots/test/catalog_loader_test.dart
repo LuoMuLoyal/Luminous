@@ -12,5 +12,9 @@ void main() {
       targets.any((t) => t.group == 'settings' && t.id == 'connectors'),
       isTrue,
     );
+    expect(
+      targets.any((t) => t.group == 'settings' && t.id == 'plugins'),
+      isTrue,
+    );
   });
 }

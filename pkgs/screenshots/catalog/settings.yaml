@@ -68,6 +68,14 @@ targets:
   expectVisible:
   - 分诊
   - 启用
+- id: plugins
+  route: /settings/ai/plugins
+  auth: signedIn
+  note: Official plugins list with enable switches (HIG grouped settings).
+  expectVisible:
+  - 用药安全提示
+  - 药盒 OCR
+  - 用药助手技能
 - id: models
   route: /settings/ai/models
   auth: signedIn
