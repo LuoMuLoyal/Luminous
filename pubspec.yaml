@@ -168,6 +168,8 @@ dependencies:
   super_clipboard: ^0.9.1
   desktop_drop: ^0.8.0
   settings_ui: ^4.0.2
+  json_schema: ^5.2.2
+  pub_semver: ^2.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -266,3 +268,7 @@ flutter:
     - assets/icon/oauth/
     - assets/legal/
     - assets/faq/
+    - plugins/index.json
+    - plugins/schemas/
+    - plugins/luminous.safety-tip/
+    - plugins/luminous.ocr/
