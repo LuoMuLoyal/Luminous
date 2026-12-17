@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "placements": [
+    { "id": "auth.preview_banner", "size": "compact" },
+    { "id": "daily.greeting", "size": "compact" },
+    { "id": "suggestion.primary", "size": "compact" },
+    { "id": "quick_action.strip", "size": "compact" }
+  ]
+}

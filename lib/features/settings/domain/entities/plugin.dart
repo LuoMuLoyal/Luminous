@@ -100,4 +100,7 @@ abstract final class OfficialPluginIds {
   static const ocr = 'luminous.ocr';
   static const medicationSkill = 'luminous.medication-skill';
   static const notesConnector = 'luminous.notes-connector';
+  static const todayFocusLayout = 'luminous.today-focus-layout';
+  static const lifestyleRules = 'luminous.lifestyle-rules';
+  static const healthPingTool = 'luminous.health-ping-tool';
 }
