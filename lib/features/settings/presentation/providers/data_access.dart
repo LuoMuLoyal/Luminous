@@ -9,6 +9,7 @@ export 'package:luminous/app/composition/settings/notification_preferences.dart'
 export 'package:luminous/app/composition/settings/profile.dart';
 export 'package:luminous/features/settings/data/repositories/connectors.dart';
 export 'package:luminous/features/settings/data/repositories/lucent.dart';
+export 'package:luminous/features/settings/data/repositories/plugins.dart';
 export 'package:luminous/features/settings/data/repositories/runners.dart';
 export 'package:luminous/features/settings/data/repositories/skills.dart';
 export 'package:luminous/features/settings/data/services/skill_package_loader.dart';
