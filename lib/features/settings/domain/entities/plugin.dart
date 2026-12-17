@@ -1,0 +1,101 @@
+import 'package:flutter/foundation.dart';
+
+/// Official / community / private publisher tier from the plugin directory.
+enum PluginTier { official, community, private, unknown }
+
+/// Builtin (compiled host), declarative package, or Lucent-side tools.
+enum PluginKind { builtin, declarative, server, unknown }
+
+@immutable
+class PluginPermission {
+  const PluginPermission({
+    required this.scope,
+    required this.reason,
+    this.resources = const [],
+  });
+
+  final String scope;
+  final String reason;
+  final List<String> resources;
+}
+
+@immutable
+class PluginDirectoryItem {
+  const PluginDirectoryItem({
+    required this.id,
+    required this.name,
+    required this.publisher,
+    required this.tier,
+    required this.kind,
+    required this.version,
+    required this.minAppVersion,
+    required this.pluginApi,
+    required this.path,
+    required this.permissions,
+    required this.removable,
+    required this.safetyCritical,
+    required this.defaultEnabled,
+    this.description,
+  });
+
+  final String id;
+  final Map<String, String> name;
+  final Map<String, String>? description;
+  final String publisher;
+  final PluginTier tier;
+  final PluginKind kind;
+  final String version;
+  final String minAppVersion;
+  final String pluginApi;
+  final String path;
+  final List<PluginPermission> permissions;
+  final bool removable;
+  final bool safetyCritical;
+  final bool defaultEnabled;
+
+  String localizedName(String locale) =>
+      name[locale] ?? name['zh-CN'] ?? name['en-US'] ?? id;
+
+  String? localizedDescription(String locale) {
+    final map = description;
+    if (map == null || map.isEmpty) return null;
+    return map[locale] ?? map['zh-CN'] ?? map['en-US'];
+  }
+}
+
+@immutable
+class PluginInstallState {
+  const PluginInstallState({
+    required this.pluginId,
+    required this.version,
+    required this.enabled,
+    required this.revision,
+    required this.updatedAt,
+  });
+
+  final String pluginId;
+  final String version;
+  final bool enabled;
+  final int revision;
+  final DateTime updatedAt;
+}
+
+/// Merged directory + install row for the settings list.
+@immutable
+class PluginListEntry {
+  const PluginListEntry({
+    required this.directory,
+    required this.enabled,
+    this.install,
+  });
+
+  final PluginDirectoryItem directory;
+  final bool enabled;
+  final PluginInstallState? install;
+}
+
+/// Well-known official plugin ids shipped in `plugins/`.
+abstract final class OfficialPluginIds {
+  static const safetyTip = 'luminous.safety-tip';
+  static const ocr = 'luminous.ocr';
+}
