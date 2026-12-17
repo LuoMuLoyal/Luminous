@@ -3,6 +3,12 @@ import 'package:flutter/foundation.dart';
 /// Permission tier chosen by the user for a paired lucent-runner.
 enum RunnerPermissionTier { full, ask, restricted, unknown }
 
+/// Memory assembly preference for a paired lucent-runner.
+enum RunnerMemoryMode { none, local, mem0, both, unknown }
+
+/// Workspace bootstrap pack preference.
+enum RunnerWorkspacePack { openclaw, minimal, none, unknown }
+
 /// First-release capability IDs (OpenClaw-aligned).
 abstract final class RunnerCapabilityIds {
   static const systemRun = 'system.run';
@@ -34,6 +40,8 @@ class RunnerDevice {
     required this.capabilities,
     required this.approvedCapabilities,
     required this.permissionTier,
+    required this.memoryMode,
+    required this.workspacePack,
     required this.lastSeenAt,
     required this.createdAt,
     required this.online,
@@ -46,6 +54,8 @@ class RunnerDevice {
   final List<String> capabilities;
   final List<String> approvedCapabilities;
   final RunnerPermissionTier permissionTier;
+  final RunnerMemoryMode memoryMode;
+  final RunnerWorkspacePack workspacePack;
   final DateTime? lastSeenAt;
   final DateTime createdAt;
   final bool online;

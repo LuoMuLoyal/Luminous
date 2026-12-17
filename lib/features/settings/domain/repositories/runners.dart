@@ -15,6 +15,8 @@ abstract class RunnersRepository {
     String? displayName,
     RunnerPermissionTier? permissionTier,
     List<String>? approvedCapabilities,
+    RunnerMemoryMode? memoryMode,
+    RunnerWorkspacePack? workspacePack,
   });
 
   TaskEither<LucentFailure, Unit> delete(String runnerId);
