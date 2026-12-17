@@ -25,4 +25,11 @@ abstract class ChannelsRepository {
   });
 
   TaskEither<LucentFailure, Unit> deleteBot(String channel);
+
+  /// Active outbound via Lucent → channel sidecar.
+  TaskEither<LucentFailure, Unit> sendMessage({
+    required String channel,
+    required String bindingId,
+    required String text,
+  });
 }
