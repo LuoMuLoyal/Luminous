@@ -576,6 +576,8 @@ export 'package:lucent_api/src/model/save_channel_bot_request.dart';
 export 'package:lucent_api/src/model/save_layout_request.dart';
 export 'package:lucent_api/src/model/save_plugin_install_request.dart';
 export 'package:lucent_api/src/model/send_admin_notifications_request.dart';
+export 'package:lucent_api/src/model/send_channel_message_request.dart';
+export 'package:lucent_api/src/model/send_channel_message_response.dart';
 export 'package:lucent_api/src/model/send_verification_code_request.dart';
 export 'package:lucent_api/src/model/send_verification_code_response.dart';
 export 'package:lucent_api/src/model/session_list_item_entry.dart';

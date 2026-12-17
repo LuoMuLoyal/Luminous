@@ -534,6 +534,8 @@ import 'package:lucent_api/src/model/save_channel_bot_request.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
 import 'package:lucent_api/src/model/save_plugin_install_request.dart';
 import 'package:lucent_api/src/model/send_admin_notifications_request.dart';
+import 'package:lucent_api/src/model/send_channel_message_request.dart';
+import 'package:lucent_api/src/model/send_channel_message_response.dart';
 import 'package:lucent_api/src/model/send_verification_code_request.dart';
 import 'package:lucent_api/src/model/send_verification_code_response.dart';
 import 'package:lucent_api/src/model/session_list_item_entry.dart';
@@ -2851,6 +2853,12 @@ ReturnType deserialize<ReturnType, BaseType>(
       return SendAdminNotificationsRequest.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'SendChannelMessageRequest':
+      return SendChannelMessageRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SendChannelMessageResponse':
+      return SendChannelMessageResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'SendVerificationCodeRequest':
       return SendVerificationCodeRequest.fromJson(value as Map<String, dynamic>)
