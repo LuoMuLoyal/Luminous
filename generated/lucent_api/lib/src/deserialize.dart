@@ -440,6 +440,13 @@ import 'package:lucent_api/src/model/pair_runner_request.dart';
 import 'package:lucent_api/src/model/pair_runner_response.dart';
 import 'package:lucent_api/src/model/patch_request.dart';
 import 'package:lucent_api/src/model/patch_runner_request.dart';
+import 'package:lucent_api/src/model/plugin_directory_response.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_blocked.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_permissions.dart';
+import 'package:lucent_api/src/model/plugin_install_list_response.dart';
+import 'package:lucent_api/src/model/plugin_install_list_response_items.dart';
+import 'package:lucent_api/src/model/plugin_install_response.dart';
 import 'package:lucent_api/src/model/preview_clinic_summary_request.dart';
 import 'package:lucent_api/src/model/problem_details_dto.dart';
 import 'package:lucent_api/src/model/put_model_selection_request.dart';
@@ -510,6 +517,7 @@ import 'package:lucent_api/src/model/runner_device_list_response_items.dart';
 import 'package:lucent_api/src/model/runner_device_response.dart';
 import 'package:lucent_api/src/model/runner_pairing_code_response.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
+import 'package:lucent_api/src/model/save_plugin_install_request.dart';
 import 'package:lucent_api/src/model/send_admin_notifications_request.dart';
 import 'package:lucent_api/src/model/send_verification_code_request.dart';
 import 'package:lucent_api/src/model/send_verification_code_response.dart';
@@ -2453,6 +2461,35 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'PatchRunnerRequest':
       return PatchRunnerRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'PluginDirectoryResponse':
+      return PluginDirectoryResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PluginDirectoryResponseBlocked':
+      return PluginDirectoryResponseBlocked.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'PluginDirectoryResponseItems':
+      return PluginDirectoryResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'PluginDirectoryResponseItemsPermissions':
+      return PluginDirectoryResponseItemsPermissions.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'PluginInstallListResponse':
+      return PluginInstallListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PluginInstallListResponseItems':
+      return PluginInstallListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'PluginInstallResponse':
+      return PluginInstallResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'PreviewClinicSummaryRequest':
       return PreviewClinicSummaryRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2734,6 +2771,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'SaveLayoutRequest':
       return SaveLayoutRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SavePluginInstallRequest':
+      return SavePluginInstallRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'SendAdminNotificationsRequest':
       return SendAdminNotificationsRequest.fromJson(
