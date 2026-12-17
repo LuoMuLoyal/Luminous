@@ -84,3 +84,66 @@ directory:
     permissions:
       - scope: assistant.connectors
         reason: 添加笔记 MCP 连接器预设
+  - id: luminous.today-focus-layout
+    name:
+      zh-CN: 今日专注布局
+      en-US: Today focus layout
+    description:
+      zh-CN: 启用后把今日表面换成精简布局。
+      en-US: Applies a focused Today layout when enabled.
+    publisher: luminous
+    tier: official
+    kind: declarative
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.today-focus-layout/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: false
+    permissions:
+      - scope: layout.write
+        reason: 将今日页布局替换为专注模板
+  - id: luminous.lifestyle-rules
+    name:
+      zh-CN: 生活方式建议规则
+      en-US: Lifestyle suggestion rules
+    description:
+      zh-CN: 控制饮水与饮食类建议规则。
+      en-US: Gates lifestyle suggestion rules.
+    publisher: luminous
+    tier: official
+    kind: declarative
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.lifestyle-rules/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: true
+    enabled: true
+    permissions:
+      - scope: suggestion.rules
+        reason: 启用或关闭生活方式类建议规则包
+  - id: luminous.health-ping-tool
+    name:
+      zh-CN: 健康连通检测工具
+      en-US: Health ping tool
+    description:
+      zh-CN: 在 Lucent 注册 plugin_health_ping。
+      en-US: Registers plugin_health_ping on Lucent.
+    publisher: luminous
+    tier: official
+    kind: server
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.health-ping-tool/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: false
+    permissions:
+      - scope: assistant.tools
+        reason: 向助手注册官方插件服务端工具

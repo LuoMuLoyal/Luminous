@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:luminous/app/composition/customizer/layout_repository.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
@@ -10,8 +11,11 @@ import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
+import 'package:luminous/features/customizer/presentation/providers/layout_store.dart';
 import 'package:luminous/features/settings/domain/entities/plugin.dart';
 import 'package:luminous/features/settings/domain/services/plugin_connector_sync.dart';
+import 'package:luminous/features/settings/domain/services/plugin_layout_sync.dart';
+import 'package:luminous/features/settings/domain/services/plugin_rules_sync.dart';
 import 'package:luminous/features/settings/domain/services/plugin_skill_sync.dart';
 import 'package:luminous/features/settings/presentation/providers/connectors/list.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
@@ -82,9 +86,7 @@ class PluginsSettingsPage extends ConsumerWidget {
                         background: scheme.primaryContainer,
                       ),
                       title: Text(items[i].directory.localizedName(locale)),
-                      titleDescription: Text(
-                        _rowSecondary(l10n, locale, items[i]),
-                      ),
+                      titleDescription: Text(_rowSecondary(l10n, items[i])),
                       // iOS/macOS: description is the section footer under the
                       // card; only the last tile carries it so the group stays
                       // one inset card (`lists-and-tables.md` grouped style).
@@ -104,16 +106,10 @@ class PluginsSettingsPage extends ConsumerWidget {
     );
   }
 
-  /// One short secondary line under the title — not a multi-line blurb.
-  static String _rowSecondary(
-    AppLocalizations l10n,
-    String locale,
-    PluginListEntry entry,
-  ) {
-    final description = entry.directory.localizedDescription(locale);
-    if (description != null && description.isNotEmpty) {
-      return description;
-    }
+  /// One short secondary line under the title (`lists-and-tables.md` succinct
+  /// item text). Full blurbs stay in the section footer / enable dialog — not
+  /// in the row, or multi-line descriptions blow up grouped Settings rows.
+  static String _rowSecondary(AppLocalizations l10n, PluginListEntry entry) {
     final kind = switch (entry.directory.kind) {
       PluginKind.builtin => l10n.settingsPluginsKindBuiltin,
       PluginKind.declarative => l10n.settingsPluginsKindDeclarative,
@@ -202,10 +198,22 @@ Future<void> _setEnabled(
       enabled: enabled,
       connectors: ref.read(connectorsRepositoryProvider),
     );
+    await syncPluginLayoutContributions(
+      directory: entry.directory,
+      enabled: enabled,
+      layouts: ref.read(layoutRepositoryProvider),
+    );
+    await syncPluginRulesContributions(
+      directory: entry.directory,
+      enabled: enabled,
+    );
     // Switch state is the success feedback (`feedback.md`); no toast on OK.
     ref.invalidate(pluginsListProvider);
     ref.invalidate(skillsListProvider);
     ref.invalidate(connectorsListProvider);
+    if (enabled) {
+      ref.invalidate(surfaceLayoutsProvider);
+    }
   } catch (error) {
     ref.invalidate(pluginsListProvider);
     if (!context.mounted) return;
