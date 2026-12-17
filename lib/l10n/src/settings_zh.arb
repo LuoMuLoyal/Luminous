@@ -622,6 +622,22 @@
   "settingsChannelsBotSaveFailedToast": "无法保存机器人配置",
   "settingsChannelsBotSecretsInvalid": "密钥须为 JSON 对象",
   "settingsChannelsBotConfigInvalid": "配置须为 JSON 对象",
+  "settingsChannelsOutboundSection": "主动出站",
+  "settingsChannelsOutboundSendTitle": "发送消息",
+  "settingsChannelsOutboundSectionFooter": "经 Lucent 转发到已绑定身份",
+  "settingsChannelsOutboundSheetTitle": "发送消息",
+  "settingsChannelsOutboundSheetHint": "发往 {userId}",
+  "@settingsChannelsOutboundSheetHint": {
+    "placeholders": {
+      "userId": { "type": "String" }
+    }
+  },
+  "settingsChannelsOutboundTextLabel": "正文",
+  "settingsChannelsOutboundTextHint": "要发送的内容",
+  "settingsChannelsOutboundSendAction": "发送",
+  "settingsChannelsOutboundEmptyToast": "请先输入内容",
+  "settingsChannelsOutboundDoneToast": "已发送",
+  "settingsChannelsOutboundFailedToast": "无法发送",
 
   "settingsPluginsTitle": "插件",
   "settingsPluginsSubtitle": "官方内置能力的启用与关闭",

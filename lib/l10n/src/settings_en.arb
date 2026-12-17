@@ -622,6 +622,22 @@
   "settingsChannelsBotSaveFailedToast": "Couldn't save bot settings",
   "settingsChannelsBotSecretsInvalid": "Secrets must be a JSON object",
   "settingsChannelsBotConfigInvalid": "Config must be a JSON object",
+  "settingsChannelsOutboundSection": "Outbound",
+  "settingsChannelsOutboundSendTitle": "Send message",
+  "settingsChannelsOutboundSectionFooter": "Forwarded by Lucent to a bound identity",
+  "settingsChannelsOutboundSheetTitle": "Send message",
+  "settingsChannelsOutboundSheetHint": "To {userId}",
+  "@settingsChannelsOutboundSheetHint": {
+    "placeholders": {
+      "userId": { "type": "String" }
+    }
+  },
+  "settingsChannelsOutboundTextLabel": "Message",
+  "settingsChannelsOutboundTextHint": "What to send",
+  "settingsChannelsOutboundSendAction": "Send",
+  "settingsChannelsOutboundEmptyToast": "Enter a message first",
+  "settingsChannelsOutboundDoneToast": "Sent",
+  "settingsChannelsOutboundFailedToast": "Couldn't send",
 
   "settingsPluginsTitle": "Plugins",
   "settingsPluginsSubtitle": "Enable or disable official built-in features",
