@@ -12,6 +12,7 @@ void main() {
     expect(items.map((item) => item.id), [
       OfficialPluginIds.safetyTip,
       OfficialPluginIds.ocr,
+      OfficialPluginIds.medicationSkill,
     ]);
     expect(
       items
