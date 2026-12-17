@@ -1,0 +1,8 @@
+{
+  "id": "lifestyle",
+  "ruleIds": [
+    "water_behind_target",
+    "diet_imbalance",
+    "deteriorating_symptom"
+  ]
+}
