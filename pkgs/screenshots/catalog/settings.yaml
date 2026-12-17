@@ -76,6 +76,7 @@ targets:
   - 用药安全提示
   - 药盒 OCR
   - 用药助手技能
+  - 笔记 MCP 预设
 - id: models
   route: /settings/ai/models
   auth: signedIn

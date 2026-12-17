@@ -63,3 +63,24 @@ directory:
     permissions:
       - scope: assistant.skills
         reason: 安装并启用用药安全沟通技能
+  - id: luminous.notes-connector
+    name:
+      zh-CN: 笔记 MCP 预设
+      en-US: Notes MCP preset
+    description:
+      zh-CN: 安装远程笔记 MCP 连接器预设。
+      en-US: Installs a remote notes MCP connector preset.
+    publisher: luminous
+    tier: official
+    kind: declarative
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.notes-connector/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: false
+    permissions:
+      - scope: assistant.connectors
+        reason: 添加笔记 MCP 连接器预设
