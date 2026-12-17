@@ -40,6 +40,7 @@ class LucentClient {
       _api.getNotificationPreferencesApi();
   NotificationsApi get notifications => _api.getNotificationsApi();
   PluginsApi get plugins => _api.getPluginsApi();
+  ChannelsApi get channels => _api.getChannelsApi();
   // ProductEventsApi was added via the filtered generation path, so the
   // generated LucentApi class has no getter for it yet. Constructing it from
   // the shared Dio is equivalent to the generated getters and keeps the

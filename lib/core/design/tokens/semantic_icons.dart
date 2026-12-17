@@ -339,6 +339,7 @@ abstract final class SemanticIcons {
   /// 设置页入口：本机 Runner 设备。
   static const settingsRunner = FLucideIcons.laptop;
   static const settingsPlugin = FLucideIcons.blocks;
+  static const settingsChannel = FLucideIcons.messageCircle;
 
   /// Runner 工作区文件夹。
   static const runnerFolder = FLucideIcons.folder;

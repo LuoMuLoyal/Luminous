@@ -10,6 +10,8 @@ import 'package:luminous/features/settings/presentation/pages/advanced/local_mod
 import 'package:luminous/features/settings/presentation/pages/appearance/accessibility.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/language.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/theme.dart';
+import 'package:luminous/features/settings/presentation/pages/channels/detail.dart';
+import 'package:luminous/features/settings/presentation/pages/channels/list.dart';
 import 'package:luminous/features/settings/presentation/pages/connectors/detail.dart';
 import 'package:luminous/features/settings/presentation/pages/connectors/list.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/dnd.dart';
@@ -66,6 +68,10 @@ part 'routes.g.dart';
               routes: [TypedGoRoute<SettingsRunnerFilesRoute>(path: 'files')],
             ),
           ],
+        ),
+        TypedGoRoute<SettingsChannelsRoute>(
+          path: 'channels',
+          routes: [TypedGoRoute<SettingsChannelDetailRoute>(path: ':id')],
         ),
         TypedGoRoute<SettingsPluginsRoute>(path: 'plugins'),
       ],
@@ -269,6 +275,30 @@ class SettingsPluginsRoute extends GoRouteData with $SettingsPluginsRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return slidePage(key: state.pageKey, child: const PluginsSettingsPage());
+  }
+}
+
+class SettingsChannelsRoute extends GoRouteData with $SettingsChannelsRoute {
+  const SettingsChannelsRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(key: state.pageKey, child: const ChannelsSettingsPage());
+  }
+}
+
+class SettingsChannelDetailRoute extends GoRouteData
+    with $SettingsChannelDetailRoute {
+  const SettingsChannelDetailRoute({required this.id});
+
+  final String id;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(
+      key: state.pageKey,
+      child: ChannelDetailPage(id: id),
+    );
   }
 }
 

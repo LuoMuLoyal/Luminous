@@ -45,6 +45,7 @@ class Routes {
   static const settingsConnectors = '/settings/ai/connectors';
   static const settingsSkills = '/settings/ai/skills';
   static const settingsRunners = '/settings/ai/runners';
+  static const settingsChannels = '/settings/ai/channels';
   static const settingsExport = '/settings/export';
   static const settingsHelp = '/settings/help';
   static const settingsAbout = '/settings/about';
