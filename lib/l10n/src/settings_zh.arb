@@ -549,6 +549,59 @@
   "settingsRunnersUnpairSuccessToast": "已解除配对",
   "settingsRunnersUnpairFailedToast": "解除失败",
 
+  "settingsChannelsTitle": "即时消息渠道",
+  "settingsChannelsSubtitle": "飞书、钉钉、Telegram 等入站绑定",
+  "settingsChannelsSectionTitle": "官方渠道",
+  "settingsChannelsDescription": "在对应 IM 发送配对码完成绑定。渠道协议由侧车运行，推理仍在 Lucent。",
+  "settingsChannelsEmptyTitle": "暂无渠道",
+  "settingsChannelsEmptyDescription": "服务端尚未提供渠道目录。",
+  "settingsChannelsLoadErrorTitle": "无法加载渠道",
+  "settingsChannelsLoadErrorDescription": "请检查网络后重试。",
+  "settingsChannelsStatusUnbound": "未绑定",
+  "settingsChannelsStatusBound": "已绑定 {count} 个",
+  "@settingsChannelsStatusBound": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsChannelsDetailTitle": "渠道详情",
+  "settingsChannelsMissingTitle": "渠道不存在",
+  "settingsChannelsMissingDescription": "目录中没有这个渠道。",
+  "settingsChannelsAboutSection": "关于",
+  "settingsChannelsAboutFooter": "来自 QwenPaw 官方渠道目录",
+  "settingsChannelsBindingsSection": "已绑定身份",
+  "settingsChannelsBindingsEmptyTitle": "还没有绑定",
+  "settingsChannelsBindingsEmptyDescription": "生成配对码，在 IM 会话里发送。",
+  "settingsChannelsBindingsFooter": "点按某一行可解除绑定。",
+  "settingsChannelsBindingEnabled": "已启用",
+  "settingsChannelsBindingDisabled": "已禁用",
+  "settingsChannelsPairAction": "配对",
+  "settingsChannelsPairHint": "点按生成配对码",
+  "settingsChannelsPairSheetTitle": "绑定 IM 身份",
+  "settingsChannelsPairSheetHint": "把配对码发到该渠道的会话里（也可发「配对 码」）。",
+  "settingsChannelsPairCodeLabel": "配对码",
+  "settingsChannelsPairExpiresLabel": "有效至 {time}",
+  "@settingsChannelsPairExpiresLabel": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "settingsChannelsPairImHint": "在 IM 中发送：",
+  "settingsChannelsPairSample": "配对 {code}",
+  "@settingsChannelsPairSample": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "settingsChannelsPairDoneAction": "完成",
+  "settingsChannelsPairRefreshAction": "换一个码",
+  "settingsChannelsPairFailedToast": "无法生成配对码",
+  "settingsChannelsUnbindAction": "解除绑定",
+  "settingsChannelsUnbindConfirmTitle": "解除此绑定？",
+  "settingsChannelsUnbindConfirmMessage": "之后该 IM 身份将无法再对话，需重新配对。",
+  "settingsChannelsUnbindDoneToast": "已解除绑定",
+  "settingsChannelsUnbindFailedToast": "解除失败",
+
   "settingsPluginsTitle": "插件",
   "settingsPluginsSubtitle": "官方内置能力的启用与关闭",
   "settingsPluginsSectionTitle": "官方",

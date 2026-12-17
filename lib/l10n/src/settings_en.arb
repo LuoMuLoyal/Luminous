@@ -549,6 +549,59 @@
   "settingsRunnersUnpairSuccessToast": "Unpaired",
   "settingsRunnersUnpairFailedToast": "Couldn't unpair",
 
+  "settingsChannelsTitle": "Messaging channels",
+  "settingsChannelsSubtitle": "Bind Feishu, DingTalk, Telegram, and more",
+  "settingsChannelsSectionTitle": "Official channels",
+  "settingsChannelsDescription": "Send a pairing code in the IM chat to bind. Protocol runs in the sidecar; reasoning stays on Lucent.",
+  "settingsChannelsEmptyTitle": "No channels",
+  "settingsChannelsEmptyDescription": "The server has not published a channel directory yet.",
+  "settingsChannelsLoadErrorTitle": "Couldn't load channels",
+  "settingsChannelsLoadErrorDescription": "Check the network and try again.",
+  "settingsChannelsStatusUnbound": "Not bound",
+  "settingsChannelsStatusBound": "{count} bound",
+  "@settingsChannelsStatusBound": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsChannelsDetailTitle": "Channel",
+  "settingsChannelsMissingTitle": "Channel not found",
+  "settingsChannelsMissingDescription": "It is not in the official directory.",
+  "settingsChannelsAboutSection": "About",
+  "settingsChannelsAboutFooter": "From the QwenPaw official channel catalog",
+  "settingsChannelsBindingsSection": "Bound identities",
+  "settingsChannelsBindingsEmptyTitle": "Nothing bound yet",
+  "settingsChannelsBindingsEmptyDescription": "Create a pairing code and send it in the chat.",
+  "settingsChannelsBindingsFooter": "Tap a row to unbind.",
+  "settingsChannelsBindingEnabled": "Enabled",
+  "settingsChannelsBindingDisabled": "Disabled",
+  "settingsChannelsPairAction": "Pair",
+  "settingsChannelsPairHint": "Tap to create a pairing code",
+  "settingsChannelsPairSheetTitle": "Bind an IM identity",
+  "settingsChannelsPairSheetHint": "Send the code in that channel’s chat (or “pair CODE”).",
+  "settingsChannelsPairCodeLabel": "Pairing code",
+  "settingsChannelsPairExpiresLabel": "Expires at {time}",
+  "@settingsChannelsPairExpiresLabel": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "settingsChannelsPairImHint": "Send in IM:",
+  "settingsChannelsPairSample": "pair {code}",
+  "@settingsChannelsPairSample": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "settingsChannelsPairDoneAction": "Done",
+  "settingsChannelsPairRefreshAction": "New code",
+  "settingsChannelsPairFailedToast": "Couldn't create a pairing code",
+  "settingsChannelsUnbindAction": "Unbind",
+  "settingsChannelsUnbindConfirmTitle": "Unbind this identity?",
+  "settingsChannelsUnbindConfirmMessage": "That IM identity will stop chatting here until you pair again.",
+  "settingsChannelsUnbindDoneToast": "Unbound",
+  "settingsChannelsUnbindFailedToast": "Couldn't unbind",
+
   "settingsPluginsTitle": "Plugins",
   "settingsPluginsSubtitle": "Enable or disable official built-in features",
   "settingsPluginsSectionTitle": "Official",
