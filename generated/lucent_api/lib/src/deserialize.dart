@@ -129,6 +129,9 @@ import 'package:lucent_api/src/model/change_email_request.dart';
 import 'package:lucent_api/src/model/change_password_request.dart';
 import 'package:lucent_api/src/model/channel_binding_list_response.dart';
 import 'package:lucent_api/src/model/channel_binding_list_response_items.dart';
+import 'package:lucent_api/src/model/channel_bot_list_response.dart';
+import 'package:lucent_api/src/model/channel_bot_list_response_items.dart';
+import 'package:lucent_api/src/model/channel_bot_response.dart';
 import 'package:lucent_api/src/model/channel_directory_response.dart';
 import 'package:lucent_api/src/model/channel_directory_response_items.dart';
 import 'package:lucent_api/src/model/channel_directory_response_items_name.dart';
@@ -527,6 +530,7 @@ import 'package:lucent_api/src/model/runner_device_list_response.dart';
 import 'package:lucent_api/src/model/runner_device_list_response_items.dart';
 import 'package:lucent_api/src/model/runner_device_response.dart';
 import 'package:lucent_api/src/model/runner_pairing_code_response.dart';
+import 'package:lucent_api/src/model/save_channel_bot_request.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
 import 'package:lucent_api/src/model/save_plugin_install_request.dart';
 import 'package:lucent_api/src/model/send_admin_notifications_request.dart';
@@ -538,6 +542,8 @@ import 'package:lucent_api/src/model/session_response_user.dart';
 import 'package:lucent_api/src/model/set_admin_role_request.dart';
 import 'package:lucent_api/src/model/set_password_request.dart';
 import 'package:lucent_api/src/model/share_clinic_summary_request.dart';
+import 'package:lucent_api/src/model/sidecar_channel_config_response.dart';
+import 'package:lucent_api/src/model/sidecar_channel_config_response_items.dart';
 import 'package:lucent_api/src/model/skill_deleted_response.dart';
 import 'package:lucent_api/src/model/skill_list_response.dart';
 import 'package:lucent_api/src/model/skill_list_response_items.dart';
@@ -1170,6 +1176,15 @@ ReturnType deserialize<ReturnType, BaseType>(
       return ChannelBindingListResponseItems.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'ChannelBotListResponse':
+      return ChannelBotListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ChannelBotListResponseItems':
+      return ChannelBotListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ChannelBotResponse':
+      return ChannelBotResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ChannelDirectoryResponse':
       return ChannelDirectoryResponse.fromJson(value as Map<String, dynamic>)
@@ -2823,6 +2838,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'RunnerPairingCodeResponse':
       return RunnerPairingCodeResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'SaveChannelBotRequest':
+      return SaveChannelBotRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'SaveLayoutRequest':
       return SaveLayoutRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2859,6 +2877,16 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ShareClinicSummaryRequest':
       return ShareClinicSummaryRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SidecarChannelConfigResponse':
+      return SidecarChannelConfigResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'SidecarChannelConfigResponseItems':
+      return SidecarChannelConfigResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'SkillDeletedResponse':
       return SkillDeletedResponse.fromJson(value as Map<String, dynamic>)
