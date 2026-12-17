@@ -66,6 +66,9 @@ lucent.RunnerDeviceListResponseItems _listItem({
     capabilities: const ['dir.list'],
     approvedCapabilities: const ['dir.list'],
     permissionTier: lucent.RunnerDeviceListResponseItemsPermissionTierEnum.ask,
+    memoryMode: lucent.RunnerDeviceListResponseItemsMemoryModeEnum.both,
+    workspacePack:
+        lucent.RunnerDeviceListResponseItemsWorkspacePackEnum.openclaw,
     lastSeenAt: '2099-01-01T00:00:00.000Z',
     createdAt: '2099-01-01T00:00:00.000Z',
     online: online,
@@ -81,6 +84,8 @@ lucent.RunnerDeviceResponse _device({required String id}) {
     capabilities: const ['dir.list'],
     approvedCapabilities: const ['dir.list', 'file.fetch'],
     permissionTier: lucent.RunnerDeviceResponsePermissionTierEnum.ask,
+    memoryMode: lucent.RunnerDeviceResponseMemoryModeEnum.both,
+    workspacePack: lucent.RunnerDeviceResponseWorkspacePackEnum.openclaw,
     lastSeenAt: '2099-01-01T00:00:00.000Z',
     createdAt: '2099-01-01T00:00:00.000Z',
     online: true,

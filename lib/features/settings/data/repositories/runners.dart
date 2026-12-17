@@ -64,6 +64,8 @@ class LucentRunnersRepository implements RunnersRepository {
     String? displayName,
     RunnerPermissionTier? permissionTier,
     List<String>? approvedCapabilities,
+    RunnerMemoryMode? memoryMode,
+    RunnerWorkspacePack? workspacePack,
   }) {
     return TaskEither.tryCatch(() async {
       final dto = await dataSource.update(
@@ -74,6 +76,10 @@ class LucentRunnersRepository implements RunnersRepository {
               ? null
               : _patchTier(permissionTier),
           approvedCapabilities: approvedCapabilities,
+          memoryMode: memoryMode == null ? null : _patchMemoryMode(memoryMode),
+          workspacePack: workspacePack == null
+              ? null
+              : _patchWorkspacePack(workspacePack),
         ),
       );
       return _mapDevice(dto);
@@ -152,6 +158,8 @@ class LucentRunnersRepository implements RunnersRepository {
       capabilities: List<String>.unmodifiable(dto.capabilities),
       approvedCapabilities: List<String>.unmodifiable(dto.approvedCapabilities),
       permissionTier: _tierFromList(dto.permissionTier),
+      memoryMode: _memoryFromList(dto.memoryMode),
+      workspacePack: _packFromList(dto.workspacePack),
       lastSeenAt: _parseOptionalDate(dto.lastSeenAt),
       createdAt: DateTime.parse(dto.createdAt),
       online: dto.online,
@@ -167,6 +175,8 @@ class LucentRunnersRepository implements RunnersRepository {
       capabilities: List<String>.unmodifiable(dto.capabilities),
       approvedCapabilities: List<String>.unmodifiable(dto.approvedCapabilities),
       permissionTier: _tierFromDevice(dto.permissionTier),
+      memoryMode: _memoryFromDevice(dto.memoryMode),
+      workspacePack: _packFromDevice(dto.workspacePack),
       lastSeenAt: _parseOptionalDate(dto.lastSeenAt),
       createdAt: DateTime.parse(dto.createdAt),
       online: dto.online,
@@ -253,6 +263,97 @@ class LucentRunnersRepository implements RunnersRepository {
         lucent.PatchRunnerRequestPermissionTierEnum.restricted,
       RunnerPermissionTier.unknown =>
         lucent.PatchRunnerRequestPermissionTierEnum.ask,
+    };
+  }
+
+  static RunnerMemoryMode _memoryFromList(
+    lucent.RunnerDeviceListResponseItemsMemoryModeEnum value,
+  ) {
+    return switch (value) {
+      lucent.RunnerDeviceListResponseItemsMemoryModeEnum.none =>
+        RunnerMemoryMode.none,
+      lucent.RunnerDeviceListResponseItemsMemoryModeEnum.local =>
+        RunnerMemoryMode.local,
+      lucent.RunnerDeviceListResponseItemsMemoryModeEnum.mem0 =>
+        RunnerMemoryMode.mem0,
+      lucent.RunnerDeviceListResponseItemsMemoryModeEnum.both =>
+        RunnerMemoryMode.both,
+      lucent
+          .RunnerDeviceListResponseItemsMemoryModeEnum
+          .unknownDefaultOpenApi =>
+        RunnerMemoryMode.unknown,
+    };
+  }
+
+  static RunnerMemoryMode _memoryFromDevice(
+    lucent.RunnerDeviceResponseMemoryModeEnum value,
+  ) {
+    return switch (value) {
+      lucent.RunnerDeviceResponseMemoryModeEnum.none => RunnerMemoryMode.none,
+      lucent.RunnerDeviceResponseMemoryModeEnum.local => RunnerMemoryMode.local,
+      lucent.RunnerDeviceResponseMemoryModeEnum.mem0 => RunnerMemoryMode.mem0,
+      lucent.RunnerDeviceResponseMemoryModeEnum.both => RunnerMemoryMode.both,
+      lucent.RunnerDeviceResponseMemoryModeEnum.unknownDefaultOpenApi =>
+        RunnerMemoryMode.unknown,
+    };
+  }
+
+  static RunnerWorkspacePack _packFromList(
+    lucent.RunnerDeviceListResponseItemsWorkspacePackEnum value,
+  ) {
+    return switch (value) {
+      lucent.RunnerDeviceListResponseItemsWorkspacePackEnum.openclaw =>
+        RunnerWorkspacePack.openclaw,
+      lucent.RunnerDeviceListResponseItemsWorkspacePackEnum.minimal =>
+        RunnerWorkspacePack.minimal,
+      lucent.RunnerDeviceListResponseItemsWorkspacePackEnum.none =>
+        RunnerWorkspacePack.none,
+      lucent
+          .RunnerDeviceListResponseItemsWorkspacePackEnum
+          .unknownDefaultOpenApi =>
+        RunnerWorkspacePack.unknown,
+    };
+  }
+
+  static RunnerWorkspacePack _packFromDevice(
+    lucent.RunnerDeviceResponseWorkspacePackEnum value,
+  ) {
+    return switch (value) {
+      lucent.RunnerDeviceResponseWorkspacePackEnum.openclaw =>
+        RunnerWorkspacePack.openclaw,
+      lucent.RunnerDeviceResponseWorkspacePackEnum.minimal =>
+        RunnerWorkspacePack.minimal,
+      lucent.RunnerDeviceResponseWorkspacePackEnum.none =>
+        RunnerWorkspacePack.none,
+      lucent.RunnerDeviceResponseWorkspacePackEnum.unknownDefaultOpenApi =>
+        RunnerWorkspacePack.unknown,
+    };
+  }
+
+  static lucent.PatchRunnerRequestMemoryModeEnum _patchMemoryMode(
+    RunnerMemoryMode mode,
+  ) {
+    return switch (mode) {
+      RunnerMemoryMode.none => lucent.PatchRunnerRequestMemoryModeEnum.none,
+      RunnerMemoryMode.local => lucent.PatchRunnerRequestMemoryModeEnum.local,
+      RunnerMemoryMode.mem0 => lucent.PatchRunnerRequestMemoryModeEnum.mem0,
+      RunnerMemoryMode.both => lucent.PatchRunnerRequestMemoryModeEnum.both,
+      RunnerMemoryMode.unknown => lucent.PatchRunnerRequestMemoryModeEnum.both,
+    };
+  }
+
+  static lucent.PatchRunnerRequestWorkspacePackEnum _patchWorkspacePack(
+    RunnerWorkspacePack pack,
+  ) {
+    return switch (pack) {
+      RunnerWorkspacePack.openclaw =>
+        lucent.PatchRunnerRequestWorkspacePackEnum.openclaw,
+      RunnerWorkspacePack.minimal =>
+        lucent.PatchRunnerRequestWorkspacePackEnum.minimal,
+      RunnerWorkspacePack.none =>
+        lucent.PatchRunnerRequestWorkspacePackEnum.none,
+      RunnerWorkspacePack.unknown =>
+        lucent.PatchRunnerRequestWorkspacePackEnum.openclaw,
     };
   }
 }
