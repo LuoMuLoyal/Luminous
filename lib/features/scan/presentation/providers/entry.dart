@@ -15,13 +15,29 @@ import 'package:luminous/features/scan/presentation/providers/data_access.dart';
 import 'package:luminous/features/scan/presentation/utils/box_scan_handlers.dart';
 import 'package:luminous/features/scan/presentation/widgets/box_scan_preview.dart';
 import 'package:luminous/features/scan/presentation/widgets/dialogs/recognize_dialog.dart';
+import 'package:luminous/features/settings/domain/entities/plugin.dart'
+    show OfficialPluginIds;
+import 'package:luminous/features/settings/presentation/providers/plugins/list.dart'
+    show pluginEnabledProvider;
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows a bottom sheet for medicine box recognition method selection,
 /// then launches the camera, processes the photo, and shows the result dialog.
+///
+/// When the `luminous.ocr` plugin is disabled, skips the OCR tile and goes
+/// straight to the AI recognition path.
 Future<void> showMedicineBoxScanSheet(BuildContext context) async {
   final l10n = AppLocalizations.of(context)!;
+  final container = ProviderScope.containerOf(context);
+  final ocrEnabled = container.read(
+    pluginEnabledProvider(OfficialPluginIds.ocr),
+  );
+  if (!ocrEnabled) {
+    await _startPhotoScan(context, MedicineScanMethod.ai);
+    return;
+  }
+
   final method = await showAppDialog<MedicineScanMethod>(
     context: context,
     // 两个方法条目在窄屏 + 大字号下有真实高度:走 DialogShell 默认滚动。

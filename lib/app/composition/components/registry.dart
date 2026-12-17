@@ -18,6 +18,10 @@ import 'package:luminous/features/medicine/presentation/components/catalog.dart'
 import 'package:luminous/features/mine/presentation/components/catalog.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
 import 'package:luminous/features/review/presentation/components/catalog.dart';
+import 'package:luminous/features/settings/domain/entities/plugin.dart'
+    show OfficialPluginIds;
+import 'package:luminous/features/settings/presentation/providers/plugins/list.dart'
+    show pluginEnabledProvider;
 import 'package:luminous/features/today/presentation/components/catalog.dart';
 
 /// Composition root for the component system.
@@ -39,11 +43,14 @@ import 'package:luminous/features/today/presentation/components/catalog.dart';
 ///   这是组件系统对任何未注册 id 的既有降级行为，不需要额外分支。
 ///
 /// 开关在 settings → advanced 的实验开关页（`genUiEnabled`，默认 false）。
-ComponentRegistry buildComponentRegistry({bool registerGenerative = false}) {
+ComponentRegistry buildComponentRegistry({
+  bool registerGenerative = false,
+  bool registerSafetyTip = true,
+}) {
   final registry = ComponentRegistry();
   registerTodayComponents(registry);
   registerRecordComponents(registry);
-  registerMedicineComponents(registry);
+  registerMedicineComponents(registry, registerSafetyTip: registerSafetyTip);
   registerReviewComponents(registry);
   registerMineComponents(registry);
   if (registerGenerative) {
@@ -120,6 +127,9 @@ List<Override> compositionProviderOverrides() {
     componentRegistryProvider.overrideWith(
       (ref) => buildComponentRegistry(
         registerGenerative: ref.watch(genUiEnabledProvider),
+        registerSafetyTip: ref.watch(
+          pluginEnabledProvider(OfficialPluginIds.safetyTip),
+        ),
       ),
     ),
     surfaceCatalogProvider.overrideWith(

@@ -102,11 +102,20 @@ const medicineSurfaceDefinition = SurfaceDefinition(
 );
 
 /// Registers every `medicine` component into [registry].
-void registerMedicineComponents(ComponentRegistry registry) {
+///
+/// [registerSafetyTip] gates the builtin `luminous.safety-tip` plugin
+/// (`safety.tip_card`). When false the descriptor is omitted so layouts that
+/// still reference it degrade as an unknown id.
+void registerMedicineComponents(
+  ComponentRegistry registry, {
+  bool registerSafetyTip = true,
+}) {
   registry.registerDescriptor(const _DrugBoxComponent());
   registry.registerDescriptor(const _RecordsComponent());
   registry.registerDescriptor(const _SafetyEngineComponent());
-  registry.registerDescriptor(const _SafetyTipComponent());
+  if (registerSafetyTip) {
+    registry.registerDescriptor(const _SafetyTipComponent());
+  }
   registry.registerDescriptor(const _QuickOperationComponent());
   registry.registerDescriptor(const _MedicationOverviewComponent());
   registry.registerDescriptor(const _MechanismPathsComponent());
