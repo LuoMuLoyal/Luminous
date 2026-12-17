@@ -23,6 +23,10 @@ class PatchRunnerRequest {
     this.permissionTier,
 
     this.approvedCapabilities,
+
+    this.memoryMode,
+
+    this.workspacePack,
   });
 
   @JsonKey(name: r'displayName', required: false, includeIfNull: false)
@@ -40,19 +44,39 @@ class PatchRunnerRequest {
   @JsonKey(name: r'approvedCapabilities', required: false, includeIfNull: false)
   final List<String>? approvedCapabilities;
 
+  @JsonKey(
+    name: r'memoryMode',
+    required: false,
+    includeIfNull: false,
+    unknownEnumValue: PatchRunnerRequestMemoryModeEnum.unknownDefaultOpenApi,
+  )
+  final PatchRunnerRequestMemoryModeEnum? memoryMode;
+
+  @JsonKey(
+    name: r'workspacePack',
+    required: false,
+    includeIfNull: false,
+    unknownEnumValue: PatchRunnerRequestWorkspacePackEnum.unknownDefaultOpenApi,
+  )
+  final PatchRunnerRequestWorkspacePackEnum? workspacePack;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is PatchRunnerRequest &&
           other.displayName == displayName &&
           other.permissionTier == permissionTier &&
-          other.approvedCapabilities == approvedCapabilities;
+          other.approvedCapabilities == approvedCapabilities &&
+          other.memoryMode == memoryMode &&
+          other.workspacePack == workspacePack;
 
   @override
   int get hashCode =>
       displayName.hashCode +
       permissionTier.hashCode +
-      approvedCapabilities.hashCode;
+      approvedCapabilities.hashCode +
+      memoryMode.hashCode +
+      workspacePack.hashCode;
 
   factory PatchRunnerRequest.fromJson(Map<String, dynamic> json) =>
       _$PatchRunnerRequestFromJson(json);
@@ -76,6 +100,44 @@ enum PatchRunnerRequestPermissionTierEnum {
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const PatchRunnerRequestPermissionTierEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+enum PatchRunnerRequestMemoryModeEnum {
+  @JsonValue(r'none')
+  none(r'none'),
+  @JsonValue(r'local')
+  local(r'local'),
+  @JsonValue(r'mem0')
+  mem0(r'mem0'),
+  @JsonValue(r'both')
+  both(r'both'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const PatchRunnerRequestMemoryModeEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+enum PatchRunnerRequestWorkspacePackEnum {
+  @JsonValue(r'openclaw')
+  openclaw(r'openclaw'),
+  @JsonValue(r'minimal')
+  minimal(r'minimal'),
+  @JsonValue(r'none')
+  none(r'none'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const PatchRunnerRequestWorkspacePackEnum(this.value);
 
   final String value;
 

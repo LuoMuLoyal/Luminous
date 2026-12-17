@@ -32,6 +32,10 @@ class RunnerDeviceListResponseItems {
 
     required this.permissionTier,
 
+    required this.memoryMode,
+
+    required this.workspacePack,
+
     required this.lastSeenAt,
 
     required this.createdAt,
@@ -68,6 +72,24 @@ class RunnerDeviceListResponseItems {
   )
   final RunnerDeviceListResponseItemsPermissionTierEnum permissionTier;
 
+  @JsonKey(
+    name: r'memoryMode',
+    required: true,
+    includeIfNull: false,
+    unknownEnumValue:
+        RunnerDeviceListResponseItemsMemoryModeEnum.unknownDefaultOpenApi,
+  )
+  final RunnerDeviceListResponseItemsMemoryModeEnum memoryMode;
+
+  @JsonKey(
+    name: r'workspacePack',
+    required: true,
+    includeIfNull: false,
+    unknownEnumValue:
+        RunnerDeviceListResponseItemsWorkspacePackEnum.unknownDefaultOpenApi,
+  )
+  final RunnerDeviceListResponseItemsWorkspacePackEnum workspacePack;
+
   @JsonKey(name: r'lastSeenAt', required: true, includeIfNull: true)
   final String? lastSeenAt;
 
@@ -88,6 +110,8 @@ class RunnerDeviceListResponseItems {
           other.capabilities == capabilities &&
           other.approvedCapabilities == approvedCapabilities &&
           other.permissionTier == permissionTier &&
+          other.memoryMode == memoryMode &&
+          other.workspacePack == workspacePack &&
           other.lastSeenAt == lastSeenAt &&
           other.createdAt == createdAt &&
           other.online == online;
@@ -101,6 +125,8 @@ class RunnerDeviceListResponseItems {
       capabilities.hashCode +
       approvedCapabilities.hashCode +
       permissionTier.hashCode +
+      memoryMode.hashCode +
+      workspacePack.hashCode +
       (lastSeenAt == null ? 0 : lastSeenAt.hashCode) +
       createdAt.hashCode +
       online.hashCode;
@@ -127,6 +153,44 @@ enum RunnerDeviceListResponseItemsPermissionTierEnum {
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const RunnerDeviceListResponseItemsPermissionTierEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+enum RunnerDeviceListResponseItemsMemoryModeEnum {
+  @JsonValue(r'none')
+  none(r'none'),
+  @JsonValue(r'local')
+  local(r'local'),
+  @JsonValue(r'mem0')
+  mem0(r'mem0'),
+  @JsonValue(r'both')
+  both(r'both'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const RunnerDeviceListResponseItemsMemoryModeEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+enum RunnerDeviceListResponseItemsWorkspacePackEnum {
+  @JsonValue(r'openclaw')
+  openclaw(r'openclaw'),
+  @JsonValue(r'minimal')
+  minimal(r'minimal'),
+  @JsonValue(r'none')
+  none(r'none'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const RunnerDeviceListResponseItemsWorkspacePackEnum(this.value);
 
   final String value;
 
