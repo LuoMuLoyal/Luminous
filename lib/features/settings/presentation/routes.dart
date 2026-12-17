@@ -16,6 +16,7 @@ import 'package:luminous/features/settings/presentation/pages/notification/dnd.d
 import 'package:luminous/features/settings/presentation/pages/notification/notification.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/sleep_reminder.dart';
 import 'package:luminous/features/settings/presentation/pages/page.dart';
+import 'package:luminous/features/settings/presentation/pages/plugins/list.dart';
 import 'package:luminous/features/settings/presentation/pages/profile.dart';
 import 'package:luminous/features/settings/presentation/pages/runners/detail.dart';
 import 'package:luminous/features/settings/presentation/pages/runners/files.dart';
@@ -66,6 +67,7 @@ part 'routes.g.dart';
             ),
           ],
         ),
+        TypedGoRoute<SettingsPluginsRoute>(path: 'plugins'),
       ],
     ),
     TypedGoRoute<SettingsExportRoute>(path: 'export'),
@@ -258,6 +260,15 @@ class SettingsRunnersRoute extends GoRouteData with $SettingsRunnersRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return slidePage(key: state.pageKey, child: const RunnersSettingsPage());
+  }
+}
+
+class SettingsPluginsRoute extends GoRouteData with $SettingsPluginsRoute {
+  const SettingsPluginsRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(key: state.pageKey, child: const PluginsSettingsPage());
   }
 }
 
