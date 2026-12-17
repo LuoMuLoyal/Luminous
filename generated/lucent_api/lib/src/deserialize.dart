@@ -127,6 +127,13 @@ import 'package:lucent_api/src/model/attachment_response.dart';
 import 'package:lucent_api/src/model/captcha_response.dart';
 import 'package:lucent_api/src/model/change_email_request.dart';
 import 'package:lucent_api/src/model/change_password_request.dart';
+import 'package:lucent_api/src/model/channel_binding_list_response.dart';
+import 'package:lucent_api/src/model/channel_binding_list_response_items.dart';
+import 'package:lucent_api/src/model/channel_directory_response.dart';
+import 'package:lucent_api/src/model/channel_directory_response_items.dart';
+import 'package:lucent_api/src/model/channel_directory_response_items_name.dart';
+import 'package:lucent_api/src/model/channel_pairing_response.dart';
+import 'package:lucent_api/src/model/channel_turn_response.dart';
 import 'package:lucent_api/src/model/clinic_summary_export_job_response.dart';
 import 'package:lucent_api/src/model/clinic_summary_response.dart';
 import 'package:lucent_api/src/model/clinic_summary_response_allergies.dart';
@@ -185,6 +192,7 @@ import 'package:lucent_api/src/model/create_admin_safety_tip_request.dart';
 import 'package:lucent_api/src/model/create_allergy_request.dart';
 import 'package:lucent_api/src/model/create_attachment_upload_request.dart';
 import 'package:lucent_api/src/model/create_attachment_upload_response.dart';
+import 'package:lucent_api/src/model/create_channel_pairing_code_request.dart';
 import 'package:lucent_api/src/model/create_condition_request.dart';
 import 'package:lucent_api/src/model/create_configured_model_request.dart';
 import 'package:lucent_api/src/model/create_configured_model_request_capabilities.dart';
@@ -506,7 +514,10 @@ import 'package:lucent_api/src/model/report_summary_stream_response_low_risk_act
 import 'package:lucent_api/src/model/report_summary_stream_response_observed_pattern.dart';
 import 'package:lucent_api/src/model/reset_password_request.dart';
 import 'package:lucent_api/src/model/reset_password_response.dart';
+import 'package:lucent_api/src/model/resolve_channel_binding_request.dart';
+import 'package:lucent_api/src/model/resolve_channel_response.dart';
 import 'package:lucent_api/src/model/run_admin_retention_request.dart';
+import 'package:lucent_api/src/model/run_channel_turn_request.dart';
 import 'package:lucent_api/src/model/run_layout_surface_turn_request.dart';
 import 'package:lucent_api/src/model/run_layout_surface_turn_request_document.dart';
 import 'package:lucent_api/src/model/run_risk_check_request.dart';
@@ -1152,6 +1163,33 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ChangePasswordRequest':
       return ChangePasswordRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ChannelBindingListResponse':
+      return ChannelBindingListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ChannelBindingListResponseItems':
+      return ChannelBindingListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ChannelDirectoryResponse':
+      return ChannelDirectoryResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ChannelDirectoryResponseItems':
+      return ChannelDirectoryResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ChannelDirectoryResponseItemsName':
+      return ChannelDirectoryResponseItemsName.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ChannelPairingResponse':
+      return ChannelPairingResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ChannelTurnResponse':
+      return ChannelTurnResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ClinicSummaryExportJobResponse':
       return ClinicSummaryExportJobResponse.fromJson(
             value as Map<String, dynamic>,
@@ -1391,6 +1429,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CreateAttachmentUploadResponse':
       return CreateAttachmentUploadResponse.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'CreateChannelPairingCodeRequest':
+      return CreateChannelPairingCodeRequest.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;
@@ -2733,8 +2776,19 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ResetPasswordResponse':
       return ResetPasswordResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ResolveChannelBindingRequest':
+      return ResolveChannelBindingRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ResolveChannelResponse':
+      return ResolveChannelResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'RunAdminRetentionRequest':
       return RunAdminRetentionRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RunChannelTurnRequest':
+      return RunChannelTurnRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'RunLayoutSurfaceTurnRequest':
       return RunLayoutSurfaceTurnRequest.fromJson(value as Map<String, dynamic>)

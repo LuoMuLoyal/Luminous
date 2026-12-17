@@ -12,6 +12,7 @@ import 'package:lucent_api/src/api/admin_api.dart';
 import 'package:lucent_api/src/api/app_info_api.dart';
 import 'package:lucent_api/src/api/assistant_api.dart';
 import 'package:lucent_api/src/api/auth_api.dart';
+import 'package:lucent_api/src/api/channels_api.dart';
 import 'package:lucent_api/src/api/connectors_api.dart';
 import 'package:lucent_api/src/api/daily_records_api.dart';
 import 'package:lucent_api/src/api/data_export_api.dart';
@@ -189,6 +190,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   AuthApi getAuthApi() {
     return AuthApi(dio);
+  }
+
+  /// Get ChannelsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ChannelsApi getChannelsApi() {
+    return ChannelsApi(dio);
   }
 
   /// Get ConnectorsApi instance, base route and serializer can be overridden by a given but be careful,
