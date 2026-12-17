@@ -11,8 +11,12 @@ class _FakeChannelsRemote extends ChannelsRemoteDataSource {
 
   lucent.ChannelDirectoryResponse? directoryResponse;
   lucent.ChannelBindingListResponse? bindingsResponse;
+  lucent.ChannelBotListResponse? botsResponse;
   lucent.ChannelPairingResponse? pairingResponse;
+  lucent.ChannelBotResponse? saveBotResponse;
   String? lastDeletedId;
+  String? lastSavedChannel;
+  lucent.SaveChannelBotRequest? lastSaveRequest;
 
   @override
   Future<lucent.ChannelDirectoryResponse> listDirectory() async {
@@ -24,6 +28,11 @@ class _FakeChannelsRemote extends ChannelsRemoteDataSource {
   Future<lucent.ChannelBindingListResponse> listBindings() async {
     return bindingsResponse ??
         lucent.ChannelBindingListResponse(items: const []);
+  }
+
+  @override
+  Future<lucent.ChannelBotListResponse> listBots() async {
+    return botsResponse ?? lucent.ChannelBotListResponse(items: const []);
   }
 
   @override
@@ -41,6 +50,29 @@ class _FakeChannelsRemote extends ChannelsRemoteDataSource {
   @override
   Future<void> deleteBinding(String bindingId) async {
     lastDeletedId = bindingId;
+  }
+
+  @override
+  Future<lucent.ChannelBotResponse> saveBot({
+    required String channel,
+    required lucent.SaveChannelBotRequest request,
+  }) async {
+    lastSavedChannel = channel;
+    lastSaveRequest = request;
+    return saveBotResponse ??
+        lucent.ChannelBotResponse(
+          id: 'bot-1',
+          channel: channel,
+          enabled: request.enabled,
+          hasSecrets: request.secrets != null && request.secrets!.isNotEmpty,
+          config: request.config,
+          updatedAt: '2099-01-01T00:00:00.000Z',
+        );
+  }
+
+  @override
+  Future<void> deleteBot(String channel) async {
+    lastDeletedId = channel;
   }
 }
 
@@ -84,5 +116,41 @@ void main() {
 
     await expectTaskRight(repo.deleteBinding('b1'));
     expect(remote.lastDeletedId, 'b1');
+  });
+
+  test('listBots and saveBot map enabled and secrets', () async {
+    remote.botsResponse = lucent.ChannelBotListResponse(
+      items: [
+        lucent.ChannelBotListResponseItems(
+          id: 'bot-1',
+          channel: 'feishu',
+          enabled: true,
+          hasSecrets: true,
+          config: const {'domain': 'open.feishu.cn'},
+          updatedAt: '2099-01-01T00:00:00.000Z',
+        ),
+      ],
+    );
+
+    final bots = await expectTaskRight(repo.listBots());
+    expect(bots, hasLength(1));
+    expect(bots.single.channel, 'feishu');
+    expect(bots.single.enabled, isTrue);
+    expect(bots.single.hasSecrets, isTrue);
+    expect(bots.single.config?['domain'], 'open.feishu.cn');
+
+    final saved = await expectTaskRight(
+      repo.saveBot(
+        channel: 'feishu',
+        enabled: true,
+        secrets: const {'appId': 'id', 'appSecret': 'secret'},
+        config: const {'domain': 'open.feishu.cn'},
+      ),
+    );
+    expect(remote.lastSavedChannel, 'feishu');
+    expect(remote.lastSaveRequest?.enabled, isTrue);
+    expect(remote.lastSaveRequest?.secrets?['appId'], 'id');
+    expect(saved.hasSecrets, isTrue);
+    expect(saved.config?['domain'], 'open.feishu.cn');
   });
 }

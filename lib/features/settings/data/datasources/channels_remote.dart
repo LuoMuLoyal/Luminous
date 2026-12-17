@@ -1,7 +1,7 @@
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 
-/// Thin remote transport for IM channel directory / bindings / pairing.
+/// Thin remote transport for IM channel directory / bindings / bots / pairing.
 class ChannelsRemoteDataSource {
   ChannelsRemoteDataSource({required this.api});
 
@@ -17,6 +17,11 @@ class ChannelsRemoteDataSource {
     return _require(response.data, 'listChannelBindings');
   }
 
+  Future<ChannelBotListResponse> listBots() async {
+    final response = await api.listChannelBots();
+    return _require(response.data, 'listChannelBots');
+  }
+
   Future<ChannelPairingResponse> createPairingCode({String? channel}) async {
     final response = await api.createChannelPairingCode(
       createChannelPairingCodeRequest: CreateChannelPairingCodeRequest(
@@ -28,6 +33,21 @@ class ChannelsRemoteDataSource {
 
   Future<void> deleteBinding(String bindingId) async {
     await api.deleteChannelBinding(bindingId: bindingId);
+  }
+
+  Future<ChannelBotResponse> saveBot({
+    required String channel,
+    required SaveChannelBotRequest request,
+  }) async {
+    final response = await api.saveChannelBot(
+      channel: channel,
+      saveChannelBotRequest: request,
+    );
+    return _require(response.data, 'saveChannelBot');
+  }
+
+  Future<void> deleteBot(String channel) async {
+    await api.deleteChannelBot(channel: channel);
   }
 
   T _require<T>(T? data, String operation) {

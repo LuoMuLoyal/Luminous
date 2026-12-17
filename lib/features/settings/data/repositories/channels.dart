@@ -42,6 +42,14 @@ class LucentChannelsRepository implements ChannelsRepository {
   }
 
   @override
+  TaskEither<LucentFailure, List<ChannelBot>> listBots() {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.listBots();
+      return dto.items.map(_mapBotListItem).toList(growable: false);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
   TaskEither<LucentFailure, ChannelPairingCode> createPairingCode({
     String? channel,
   }) {
@@ -59,6 +67,36 @@ class LucentChannelsRepository implements ChannelsRepository {
   TaskEither<LucentFailure, Unit> deleteBinding(String bindingId) {
     return TaskEither.tryCatch(() async {
       await dataSource.deleteBinding(bindingId);
+      return unit;
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, ChannelBot> saveBot({
+    required String channel,
+    required bool enabled,
+    Map<String, String>? secrets,
+    bool? clearSecrets,
+    Map<String, Object>? config,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.saveBot(
+        channel: channel,
+        request: lucent.SaveChannelBotRequest(
+          enabled: enabled,
+          secrets: secrets,
+          clearSecrets: clearSecrets,
+          config: config,
+        ),
+      );
+      return _mapBot(dto);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, Unit> deleteBot(String channel) {
+    return TaskEither.tryCatch(() async {
+      await dataSource.deleteBot(channel);
       return unit;
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
@@ -82,6 +120,28 @@ ChannelBinding _mapBinding(lucent.ChannelBindingListResponseItems item) {
     platformConversationId: item.platformConversationId,
     conversationId: item.conversationId,
     enabled: item.enabled,
+    updatedAt: DateTime.parse(item.updatedAt),
+  );
+}
+
+ChannelBot _mapBotListItem(lucent.ChannelBotListResponseItems item) {
+  return ChannelBot(
+    id: item.id,
+    channel: item.channel,
+    enabled: item.enabled,
+    hasSecrets: item.hasSecrets,
+    config: item.config,
+    updatedAt: DateTime.parse(item.updatedAt),
+  );
+}
+
+ChannelBot _mapBot(lucent.ChannelBotResponse item) {
+  return ChannelBot(
+    id: item.id,
+    channel: item.channel,
+    enabled: item.enabled,
+    hasSecrets: item.hasSecrets,
+    config: item.config,
     updatedAt: DateTime.parse(item.updatedAt),
   );
 }
