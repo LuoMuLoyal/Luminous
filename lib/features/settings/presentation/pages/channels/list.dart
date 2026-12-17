@@ -96,6 +96,9 @@ class ChannelsSettingsPage extends ConsumerWidget {
     final bound = count == 0
         ? l10n.settingsChannelsStatusUnbound
         : l10n.settingsChannelsStatusBound(count);
-    return '$bound · v${entry.directory.version}';
+    final bot = entry.botEnabled
+        ? l10n.settingsChannelsStatusBotOn
+        : l10n.settingsChannelsStatusBotOff;
+    return '$bot · $bound · v${entry.directory.version}';
   }
 }

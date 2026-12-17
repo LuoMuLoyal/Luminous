@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,6 +70,8 @@ class ChannelDetailPage extends ConsumerWidget {
           }
           final name = entry.directory.localizedName(locale);
           final bindings = entry.bindings;
+          final bot = entry.bot;
+          final enabled = bot?.enabled ?? false;
           return SettingsList(
             applicationType: ApplicationType.both,
             sections: [
@@ -81,6 +84,31 @@ class ChannelDetailPage extends ConsumerWidget {
                     description: Text(
                       '${entry.directory.id} · ${l10n.settingsChannelsAboutFooter}',
                     ),
+                  ),
+                ],
+              ),
+              SettingsSection(
+                title: Text(l10n.settingsChannelsBotSection),
+                tiles: [
+                  SettingsTile.switchTile(
+                    title: Text(l10n.settingsChannelsBotEnabledTitle),
+                    titleDescription: Text(
+                      bot?.hasSecrets == true
+                          ? l10n.settingsChannelsBotSecretsPresent
+                          : l10n.settingsChannelsBotSecretsMissing,
+                    ),
+                    initialValue: enabled,
+                    onToggle: (value) =>
+                        unawaited(_setBotEnabled(context, ref, id, bot, value)),
+                  ),
+                  SettingsTile.navigation(
+                    title: Text(l10n.settingsChannelsBotConfigTitle),
+                    titleDescription: Text(
+                      l10n.settingsChannelsBotConfigSubtitle,
+                    ),
+                    description: Text(l10n.settingsChannelsBotSectionFooter),
+                    onPressed: (context) =>
+                        unawaited(_showBotConfigSheet(context, ref, id, bot)),
                   ),
                 ],
               ),
@@ -121,6 +149,50 @@ class ChannelDetailPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _setBotEnabled(
+  BuildContext context,
+  WidgetRef ref,
+  String channelId,
+  ChannelBot? bot,
+  bool enabled,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  try {
+    await unwrapFailure(
+      ref
+          .read(channelsRepositoryProvider)
+          .saveBot(channel: channelId, enabled: enabled, config: bot?.config)
+          .run(),
+    );
+    ref.invalidate(channelsListProvider);
+  } catch (error) {
+    if (!context.mounted) return;
+    await Toast.show(
+      context,
+      userMessageFromError(
+        error,
+        fallback: l10n.settingsChannelsBotSaveFailedToast,
+        l10n: l10n,
+      ),
+    );
+  }
+}
+
+Future<void> _showBotConfigSheet(
+  BuildContext context,
+  WidgetRef ref,
+  String channelId,
+  ChannelBot? bot,
+) async {
+  await showFSheet<void>(
+    context: context,
+    side: FLayout.btt,
+    mainAxisMaxRatio: 0.85,
+    builder: (sheetContext) =>
+        _ChannelBotConfigSheet(channelId: channelId, bot: bot),
+  );
 }
 
 Future<void> _unbind(
@@ -327,6 +399,206 @@ class _ChannelPairSheetState extends ConsumerState<_ChannelPairSheet> {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChannelBotConfigSheet extends ConsumerStatefulWidget {
+  const _ChannelBotConfigSheet({required this.channelId, required this.bot});
+
+  final String channelId;
+  final ChannelBot? bot;
+
+  @override
+  ConsumerState<_ChannelBotConfigSheet> createState() =>
+      _ChannelBotConfigSheetState();
+}
+
+class _ChannelBotConfigSheetState
+    extends ConsumerState<_ChannelBotConfigSheet> {
+  late final TextEditingController _secretsController;
+  late final TextEditingController _configController;
+  var _saving = false;
+  var _clearSecrets = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _secretsController = TextEditingController();
+    final config = widget.bot?.config;
+    _configController = TextEditingController(
+      text: config == null || config.isEmpty
+          ? '{\n}\n'
+          : const JsonEncoder.withIndent('  ').convert(config),
+    );
+  }
+
+  @override
+  void dispose() {
+    _secretsController.dispose();
+    _configController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
+    Map<String, String>? secrets;
+    Map<String, Object>? config;
+    String? validationError;
+    final secretsRaw = _secretsController.text.trim();
+    if (secretsRaw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(secretsRaw);
+        if (decoded is! Map) {
+          validationError = l10n.settingsChannelsBotSecretsInvalid;
+        } else {
+          secrets = <String, String>{
+            for (final entry in decoded.entries)
+              entry.key.toString(): entry.value.toString(),
+          };
+        }
+      } on FormatException {
+        validationError = l10n.settingsChannelsBotSecretsInvalid;
+      }
+    }
+    final configRaw = _configController.text.trim();
+    if (validationError == null && configRaw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(configRaw);
+        if (decoded is! Map) {
+          validationError = l10n.settingsChannelsBotConfigInvalid;
+        } else {
+          config = <String, Object>{
+            for (final entry in decoded.entries)
+              if (entry.value != null)
+                entry.key.toString(): entry.value as Object,
+          };
+        }
+      } on FormatException {
+        validationError = l10n.settingsChannelsBotConfigInvalid;
+      }
+    }
+    if (validationError != null) {
+      await Toast.show(context, validationError);
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      await unwrapFailure(
+        ref
+            .read(channelsRepositoryProvider)
+            .saveBot(
+              channel: widget.channelId,
+              enabled: widget.bot?.enabled ?? false,
+              secrets: secrets,
+              clearSecrets: _clearSecrets ? true : null,
+              config: config,
+            )
+            .run(),
+      );
+      ref.invalidate(channelsListProvider);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      await Toast.show(context, l10n.settingsChannelsBotSaveDoneToast);
+    } catch (error) {
+      if (!mounted) return;
+      await Toast.show(
+        context,
+        userMessageFromError(
+          error,
+          fallback: l10n.settingsChannelsBotSaveFailedToast,
+          l10n: l10n,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.xl,
+          Spacing.lg,
+          Spacing.xl,
+          Spacing.xl,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Center(child: SheetDragHandle()),
+              Text(
+                l10n.settingsChannelsBotConfigSheetTitle,
+                style: context.theme.typography.display.sm,
+              ),
+              const SizedBox(height: Spacing.sm),
+              Text(
+                l10n.settingsChannelsBotConfigSheetHint,
+                style: context.theme.typography.body.sm.copyWith(
+                  color: SemanticColor.neutral.solid(context),
+                ),
+              ),
+              const SizedBox(height: Spacing.lg),
+              FTextField(
+                control: FTextFieldControl.managed(
+                  controller: _secretsController,
+                ),
+                label: Text(l10n.settingsChannelsBotSecretsLabel),
+                hint: l10n.settingsChannelsBotSecretsHint,
+                minLines: 4,
+                maxLines: 6,
+              ),
+              const SizedBox(height: Spacing.sm),
+              Row(
+                children: [
+                  FCheckbox(
+                    value: _clearSecrets,
+                    onChange: (value) => setState(() => _clearSecrets = value),
+                  ),
+                  const SizedBox(width: Spacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.settingsChannelsBotClearSecrets,
+                      style: context.theme.typography.body.sm,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Spacing.lg),
+              FTextField(
+                control: FTextFieldControl.managed(
+                  controller: _configController,
+                ),
+                label: Text(l10n.settingsChannelsBotConfigLabel),
+                hint: l10n.settingsChannelsBotConfigHint,
+                minLines: 4,
+                maxLines: 8,
+              ),
+              const SizedBox(height: Spacing.xl),
+              Row(
+                children: [
+                  FButton(
+                    variant: FButtonVariant.ghost,
+                    onPress: _saving ? null : () => Navigator.of(context).pop(),
+                    child: Text(l10n.commonCancel),
+                  ),
+                  const Spacer(),
+                  FButton(
+                    onPress: _saving ? null : () => unawaited(_save()),
+                    child: Text(l10n.settingsChannelsBotSaveAction),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

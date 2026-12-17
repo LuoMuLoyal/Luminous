@@ -10,12 +10,16 @@ Future<List<ChannelListEntry>> channelsList(Ref ref) async {
   final repo = ref.watch(channelsRepositoryProvider);
   final directory = await unwrapFailure(repo.listDirectory().run());
   final bindings = await unwrapFailure(repo.listBindings().run());
+  final bots = await unwrapFailure(repo.listBots().run());
   final byChannel = <String, List<ChannelBinding>>{};
   for (final binding in bindings) {
     byChannel
         .putIfAbsent(binding.channel, () => <ChannelBinding>[])
         .add(binding);
   }
+  final botByChannel = <String, ChannelBot>{
+    for (final bot in bots) bot.channel: bot,
+  };
   return [
     for (final item in directory)
       ChannelListEntry(
@@ -23,6 +27,7 @@ Future<List<ChannelListEntry>> channelsList(Ref ref) async {
         bindings: List<ChannelBinding>.unmodifiable(
           byChannel[item.id] ?? const <ChannelBinding>[],
         ),
+        bot: botByChannel[item.id],
       ),
   ];
 }
