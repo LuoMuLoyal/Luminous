@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/providers/channel.dart';
+import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
@@ -19,7 +21,8 @@ import 'package:settings_ui/settings_ui.dart';
 ///
 /// Switches live only in list rows (`toggles.md`); section copy is a footer on
 /// the last tile (`settings.md` / iOS grouped style); row secondary text uses
-/// [SettingsTile.titleDescription] so the card stays one group.
+/// [SettingsTile.titleDescription] so the card stays one group. Enabling a
+/// plugin that declares permissions shows a confirm dialog first.
 class PluginsSettingsPage extends ConsumerWidget {
   const PluginsSettingsPage({super.key});
 
@@ -158,6 +161,21 @@ Future<void> _setEnabled(
   bool enabled,
 ) async {
   final l10n = AppLocalizations.of(context)!;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+
+  if (enabled && entry.directory.permissions.isNotEmpty) {
+    final confirmed = await _confirmEnable(
+      context,
+      name: entry.directory.localizedName(locale),
+      permissions: entry.directory.permissions,
+    );
+    if (!confirmed) {
+      // Switch may have flipped visually; reload to restore off state.
+      ref.invalidate(pluginsListProvider);
+      return;
+    }
+  }
+
   try {
     await unwrapFailure(
       ref
@@ -173,6 +191,7 @@ Future<void> _setEnabled(
     // Switch state is the success feedback (`feedback.md`); no toast on OK.
     ref.invalidate(pluginsListProvider);
   } catch (error) {
+    ref.invalidate(pluginsListProvider);
     if (!context.mounted) return;
     await Toast.show(
       context,
@@ -183,4 +202,65 @@ Future<void> _setEnabled(
       ),
     );
   }
+}
+
+/// Install-time permission disclosure before enabling (`privacy.md` / plan).
+Future<bool> _confirmEnable(
+  BuildContext context, {
+  required String name,
+  required List<PluginPermission> permissions,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  return await showAppDialog<bool>(
+        context: context,
+        maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,
+        builder: (dialogContext) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.settingsPluginsEnableConfirmTitle(name),
+              style: dialogContext.theme.typography.body.lg,
+            ),
+            const SizedBox(height: Spacing.md),
+            Text(
+              l10n.settingsPluginsPermissionsIntro,
+              style: dialogContext.theme.typography.body.sm,
+            ),
+            const SizedBox(height: Spacing.sm),
+            for (final permission in permissions) ...[
+              Text(
+                '• ${permission.reason}',
+                style: dialogContext.theme.typography.body.sm,
+              ),
+              if (permission.scope.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: Spacing.md),
+                  child: Text(
+                    permission.scope,
+                    style: dialogContext.theme.typography.body.xs.copyWith(
+                      color: dialogContext.theme.colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: Spacing.xs),
+            ],
+            const SizedBox(height: Spacing.xl),
+            DialogActionRow(
+              actions: [
+                DialogActionButton(
+                  label: l10n.commonCancel,
+                  variant: FButtonVariant.ghost,
+                  onPress: () => Navigator.of(dialogContext).pop(false),
+                ),
+                DialogActionButton(
+                  label: l10n.settingsPluginsEnableConfirmAction,
+                  onPress: () => Navigator.of(dialogContext).pop(true),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ) ??
+      false;
 }
