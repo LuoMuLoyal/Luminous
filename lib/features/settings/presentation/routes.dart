@@ -17,6 +17,9 @@ import 'package:luminous/features/settings/presentation/pages/notification/notif
 import 'package:luminous/features/settings/presentation/pages/notification/sleep_reminder.dart';
 import 'package:luminous/features/settings/presentation/pages/page.dart';
 import 'package:luminous/features/settings/presentation/pages/profile.dart';
+import 'package:luminous/features/settings/presentation/pages/runners/detail.dart';
+import 'package:luminous/features/settings/presentation/pages/runners/files.dart';
+import 'package:luminous/features/settings/presentation/pages/runners/list.dart';
 import 'package:luminous/features/settings/presentation/pages/skills/detail.dart';
 import 'package:luminous/features/settings/presentation/pages/skills/list.dart';
 import 'package:luminous/features/settings/presentation/pages/storage/data_export.dart';
@@ -53,6 +56,15 @@ part 'routes.g.dart';
         TypedGoRoute<SettingsSkillsRoute>(
           path: 'skills',
           routes: [TypedGoRoute<SettingsSkillDetailRoute>(path: ':id')],
+        ),
+        TypedGoRoute<SettingsRunnersRoute>(
+          path: 'runners',
+          routes: [
+            TypedGoRoute<SettingsRunnerDetailRoute>(
+              path: ':id',
+              routes: [TypedGoRoute<SettingsRunnerFilesRoute>(path: 'files')],
+            ),
+          ],
         ),
       ],
     ),
@@ -236,6 +248,45 @@ class SettingsSkillDetailRoute extends GoRouteData
     return slidePage(
       key: state.pageKey,
       child: SkillDetailPage(id: id),
+    );
+  }
+}
+
+class SettingsRunnersRoute extends GoRouteData with $SettingsRunnersRoute {
+  const SettingsRunnersRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(key: state.pageKey, child: const RunnersSettingsPage());
+  }
+}
+
+class SettingsRunnerDetailRoute extends GoRouteData
+    with $SettingsRunnerDetailRoute {
+  const SettingsRunnerDetailRoute({required this.id});
+
+  final String id;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(
+      key: state.pageKey,
+      child: RunnerDetailPage(id: id),
+    );
+  }
+}
+
+class SettingsRunnerFilesRoute extends GoRouteData
+    with $SettingsRunnerFilesRoute {
+  const SettingsRunnerFilesRoute({required this.id});
+
+  final String id;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return slidePage(
+      key: state.pageKey,
+      child: RunnerFilesPage(id: id),
     );
   }
 }

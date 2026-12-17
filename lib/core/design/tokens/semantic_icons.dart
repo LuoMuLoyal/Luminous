@@ -336,6 +336,15 @@ abstract final class SemanticIcons {
   /// 设置页入口：数据与存储。
   static const settingsDataStorage = FLucideIcons.hardDrive;
 
+  /// 设置页入口：本机 Runner 设备。
+  static const settingsRunner = FLucideIcons.laptop;
+
+  /// Runner 工作区文件夹。
+  static const runnerFolder = FLucideIcons.folder;
+
+  /// Runner 工作区文件。
+  static const runnerFile = FLucideIcons.file;
+
   /// 设置页入口：高级设置。
   static const settingsAdvanced = FLucideIcons.flaskConical;
 

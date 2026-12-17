@@ -82,6 +82,14 @@ class PrivacySection extends ConsumerWidget {
                 onTap: () =>
                     unawaited(const SettingsSkillsRoute().push(context)),
               ),
+              SettingsNavigationTile(
+                tileKey: const Key('settings-row-runners'),
+                icon: SemanticIcons.settingsRunner,
+                title: l10n.settingsRunnersTitle,
+                subtitle: l10n.settingsRunnersSubtitle,
+                onTap: () =>
+                    unawaited(const SettingsRunnersRoute().push(context)),
+              ),
             ],
             FTile(
               key: const Key('settings-row-privacy-report'),
