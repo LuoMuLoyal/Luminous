@@ -68,6 +68,10 @@ Current version: **0.1.0-dev**
   `graphview`'s Sugiyama layering because these relations are directed and tiered — force-directed
   layouts would place the same pathway differently on every open, and medical information needs a
   repeatable reading. See [Retrieval and Knowledge Bases](docs/explanation/retrieval-and-knowledge-bases.md).
+- **Assistant models and images**: Settings → AI → Models configures user providers and selections
+  against Lucent `/api/v1/user/models`; the chat bar picks model and reasoning effort, shows
+  `generatedBy`, and can attach private images (gallery / camera / drag-drop / paste) when
+  capabilities allow. See `lib/features/models/README.md` and `lib/features/assistant/README.md`.
 - **Generative UI is experimental and off by default**: an opt-in switch gates backend-generated
   surface components (`generative.<surface>`); with the switch off they are never registered, and a
   stored layout that references them degrades by skipping unknown ids.
