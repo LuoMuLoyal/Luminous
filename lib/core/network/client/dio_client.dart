@@ -47,6 +47,7 @@ class LucentClient {
   ReminderDeliveriesApi get reminderDeliveries =>
       _api.getReminderDeliveriesApi();
   ReportsApi get reports => _api.getReportsApi();
+  RunnersApi get runners => _api.getRunnersApi();
   AppInfoApi get appInfo => _api.getAppInfoApi();
   TodayAnalysisApi get todayAnalysis => _api.getTodayAnalysisApi();
   TodaySuggestionApi get todaySuggestion => _api.getTodaySuggestionApi();

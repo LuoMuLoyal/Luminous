@@ -1,0 +1,258 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:lucent_api/lucent_api.dart' as lucent;
+import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/network/contract/error_mapper.dart';
+import 'package:luminous/features/settings/data/datasources/runners_remote.dart';
+import 'package:luminous/features/settings/domain/entities/runner.dart';
+import 'package:luminous/features/settings/domain/repositories/runners.dart';
+import 'package:luminous/shared/domain/failure.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'runners.g.dart';
+
+@riverpod
+RunnersRepository runnersRepository(Ref ref) {
+  return LucentRunnersRepository(
+    dataSource: RunnersRemoteDataSource(
+      api: ref.watch(lucentClientProvider).runners,
+    ),
+  );
+}
+
+/// Lucent-backed [RunnersRepository].
+class LucentRunnersRepository implements RunnersRepository {
+  LucentRunnersRepository({required this.dataSource});
+
+  final RunnersRemoteDataSource dataSource;
+
+  @override
+  TaskEither<LucentFailure, List<RunnerDevice>> listDevices() {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.listDevices();
+      return dto.items.map(_mapListItem).toList(growable: false);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, RunnerDevice> getById(String runnerId) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.listDevices();
+      for (final item in dto.items) {
+        if (item.id == runnerId) return _mapListItem(item);
+      }
+      throw LucentFailure.business(
+        message: 'Runner not found',
+        code: 'RESOURCE_NOT_FOUND',
+      );
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, RunnerPairingCode> createPairingCode() {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.createPairingCode();
+      return RunnerPairingCode(
+        code: dto.code,
+        expiresAt: DateTime.parse(dto.expiresAt),
+      );
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, RunnerDevice> update({
+    required String runnerId,
+    String? displayName,
+    RunnerPermissionTier? permissionTier,
+    List<String>? approvedCapabilities,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.update(
+        runnerId: runnerId,
+        request: lucent.PatchRunnerRequest(
+          displayName: displayName,
+          permissionTier: permissionTier == null
+              ? null
+              : _patchTier(permissionTier),
+          approvedCapabilities: approvedCapabilities,
+        ),
+      );
+      return _mapDevice(dto);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, Unit> delete(String runnerId) {
+    return TaskEither.tryCatch(() async {
+      await dataSource.revoke(runnerId);
+      return unit;
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, RunnerInvokeResult> invoke({
+    required String runnerId,
+    required String command,
+    Map<String, Object>? params,
+    int? timeoutMs,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.invoke(
+        runnerId: runnerId,
+        request: lucent.InvokeRunnerRequest(
+          command: command,
+          params: params,
+          timeoutMs: timeoutMs,
+        ),
+      );
+      return RunnerInvokeResult(
+        id: dto.id,
+        ok: dto.ok,
+        result: dto.result,
+        errorCode: dto.error?.code,
+        errorMessage: dto.error?.message,
+      );
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, RunnerDirListing> listDirectory({
+    required String runnerId,
+    String path = '.',
+    String? pageToken,
+    int? maxEntries,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.invoke(
+        runnerId: runnerId,
+        request: lucent.InvokeRunnerRequest(
+          command: RunnerCapabilityIds.dirList,
+          params: <String, Object>{
+            'path': path,
+            if (pageToken != null && pageToken.isNotEmpty)
+              'pageToken': pageToken,
+            'maxEntries': ?maxEntries,
+          },
+        ),
+      );
+      if (!dto.ok) {
+        throw LucentFailure.unknown(
+          message: dto.error?.message ?? dto.error?.code ?? 'dir.list failed',
+        );
+      }
+      return _mapDirListing(dto.result);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  static RunnerDevice _mapListItem(lucent.RunnerDeviceListResponseItems dto) {
+    return RunnerDevice(
+      id: dto.id,
+      displayName: dto.displayName,
+      platform: dto.platform,
+      protocolVersion: dto.protocolVersion,
+      capabilities: List<String>.unmodifiable(dto.capabilities),
+      approvedCapabilities: List<String>.unmodifiable(dto.approvedCapabilities),
+      permissionTier: _tierFromList(dto.permissionTier),
+      lastSeenAt: _parseOptionalDate(dto.lastSeenAt),
+      createdAt: DateTime.parse(dto.createdAt),
+      online: dto.online,
+    );
+  }
+
+  static RunnerDevice _mapDevice(lucent.RunnerDeviceResponse dto) {
+    return RunnerDevice(
+      id: dto.id,
+      displayName: dto.displayName,
+      platform: dto.platform,
+      protocolVersion: dto.protocolVersion,
+      capabilities: List<String>.unmodifiable(dto.capabilities),
+      approvedCapabilities: List<String>.unmodifiable(dto.approvedCapabilities),
+      permissionTier: _tierFromDevice(dto.permissionTier),
+      lastSeenAt: _parseOptionalDate(dto.lastSeenAt),
+      createdAt: DateTime.parse(dto.createdAt),
+      online: dto.online,
+    );
+  }
+
+  static RunnerDirListing _mapDirListing(Object? raw) {
+    if (raw is! Map) {
+      throw const FormatException('dir.list result must be an object');
+    }
+    final map = Map<String, dynamic>.from(raw);
+    final entriesRaw = map['entries'];
+    final entries = <RunnerDirEntry>[];
+    if (entriesRaw is List) {
+      for (final row in entriesRaw) {
+        if (row is! Map) continue;
+        final entry = Map<String, dynamic>.from(row);
+        entries.add(
+          RunnerDirEntry(
+            name: entry['name'] as String? ?? '',
+            path: entry['path'] as String? ?? '',
+            size: (entry['size'] as num?)?.toInt() ?? 0,
+            isDir: entry['isDir'] == true,
+            isFile: entry['isFile'] == true,
+            mtime: (entry['mtime'] as num?)?.toInt() ?? 0,
+          ),
+        );
+      }
+    }
+    return RunnerDirListing(
+      path: map['path'] as String? ?? '',
+      entries: List<RunnerDirEntry>.unmodifiable(entries),
+      truncated: map['truncated'] == true,
+      nextPageToken: map['nextPageToken'] as String?,
+    );
+  }
+
+  static DateTime? _parseOptionalDate(String? value) {
+    if (value == null || value.isEmpty) return null;
+    return DateTime.tryParse(value);
+  }
+
+  static RunnerPermissionTier _tierFromList(
+    lucent.RunnerDeviceListResponseItemsPermissionTierEnum value,
+  ) {
+    return switch (value) {
+      lucent.RunnerDeviceListResponseItemsPermissionTierEnum.full =>
+        RunnerPermissionTier.full,
+      lucent.RunnerDeviceListResponseItemsPermissionTierEnum.ask =>
+        RunnerPermissionTier.ask,
+      lucent.RunnerDeviceListResponseItemsPermissionTierEnum.restricted =>
+        RunnerPermissionTier.restricted,
+      lucent
+          .RunnerDeviceListResponseItemsPermissionTierEnum
+          .unknownDefaultOpenApi =>
+        RunnerPermissionTier.unknown,
+    };
+  }
+
+  static RunnerPermissionTier _tierFromDevice(
+    lucent.RunnerDeviceResponsePermissionTierEnum value,
+  ) {
+    return switch (value) {
+      lucent.RunnerDeviceResponsePermissionTierEnum.full =>
+        RunnerPermissionTier.full,
+      lucent.RunnerDeviceResponsePermissionTierEnum.ask =>
+        RunnerPermissionTier.ask,
+      lucent.RunnerDeviceResponsePermissionTierEnum.restricted =>
+        RunnerPermissionTier.restricted,
+      lucent.RunnerDeviceResponsePermissionTierEnum.unknownDefaultOpenApi =>
+        RunnerPermissionTier.unknown,
+    };
+  }
+
+  static lucent.PatchRunnerRequestPermissionTierEnum _patchTier(
+    RunnerPermissionTier tier,
+  ) {
+    return switch (tier) {
+      RunnerPermissionTier.full =>
+        lucent.PatchRunnerRequestPermissionTierEnum.full,
+      RunnerPermissionTier.ask =>
+        lucent.PatchRunnerRequestPermissionTierEnum.ask,
+      RunnerPermissionTier.restricted =>
+        lucent.PatchRunnerRequestPermissionTierEnum.restricted,
+      RunnerPermissionTier.unknown =>
+        lucent.PatchRunnerRequestPermissionTierEnum.ask,
+    };
+  }
+}
