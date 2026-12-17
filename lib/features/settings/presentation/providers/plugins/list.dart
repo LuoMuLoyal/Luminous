@@ -1,4 +1,4 @@
-import 'package:luminous/core/providers/channel.dart';
+import 'package:luminous/features/settings/data/datasources/plugins_local_catalog.dart';
 import 'package:luminous/features/settings/domain/entities/plugin.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
@@ -15,13 +15,28 @@ bool builtinPluginDefaultEnabled(String pluginId) {
 }
 
 @riverpod
+PluginsLocalCatalog pluginsLocalCatalog(Ref ref) => PluginsLocalCatalog();
+
+@riverpod
 Future<List<PluginListEntry>> pluginsList(Ref ref) async {
   final packageInfo = await ref.watch(packageInfoProvider.future);
   final repository = ref.watch(pluginsRepositoryProvider);
-  final directory = await unwrapFailure(
-    repository.listDirectory(appVersion: packageInfo.version).run(),
+
+  final directoryEither = await repository
+      .listDirectory(appVersion: packageInfo.version)
+      .run();
+  final directory = await directoryEither.fold(
+    (_) => ref
+        .watch(pluginsLocalCatalogProvider)
+        .loadCompatible(appVersion: packageInfo.version),
+    (items) async => items,
   );
-  final installs = await unwrapFailure(repository.listInstalls().run());
+
+  final installsEither = await repository.listInstalls().run();
+  final installs = installsEither.fold(
+    (_) => const <PluginInstallState>[],
+    (items) => items,
+  );
   final byId = {for (final install in installs) install.pluginId: install};
   return [
     for (final item in directory)
