@@ -31,21 +31,28 @@ PP-OCRv6_small ONNX models (loaded from Flutter assets at init time).
   s.ios.deployment_target = '16.0'
   s.swift_version    = '5.9'
 
-  # Flutter podspec convention: Flutter framework + plugin sources.
+  # Layout follows Flutter's SwiftPM convention:
+  #   paddle_ocr_native/Package.swift
+  #   paddle_ocr_native/Sources/paddle_ocr_native/      (Swift target)
+  #   paddle_ocr_native/Sources/paddle_ocr_native_objc/ (ObjC++ target)
+  # CocoaPods keeps compiling both directories in one mixed-language pod.
   # `.cpp` is needed so the Clipper1 C++ source (`clipper.cpp` exposed via
   # PDBPolygonOffsetBridge.mm) actually compiles — without it we got linker
   # "Undefined symbol: ClipperLib::ClipperOffset" errors.
-  s.source_files = 'Classes/**/*.{swift,h,m,mm,cpp}'
+  s.source_files = [
+    'paddle_ocr_native/Sources/paddle_ocr_native/**/*.{swift}',
+    'paddle_ocr_native/Sources/paddle_ocr_native_objc/**/*.{h,m,mm,cpp}',
+  ]
 
   # Clipper1 is C++ vendored source; preserve outside source_files glob is
   # used here purely as a cue for cross-version compatibility upgrades.
-  s.preserve_paths = 'Classes/ThirdParty/Clipper1/**/*'
+  s.preserve_paths = 'paddle_ocr_native/Sources/paddle_ocr_native_objc/ThirdParty/Clipper1/**/*'
 
   # Explicitly exclude the Clipper1 LICENSE from being treated as
   # buildable source (preserved above is enough).
-  s.exclude_files = 'Classes/ThirdParty/Clipper1/LICENSE'
+  s.exclude_files = 'paddle_ocr_native/Sources/paddle_ocr_native_objc/ThirdParty/Clipper1/LICENSE'
 
-  s.public_header_files = 'Classes/**/*.{h}'
+  s.public_header_files = 'paddle_ocr_native/Sources/paddle_ocr_native_objc/include/**/*.h'
 
   # C++ standard library + Objective-C++ runtime for the .mm bridges.
   s.libraries = 'c++'
@@ -69,18 +76,15 @@ PP-OCRv6_small ONNX models (loaded from Flutter assets at init time).
     'CLANG_CXX_LANGUAGE_STANDARD' => 'gnu++17',
     'GCC_C_LANGUAGE_STANDARD' => 'gnu11',
 
-    # Clipper1 header search path so ObjC++ bridges can #include "clipper.hpp".
+    # Clipper1 header search path so ObjC++ bridges can #include "clipper.hpp",
+    # plus the public bridge headers directory (`#import "OpenCVDBBridge.h"`).
     # Use $(PODS_TARGET_SRCROOT) — it resolves to `Pods/../.symlinks/plugins/
-    # paddle_ocr_native/ios` → the plugin's `ios/` directory. `$(PODS_ROOT)/
-    # paddle_ocr_native` would resolve to a non-existent directory under `Pods/`
-    # (the plugin ships as a symlink, not a copied folder).
-    # clipper.hpp lives directly in `Classes/ThirdParty/Clipper1/` (no `cpp/`
-    # subdirectory) so we point at `Classes/ThirdParty/Clipper1`.
-    'HEADER_SEARCH_PATHS' => '"$(PODS_TARGET_SRCROOT)/Classes/ThirdParty/Clipper1"',
+    # paddle_ocr_native/ios` → the plugin's `ios/` directory.
+    'HEADER_SEARCH_PATHS' => '"$(PODS_TARGET_SRCROOT)/paddle_ocr_native/Sources/paddle_ocr_native_objc/ThirdParty/Clipper1" "$(PODS_TARGET_SRCROOT)/paddle_ocr_native/Sources/paddle_ocr_native_objc/include/paddle_ocr_native_objc"',
   }
 
   # Privacy manifest contains no tracking, collection, or required-reason APIs.
   s.resource_bundles = {
-    'paddle_ocr_native_privacy' => ['Classes/PrivacyInfo.xcprivacy']
+    'paddle_ocr_native_privacy' => ['paddle_ocr_native/Sources/paddle_ocr_native/PrivacyInfo.xcprivacy']
   }
 end

@@ -13,6 +13,9 @@
 // limitations under the License.
 
 import Foundation
+#if SWIFT_PACKAGE
+import paddle_ocr_native_objc
+#endif
 import onnxruntime_objc  // PADDLE_OCR_NATIVE LOCAL PATCH: provides ORTEnv / ORTSession / ORTSessionOptions / ORTValue / ORTXnnpackExecutionProviderOptions / ORTCoreMLExecutionProviderOptions
 
 /// Preset for which ONNX Runtime execution provider is registered first on the session chain in this demo.

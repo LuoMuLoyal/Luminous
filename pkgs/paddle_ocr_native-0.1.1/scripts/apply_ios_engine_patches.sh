@@ -21,15 +21,21 @@
 #     Apple's modern Swift parser rejects this on `init` argument lists
 #     even though the upstream demo's older Xcode Swift driver accepted it.
 #
+#  3. Swift files that call the ObjC++ bridges — add a SwiftPM-only
+#     `import paddle_ocr_native_objc` (guarded by `#if SWIFT_PACKAGE`) because
+#     SwiftPM splits mixed-language targets while CocoaPods exposes the bridge
+#     headers in the same pod target.
+#
 # For upgrades: edit this script if the upstream file layout changes
 # (e.g. line numbers shift, identifiers renamed). Re-run, commit the new
-# edited files under `ios/Classes/Engine/`, and update the PADDLE_OCR_NATIVE LOCAL PATCH
-# note in those Swift files' leading comments.
+# edited files under `ios/paddle_ocr_native/Sources/paddle_ocr_native/Engine/`,
+# and update the PADDLE_OCR_NATIVE LOCAL PATCH note in those Swift files'
+# leading comments.
 
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENGINE_DIR="$PLUGIN_DIR/ios/Classes/Engine"
+ENGINE_DIR="$PLUGIN_DIR/ios/paddle_ocr_native/Sources/paddle_ocr_native/Engine"
 
 if [ ! -d "$ENGINE_DIR" ]; then
   echo "[apply_ios_engine_patches.sh] missing $ENGINE_DIR — run vendor_ios_demo_engine.sh first" >&2
@@ -61,5 +67,25 @@ if [ -f "$RES" ]; then
     fi
   fi
 fi
+
+# --- Patch 3: SwiftPM ObjC bridge module import (CocoaPods keeps same target) ---
+BRIDGE_FILES=(DBPostProcess.swift ORTSessionManager.swift Preprocessing.swift QuadTextCrop.swift RecPreprocessor.swift)
+for name in "${BRIDGE_FILES[@]}"; do
+  file="$ENGINE_DIR/$name"
+  if [ ! -f "$file" ]; then
+    continue
+  fi
+  if grep -q "import paddle_ocr_native_objc" "$file"; then
+    echo "[apply_ios_engine_patches.sh] $name: import paddle_ocr_native_objc already present, skipping"
+    continue
+  fi
+  if grep -q "^import Foundation" "$file"; then
+    perl -0pi -e 's/(import Foundation\r?\n)/$1#if SWIFT_PACKAGE\nimport paddle_ocr_native_objc\n#endif\n/' "$file"
+    echo "[apply_ios_engine_patches.sh] $name: added SwiftPM paddle_ocr_native_objc import"
+  else
+    echo "[apply_ios_engine_patches.sh] $name: missing import Foundation, cannot add bridge import" >&2
+    exit 1
+  fi
+done
 
 echo "[apply_ios_engine_patches.sh] done."

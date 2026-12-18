@@ -35,5 +35,5 @@ fix. Local modifications carry prominent notices.
 4. Reapply the documented local patches and remove patches accepted upstream.
 5. Rebuild the example for Android arm64 and iOS arm64 device targets.
 6. Run the same-image native integration and configuration A/B tests.
-7. Update `ios/Classes/UPSTREAM.md`, model provenance when relevant, and the
+7. Update `ios/UPSTREAM.md`, model provenance when relevant, and the
    changelog before release.

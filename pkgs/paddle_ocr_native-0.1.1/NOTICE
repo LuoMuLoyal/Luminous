@@ -10,7 +10,7 @@ published by PaddlePaddle under the Apache License 2.0.
 
 The iOS implementation includes Clipper1 by Angus Johnson, licensed under the
 Boost Software License 1.0. Its license is preserved at
-ios/Classes/ThirdParty/Clipper1/LICENSE.
+ios/paddle_ocr_native/Sources/paddle_ocr_native_objc/ThirdParty/Clipper1/LICENSE.
 
 Runtime dependencies include ONNX Runtime, OpenCV, and Yams. Their source and
 license information is available from their respective package distributions.

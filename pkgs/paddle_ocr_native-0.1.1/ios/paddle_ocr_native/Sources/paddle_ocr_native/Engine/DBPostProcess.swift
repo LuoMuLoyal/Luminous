@@ -13,6 +13,9 @@
 // limitations under the License.
 
 import Foundation
+#if SWIFT_PACKAGE
+import paddle_ocr_native_objc
+#endif
 import CoreGraphics
 
 // MARK: - Detection Result

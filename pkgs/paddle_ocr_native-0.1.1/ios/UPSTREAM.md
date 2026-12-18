@@ -18,12 +18,15 @@ not the OCR engine itself.
 
 - `PaddleOcrNativePlugin.swift` — Flutter MethodChannel bridge to `OCREngine`,
   mirroring the wire format of `android/src/main/kotlin/.../PaddleOcrNativePlugin.kt`.
+- `paddle_ocr_native/Package.swift` — SwiftPM manifest. Swift lives in
+  `Sources/paddle_ocr_native/`; ObjC++ bridges live in
+  `Sources/paddle_ocr_native_objc/` because SwiftPM cannot mix languages.
 
 ## Upgrade procedure
 
 1. Edit `PADDLE_OCR_REF` in `scripts/vendor_ios_demo_engine.sh` to the new
    ref (commit SHA recommended).
 2. Rerun the script.
-3. `git diff ios/Classes/Engine` to inspect upstream changes; resolve any
+3. `git diff ios/paddle_ocr_native/Sources/paddle_ocr_native/Engine` to inspect upstream changes; resolve any
    bridging incompatibilities in `PaddleOcrNativePlugin.swift`.
 4. Update this file with the new SHA + date.

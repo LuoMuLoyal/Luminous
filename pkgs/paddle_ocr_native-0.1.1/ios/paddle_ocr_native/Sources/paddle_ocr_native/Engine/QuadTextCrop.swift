@@ -14,6 +14,9 @@
 
 import CoreGraphics
 import Foundation
+#if SWIFT_PACKAGE
+import paddle_ocr_native_objc
+#endif
 
 // MARK: - BGR ↔ CGImage
 
