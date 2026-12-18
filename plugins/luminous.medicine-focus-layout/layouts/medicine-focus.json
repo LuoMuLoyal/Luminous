@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "placements": [
+    { "id": "drug_box.inventory", "size": "compact" },
+    { "id": "dose.records", "size": "compact" },
+    { "id": "dose.safety_engine", "size": "compact" }
+  ]
+}

@@ -281,3 +281,8 @@ flutter:
     - plugins/luminous.lifestyle-rules/
     - plugins/luminous.lifestyle-rules/rules/
     - plugins/luminous.health-ping-tool/
+    - plugins/luminous.medicine-graph/
+    - plugins/luminous.medicine-focus-layout/
+    - plugins/luminous.medicine-focus-layout/layouts/
+    - plugins/luminous.review-event-lite/
+    - plugins/luminous.review-event-lite/layouts/

@@ -46,11 +46,16 @@ import 'package:luminous/features/today/presentation/components/catalog.dart';
 ComponentRegistry buildComponentRegistry({
   bool registerGenerative = false,
   bool registerSafetyTip = true,
+  bool registerMedicineGraph = true,
 }) {
   final registry = ComponentRegistry();
   registerTodayComponents(registry);
   registerRecordComponents(registry);
-  registerMedicineComponents(registry, registerSafetyTip: registerSafetyTip);
+  registerMedicineComponents(
+    registry,
+    registerSafetyTip: registerSafetyTip,
+    registerMedicineGraph: registerMedicineGraph,
+  );
   registerReviewComponents(registry);
   registerMineComponents(registry);
   if (registerGenerative) {
@@ -129,6 +134,9 @@ List<Override> compositionProviderOverrides() {
         registerGenerative: ref.watch(genUiEnabledProvider),
         registerSafetyTip: ref.watch(
           pluginEnabledProvider(OfficialPluginIds.safetyTip),
+        ),
+        registerMedicineGraph: ref.watch(
+          pluginEnabledProvider(OfficialPluginIds.medicineGraph),
         ),
       ),
     ),

@@ -5,7 +5,7 @@ import 'package:luminous/features/settings/domain/entities/plugin.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('loadCompatible validates and maps bundled safety-tip / ocr', () async {
+  test('loadCompatible validates and maps bundled official plugins', () async {
     final items = await PluginsLocalCatalog().loadCompatible(
       appVersion: '0.1.0',
     );
@@ -14,6 +14,12 @@ void main() {
       OfficialPluginIds.ocr,
       OfficialPluginIds.medicationSkill,
       OfficialPluginIds.notesConnector,
+      OfficialPluginIds.todayFocusLayout,
+      OfficialPluginIds.lifestyleRules,
+      OfficialPluginIds.healthPingTool,
+      OfficialPluginIds.medicineGraph,
+      OfficialPluginIds.medicineFocusLayout,
+      OfficialPluginIds.reviewEventLite,
     ]);
     expect(
       items
@@ -33,6 +39,12 @@ void main() {
           .permissions
           .isNotEmpty,
       isTrue,
+    );
+    expect(
+      items
+          .firstWhere((item) => item.id == OfficialPluginIds.medicineGraph)
+          .defaultEnabled,
+      isFalse,
     );
   });
 }

@@ -104,11 +104,13 @@ const medicineSurfaceDefinition = SurfaceDefinition(
 /// Registers every `medicine` component into [registry].
 ///
 /// [registerSafetyTip] gates the builtin `luminous.safety-tip` plugin
-/// (`safety.tip_card`). When false the descriptor is omitted so layouts that
-/// still reference it degrade as an unknown id.
+/// (`safety.tip_card`). [registerMedicineGraph] gates `luminous.medicine-graph`
+/// (ten pharmacology cards). When false the descriptor is omitted so layouts
+/// that still reference it degrade as an unknown id.
 void registerMedicineComponents(
   ComponentRegistry registry, {
   bool registerSafetyTip = true,
+  bool registerMedicineGraph = true,
 }) {
   registry.registerDescriptor(const _DrugBoxComponent());
   registry.registerDescriptor(const _RecordsComponent());
@@ -117,16 +119,18 @@ void registerMedicineComponents(
     registry.registerDescriptor(const _SafetyTipComponent());
   }
   registry.registerDescriptor(const _QuickOperationComponent());
-  registry.registerDescriptor(const _MedicationOverviewComponent());
-  registry.registerDescriptor(const _MechanismPathsComponent());
-  registry.registerDescriptor(const _SharedTargetsComponent());
-  registry.registerDescriptor(const _CascadePathsComponent());
-  registry.registerDescriptor(const _EnzymeDuelsComponent());
-  registry.registerDescriptor(const _DrugActionsComponent());
-  registry.registerDescriptor(const _TransportRoutesComponent());
-  registry.registerDescriptor(const _SubstitutesComponent());
-  registry.registerDescriptor(const _ShortestRoutesComponent());
-  registry.registerDescriptor(const _TargetDrugsComponent());
+  if (registerMedicineGraph) {
+    registry.registerDescriptor(const _MedicationOverviewComponent());
+    registry.registerDescriptor(const _MechanismPathsComponent());
+    registry.registerDescriptor(const _SharedTargetsComponent());
+    registry.registerDescriptor(const _CascadePathsComponent());
+    registry.registerDescriptor(const _EnzymeDuelsComponent());
+    registry.registerDescriptor(const _DrugActionsComponent());
+    registry.registerDescriptor(const _TransportRoutesComponent());
+    registry.registerDescriptor(const _SubstitutesComponent());
+    registry.registerDescriptor(const _ShortestRoutesComponent());
+    registry.registerDescriptor(const _TargetDrugsComponent());
+  }
 }
 
 class _DrugBoxComponent extends ComponentDescriptor<NoComponentConfig> {

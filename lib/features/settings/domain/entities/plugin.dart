@@ -103,4 +103,7 @@ abstract final class OfficialPluginIds {
   static const todayFocusLayout = 'luminous.today-focus-layout';
   static const lifestyleRules = 'luminous.lifestyle-rules';
   static const healthPingTool = 'luminous.health-ping-tool';
+  static const medicineGraph = 'luminous.medicine-graph';
+  static const medicineFocusLayout = 'luminous.medicine-focus-layout';
+  static const reviewEventLite = 'luminous.review-event-lite';
 }

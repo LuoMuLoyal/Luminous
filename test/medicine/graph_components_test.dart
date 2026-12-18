@@ -173,8 +173,8 @@ void main() {
     );
   });
 
-  test('十个关系图组件全部已注册，且都不在默认布局里', () {
-    final registry = buildComponentRegistry();
+  test('十个关系图组件在 medicine-graph 插件开启时已注册，且都不在默认布局里', () {
+    final registry = buildComponentRegistry(registerMedicineGraph: true);
     const ids = [
       medicineMedicationOverviewId,
       medicineMechanismPathsId,
@@ -200,5 +200,24 @@ void main() {
       expect(defaultIds, isNot(contains(id)), reason: '不该进默认布局：${id.value}');
     }
     expect(defaultIds.length, 4);
+  });
+
+  test('medicine-graph 插件关闭时十个关系图组件均未注册', () {
+    final registry = buildComponentRegistry(registerMedicineGraph: false);
+    const ids = [
+      medicineMedicationOverviewId,
+      medicineMechanismPathsId,
+      medicineSharedTargetsId,
+      medicineCascadePathsId,
+      medicineEnzymeDuelsId,
+      medicineDrugActionsId,
+      medicineTransportRoutesId,
+      medicineSubstitutesId,
+      medicineShortestRoutesId,
+      medicineTargetDrugsId,
+    ];
+    for (final id in ids) {
+      expect(registry.find(id), isNull, reason: '仍注册：${id.value}');
+    }
   });
 }

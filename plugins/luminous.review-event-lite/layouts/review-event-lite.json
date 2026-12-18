@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "placements": [
+    { "id": "period.switch", "size": "compact" },
+    { "id": "auth.preview_banner", "size": "compact" },
+    { "id": "coverage.strip", "size": "compact" },
+    { "id": "overview.noteworthy", "size": "compact" },
+    { "id": "status.stale_banner", "size": "compact" },
+    { "id": "event.header", "size": "compact" },
+    { "id": "event.what_happened", "size": "compact" },
+    { "id": "overview.key_changes", "size": "compact" },
+    { "id": "overview.completed_actions", "size": "compact" },
+    { "id": "overview.next_step", "size": "compact" }
+  ]
+}
