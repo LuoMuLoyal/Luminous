@@ -491,11 +491,15 @@ import 'package:lucent_api/src/model/reminder_entry_response.dart';
 import 'package:lucent_api/src/model/rename_conversation_request.dart';
 import 'package:lucent_api/src/model/report_dashboard_response.dart';
 import 'package:lucent_api/src/model/report_dashboard_response_findings.dart';
+import 'package:lucent_api/src/model/report_dashboard_response_findings_evidence.dart';
 import 'package:lucent_api/src/model/report_dashboard_response_metrics.dart';
 import 'package:lucent_api/src/model/report_dashboard_response_metrics_observed_metric.dart';
 import 'package:lucent_api/src/model/report_dashboard_response_patterns.dart';
+import 'package:lucent_api/src/model/report_dashboard_response_patterns_evidence.dart';
 import 'package:lucent_api/src/model/report_dashboard_response_trends.dart';
 import 'package:lucent_api/src/model/report_dashboard_response_trends_observed_metric.dart';
+import 'package:lucent_api/src/model/report_dashboard_response_trends_presence.dart';
+import 'package:lucent_api/src/model/report_insight_feedback_response.dart';
 import 'package:lucent_api/src/model/report_local_capability_request.dart';
 import 'package:lucent_api/src/model/report_summary_async_response_data.dart';
 import 'package:lucent_api/src/model/report_summary_async_response_data_result.dart';
@@ -559,6 +563,7 @@ import 'package:lucent_api/src/model/start_connector_o_auth_request.dart';
 import 'package:lucent_api/src/model/stream_messages_request.dart';
 import 'package:lucent_api/src/model/stream_messages_request_messages.dart';
 import 'package:lucent_api/src/model/submit_feedback_request.dart';
+import 'package:lucent_api/src/model/submit_report_insight_feedback_request.dart';
 import 'package:lucent_api/src/model/suggestion_explanation_job_response.dart';
 import 'package:lucent_api/src/model/suggestion_explanation_job_response_result.dart';
 import 'package:lucent_api/src/model/suggestion_explanation_response.dart';
@@ -2690,6 +2695,11 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'ReportDashboardResponseFindingsEvidence':
+      return ReportDashboardResponseFindingsEvidence.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'ReportDashboardResponseMetrics':
       return ReportDashboardResponseMetrics.fromJson(
             value as Map<String, dynamic>,
@@ -2705,6 +2715,11 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'ReportDashboardResponsePatternsEvidence':
+      return ReportDashboardResponsePatternsEvidence.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'ReportDashboardResponseTrends':
       return ReportDashboardResponseTrends.fromJson(
             value as Map<String, dynamic>,
@@ -2712,6 +2727,16 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ReportDashboardResponseTrendsObservedMetric':
       return ReportDashboardResponseTrendsObservedMetric.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ReportDashboardResponseTrendsPresence':
+      return ReportDashboardResponseTrendsPresence.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'ReportInsightFeedbackResponse':
+      return ReportInsightFeedbackResponse.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;
@@ -2963,6 +2988,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'SubmitFeedbackRequest':
       return SubmitFeedbackRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SubmitReportInsightFeedbackRequest':
+      return SubmitReportInsightFeedbackRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'SuggestionExplanationJobResponse':
       return SuggestionExplanationJobResponse.fromJson(

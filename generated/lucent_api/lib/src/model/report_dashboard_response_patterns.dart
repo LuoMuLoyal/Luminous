@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:lucent_api/src/model/report_dashboard_response_patterns_evidence.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -18,6 +19,8 @@ part 'report_dashboard_response_patterns.g.dart';
 class ReportDashboardResponsePatterns {
   /// Returns a new [ReportDashboardResponsePatterns] instance.
   ReportDashboardResponsePatterns({
+    required this.id,
+
     required this.kind,
 
     required this.title,
@@ -27,7 +30,15 @@ class ReportDashboardResponsePatterns {
     required this.body,
 
     required this.sparkline,
+
+    required this.evidence,
+
+    required this.feedback,
   });
+
+  /// Stable identifier of this pattern, e.g. \"hydration_trend\".
+  @JsonKey(name: r'id', required: true, includeIfNull: false)
+  final String id;
 
   @JsonKey(
     name: r'kind',
@@ -56,23 +67,43 @@ class ReportDashboardResponsePatterns {
   @JsonKey(name: r'sparkline', required: true, includeIfNull: false)
   final List<num> sparkline;
 
+  /// Auditable references behind this pattern, expandable by the client.
+  @JsonKey(name: r'evidence', required: true, includeIfNull: false)
+  final List<ReportDashboardResponsePatternsEvidence> evidence;
+
+  /// Latest feedback the user left for this pattern, or null.
+  @JsonKey(
+    name: r'feedback',
+    required: true,
+    includeIfNull: true,
+    unknownEnumValue:
+        ReportDashboardResponsePatternsFeedbackEnum.unknownDefaultOpenApi,
+  )
+  final ReportDashboardResponsePatternsFeedbackEnum? feedback;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ReportDashboardResponsePatterns &&
+          other.id == id &&
           other.kind == kind &&
           other.title == title &&
           other.status == status &&
           other.body == body &&
-          other.sparkline == sparkline;
+          other.sparkline == sparkline &&
+          other.evidence == evidence &&
+          other.feedback == feedback;
 
   @override
   int get hashCode =>
+      id.hashCode +
       kind.hashCode +
       title.hashCode +
       status.hashCode +
       body.hashCode +
-      sparkline.hashCode;
+      sparkline.hashCode +
+      evidence.hashCode +
+      (feedback == null ? 0 : feedback.hashCode);
 
   factory ReportDashboardResponsePatterns.fromJson(Map<String, dynamic> json) =>
       _$ReportDashboardResponsePatternsFromJson(json);
@@ -119,6 +150,23 @@ enum ReportDashboardResponsePatternsStatusEnum {
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const ReportDashboardResponsePatternsStatusEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+/// Latest feedback the user left for this pattern, or null.
+enum ReportDashboardResponsePatternsFeedbackEnum {
+  @JsonValue(r'useful')
+  useful(r'useful'),
+  @JsonValue(r'not_applicable')
+  notApplicable(r'not_applicable'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const ReportDashboardResponsePatternsFeedbackEnum(this.value);
 
   final String value;
 

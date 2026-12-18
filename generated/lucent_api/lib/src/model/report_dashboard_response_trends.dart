@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:lucent_api/src/model/report_dashboard_response_trends_presence.dart';
 import 'package:lucent_api/src/model/report_dashboard_response_trends_observed_metric.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -27,6 +28,8 @@ class ReportDashboardResponseTrends {
 
     required this.values,
 
+    required this.presence,
+
     this.observedMetric,
   });
 
@@ -49,6 +52,10 @@ class ReportDashboardResponseTrends {
   @JsonKey(name: r'values', required: true, includeIfNull: false)
   final List<num> values;
 
+  /// One entry per calendar day in the requested window. Use it to locate days with no observation that are omitted from values.
+  @JsonKey(name: r'presence', required: true, includeIfNull: false)
+  final List<ReportDashboardResponseTrendsPresence> presence;
+
   @JsonKey(name: r'observedMetric', required: false, includeIfNull: false)
   final ReportDashboardResponseTrendsObservedMetric? observedMetric;
 
@@ -60,6 +67,7 @@ class ReportDashboardResponseTrends {
           other.unit == unit &&
           other.currentValue == currentValue &&
           other.values == values &&
+          other.presence == presence &&
           other.observedMetric == observedMetric;
 
   @override
@@ -68,6 +76,7 @@ class ReportDashboardResponseTrends {
       unit.hashCode +
       currentValue.hashCode +
       values.hashCode +
+      presence.hashCode +
       observedMetric.hashCode;
 
   factory ReportDashboardResponseTrends.fromJson(Map<String, dynamic> json) =>
@@ -88,6 +97,14 @@ enum ReportDashboardResponseTrendsKindEnum {
   water(r'water'),
   @JsonValue(r'sleep')
   sleep(r'sleep'),
+  @JsonValue(r'mood')
+  mood(r'mood'),
+  @JsonValue(r'symptom')
+  symptom(r'symptom'),
+  @JsonValue(r'meal')
+  meal(r'meal'),
+  @JsonValue(r'activity')
+  activity(r'activity'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
