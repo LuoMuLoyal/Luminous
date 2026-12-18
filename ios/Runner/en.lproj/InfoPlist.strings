@@ -1,0 +1,6 @@
+/* English system permission prompts (overrides Chinese strings in Info.plist). */
+"NSHealthShareUsageDescription" = "Luminous reads steps, heart rate, sleep, and other health data to sync into your records.";
+"NSCameraUsageDescription" = "Camera access is used to photograph medicine packaging, prescriptions, or documents for recognition and logging.";
+"NSPhotoLibraryUsageDescription" = "Photo library access is used to choose medicine packaging, profile photos, or documents for recognition, upload, and settings.";
+"NSPhotoLibraryAddUsageDescription" = "Saving recognition results or documents to Photos lets you review and share them later.";
+"NSCalendarsUsageDescription" = "Calendar access is used to write medicine reminders into your system calendar.";
