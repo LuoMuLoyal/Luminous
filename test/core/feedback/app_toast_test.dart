@@ -185,5 +185,74 @@ void main() {
       expect(cb2Calls, 1);
       expect(cb1Calls, 0);
     });
+
+    testWidgets(
+      'same-message replay rebuilds suffix when action presence or label changes',
+      (tester) async {
+        var calls = 0;
+        await tester.pumpWidget(
+          _toastShell(
+            Builder(
+              builder: (context) {
+                return Column(
+                  children: [
+                    ElevatedButton(
+                      onPressed: () async {
+                        await Toast.showWithAction(
+                          context,
+                          '同消息',
+                          '撤销',
+                          () => calls++,
+                        );
+                      },
+                      child: const Text('WithAction'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        await Toast.show(context, '同消息');
+                      },
+                      child: const Text('Plain'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        await Toast.showWithAction(
+                          context,
+                          '同消息',
+                          '重试',
+                          () => calls++,
+                        );
+                      },
+                      child: const Text('Relabel'),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('WithAction'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('撤销'), findsOneWidget);
+
+        await tester.tap(find.text('Plain'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('撤销'), findsNothing);
+        expect(find.text('同消息'), findsOneWidget);
+
+        await tester.tap(find.text('Relabel'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('撤销'), findsNothing);
+        expect(find.text('重试'), findsOneWidget);
+
+        await tester.tap(find.text('重试'));
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(calls, 1);
+      },
+    );
   });
 }

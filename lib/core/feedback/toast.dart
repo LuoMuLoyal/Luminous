@@ -37,18 +37,23 @@ class Toast {
   ) async {
     // 如果当前正在显示同一条消息，直接按最后一次触发重新计时，避免排队。
     if (_currentMessage == message && _currentEntry?.showing == true) {
-      // 同消息重放只替换 action 引用：按钮按下时读取的是最新回调，因此连续
-      // 触发同消息时第二次 action 指向最新闭包。已渲染的 label 在 label 变化时
-      // 不会重绘（当前用例撤销标签恒定，仅回调需最新）；标签热更新需重建 toast，
-      // 见 docs/TODO.md「审查暂缓项」。
-      _currentAction = action;
-      _currentTimer?.cancel();
-      _currentTimer = Timer(const Duration(milliseconds: 1800), () {
-        if (_currentMessage == message) {
-          _removeCurrentToast();
-        }
-      });
-      return true;
+      final sameSuffix =
+          _currentAction?.label == action?.label &&
+          (_currentAction == null) == (action == null);
+      if (sameSuffix) {
+        // 同消息重放且后缀不变时只替换 action 引用：按钮按下时读取的是最新
+        // 回调，因此连续触发同消息时第二次 action 指向最新闭包。
+        _currentAction = action;
+        _currentTimer?.cancel();
+        _currentTimer = Timer(const Duration(milliseconds: 1800), () {
+          if (_currentMessage == message) {
+            _removeCurrentToast();
+          }
+        });
+        return true;
+      }
+      // 后缀从无到有、从有到无或按钮文案变化时旧 entry 无法原地重建，
+      // 关掉旧 toast 后走下方重建路径。
     }
 
     _removeCurrentToast();
