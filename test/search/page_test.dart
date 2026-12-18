@@ -1008,8 +1008,6 @@ const _workspace = MedicineWorkspace(
   ),
   quickActions: [],
   plan: MedicinePlanSurface(items: []),
-  alerts: [],
-  promisePoints: [],
 );
 
 /// Test-only mock with demo data prefixed to avoid confusion with real data.

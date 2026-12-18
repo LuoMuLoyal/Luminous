@@ -280,50 +280,6 @@ MedicineWorkspace simulatedMedicineWorkspace() {
         ),
       ],
     ),
-    alerts: <MedicineAlert>[
-      MedicineAlert(
-        iconKey: MedicineAlertIcon.safetyInteraction,
-        rawTitle: '降压药与阿司匹林联用提示',
-        rawBody: '两者之间没有需要避免的相互作用，但需留意踝部水肿与胃部不适。',
-        rawDetail: '若出现黑便、持续胃痛或明显头晕，请尽快线下就诊。',
-        rawAction: '已确认用药方案',
-        color: SemanticColor.warning,
-        softColor: SemanticColor.warning,
-      ),
-      MedicineAlert(
-        iconKey: MedicineAlertIcon.recordCaffeine,
-        rawTitle: '咖啡因与血压记录',
-        rawBody: '近 7 天有 3 次在饮用咖啡后 1 小时内测量血压，读数普遍偏高 4-6 mmHg。',
-        rawDetail: '建议测量前 30 分钟避免咖啡、浓茶与吸烟。',
-        rawAction: '调整测量时间',
-        color: SemanticColor.info,
-        softColor: SemanticColor.info,
-      ),
-      MedicineAlert(
-        iconKey: MedicineAlertIcon.safetyDuplicate,
-        rawTitle: '复方制剂重复成分检查',
-        rawBody: '你录入的复方感冒灵颗粒含有解热镇痛成分，与阿司匹林肠溶片作用重叠。',
-        rawDetail: '感冒期间请暂停其中一种，或先咨询药师。',
-        rawAction: '查看重复成分',
-        color: SemanticColor.destructive,
-        softColor: SemanticColor.destructive,
-      ),
-      MedicineAlert(
-        iconKey: MedicineAlertIcon.safetySpecialGroup,
-        rawTitle: '二甲双胍与肾功能随访',
-        rawBody: '已连续服用盐酸二甲双胍片 11 周，建议复诊时复查肾功能与血糖。',
-        rawDetail: '服药期间避免饮酒，可降低乳酸酸中毒风险。',
-        rawAction: '了解复查项目',
-        color: SemanticColor.primary,
-        softColor: SemanticColor.primary,
-      ),
-    ],
-    promisePoints: <MedicinePromisePoint>[
-      MedicinePromisePoint(copyKey: MedicineCopy.promisePointBoundary),
-      MedicinePromisePoint(copyKey: MedicineCopy.promisePointSpecialGroup),
-      MedicinePromisePoint(copyKey: MedicineCopy.promisePointPrivacy),
-      MedicinePromisePoint(copyKey: MedicineCopy.promisePointDiagnosis),
-    ],
   );
 }
 

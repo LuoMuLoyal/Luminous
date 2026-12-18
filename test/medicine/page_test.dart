@@ -1099,8 +1099,6 @@ void main() {
         ),
         quickActions: <MedicineQuickAction>[],
         plan: MedicinePlanSurface(items: <MedicinePlanItem>[]),
-        alerts: <MedicineAlert>[],
-        promisePoints: <MedicinePromisePoint>[],
       );
 
       await tester.pumpWidget(
@@ -1348,8 +1346,6 @@ const _completedWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  alerts: <MedicineAlert>[],
-  promisePoints: <MedicinePromisePoint>[],
 );
 
 // 单药单槽 08:00 已过时刻未确认 → slot pending + isOverdue、todayStatus pending；
@@ -1387,8 +1383,6 @@ const _allOverdueWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  alerts: <MedicineAlert>[],
-  promisePoints: <MedicinePromisePoint>[],
 );
 
 final _coverageGapWorkspace = MedicineWorkspace(
@@ -1423,8 +1417,6 @@ final _coverageGapWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  alerts: <MedicineAlert>[],
-  promisePoints: <MedicinePromisePoint>[],
   riskCheckRecords: MedicineRiskCheckRecords(
     staticRecord: MedicineRiskCheckRecord(
       checkType: MedicineRiskCheckType.static_,
@@ -1481,8 +1473,6 @@ final _alertsWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  alerts: <MedicineAlert>[],
-  promisePoints: <MedicinePromisePoint>[],
   riskCheckRecords: MedicineRiskCheckRecords(
     staticRecord: MedicineRiskCheckRecord(
       checkType: MedicineRiskCheckType.static_,
@@ -1570,8 +1560,6 @@ const _noReminderWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  alerts: <MedicineAlert>[],
-  promisePoints: <MedicinePromisePoint>[],
 );
 
 const _singlePendingSlotWorkspace = MedicineWorkspace(
@@ -1607,8 +1595,6 @@ const _singlePendingSlotWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  alerts: <MedicineAlert>[],
-  promisePoints: <MedicinePromisePoint>[],
 );
 
 Future<_FakeCachedDoseLogDataSource> _pumpDoseMarkPage(

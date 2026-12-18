@@ -56,7 +56,7 @@ void main() {
       // MockMedicineWorkspaceRepository.fetchWorkspace returns previewWorkspace
       expect(workspace, MockMedicineWorkspaceRepository.previewWorkspace);
       expect(workspace.plan.items.length, 3);
-      expect(workspace.alerts.length, 4);
+      expect(workspace.hero.metricAdherence, '--');
     });
 
     test('is in loading state when session is restoring', () {

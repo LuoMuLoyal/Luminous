@@ -163,8 +163,9 @@ owner: frontend
 
 ## 陷阱与决策
 
-- `MedicineWorkspace.hero/alerts/promisePoints` 是历史原型残留(TODO(archive),无渲染
-  消费方);告警应从 `riskCheckRecords` 派生,勿复用遗留字段。
+- `MedicineWorkspace.hero` 供今日计划区消费依从率等指标；告警由
+  `medicineAlertsFromRiskCheck` 从 `riskCheckRecords` 派生，勿再往 workspace 塞
+  独立 alerts 列表。
 - DND 窗口可跨午夜;`PlannedNotification.payload` 携带逻辑时刻,提前量只改触发时刻
   不改回执口径。dose log 写失败仍入 pending-sync 队列重放,但请求照常返回 Left。
 - 失败/结果类型约定见 ../../docs/reference/adr/0005-result-type-and-error-handling.md

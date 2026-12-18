@@ -107,51 +107,5 @@ class MockMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
         ),
       ],
     ),
-    alerts: <MedicineAlert>[
-      const MedicineAlert(
-        iconKey: MedicineAlertIcon.safetyAlcohol,
-        titleKey: MedicineCopy.alertAlcoholRiskTitle,
-        bodyKey: MedicineCopy.alertAlcoholRiskBody,
-        detailKey: MedicineCopy.alertAlcoholRiskDetail,
-        actionKey: MedicineCopy.alertAlcoholRiskStatus,
-        color: SemanticColor.primary,
-        softColor: SemanticColor.primary,
-      ),
-      const MedicineAlert(
-        iconKey: MedicineAlertIcon.recordCaffeine,
-        titleKey: MedicineCopy.alertCoffeeReminderTitle,
-        bodyKey: MedicineCopy.alertCoffeeReminderBody,
-        detailKey: MedicineCopy.alertCoffeeReminderDetail,
-        actionKey: MedicineCopy.alertCoffeeReminderStatus,
-        color: SemanticColor.primary,
-        softColor: SemanticColor.primary,
-      ),
-      const MedicineAlert(
-        iconKey: MedicineAlertIcon.safetyDuplicate,
-        titleKey: MedicineCopy.alertDuplicateCheckTitle,
-        bodyKey: MedicineCopy.alertDuplicateCheckBody,
-        detailKey: MedicineCopy.alertDuplicateCheckDetail,
-        actionKey: MedicineCopy.alertDuplicateCheckStatus,
-        color: SemanticColor.primary,
-        softColor: SemanticColor.primary,
-      ),
-      const MedicineAlert(
-        iconKey: MedicineAlertIcon.recordWater,
-        titleKey: MedicineCopy.alertSpecialGroupSafetyTitle,
-        bodyKey: MedicineCopy.alertSpecialGroupSafetyBody,
-        detailKey: MedicineCopy.alertSpecialGroupSafetyDetail,
-        actionKey: MedicineCopy.alertSpecialGroupSafetyStatus,
-        color: SemanticColor.primary,
-        softColor: SemanticColor.primary,
-      ),
-    ],
-    promisePoints: <MedicinePromisePoint>[
-      const MedicinePromisePoint(copyKey: MedicineCopy.promisePointBoundary),
-      const MedicinePromisePoint(
-        copyKey: MedicineCopy.promisePointSpecialGroup,
-      ),
-      const MedicinePromisePoint(copyKey: MedicineCopy.promisePointPrivacy),
-      const MedicinePromisePoint(copyKey: MedicineCopy.promisePointDiagnosis),
-    ],
   );
 }

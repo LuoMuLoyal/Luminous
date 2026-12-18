@@ -36,18 +36,6 @@ void main() {
       expect(ws.plan.items, isEmpty);
     });
 
-    test('has no alerts', () {
-      final ws = MedicineWorkspace.signedOut();
-
-      expect(ws.alerts, isEmpty);
-    });
-
-    test('has no promise points', () {
-      final ws = MedicineWorkspace.signedOut();
-
-      expect(ws.promisePoints, isEmpty);
-    });
-
     test('has no risk check result', () {
       final ws = MedicineWorkspace.signedOut();
 
@@ -64,7 +52,6 @@ void main() {
       );
       expect(MedicineCopy.values, contains(MedicineCopy.doseStatusTaken));
       expect(MedicineCopy.values, contains(MedicineCopy.alertInteractionTitle));
-      expect(MedicineCopy.values, contains(MedicineCopy.promisePointBoundary));
     });
   });
 

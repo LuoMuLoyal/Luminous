@@ -1028,8 +1028,6 @@ class E2eMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
             ),
           ],
         ),
-        alerts: mock.alerts,
-        promisePoints: mock.promisePoints,
       ),
     );
   }

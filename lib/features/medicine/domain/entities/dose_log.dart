@@ -2,8 +2,8 @@
 enum DoseLogStatus {
   taken,
   skipped,
-  // TODO(archive): 历史兼容值，主路径不写入；漏服语义由后端 overdueUnconfirmed
-  // 派生，未来若落漏服标记应在后端 collector 侧产出，前端保持消费方。
+  // 历史兼容值：主路径不写入。漏服语义由后端 overdueUnconfirmed 派生；
+  // 若落漏服标记应在后端 collector 侧产出，前端只做消费。
   missed,
   planned,
 }

@@ -61,12 +61,6 @@ String medicineCopy(AppLocalizations l10n, MedicineCopy key) {
       l10n.medicineAlertSpecialGroupSafetyDetail,
     MedicineCopy.alertSpecialGroupSafetyStatus =>
       l10n.medicineAlertSpecialGroupSafetyStatus,
-    // promisePoint* 文案无 UI 消费方（死字段保留）。
-    MedicineCopy.promisePointBoundary => l10n.medicinePromisePointBoundary,
-    MedicineCopy.promisePointSpecialGroup =>
-      l10n.medicinePromisePointSpecialGroup,
-    MedicineCopy.promisePointPrivacy => l10n.medicinePromisePointPrivacy,
-    MedicineCopy.promisePointDiagnosis => l10n.medicinePromisePointDiagnosis,
   };
 }
 
