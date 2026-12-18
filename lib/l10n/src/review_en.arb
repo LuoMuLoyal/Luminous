@@ -544,5 +544,8 @@
   "reviewMorePdfTitle": "PDF report",
   "reviewMorePdfSubtitle": "Monthly summary in PDF format",
   "reviewMorePrintTitle": "Print / download",
-  "reviewMorePrintSubtitle": "Paper preview or save as PDF"
+  "reviewMorePrintSubtitle": "Paper preview or save as PDF",
+  "reviewAssistantPromptLast7Days": "Review my health records and trends from the last 7 days, point out notable changes, and suggest what I can do next.",
+  "reviewAssistantPromptLast30Days": "Review my health records and trends from the last 30 days, point out notable changes, and suggest what I can do next.",
+  "reviewAssistantPromptCustom": "Review my health records and trends for the selected period, point out notable changes, and suggest what I can do next."
 }

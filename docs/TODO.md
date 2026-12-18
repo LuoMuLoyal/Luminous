@@ -20,11 +20,6 @@ Product Loop Program 的延后项如下。
 
 ### 平台与验证
 
-- 桌面端为与手机端平等的一等平台，共用 Flutter + KMP 客户端与 Lucent 后端（ADR-0008 2026-11-02 修订）；两端同步演进，差异只在布局与密度
-
-- 产品事件漏斗的受保护运营报表
-  - 现有聚合 API 暂无消费面；0.1.0 后先做周报或简表，不建设实时 Admin Dashboard
-
 - 纯数字药品查询的精确匹配
   - 当前前后端均不追加不可靠的数字特判；待有可验证的条码/批准文号语义后再立项
 
@@ -32,11 +27,6 @@ Product Loop Program 的延后项如下。
 
 以下为不在本期客户端范围的后置依赖，仅登记跟踪；落地后做一次 Wave 2 客户端适配并删除本条。
 
-- Review 洞察的预置上下文入口（agentic 计划承接）
-  - 现状：顶栏 [问助手] 为通用 `/assistant` 入口（与 today 同语义），不携带
-    「看这个趋势 / 就此回顾问助手」的预置上下文
-  - 待 agentic 计划 P1-1/P1-3 预置上下文能力就绪后升级入口，并复核这些默认不上屏的组件
-    （`ai_summary.*` / `history.suggestion` 等）是否保留或归档
 - Review Wave 2 数据维度与证据反馈（observed-metric 消费已落地）
   - 现状：`observedMetric` 与 observed-only 趋势值已接入，空态已区分全零观测；
     dashboard 维度仍只有 medication/water/sleep/general，趋势缺少逐日 presence
@@ -77,16 +67,14 @@ Product Loop Program 的延后项如下。
 ## 2026-10-03 移动端产物缺口（开发机为 Windows，iOS 只能靠 CI 验证）
 
 - SwiftPM 迁移未完成（项目级暂时关闭）
-  - 现状：`pubspec.yaml` 的 `flutter.config.enable-swift-package-manager: false` 让 iOS 依赖
-    全部走 CocoaPods。原因是 `paddle_ocr_native`（本仓 `pkgs/` 下的 vendored fork）与
-    `flutter_image_compress_common` 都没有 `Package.swift`：它们留在 CocoaPods、其余插件
-    走 SwiftPM 时，链接期报 460 duplicate symbols（`libwebp` 同时来自 CocoaPod 与 SwiftPM
-    依赖）
-  - 约束：Flutter 会把「插件不支持 SPM」从警告升级为错误，且 CocoaPods 注册表
-    2026-12-02 起转为只读
-  - 方案：给 vendored 的 `paddle_ocr_native` 补 `Package.swift`（本仓自有包，可自主改），
-    跟踪 `flutter_image_compress_common` 上游的 SPM 支持，然后重新打开 SwiftPM 并定位
-    `libwebp` 的两个提供方（`ios/Podfile.lock` 已入库，可直接看依赖树）
+  - 现状：`paddle_ocr_native` 已补 `Package.swift` 并迁到 Flutter SPM 目录布局，
+    `flutter_image_compress_common` 1.1.1 上游也已有 `Package.swift`；但
+    `paddle_ocr_native` 仍依赖 CocoaPods 专属的 `onnxruntime-objc`（宿主本地 pod 且
+    xcframework 不入库）与 `OpenCV 4.3.0`，插件内没有对应 SwiftPM 包，`pubspec.yaml`
+    仍保持 `enable-swift-package-manager: false`
+  - 方案：为 `onnxruntime-objc` / OpenCV 提供 SwiftPM 依赖（binaryTarget 或本地包），
+    在 macOS/CI 重新 `pod install` 确认 `libwebp` 只有 `SDWebImageWebPCoder` 单一提供方，
+    再打开开关并跑 `flutter build ipa` / `flutter build ios --no-codesign` 验证
 
 - Android 产物没有 release 签名
   - 现状：`deploy-android.yml` 产出的 APK 在仓库没有 `android/key.properties` 时走 debug
@@ -114,18 +102,7 @@ Product Loop Program 的延后项如下。
   - 方案：拿到企业资质后，把微信域名补进 `applinks:` 列表，并在 Apple 账号与
     `WECHAT_IOS_UNIVERSAL_LINK` 变量两侧配好
 
-- 推送与隐私清单待上架前确认
-  - 现状：`NSUserTrackingUsageDescription` 未声明；Runner 自身没有 `PrivacyInfo.xcprivacy`
-    （`paddle_ocr_native` 自带一份）
-  - 方案：按 JPush SDK 实际调用的 API 决定是否需要 ATT 文案，并补 App 级隐私清单
-
 ## 延后（有明确原因）
-
-- Review 的 AI 摘要与建议历史组件默认不上屏（Review Page Restructure P0-7）
-  - legacy 兼容页已移除；`ai_summary.event`、`ai_summary.period`、
-    `history.suggestion` 及相关 `sections/` 组件改为组件系统里的默认不上屏组件，
-    用户可在编排页自行添加；`aiSummariesEnabled` 设置语义不变（Today 摘要仍受其门控）
-  - 待 agentic 计划统一 AI 数据层（P0-3）后复核这些组件是否需要归档
 
 - Flutter 3.47.1 升级（analyze/APK/Web 已通过，全量测试被语义回归阻塞）
   - 当前 `refactor` 已含全部配置类改动：fluwx 6.0.2 / health 13.3.2 / jpush 3.5.1、AGP 9.1.0 + Gradle 9.3.1 + built-in Kotlin、iOS 16.0 / macOS 12.0 部署目标、CI 版本、`LUMOS_GRADLE_MIRROR=aliyun` 镜像兜底（默认关闭）

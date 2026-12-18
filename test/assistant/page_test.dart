@@ -98,6 +98,25 @@ void main() {
     expect(_assistantInputTextField(), findsNothing);
   });
 
+  testWidgets('AssistantPage prefills the composer with initialPrompt', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    KvTestStore.install(seed: const <String, Object>{});
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        repository: _FakeAssistantRepository(),
+        initialPrompt: 'Review my recent trends',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<fw.TextField>(_assistantInputTextField());
+    expect(field.controller?.text, 'Review my recent trends');
+  });
+
   testWidgets('send error shows retry button and error-specific icon', (
     tester,
   ) async {
@@ -1241,6 +1260,7 @@ Widget _buildTestApp({
   AssistantAttachmentsRepository? attachmentsRepository,
   AssistantImagePicker? imagePicker,
   AssistantClipboardImageReader? clipboardReader,
+  String? initialPrompt,
 }) {
   return ProviderScope(
     overrides: [
@@ -1269,7 +1289,8 @@ Widget _buildTestApp({
         routes: [
           GoRoute(
             path: '/assistant',
-            builder: (context, state) => const AssistantPage(),
+            builder: (context, state) =>
+                AssistantPage(initialPrompt: initialPrompt),
           ),
           GoRoute(
             path: '/login',

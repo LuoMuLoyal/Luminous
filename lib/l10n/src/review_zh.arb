@@ -551,5 +551,8 @@
   "reviewMorePdfTitle": "PDF 报告",
   "reviewMorePdfSubtitle": "月度汇总，PDF 格式",
   "reviewMorePrintTitle": "打印/下载",
-  "reviewMorePrintSubtitle": "纸质预览或保存 PDF"
+  "reviewMorePrintSubtitle": "纸质预览或保存 PDF",
+  "reviewAssistantPromptLast7Days": "请基于我最近 7 天的健康记录和趋势做一次回顾，指出值得注意的变化，并建议下一步可以做什么。",
+  "reviewAssistantPromptLast30Days": "请基于我最近 30 天的健康记录和趋势做一次回顾，指出值得注意的变化，并建议下一步可以做什么。",
+  "reviewAssistantPromptCustom": "请基于我所选时段的健康记录和趋势做一次回顾，指出值得注意的变化，并建议下一步可以做什么。"
 }

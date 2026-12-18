@@ -11,6 +11,12 @@ class AssistantRoute extends GoRouteData with $AssistantRoute {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const AssistantPage());
+    final prompt = state.uri.queryParameters['prompt']?.trim();
+    return slidePage(
+      key: state.pageKey,
+      child: AssistantPage(
+        initialPrompt: prompt == null || prompt.isEmpty ? null : prompt,
+      ),
+    );
   }
 }

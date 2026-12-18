@@ -18,13 +18,18 @@ import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AssistantPage extends HookConsumerWidget {
-  const AssistantPage({super.key});
+  const AssistantPage({super.key, this.initialPrompt});
+
+  /// Optional draft text prefilled into the composer by a surface-specific
+  /// entry (e.g. Review's trend/review prompt). The user still chooses when
+  /// to send; navigation never auto-sends a message.
+  final String? initialPrompt;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
 
-    final inputController = useTextEditingController();
+    final inputController = useTextEditingController(text: initialPrompt ?? '');
     final scrollController = useMemoized(() => ScrollController());
 
     useEffect(() {

@@ -18,6 +18,7 @@ import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/domain/entities/review.dart';
 import 'package:luminous/features/review/presentation/providers/dashboard.dart';
 import 'package:luminous/features/review/presentation/providers/review.dart';
+import 'package:luminous/features/review/presentation/providers/surface.dart';
 import 'package:luminous/features/review/presentation/utils/export_actions.dart';
 import 'package:luminous/features/review/presentation/widgets/sheets/more_actions.dart';
 import 'package:luminous/features/review/presentation/widgets/sheets/share_management.dart';
@@ -198,12 +199,17 @@ class _ReviewTopBar extends ConsumerWidget {
   /// 右上角「更多」入口：就诊摘要 / 分享管理 / PDF / 打印下载 / 兼容历史报告。
   final VoidCallback onMore;
 
-  /// 顶栏 [问助手] 入口：与 today 顶栏助手入口同一语义——登录直接 push
-  /// assistant，未登录走登录守卫（preview 沿用 assistant 未登录预览行为）。
-  void _openAssistant(BuildContext context, WidgetRef ref) {
+  /// 顶栏 [问助手] 入口：携带当前回顾周期作为预置问题草稿进入 assistant；
+  /// 不会自动发送，用户仍是发送动作的主驾。未登录时把同一 assistant 地址
+  /// 作为登录后的返回目标（prompt 一并保留）。
+  void _openAssistant(BuildContext context, WidgetRef ref, String prompt) {
     final session = ref.read(authSessionProvider);
+    final location = Uri(
+      path: Routes.assistant,
+      queryParameters: {'prompt': prompt},
+    ).toString();
     if (session.canAccessProtectedData) {
-      unawaited(context.push(Routes.assistant));
+      unawaited(context.push(location));
       return;
     }
     if (session.isLoading) {
@@ -212,7 +218,7 @@ class _ReviewTopBar extends ConsumerWidget {
     unawaited(
       showAuthRequiredDialog(
         context,
-        onLogin: () => context.push(loginRouteForReturnTo('/assistant')),
+        onLogin: () => context.push(loginRouteForReturnTo(location)),
       ),
     );
   }
@@ -220,6 +226,12 @@ class _ReviewTopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final range = ref.watch(reviewSurfaceRangeProvider);
+    final assistantPrompt = switch (range) {
+      ReviewDashboardRange.last7Days => l10n.reviewAssistantPromptLast7Days,
+      ReviewDashboardRange.last30Days => l10n.reviewAssistantPromptLast30Days,
+      ReviewDashboardRange.custom => l10n.reviewAssistantPromptCustom,
+    };
     return FHeader.nested(
       title: SurfaceTitleEntry(
         surface: SurfaceId.review,
@@ -230,7 +242,7 @@ class _ReviewTopBar extends ConsumerWidget {
           tipBuilder: (context, controller) => Text(l10n.assistantEntryTitle),
           child: FButton.icon(
             key: const Key('review-assistant-entry'),
-            onPress: () => _openAssistant(context, ref),
+            onPress: () => _openAssistant(context, ref, assistantPrompt),
             variant: FButtonVariant.ghost,
             size: FButtonSizeVariant.sm,
             // 图标按钮无可见文字：给 TalkBack/VoiceOver 显式 label。

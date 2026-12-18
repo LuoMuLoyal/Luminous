@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
@@ -77,6 +78,67 @@ void main() {
         find.byKey(const Key('review-assistant-entry')),
         findsOneWidget,
         reason: 'signed-out preview 顶栏仍应显示 [问助手] 入口',
+      );
+    },
+  );
+
+  testWidgets(
+    'Review assistant entry opens assistant with a range-aware prompt draft',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(() {
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetPhysicalSize();
+      });
+      final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
+      final router = GoRouter(
+        initialLocation: '/review',
+        routes: [
+          GoRoute(
+            path: '/review',
+            builder: (context, state) => const ReviewPage(),
+          ),
+          GoRoute(
+            path: '/assistant',
+            builder: (context, state) => Scaffold(
+              body: Text('prompt:${state.uri.queryParameters['prompt']}'),
+            ),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...compositionTestOverrides(),
+            authSessionProvider.overrideWith(_SignedInAuthSessionNotifier.new),
+            reviewRepositoryProvider.overrideWithValue(
+              _FakeReviewRepository(current: reviewActive()),
+            ),
+            reviewDashboardProvider.overrideWith(
+              (ref, query) async => ReviewDashboard.signedOut(),
+            ),
+            healthContextSnapshotProvider.overrideWith(
+              (ref) async => _healthContextSnapshot,
+            ),
+            dailyRecordListForDateProvider.overrideWith(
+              (ref, date) async =>
+                  const DailyRecordListData(items: [], total: 0),
+            ),
+          ],
+          child: TestForuiRouterApp(routerConfig: router),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      await tester.tap(find.byKey(const Key('review-assistant-entry')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('prompt:${l10n.reviewAssistantPromptLast7Days}'),
+        findsOneWidget,
       );
     },
   );
