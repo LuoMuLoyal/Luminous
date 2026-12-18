@@ -75,6 +75,9 @@ dependencies:
   hooks_riverpod: ^3.4.3
   go_router: ^17.2.3
   dio: ^5.11.1
+  # Web SSE：BrowserClient 基于 fetch ReadableStream 真正流式返回，
+  # 替代 dio_web_adapter 的 XHR 整流缓冲；仅 web 平台注入 Dio 适配器。
+  http: ^1.6.0
   drift: ^2.34.4
   connectivity_plus: ^7.3.2
   intl: ^0.20.2

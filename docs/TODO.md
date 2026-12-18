@@ -154,16 +154,6 @@ Product Loop Program 的延后项如下。
     请求正好落在该窗口
   - 方案：复现时先在该回调加日志取证，再决定是否收窄清会话条件
 
-## 2026-09-11 助手流式排查遗留（Web 端无逐字流式）
-
-- Web 端 `ResponseType.stream` 不真正流式：dio 的 Web 适配器（`dio_web_adapter`）用 XHR +
-  `responseType = 'arraybuffer'`，整流 body 到齐后才交给 SSE 解析器，因此 Flutter Web 上助手回答
-  是「一次性出现」，`streamingDraft` 的逐字追加只在原生端生效。
-  - 现状：2026-09-11 已解除 Web XHR 的 10s 总超时（见当日迁移日志），功能可用但无流式体验；
-    assistant / reports / today-analysis 三条 SSE 共用同一客户端，同等受影响。
-  - 方案：为 SSE 单独提供 fetch + ReadableStream 的 `HttpClientAdapter`（或 Web 分支改用
-    EventSource / `package:http` BrowserClient），需评估与鉴权拦截器、401 刷新路径的兼容性。
-
 ## 2026-10-04 硬编码文案迁移后仍留在代码里的三类串
 
 - **记录指标中文标题会落库并上报**：`health_data/data/mappers/health_record_mapping.dart` 的

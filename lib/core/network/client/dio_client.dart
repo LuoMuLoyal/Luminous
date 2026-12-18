@@ -9,6 +9,7 @@ import 'package:luminous/core/network/client/interceptors/error_interceptor.dart
 import 'package:luminous/core/network/client/interceptors/retry_interceptor.dart';
 import 'package:luminous/core/network/client/interceptors/trace_interceptor.dart';
 import 'package:luminous/core/network/client/session_store.dart';
+import 'package:luminous/core/network/client/web/streaming_adapter.dart';
 import 'package:sentry/sentry.dart';
 import 'package:sentry_dio/sentry_dio.dart';
 
@@ -86,8 +87,11 @@ class LucentDioClient {
                sendTimeout: sendTimeout,
              ),
            ) {
-    if (httpClientAdapter != null) {
-      _dio.httpClientAdapter = httpClientAdapter;
+    final resolvedAdapter =
+        httpClientAdapter ??
+        (dio == null ? createStreamingWebHttpClientAdapter() : null);
+    if (resolvedAdapter != null) {
+      _dio.httpClientAdapter = resolvedAdapter;
     }
 
     _client = LucentClient(LucentApi(dio: _dio));
@@ -100,8 +104,8 @@ class LucentDioClient {
         extraHeaders: const <String, String>{'Accept': 'application/json'},
       ),
     );
-    if (httpClientAdapter != null) {
-      refreshDio.httpClientAdapter = httpClientAdapter;
+    if (resolvedAdapter != null) {
+      refreshDio.httpClientAdapter = resolvedAdapter;
     }
     _refreshDio = refreshDio;
 
