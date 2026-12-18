@@ -10,6 +10,7 @@ import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
+import 'package:luminous/features/assistant/presentation/providers/conversation_local_runtime.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_streams.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -28,7 +29,8 @@ const Set<String> assistantAllowedImageTypes = <String>{
   'image/gif',
 };
 
-mixin MessageSending on Notifier<AssistantState>, ConversationStreams {
+mixin MessageSending
+    on Notifier<AssistantState>, ConversationStreams, LocalRuntimeReply {
   Future<void> sendMessage(String input) async {
     await sendMessageInternal(input.trim(), appendUserMessage: true);
   }
@@ -216,6 +218,9 @@ mixin MessageSending on Notifier<AssistantState>, ConversationStreams {
     );
 
     try {
+      if (readyImages.isEmpty && await tryLocalReply(nextMessages)) {
+        return;
+      }
       await for (final event
           in ref
               .read(assistantRepositoryProvider)

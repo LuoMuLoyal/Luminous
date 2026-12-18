@@ -90,6 +90,5 @@ codegen 只重写 `error.dart`，freezed part 要再跑一次 build_runner（或
 ## 未完成
 
 模型清单与 HuggingFace 下载源、GBNF 生成器（`jsonSchemaToGbnf`）、平台原生库打包、
-内存探测、ABI 支持判断、按内存收窄 contextLength 与 app 接线已完成；仍缺真机验证、
-加载/推理失败时向 Lucent 后端的自动降级，以及助手对「端侧运行时」开关的实际消费。
-全部记在 `docs/TODO.md` 的「端侧 LLM」小节。
+内存探测、ABI 支持判断、按内存收窄 contextLength、助手端侧运行开关接线与失败自动
+降级到 Lucent 后端均已完成；剩余真机加载/推理验证记在 `docs/TODO.md` 的「端侧 LLM」小节。
