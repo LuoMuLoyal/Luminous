@@ -143,7 +143,7 @@ class _RecordDetailBodyState extends ConsumerState<RecordDetailBody> {
                           children: [
                             Flexible(
                               child: Text(
-                                record.title ?? kindLabel(l10n, record.kind),
+                                recordDisplayTitle(l10n, record),
                                 style: typography.display.xl.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),

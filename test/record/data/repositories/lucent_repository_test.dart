@@ -550,6 +550,109 @@ void main() {
 
       expect(dashboard.timeline.first.rawTitle, isNull);
     });
+
+    test('uses localized metric titleKey for sync metric records', () async {
+      dailyRepo.fetchRecordsResult = DailyRecordListData(
+        items: [
+          _item(
+            kind: DailyRecordKind.vital,
+            title: null,
+            payload: {'vitalType': 'heartRate'},
+          ),
+        ],
+        total: 1,
+      );
+
+      final dashboard = await fetchDashboard(DateTime(2026, 7, 14));
+
+      expect(dashboard.timeline.first.titleKey, RecordCopyKey.metricHeartRate);
+      expect(dashboard.timeline.first.rawTitle, isNull);
+    });
+
+    test('ignores legacy Chinese title when payload is recognizable', () async {
+      dailyRepo.fetchRecordsResult = DailyRecordListData(
+        items: [
+          _item(
+            kind: DailyRecordKind.vital,
+            title: '心率',
+            payload: {'vitalType': 'heartRate'},
+          ),
+        ],
+        total: 1,
+      );
+
+      final dashboard = await fetchDashboard(DateTime(2026, 7, 14));
+
+      expect(dashboard.timeline.first.titleKey, RecordCopyKey.metricHeartRate);
+      expect(dashboard.timeline.first.rawTitle, isNull);
+    });
+
+    test('maps activity metric keys from payload', () async {
+      final cases = [
+        ('steps', RecordCopyKey.metricSteps),
+        ('flightsClimbed', RecordCopyKey.metricFlightsClimbed),
+        ('exerciseTime', RecordCopyKey.metricExerciseTime),
+      ];
+      for (final (activityType, expectedKey) in cases) {
+        dailyRepo.fetchRecordsResult = DailyRecordListData(
+          items: [
+            _item(
+              kind: DailyRecordKind.activity,
+              title: '步数',
+              payload: {'activityType': activityType},
+            ),
+          ],
+          total: 1,
+        );
+
+        final dashboard = await fetchDashboard(DateTime(2026, 7, 14));
+
+        expect(dashboard.timeline.first.titleKey, expectedKey);
+        expect(dashboard.timeline.first.rawTitle, isNull);
+      }
+    });
+
+    test(
+      'uses localized water metric titleKey from metricType payload',
+      () async {
+        dailyRepo.fetchRecordsResult = DailyRecordListData(
+          items: [
+            _item(
+              kind: DailyRecordKind.water,
+              title: '饮水量',
+              value: '500',
+              unit: 'ml',
+              payload: {'metricType': 'water'},
+            ),
+          ],
+          total: 1,
+        );
+
+        final dashboard = await fetchDashboard(DateTime(2026, 7, 14));
+
+        expect(dashboard.timeline.first.titleKey, RecordCopyKey.metricWater);
+        expect(dashboard.timeline.first.rawTitle, isNull);
+      },
+    );
+
+    test('keeps custom title for manual water records', () async {
+      dailyRepo.fetchRecordsResult = DailyRecordListData(
+        items: [
+          _item(
+            kind: DailyRecordKind.water,
+            title: 'Morning Water',
+            value: '500',
+            unit: 'ml',
+          ),
+        ],
+        total: 1,
+      );
+
+      final dashboard = await fetchDashboard(DateTime(2026, 7, 14));
+
+      expect(dashboard.timeline.first.titleKey, RecordCopyKey.typeWater);
+      expect(dashboard.timeline.first.rawTitle, 'Morning Water');
+    });
   });
 
   // ── _toTimelineEntry — value formatting ──────────────────────

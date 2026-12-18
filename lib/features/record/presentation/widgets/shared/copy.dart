@@ -70,6 +70,18 @@ String recordCopy(AppLocalizations l10n, RecordCopyKey key) {
     RecordCopyKey.range7Days => l10n.recordRange7Days,
     RecordCopyKey.range30Days => l10n.recordRange30Days,
     RecordCopyKey.foodImagePlaceholder => l10n.recordFoodImagePlaceholder,
+    RecordCopyKey.metricHeartRate => l10n.healthSyncMetricHeartRate,
+    RecordCopyKey.metricBloodPressure => l10n.healthSyncMetricBloodPressure,
+    RecordCopyKey.metricBloodOxygen => l10n.healthSyncMetricBloodOxygen,
+    RecordCopyKey.metricBloodGlucose => l10n.healthSyncMetricBloodGlucose,
+    RecordCopyKey.metricBodyTemperature => l10n.healthSyncMetricBodyTemperature,
+    RecordCopyKey.metricWeight => l10n.healthSyncMetricWeight,
+    RecordCopyKey.metricRespiratoryRate => l10n.healthSyncMetricRespiratoryRate,
+    RecordCopyKey.metricSteps => l10n.healthSyncMetricSteps,
+    RecordCopyKey.metricFlightsClimbed => l10n.healthSyncMetricFlightsClimbed,
+    RecordCopyKey.metricExerciseTime => l10n.healthSyncMetricExerciseTime,
+    RecordCopyKey.metricHeight => l10n.healthSyncMetricHeight,
+    RecordCopyKey.metricWater => l10n.healthSyncMetricWater,
   };
 }
 

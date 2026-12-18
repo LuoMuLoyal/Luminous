@@ -4,9 +4,9 @@ import 'package:luminous/features/record/domain/constants/meal_calorie_range.dar
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/entities/type_mapping.dart';
+import 'package:luminous/features/record/presentation/mappers/dashboard_static_data.dart';
+import 'package:luminous/features/record/presentation/utils/detail_labels.dart';
 import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
-
-import 'dashboard_static_data.dart';
 
 /// Maps backend daily-record summaries into the dashboard summary grid.
 ///
@@ -146,23 +146,30 @@ RecordTimelineEntry toTimelineEntry(DailyRecordItem record) {
       ? parseMealAnalysisViewData(record.payload)
       : null;
 
-  final titleKey = switch (kind) {
-    DailyRecordKind.water => RecordCopyKey.typeWater,
-    DailyRecordKind.meal => RecordCopyKey.typeMeal,
-    DailyRecordKind.vital => RecordCopyKey.typeVitals,
-    DailyRecordKind.mood => RecordCopyKey.typeMood,
-    DailyRecordKind.symptom => RecordCopyKey.typeSymptom,
-    DailyRecordKind.activity => RecordCopyKey.typeActivity,
-    DailyRecordKind.note => RecordCopyKey.typeNote,
-    DailyRecordKind.sleep => RecordCopyKey.typeSleep,
-  };
+  final metricTitleKey = metricTitleKeyFor(record);
+  final titleKey =
+      metricTitleKey ??
+      switch (kind) {
+        DailyRecordKind.water => RecordCopyKey.typeWater,
+        DailyRecordKind.meal => RecordCopyKey.typeMeal,
+        DailyRecordKind.vital => RecordCopyKey.typeVitals,
+        DailyRecordKind.mood => RecordCopyKey.typeMood,
+        DailyRecordKind.symptom => RecordCopyKey.typeSymptom,
+        DailyRecordKind.activity => RecordCopyKey.typeActivity,
+        DailyRecordKind.note => RecordCopyKey.typeNote,
+        DailyRecordKind.sleep => RecordCopyKey.typeSleep,
+      };
 
+  // For metric records the localized title comes from the payload stable key;
+  // ignore any legacy persisted title so it cannot override the locale copy.
   // For notes and mood records without a real title, leave rawTitle null so
   // the timeline resolves through the localized titleKey (or uses note
   // content as a short preview). Other kinds keep the existing "kind value"
   // fallback.
   final String? rawTitle;
-  if (record.title != null) {
+  if (metricTitleKey != null) {
+    rawTitle = null;
+  } else if (record.title != null) {
     rawTitle = record.title;
   } else if (kind == DailyRecordKind.meal && record.mealHeadline != null) {
     rawTitle = record.mealHeadline;

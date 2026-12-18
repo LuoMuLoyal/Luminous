@@ -121,9 +121,11 @@ fieldsForMetric(HealthMetric metric) {
   final startAt = metric.startAt;
   final endAt = metric.endAt;
 
+  // Display titles are resolved from payload stable keys at render time.
+  // Do not persist localized copy as record titles.
   return switch (metric.type) {
     HealthMetricType.heartRate => (
-      '心率',
+      null,
       metric.value.toStringAsFixed(0),
       metric.unit,
       withExternalId({
@@ -133,7 +135,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.bloodPressure => (
-      '血压',
+      null,
       metric.value.toStringAsFixed(0),
       metric.unit,
       withExternalId({
@@ -146,7 +148,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.bloodOxygen => (
-      '血氧',
+      null,
       metric.value.toStringAsFixed(1),
       metric.unit,
       withExternalId({
@@ -156,7 +158,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.bloodGlucose => (
-      '血糖',
+      null,
       metric.value.toStringAsFixed(1),
       metric.unit,
       withExternalId({
@@ -166,7 +168,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.bodyTemperature => (
-      '体温',
+      null,
       metric.value.toStringAsFixed(1),
       metric.unit,
       withExternalId({
@@ -176,7 +178,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.weight => (
-      '体重',
+      null,
       metric.value.toStringAsFixed(1),
       metric.unit,
       withExternalId({
@@ -186,7 +188,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.respiratoryRate => (
-      '呼吸频率',
+      null,
       metric.value.toStringAsFixed(0),
       metric.unit,
       withExternalId({
@@ -196,7 +198,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.steps => (
-      '步数',
+      null,
       metric.value.toStringAsFixed(0),
       metric.unit,
       withExternalId({
@@ -206,7 +208,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.flightsClimbed => (
-      '爬楼',
+      null,
       metric.value.toStringAsFixed(0),
       metric.unit,
       withExternalId({
@@ -216,7 +218,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.exerciseTime => (
-      '运动时间',
+      null,
       metric.value.toStringAsFixed(0),
       metric.unit,
       withExternalId({
@@ -242,7 +244,7 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.height => (
-      '身高',
+      null,
       metric.value.toStringAsFixed(1),
       metric.unit,
       withExternalId({
@@ -252,12 +254,12 @@ fieldsForMetric(HealthMetric metric) {
       }),
     ),
     HealthMetricType.water => (
-      '饮水量',
+      null,
       metric.value.toStringAsFixed(
         metric.value == metric.value.round() ? 0 : 2,
       ),
       metric.unit,
-      metric.externalId == null ? null : {'externalId': metric.externalId},
+      withExternalId({'metricType': 'water'}),
     ),
   };
 }

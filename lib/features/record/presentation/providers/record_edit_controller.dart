@@ -12,6 +12,7 @@ import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/services/sleep_entry.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/record/presentation/utils/detail_labels.dart';
 import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/form_fields.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/pending_image.dart';
@@ -216,7 +217,7 @@ class RecordEditController extends Notifier<RecordEditState> {
         kind: record.kind,
         initialValue: record.value ?? '',
         initialUnit: record.unit ?? defaultUnitTextForKind(record.kind),
-        initialTitle: record.title ?? '',
+        initialTitle: editableRecordTitle(record),
         initialNote: record.note ?? '',
         existingImageAttachment: record.attachments
             .where((a) => a.kind == DailyRecordAttachmentKind.image)

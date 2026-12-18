@@ -291,7 +291,7 @@ void main() {
       expect(input.kind, DailyRecordKind.vital);
       expect(input.occurredAt, '2026-07-12');
       expect(input.occurredTime, '08:30');
-      expect(input.title, '心率');
+      expect(input.title, isNull);
       expect(input.value, '72');
       expect(input.unit, 'bpm');
       expect(input.source, 'apple_health');
@@ -361,9 +361,46 @@ void main() {
       );
 
       expect(input.kind, DailyRecordKind.water);
-      expect(input.title, '饮水量');
+      expect(input.title, isNull);
       expect(input.value, '500');
-      expect(input.payload, isNull);
+      expect(input.payload, {'metricType': 'water'});
+    });
+
+    test('keeps water external id and metric type in payload', () {
+      final input = mapper.mapToCreateInput(
+        HealthMetric(
+          type: HealthMetricType.water,
+          value: 250,
+          unit: 'ml',
+          recordedAt: DateTime(2026, 7, 12, 8, 30),
+          externalId: 'water-ext-1',
+        ),
+        source: 'apple_health',
+      );
+
+      expect(input.kind, DailyRecordKind.water);
+      expect(input.title, isNull);
+      expect(input.payload, {
+        'metricType': 'water',
+        'externalId': 'water-ext-1',
+      });
+    });
+
+    test('never persists display titles for health metrics', () {
+      final inputs = [
+        for (final type in HealthMetricType.values)
+          mapper.mapToCreateInput(
+            HealthMetric(
+              type: type,
+              value: 72,
+              unit: 'unit',
+              recordedAt: DateTime(2026, 7, 12, 8, 30),
+            ),
+            source: 'apple_health',
+          ),
+      ];
+
+      expect(inputs.map((input) => input.title), everyElement(isNull));
     });
 
     test('maps activity kinds', () {
