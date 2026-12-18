@@ -23,19 +23,6 @@ Product Loop Program 的延后项如下。
 - 纯数字药品查询的精确匹配
   - 当前前后端均不追加不可靠的数字特判；待有可验证的条码/批准文号语义后再立项
 
-## 2026-09-08 Review 页重组后置依赖登记（Review Page Restructure 波次）
-
-以下为不在本期客户端范围的后置依赖，仅登记跟踪；落地后做一次 Wave 2 客户端适配并删除本条。
-
-- Review Wave 2 数据维度与证据反馈（observed-metric 消费已落地）
-  - 现状：`observedMetric` 与 observed-only 趋势值已接入，空态已区分全零观测；
-    dashboard 维度仍只有 medication/water/sleep/general，趋势缺少逐日 presence
-    无法定位空档日期，findings/patterns 无证据引用（record id/日期）与反馈通道
-  - 期望：维度扩展（mood/symptom/meal/activity）、逐日 presence（recorded: bool）、
-    findings 证据引用与反馈字段；Lucent 侧 contract 变化后 `pnpm export:openapi`
-    （Lucent）→ `dart run scripts/contract/bootstrap.dart`（Luminous）→ 按新实体改
-    mapper 与 UI（趋势空档可视化、证据展开、反馈）
-
 ## 2026-10-16 客户端能力补齐的遗留项（深链 / 日历 / 许可）
 
 - 深链与 App Link 的服务端校验文件未部署
