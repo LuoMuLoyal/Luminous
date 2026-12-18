@@ -162,27 +162,6 @@ Product Loop Program 的延后项如下。
   - 目标：2026 Q4 Lucent observed-metric 域迁移后删除 ignore，`coverage_strip.dart` 调用点同步调整
   - 跟踪：`// tracked-by-TODO-ignore-deprecated-metric-migration`
 
-## 2026-10-29 组件自带骨架/降级卡（组件化阶段留待决定）
-
-- 现状：今日页移动端已改为「页面渲染表面布局」，`ComponentHostSliver` 只在
-  `PageStateSwitch` 的 ready 分支内挂载，因此 4 个 section 现在遇到
-  `PageViewStateLoading` / `PageViewStateFatalError` 时返回 `SizedBox.shrink()`，
-  骨架与降级卡由页面级统一承担。
-- 待决定的问题：一旦某个组件被单独挂到另一个表面（跨表面挂载），或某表面不走
-  `PageStateSwitch`，这些 section 就没有自己的骨架/降级卡，会出现「整块空白」而不是
-  「暂时无法获取」。
-- 两条路线（互斥，选一条）：
-  1. **维持页面级统一**：约束 `ComponentHost*` 只能挂在已过状态分流的页面内，
-     在组件契约测试里加上这条断言；
-  2. **组件自带**：每个 descriptor 声明 `loadingBuilder` / `errorBuilder`，
-     `ComponentHost` 按 `PageViewState` 分发。代价是状态 UI 从一处变成两处，
-     需要先统一文案与视觉（`commonStatusStale` / `commonStaleHint` 已存在）。
-- 触发条件：做到「跨表面挂载」或任一表面绕过 `PageStateSwitch` 之前必须定案。
-
-## 2026-08-20 Mine settings P2-1 deferred follow-up
-
-- Lucent `AuthTokenService.listSessions()` 当前将每条会话的 `isCurrent` 固定为 `false`，Luminous 已实现收到 `isCurrent=true` 时撤销后登出的分支，但当前设备无法在会话列表中被标识；后续需在不暴露 refresh token 的前提下补齐服务端当前会话识别。
-
 ## 2026-09-11 上传链路与主题信号遗留
 
 - 对象存储的孤儿对象清理（跨仓）
@@ -221,14 +200,6 @@ Product Loop Program 的延后项如下。
   若后续要支持多语言输入匹配，需要按语言维护词表而不是搬进 ARB。
 
 ## 2026-09-02 代码审查遗留（08-30 / 09-01 review）
-
-- range_picker_dialog 结果返回路径的 no_direct_navigator 豁免（09-01 审查 #3）
-  - 现状：11 处 `Navigator.of(dialogContext).pop(value)` 是
-    `showModalBottomSheet` / `showFDialog` 结果返回的惯用法（await 拿值），功能正确；
-    `no_direct_navigator` 在观察模式下命中但暂不 block（白名单仅 core/router 与 shell）
-  - 方案：lint 接入 CI（`--fatal`）前重构为弹层关闭专用封装，或把 dialog 结果返回路径
-    加入 lint 白名单并附 `// allowed: dialog result return path` 注释；
-    白名单不应扩大到普通导航
 
 - trend 图表零值与无数据的视觉区分（08-30 审查 W-1）
   - 现状：unknown 天不再补零后，用户主动记录的合法零值贴 X 轴，与「无数据」视觉难区分；
@@ -298,22 +269,19 @@ Product Loop Program 的延后项如下。
 
 ## 2026-11-27 端侧 LLM（`lib/features/settings` + `pkgs/llama_native`）
 
-模型来源、原生库打包、app 接线三件事已完成，`flutter analyze` 与两侧测试都通过。
-**但仍没有一次真实推理**，且 release 里还没有 `manifest.json`。以下按依赖顺序。
+模型来源（内置 catalog + HuggingFace tree/lfs SHA-256 解析）、内存探测、GBNF 生成器、
+原生库打包与 app 接线已完成，`flutter analyze` 与两侧测试都通过。
+**但仍没有一次真实推理**。剩余项：
 
-- **发布 `manifest.json`**（当前阻塞点）：`ModelRelease` 指向
-  `flespark/luminous-models` 的 `v1` tag，该 release 与清单都还不存在。清单格式见
-  `ModelManifest.decode` 的文档注释；`sha256` 与 `sizeBytes` 必须与实际要分发的字节
-  完全一致——**不要在代码里手填哈希**，它只能从上传的那份文件算出。
 - **真机验证**：Desktop 上 crate 编译通过、DLL 已生成，但模型从未被加载过。
   `contextLength`、`gpuLayers`、`threads` 的实际表现全部来自文档而非实测，
   第一次加载很可能要调这组参数。
-- **GBNF 语法生成**：结构化输出应由 grammar 约束而非提示词祈祷。llama.cpp 原生支持
-  GBNF，`GenerationOptions.grammar` 已能透传，但还没有 Schema → GBNF 的生成器。
-- **设备可用性探测**：内存 + ABI 探测，决定能否加载以及用多小的 `contextLength`；
-  不可用时降级到 Lucent 后端而不是崩溃。
+- **设备可用性探测的剩余部分**：已按总内存过滤模型（`DeviceMemoryProbe`）；还没有
+  ABI 探测与按设备内存选择更小 `contextLength`，加载/推理失败时也尚未在助手入口自动
+  降级到 Lucent 后端。
 - **settings 里的「端侧运行时」开关仍是空壳**：只存 SharedPreferences 并显示，
   没有任何代码读它去决定是否使用 `LocalAssistant`。接线前它对用户无效。
+
 ## 2026-12-08 Release 流水线（产物只进 workflow artifacts，不是分发）
 
 - 现状：六条 `deploy-*.yml` 里只有 `deploy-web.yml` 真的对外发布（GitHub Pages）。
