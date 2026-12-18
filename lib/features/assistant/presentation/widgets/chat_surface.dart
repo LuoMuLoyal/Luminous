@@ -41,6 +41,7 @@ class AssistantChatSurface extends ConsumerStatefulWidget {
     required this.onConfirmProposal,
     required this.onDismissProposal,
     this.onRegenerateProposal,
+    this.onDecideToolApproval,
     this.onRegenerate,
     this.onResend,
     this.onRetry,
@@ -62,6 +63,12 @@ class AssistantChatSurface extends ConsumerStatefulWidget {
   onDismissProposal;
   final void Function({required String messageId, required String proposalId})?
   onRegenerateProposal;
+  final Future<void> Function({
+    required String messageId,
+    required String approvalId,
+    required AssistantToolApprovalDecision decision,
+  })?
+  onDecideToolApproval;
 
   /// Regenerates the last assistant message (F-5b).
   final VoidCallback? onRegenerate;
@@ -321,6 +328,7 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
       onConfirmProposal: widget.onConfirmProposal,
       onDismissProposal: widget.onDismissProposal,
       onRegenerateProposal: widget.onRegenerateProposal,
+      onDecideToolApproval: widget.onDecideToolApproval,
       onRegenerate: widget.onRegenerate,
       onResend: widget.onResend,
       onOpenLink: openLink,

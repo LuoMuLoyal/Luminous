@@ -10,6 +10,7 @@ import 'package:luminous/features/assistant/presentation/providers/conversation_
 import 'package:luminous/features/assistant/presentation/providers/conversation_streams.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/features/assistant/presentation/utils/message_id.dart';
+import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 
 /// Developer-facing diagnostic for a proposal the client refused to confirm
 /// because the thread is not persisted. It only reaches logs and the
@@ -276,6 +277,82 @@ mixin ProposalHandling
                             executionError: executionError,
                           )
                         : proposal,
+                  )
+                  .toList(growable: false),
+            );
+          })
+          .toList(growable: false),
+    );
+  }
+
+  /// Record allow-once / always / deny for a runner or connector tool card.
+  Future<void> decideToolApproval({
+    required String messageId,
+    required String approvalId,
+    required AssistantToolApprovalDecision decision,
+  }) async {
+    AssistantToolApproval? current;
+    for (final message in state.messages) {
+      if (messageIdFor(message) != messageId) continue;
+      for (final approval in message.toolApprovals) {
+        if (approval.approvalId == approvalId) {
+          current = approval;
+          break;
+        }
+      }
+    }
+    if (current == null || !current.isActionable) return;
+
+    final wire = switch (decision) {
+      AssistantToolApprovalDecision.allowOnce => 'allow-once',
+      AssistantToolApprovalDecision.allowAlways => 'allow-always',
+      AssistantToolApprovalDecision.deny => 'deny',
+    };
+    final nextState = decision == AssistantToolApprovalDecision.deny
+        ? AssistantToolApprovalExecutionState.denied
+        : AssistantToolApprovalExecutionState.allowed;
+
+    final result = await ref
+        .read(runnersRepositoryProvider)
+        .decideApproval(approvalId: approvalId, decision: wire)
+        .run();
+    switch (result) {
+      case Left(:final value):
+        ref
+            .read(talkerProvider)
+            .error('AssistantController.decideToolApproval: failed: $value');
+        updateToolApprovalState(
+          messageId: messageId,
+          approvalId: approvalId,
+          executionState: AssistantToolApprovalExecutionState.failed,
+        );
+        throw LucentFailureException(value);
+      case Right():
+        updateToolApprovalState(
+          messageId: messageId,
+          approvalId: approvalId,
+          executionState: nextState,
+        );
+    }
+  }
+
+  void updateToolApprovalState({
+    required String messageId,
+    required String approvalId,
+    required AssistantToolApprovalExecutionState executionState,
+  }) {
+    state = state.copyWith(
+      messages: state.messages
+          .map((message) {
+            if (messageIdFor(message) != messageId) {
+              return message;
+            }
+            return message.copyWith(
+              toolApprovals: message.toolApprovals
+                  .map(
+                    (approval) => approval.approvalId == approvalId
+                        ? approval.copyWith(executionState: executionState)
+                        : approval,
                   )
                   .toList(growable: false),
             );

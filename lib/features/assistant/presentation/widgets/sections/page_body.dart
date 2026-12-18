@@ -11,6 +11,7 @@ import 'package:luminous/core/widgets/common/control/back_button.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
+import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
 import 'package:luminous/features/assistant/presentation/widgets/chat_surface.dart';
 import 'package:luminous/features/assistant/presentation/widgets/dialogs/capabilities_panel.dart';
@@ -31,6 +32,7 @@ class AssistantPageBody extends ConsumerWidget {
     required this.onConfirmProposal,
     required this.onDismissProposal,
     this.onRegenerateProposal,
+    this.onDecideToolApproval,
     this.onRegenerate,
     this.onResend,
     required this.onStartNewConversation,
@@ -50,6 +52,12 @@ class AssistantPageBody extends ConsumerWidget {
   onDismissProposal;
   final void Function({required String messageId, required String proposalId})?
   onRegenerateProposal;
+  final Future<void> Function({
+    required String messageId,
+    required String approvalId,
+    required AssistantToolApprovalDecision decision,
+  })?
+  onDecideToolApproval;
 
   /// Regenerates the last assistant message (F-5b).
   final VoidCallback? onRegenerate;
@@ -240,6 +248,7 @@ class AssistantPageBody extends ConsumerWidget {
                       onConfirmProposal: onConfirmProposal,
                       onDismissProposal: onDismissProposal,
                       onRegenerateProposal: onRegenerateProposal,
+                      onDecideToolApproval: onDecideToolApproval,
                       onRegenerate: onRegenerate,
                       onResend: onResend,
                       onRetry: onRetry,

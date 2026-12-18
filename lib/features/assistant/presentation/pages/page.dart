@@ -8,6 +8,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
+import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
 import 'package:luminous/features/assistant/presentation/widgets/chat_theme_bridge.dart';
 import 'package:luminous/features/assistant/presentation/widgets/dialogs/conversation_drawer.dart';
@@ -150,6 +151,34 @@ class AssistantPage extends HookConsumerWidget {
       }
     }
 
+    Future<void> handleDecideToolApproval(
+      BuildContext ctx, {
+      required String messageId,
+      required String approvalId,
+      required AssistantToolApprovalDecision decision,
+    }) async {
+      final l = AppLocalizations.of(ctx)!;
+      try {
+        await ref
+            .read(assistantControllerProvider.notifier)
+            .decideToolApproval(
+              messageId: messageId,
+              approvalId: approvalId,
+              decision: decision,
+            );
+      } catch (error) {
+        if (!ctx.mounted) return;
+        await Toast.show(
+          ctx,
+          userMessageFromError(
+            error,
+            fallback: l.assistantToolApprovalFailedToast,
+            l10n: l,
+          ),
+        );
+      }
+    }
+
     Future<void> handleRegenerateProposal(
       BuildContext ctx, {
       required String messageId,
@@ -275,6 +304,14 @@ class AssistantPage extends HookConsumerWidget {
             ),
           );
         },
+        onDecideToolApproval:
+            ({required messageId, required approvalId, required decision}) =>
+                handleDecideToolApproval(
+                  context,
+                  messageId: messageId,
+                  approvalId: approvalId,
+                  decision: decision,
+                ),
         onRegenerate: () => unawaited(handleRegenerate(context)),
         onResend: (content) => unawaited(handleResend(context, content)),
         onStartNewConversation: handleStartNewConversation,

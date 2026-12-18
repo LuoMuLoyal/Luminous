@@ -11,6 +11,7 @@ import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/message_id.dart';
 import 'package:luminous/features/assistant/presentation/widgets/disclaimer_bar.dart';
 import 'package:luminous/features/assistant/presentation/widgets/shared/proposal_card.dart';
+import 'package:luminous/features/assistant/presentation/widgets/shared/tool_approval_card.dart';
 import 'package:luminous/features/assistant/presentation/widgets/source_strip.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,7 @@ class AssistantChatAdapter {
     this.onConfirmProposal,
     this.onDismissProposal,
     this.onRegenerateProposal,
+    this.onDecideToolApproval,
     this.onRegenerate,
     this.onResend,
     this.onOpenLink,
@@ -55,6 +57,12 @@ class AssistantChatAdapter {
   onDismissProposal;
   final void Function({required String messageId, required String proposalId})?
   onRegenerateProposal;
+  final Future<void> Function({
+    required String messageId,
+    required String approvalId,
+    required AssistantToolApprovalDecision decision,
+  })?
+  onDecideToolApproval;
   final VoidCallback? onRegenerate;
   final void Function(String content)? onResend;
   final Future<bool> Function(Uri uri)? onOpenLink;
@@ -214,6 +222,7 @@ class AssistantChatAdapter {
       onConfirmProposal: onConfirmProposal,
       onDismissProposal: onDismissProposal,
       onRegenerateProposal: onRegenerateProposal,
+      onDecideToolApproval: onDecideToolApproval,
       onCopy: () => unawaited(_copy(context, domain.content)),
     );
 
@@ -305,6 +314,7 @@ class _AssistantMessageChrome extends StatelessWidget {
     this.onConfirmProposal,
     this.onDismissProposal,
     this.onRegenerateProposal,
+    this.onDecideToolApproval,
   });
 
   final AssistantMessage message;
@@ -320,6 +330,12 @@ class _AssistantMessageChrome extends StatelessWidget {
   onDismissProposal;
   final void Function({required String messageId, required String proposalId})?
   onRegenerateProposal;
+  final Future<void> Function({
+    required String messageId,
+    required String approvalId,
+    required AssistantToolApprovalDecision decision,
+  })?
+  onDecideToolApproval;
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +377,14 @@ class _AssistantMessageChrome extends StatelessWidget {
             onConfirmProposal: onConfirmProposal,
             onDismissProposal: onDismissProposal,
             onRegenerateProposal: onRegenerateProposal,
+          ),
+        ],
+        for (final approval in message.toolApprovals) ...[
+          const SizedBox(height: Spacing.md),
+          AssistantToolApprovalCard(
+            messageId: canonicalId,
+            approval: approval,
+            onDecide: onDecideToolApproval,
           ),
         ],
         _ActionRow(
