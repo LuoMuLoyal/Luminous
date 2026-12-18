@@ -98,9 +98,7 @@ class _MetricGridCard extends StatelessWidget {
     // 两处各写一份会让同一份数据在两张卡上给出不同结论。
     final sparse =
         observed == null ||
-        observed.coverage ==
-            ReviewObservedMetricCoverage
-                .none || // tracked-by-TODO-ignore-deprecated-metric-migration
+        observed.coverage == ReviewObservedMetricCoverage.none ||
         observed.observedCount < 2;
 
     final card = FCard(
