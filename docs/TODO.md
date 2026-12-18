@@ -157,14 +157,6 @@ Product Loop Program 的延后项如下。
   - 现状：来源条组件与前端字段（confidenceNote/sourceVersion）已就绪；Lucent 的 `buildToolDetails` 尚未把摘要工具的 `confidenceNote`/`sourceVersion` 与说明书的批准文号/更新时间投影进 SSE `toolDetails`，前端「数据截至」行与元数据行待数据到达后自动生效
   - 依据：assistant 改造计划 F-14/F-15 P2 子项（实施完毕文件已删）；0.1.0 后按既有顺序恢复
 
-- 助手记忆擦除入口与联动（F-9/F-2 遗留，0.1.0 后）
-  - 现状：Lucent `DELETE /assistant/memory` 已就绪（全量擦除）；设置页尚无入口；删除会话不联动清理该会话记忆；`activateConversation` 路径不触发记忆提取（仅「新对话」触发）
-  - 方案：设置页 AI 区接入擦除按钮；会话删除时清理其 `AssistantMemory`；激活路径补提取调度
-
-- 助手重生与确认并发线程锁（0.1.0 后）
-  - 现状：LangGraph time travel 重生与 confirm（HITL 挂起）并发操作同一线程时无 per-thread 锁，极端并发下可能状态竞争
-  - 方案：为 regenerate/confirm 路径加 per-thread 互斥
-
 - `lucent_dashboard.dart` 的 `// ignore_for_file: deprecated_member_use` 与 Q4 observed-metric 迁移强绑定
   - 现状：dashboard 维度仅 medication/water/sleep/general；趋势逐日 values 是 旧版标量（deprecated） 投影，客户端无法区分「空档=无记录」与「0」；`coverage_strip.dart` 使用 `ReviewObservedMetricCoverage` 枚举消费该投影
   - 目标：2026 Q4 Lucent observed-metric 域迁移后删除 ignore，`coverage_strip.dart` 调用点同步调整
@@ -223,25 +215,10 @@ Product Loop Program 的延后项如下。
   12 处（`心率/血压/血氧/…`）作为 `DailyRecordCreateInput.title` 写入本地库并 POST 给 Lucent，
   不是纯展示文案——本地化需要「稳定指标键 + 渲染期查文案」，同时要能给已存的旧中文行兜底；
   另一条路是服务端拥有标题文案。属产品/后端决策（Lucent 侧见 `Lucent/docs/TODO.md`）。
-- **超时哨兵不统一**：`review/presentation/providers/{dashboard,review}.dart` 的 4 处
-  `review_*_timeout` 与已统一到 `NetworkErrorCode.receiveTimeout` 的 4 处客户端超时诊断语义相同；
-  它们本身是稳定 code（非文案），本次未动，可后续合并。
 - **prompt/关键词类中文不属文案**：OCR 纠错表与单位词表（`scan/domain/services/
   medicine_ocr_extractor.dart`）、命令面板模糊搜索别名（`core/widgets/common/dialog/
   command_palette.dart`）、日志文案、`DateFormat` 格式串——已确认不上屏，保持原状；
   若后续要支持多语言输入匹配，需要按语言维护词表而不是搬进 ARB。
-
-## 2026-10-04 窄屏 sweep 的缩放放置（弹窗文本未被覆盖）
-
-- `test/a11y/compact_text_scale_sweep_test.dart` 每个用例把 `scaledForTextScale` 包在
-  `TestForuiApp.home` **之内**，而弹窗挂在根 Navigator 上（`home` 之外）——所以 sweep
-  只覆盖页面文本，弹窗文本在任何缩放下几何完全相同（实测 1.3/1.5/2.0 一致）。
-  头像裁剪弹窗的 57px 底溢正是因此漏网。
-- 当前弹窗覆盖靠两个专门用例：`test/core/widgets/date_picker_test.dart` 与
-  `test/core/widgets/avatar_crop_dialog_test.dart`，它们把缩放包在 MaterialApp **之上**。
-- 若要 sweep 一并覆盖弹窗，需要把缩放上移到 `TestForuiApp` 之外（32 处用例机械改写）；
-  页面断言不受影响（页面对两种放置都缩放），但改写前应先确认无页面依赖 `home` 内的
-  MediaQuery 层级。
 
 ## 2026-09-02 代码审查遗留（08-30 / 09-01 review）
 
@@ -253,16 +230,6 @@ Product Loop Program 的延后项如下。
     加入 lint 白名单并附 `// allowed: dialog result return path` 注释；
     白名单不应扩大到普通导航
 
-- archive 归档文档的 auth_form_mixin 旧路径与退役 wikilink（09-01 审查 #4，经维护者决定保留豁免）
-  - 现状：`docs/archive/2026-08-31-doc-governance/` 下 Design_System_Components.md 与
-    Project_Guardrails.md 仍引用 `providers/shared/auth_form_mixin.dart` 旧路径（实际文件
-    已迁至 `.../shared/form_mixin.dart`）；Design_System_Components.md 还含指向
-    Design_System 与 Design_System_Migration 的两个退役 wikilink（09ca01f8 迁移遗留）；
-    `scripts/docs/links.dart` 的 `exemptRepoPaths` 豁免条目保留
-  - 方案：下次触碰该归档目录时一并修正两处旧路径、把 wikilink 改为相对 markdown 链接，
-    然后从 `exemptRepoPaths` 删除豁免条目（注意：归档文档进入变更集即触发 links check
-    全量扫描，须一次性清干净）
-
 - trend 图表零值与无数据的视觉区分（08-30 审查 W-1）
   - 现状：unknown 天不再补零后，用户主动记录的合法零值贴 X 轴，与「无数据」视觉难区分；
     `ReviewTrendSection` 由周期/预览组件装配；若把
@@ -273,8 +240,6 @@ Product Loop Program 的延后项如下。
     `values:[0,0,0]` + observedMetric(observedCount=3) 不走空态
 
 ## 审查暂缓项
-
-- Toast 同消息重放「有 action ↔ 无 action」切换时 suffix 不重建（已限定为既有已知限制并在 `core/feedback/toast.dart` 注释说明）。验收：可接受或为 Toast 增加重建能力。
 
 - 剩余约 80 处 `!` 强制解引用：均为安全模式（有前置 null check），留待逐步清理
 
