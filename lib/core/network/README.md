@@ -84,6 +84,10 @@ owner: frontend
 - 会话 token 必须**原子落盘**:`LucentSessionTokens` 以单键 JSON 载荷写入(`session_store.dart`),
   不得拆成两次写。读者观察到「新 access + 旧 refresh」的半更新对,就会把已消费的 refresh token
   再次提交,触发上一条同样的 401 清会话(test/core/network/session_store_test.dart 锁定)。
+- 401 清会话只清**发出该请求时使用的那份 token**:`AuthInterceptor` 在请求 `extra` 记录
+  `authTokenUsed`,回包若发现存储中的 access token 已被新登录/刷新轮换,则忽略旧 401、不擦除
+  `sessionStore` 也不触发 `onSessionExpired`(避免登录后旧受保护请求迟到把新会话清掉;
+  `test/core/network/interceptors/auth_interceptor_test.dart` 锁定)。
 - 写请求默认不重试:需 `extra['retryEnabled'] = true` 且带 `Idempotency-Key` 头
   (client/retry_policy.dart,test/core/network/retry_policy_test.dart)。
 - 服务端给的等待时间要封顶:Problem Details 的 `retryAfter` 与 `Retry-After` 头都先过

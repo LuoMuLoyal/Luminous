@@ -115,14 +115,6 @@ Product Loop Program 的延后项如下。
   - 现状：toast 测试通过先完成入场动画规避；生产未复现，暂不处理，后续升级 forui 时留意
 ## 2026-09-11 上传链路与主题信号遗留
 
-- 登录后守卫重定向未兜住的取证（观察项，未复现）
-  - 背景：当日修的「密码登录成功后停在登录页」根因是 `goAfterLogin` 漏传 `fallbackHome`；
-    按设计守卫的 `refresh()` 重定向本应兜住，且实测该链路本身是通的，故未能从代码复现该场景
-  - 若复现，先查 `AuthSessionNotifier.build` 的 `client.onSessionExpired`：`!isLoading` 时任意
-    不可恢复 401 会清空 UI 会话，而登录成功后 `healthContextSnapshotProvider` 失效触发的受保护
-    请求正好落在该窗口
-  - 方案：复现时先在该回调加日志取证，再决定是否收窄清会话条件
-
 ## 2026-10-04 硬编码文案迁移后仍留在代码里的三类串
 
 - **记录指标中文标题会落库并上报**：`health_data/data/mappers/health_record_mapping.dart` 的

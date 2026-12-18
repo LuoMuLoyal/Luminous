@@ -16,6 +16,13 @@ import 'package:luminous/shared/domain/failure.dart';
 /// (refresh token expired/invalid → clear the session) from transient
 /// failures (network blips, 5xx, malformed bodies → keep the session, so a
 /// temporary outage does not force-log-out the user).
+/// Request-extra key recording the access token used by the outgoing request.
+///
+/// A 401 arriving after a new login/refresh rotated the stored token belongs
+/// to the old session; comparing against the current token keeps a stale
+/// response from clearing the fresh session.
+const String _authTokenUsedExtraKey = 'lucent.authTokenUsed';
+
 sealed class _RefreshOutcome {
   const _RefreshOutcome();
 }
@@ -167,6 +174,12 @@ class AuthInterceptor extends Interceptor {
       final token = await _sessionStore.readAccessToken();
       if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
+        options.extra[_authTokenUsedExtraKey] = token;
+      }
+    } else if (alreadyHasAuthorization) {
+      final authorization = options.headers['Authorization'];
+      if (authorization is String && authorization.startsWith('Bearer ')) {
+        options.extra[_authTokenUsedExtraKey] = authorization.substring(7);
       }
     }
 
@@ -178,6 +191,7 @@ class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
+    final failedToken = _tokenUsedBy(err.requestOptions);
     final shouldRefresh = await _shouldRefresh(err);
     if (shouldRefresh) {
       final outcome = await _refreshTokens();
@@ -191,15 +205,16 @@ class AuthInterceptor extends Interceptor {
             // Retry 也失败:认证类(再次 401)说明会话确实无法恢复,清会话;
             // 其余(网络/5xx)保留会话,错误原样下传。
             if (_isAuthFailure(e)) {
-              await _clearSessionAndNotify();
+              await _clearSessionAndNotify(failedToken: tokens.accessToken);
             }
             handler.next(e);
             return;
           }
         case _RefreshAuthFailure() || _RefreshUnavailable():
           // 刷新令牌过期/无效,或本地已无刷新令牌(如并发登出):会话不可恢复,
-          // 清会话并通知。
-          await _clearSessionAndNotify();
+          // 清会话并通知。只清请求实际使用的那份会话,避免旧请求回包时把新登录
+          // 写入的会话清掉。
+          await _clearSessionAndNotify(failedToken: failedToken);
           handler.next(err);
           return;
         case _RefreshTransientFailure():
@@ -211,16 +226,32 @@ class AuthInterceptor extends Interceptor {
     }
 
     if (_isAuthFailure(err)) {
-      await _clearSessionAndNotify();
+      await _clearSessionAndNotify(failedToken: failedToken);
     }
 
     handler.next(err);
   }
 
+  String? _tokenUsedBy(RequestOptions options) {
+    final value = options.extra[_authTokenUsedExtraKey];
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
   /// Clears the local session and notifies the auth layer. The throwing UI
   /// callback must not swallow the original error — log it and fall through
   /// so `handler.next` still resolves the request.
-  Future<void> _clearSessionAndNotify() async {
+  Future<void> _clearSessionAndNotify({String? failedToken}) async {
+    if (failedToken != null) {
+      final current = await _sessionStore.readAccessToken();
+      if (current != null && current.isNotEmpty && current != failedToken) {
+        // A newer login/refresh rotated the session while this old request was
+        // in flight. The stale 401 says nothing about the new token.
+        appTalker.debug(
+          'AuthInterceptor: ignoring stale 401 for a rotated session',
+        );
+        return;
+      }
+    }
     await _sessionStore.clear();
     final onSessionExpired = _onSessionExpired;
     if (onSessionExpired != null) {

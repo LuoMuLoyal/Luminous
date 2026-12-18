@@ -124,6 +124,26 @@ class _MockAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _GatedMockAdapter extends _MockAdapter {
+  final Completer<void> started = Completer<void>();
+  final Completer<void> _gate = Completer<void>();
+
+  void release() {
+    if (!_gate.isCompleted) _gate.complete();
+  }
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (!started.isCompleted) started.complete();
+    await _gate.future;
+    return super.fetch(options, requestStream, cancelFuture);
+  }
+}
+
 class _MockResponse {
   _MockResponse({
     this.statusCode = 200,
@@ -1503,6 +1523,55 @@ void main() {
       },
     );
   });
+
+  test(
+    'a stale 401 from a pre-login request does not clear a newer session',
+    () async {
+      final store = _MemorySessionStore();
+      await store.write(
+        const LucentSessionTokens(
+          accessToken: 'old-access-token',
+          refreshToken: 'old-refresh-token',
+        ),
+      );
+
+      bool sessionExpiredCalled = false;
+      final mainAdapter = _GatedMockAdapter()
+        ..enqueueError(
+          statusCode: 401,
+          data: _tokenExpiredBody,
+          statusMessage: 'Unauthorized',
+        );
+      final dio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'));
+      dio.httpClientAdapter = mainAdapter;
+      dio.interceptors.add(
+        AuthInterceptor(
+          dio: dio,
+          sessionStore: store,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+            ..httpClientAdapter = _MockAdapter(),
+          onSessionExpired: () async {
+            sessionExpiredCalled = true;
+          },
+        ),
+      );
+
+      final pending = dio.get('/api/v1/test');
+      await mainAdapter.started.future;
+      // The user logs in again while the old request is still in flight.
+      await store.write(
+        const LucentSessionTokens(
+          accessToken: 'fresh-access-token',
+          refreshToken: 'fresh-refresh-token',
+        ),
+      );
+      mainAdapter.release();
+
+      await expectLater(pending, throwsA(isA<DioException>()));
+      expect(sessionExpiredCalled, isFalse);
+      expect((await store.read())?.accessToken, 'fresh-access-token');
+    },
+  );
 
   group('AuthInterceptor.refreshSession — shared coalesced refresh', () {
     late _SingleUseRefreshAdapter refreshAdapter;
