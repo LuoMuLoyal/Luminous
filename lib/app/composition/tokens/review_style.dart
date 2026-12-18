@@ -18,6 +18,10 @@ final class ReviewDashboardStyle implements ReviewDashboardTokens {
       ReviewDataKind.medication => SemanticIcons.recordMedicine,
       ReviewDataKind.water => SemanticIcons.recordWater,
       ReviewDataKind.sleep => SemanticIcons.recordSleep,
+      ReviewDataKind.mood => LucideIconBridge.resolve('smile'),
+      ReviewDataKind.symptom => LucideIconBridge.resolve('thermometer'),
+      ReviewDataKind.meal => LucideIconBridge.resolve('utensils'),
+      ReviewDataKind.activity => LucideIconBridge.resolve('activity'),
       ReviewDataKind.general => SemanticIcons.profileCondition,
     };
   }
@@ -28,6 +32,10 @@ final class ReviewDashboardStyle implements ReviewDashboardTokens {
       ReviewDataKind.medication => SemanticColor.primary,
       ReviewDataKind.water => SemanticColor.info,
       ReviewDataKind.sleep => SemanticColor.warning,
+      ReviewDataKind.mood => SemanticColor.success,
+      ReviewDataKind.symptom => SemanticColor.warning,
+      ReviewDataKind.meal => SemanticColor.primary,
+      ReviewDataKind.activity => SemanticColor.info,
       ReviewDataKind.general => SemanticColor.success,
     };
   }

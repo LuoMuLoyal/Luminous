@@ -26,6 +26,8 @@ void main() {
                 kind: lucent.ReportDashboardResponseFindingsKindEnum.sleep,
                 title: '睡眠数据不足',
                 body: '最近 7 天还没有睡眠记录。',
+                evidence: const [],
+                feedback: null,
               ),
             ],
             metrics: [
@@ -44,6 +46,7 @@ void main() {
             ],
             patterns: [
               lucent.ReportDashboardResponsePatterns(
+                id: 'sleep_insufficient',
                 kind: lucent.ReportDashboardResponsePatternsKindEnum.sleep,
                 title: '等待睡眠数据',
                 status: lucent
@@ -51,6 +54,8 @@ void main() {
                     .insufficientData,
                 body: '补齐睡眠合同后再输出睡眠模式。',
                 sparkline: [0, 0, 0, 0, 0, 0, 0],
+                evidence: const [],
+                feedback: null,
               ),
             ],
             trends: [
@@ -59,6 +64,7 @@ void main() {
                 unit: 'h',
                 currentValue: '--',
                 values: [0, 0, 0, 0, 0, 0, 0],
+                presence: const [],
               ),
             ],
           ),
@@ -99,6 +105,8 @@ void main() {
                       lucent.ReportDashboardResponseFindingsKindEnum.hydration,
                   title: '发现$index',
                   body: '正文$index',
+                  evidence: const [],
+                  feedback: null,
                 ),
             ],
             metrics: [
@@ -115,11 +123,14 @@ void main() {
             ],
             patterns: [
               lucent.ReportDashboardResponsePatterns(
+                id: 'medication_stable',
                 kind: lucent.ReportDashboardResponsePatternsKindEnum.medication,
                 title: '用药依从性稳定',
                 status: lucent.ReportDashboardResponsePatternsStatusEnum.good,
                 body: '近 7 天按计划完成率较高。',
                 sparkline: [48, 50, 47, 52, 49, 51, 58],
+                evidence: const [],
+                feedback: null,
               ),
             ],
             trends: [
@@ -128,6 +139,7 @@ void main() {
                 unit: '%',
                 currentValue: '93%',
                 values: [80, 88, 92, 89, 93, 88, 93],
+                presence: const [],
               ),
             ],
           ),
@@ -252,6 +264,228 @@ void main() {
       expect(dashboard.metrics.single.observedMetric, isNull);
     },
   );
+
+  test(
+    'maps expanded dimensions, daily presence, evidence and feedback',
+    () async {
+      final repository = LucentReviewDashboardRepository(
+        style: const ReviewDashboardStyle(),
+        dao: _FakeReviewDashboardDao(),
+        dataSource: _FakeReviewDashboardRemoteDataSource(
+          _dashboardDto(
+            digestEnabled: false,
+            metrics: [
+              lucent.ReportDashboardResponseMetrics(
+                kind: lucent.ReportDashboardResponseMetricsKindEnum.mood,
+                value: '4.2',
+                unit: '/5',
+                status: lucent.ReportDashboardResponseMetricsStatusEnum.good,
+                delta: '+0.3',
+                direction:
+                    lucent.ReportDashboardResponseMetricsDirectionEnum.up,
+                sparkline: [3.9, 4.0, 4.2],
+              ),
+              lucent.ReportDashboardResponseMetrics(
+                kind: lucent.ReportDashboardResponseMetricsKindEnum.symptom,
+                value: '2',
+                unit: '/3',
+                status: lucent
+                    .ReportDashboardResponseMetricsStatusEnum
+                    .needsAttention,
+                delta: '-1',
+                direction:
+                    lucent.ReportDashboardResponseMetricsDirectionEnum.down,
+                sparkline: [3, 2, 2],
+              ),
+              lucent.ReportDashboardResponseMetrics(
+                kind: lucent.ReportDashboardResponseMetricsKindEnum.meal,
+                value: '2',
+                unit: '次',
+                status: lucent.ReportDashboardResponseMetricsStatusEnum.stable,
+                delta: '0',
+                direction:
+                    lucent.ReportDashboardResponseMetricsDirectionEnum.flat,
+                sparkline: [1, 2, 2],
+              ),
+              lucent.ReportDashboardResponseMetrics(
+                kind: lucent.ReportDashboardResponseMetricsKindEnum.activity,
+                value: '3',
+                unit: '次',
+                status: lucent.ReportDashboardResponseMetricsStatusEnum.good,
+                delta: '+1',
+                direction:
+                    lucent.ReportDashboardResponseMetricsDirectionEnum.up,
+                sparkline: [2, 2, 3],
+              ),
+            ],
+            trends: [
+              lucent.ReportDashboardResponseTrends(
+                kind: lucent.ReportDashboardResponseTrendsKindEnum.mood,
+                unit: '/5',
+                currentValue: '4.2',
+                values: [4.0, 4.2],
+                presence: [
+                  lucent.ReportDashboardResponseTrendsPresence(
+                    date: '2026-06-06',
+                    recorded: false,
+                  ),
+                  lucent.ReportDashboardResponseTrendsPresence(
+                    date: '2026-06-07',
+                    recorded: true,
+                  ),
+                  lucent.ReportDashboardResponseTrendsPresence(
+                    date: '2026-06-08',
+                    recorded: false,
+                  ),
+                  lucent.ReportDashboardResponseTrendsPresence(
+                    date: '2026-06-09',
+                    recorded: true,
+                  ),
+                ],
+              ),
+            ],
+            findings: [
+              lucent.ReportDashboardResponseFindings(
+                id: 'hydration_low',
+                kind: lucent.ReportDashboardResponseFindingsKindEnum.hydration,
+                title: '饮水偏低',
+                body: '有几天未达到目标。',
+                evidence: [
+                  lucent.ReportDashboardResponseFindingsEvidence(
+                    kind: lucent
+                        .ReportDashboardResponseFindingsEvidenceKindEnum
+                        .water,
+                    date: '2026-06-08',
+                    recordId: 'rec-water-1',
+                  ),
+                ],
+                feedback:
+                    lucent.ReportDashboardResponseFindingsFeedbackEnum.useful,
+              ),
+            ],
+            patterns: [
+              lucent.ReportDashboardResponsePatterns(
+                id: 'hydration_trend',
+                kind: lucent.ReportDashboardResponsePatternsKindEnum.hydration,
+                title: '饮水回升',
+                status: lucent.ReportDashboardResponsePatternsStatusEnum.good,
+                body: '近期饮水更稳定。',
+                sparkline: [1, 2, 3],
+                evidence: [
+                  lucent.ReportDashboardResponsePatternsEvidence(
+                    kind: lucent
+                        .ReportDashboardResponsePatternsEvidenceKindEnum
+                        .medication,
+                    date: '2026-06-09',
+                    recordId: null,
+                  ),
+                ],
+                feedback: lucent
+                    .ReportDashboardResponsePatternsFeedbackEnum
+                    .notApplicable,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final dashboard = await expectTaskRight(
+        repository.fetchDashboard(
+          const ReviewDashboardQuery(range: ReviewDashboardRange.last7Days),
+        ),
+      );
+
+      expect(dashboard.metrics.map((metric) => metric.kind).toList(), const [
+        ReviewDataKind.mood,
+        ReviewDataKind.symptom,
+        ReviewDataKind.meal,
+        ReviewDataKind.activity,
+      ]);
+      expect(dashboard.metrics.first.iconName, 'smile');
+      expect(dashboard.metrics[1].iconName, 'thermometer');
+      expect(dashboard.metrics[2].iconName, 'utensils');
+      expect(dashboard.metrics[3].iconName, 'activity');
+
+      final trend = dashboard.trends.single;
+      expect(trend.kind, ReviewDataKind.mood);
+      expect(trend.presence, const [
+        ReviewTrendPresence(date: '2026-06-06', recorded: false),
+        ReviewTrendPresence(date: '2026-06-07', recorded: true),
+        ReviewTrendPresence(date: '2026-06-08', recorded: false),
+        ReviewTrendPresence(date: '2026-06-09', recorded: true),
+      ]);
+
+      final finding = dashboard.findings.single;
+      expect(finding.id, 'hydration_low');
+      expect(finding.evidence, const [
+        ReviewEvidenceRef(
+          kind: ReviewDataKind.water,
+          date: '2026-06-08',
+          recordId: 'rec-water-1',
+        ),
+      ]);
+      expect(finding.feedback, ReviewInsightFeedback.useful);
+
+      final pattern = dashboard.patterns.single;
+      expect(pattern.id, 'hydration_trend');
+      expect(pattern.evidence, const [
+        ReviewEvidenceRef(
+          kind: ReviewDataKind.medication,
+          date: '2026-06-09',
+          recordId: null,
+        ),
+      ]);
+      expect(pattern.feedback, ReviewInsightFeedback.notApplicable);
+    },
+  );
+
+  group('submitInsightFeedback', () {
+    test(
+      'delegates target and feedback through the remote data source',
+      () async {
+        final remote = _RecordingFeedbackRemoteDataSource();
+        final repository = LucentReviewDashboardRepository(
+          style: const ReviewDashboardStyle(),
+          dao: _FakeReviewDashboardDao(),
+          dataSource: remote,
+        );
+
+        final saved = await expectTaskRight(
+          repository.submitInsightFeedback(
+            targetType: ReviewInsightTargetType.pattern,
+            targetId: 'hydration_trend',
+            feedback: ReviewInsightFeedback.notApplicable,
+          ),
+        );
+
+        expect(saved, ReviewInsightFeedback.notApplicable);
+        expect(remote.targetType, ReviewInsightTargetType.pattern);
+        expect(remote.targetId, 'hydration_trend');
+        expect(remote.feedback, ReviewInsightFeedback.notApplicable);
+      },
+    );
+
+    test('maps transport failures to Left(unknown)', () async {
+      final repository = LucentReviewDashboardRepository(
+        style: const ReviewDashboardStyle(),
+        dao: _FakeReviewDashboardDao(),
+        dataSource: _RecordingFeedbackRemoteDataSource(
+          error: StateError('offline'),
+        ),
+      );
+
+      final failure = await expectTaskLeft(
+        repository.submitInsightFeedback(
+          targetType: ReviewInsightTargetType.finding,
+          targetId: 'hydration_low',
+          feedback: ReviewInsightFeedback.useful,
+        ),
+      );
+
+      expect(failure.kind, LucentFailureKind.unknown);
+      expect(failure.cause, isA<StateError>());
+    });
+  });
 
   group('LucentReviewDashboardRepository – failure branches', () {
     const query = ReviewDashboardQuery(range: ReviewDashboardRange.last7Days);
@@ -455,6 +689,39 @@ class _FakeReviewDashboardRemoteDataSource
       throw error!;
     }
     return _dto;
+  }
+}
+
+class _RecordingFeedbackRemoteDataSource
+    extends _FakeReviewDashboardRemoteDataSource {
+  _RecordingFeedbackRemoteDataSource({super.error})
+    : super(
+        _dashboardDto(
+          digestEnabled: false,
+          metrics: const [],
+          trends: const [],
+          findings: const [],
+          patterns: const [],
+        ),
+      );
+
+  ReviewInsightTargetType? targetType;
+  String? targetId;
+  ReviewInsightFeedback? feedback;
+
+  @override
+  Future<void> submitInsightFeedback({
+    required ReviewInsightTargetType targetType,
+    required String targetId,
+    required ReviewInsightFeedback feedback,
+  }) async {
+    if (error != null) {
+      // ignore: only_throw_errors
+      throw error!;
+    }
+    this.targetType = targetType;
+    this.targetId = targetId;
+    this.feedback = feedback;
   }
 }
 

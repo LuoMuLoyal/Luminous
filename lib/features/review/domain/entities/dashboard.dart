@@ -89,6 +89,56 @@ abstract class ReviewDashboard with _$ReviewDashboard {
   );
 }
 
+/// One auditable reference behind a finding or pattern.
+@immutable
+class ReviewEvidenceRef {
+  const ReviewEvidenceRef({
+    required this.kind,
+    required this.date,
+    this.recordId,
+  });
+
+  /// Tracked dimension the evidence belongs to.
+  final ReviewDataKind kind;
+
+  /// Calendar date of the observation (`YYYY-MM-DD`).
+  final String date;
+
+  /// Daily record id when the evidence comes from a daily record; null for
+  /// plan-derived evidence such as dose slots.
+  final String? recordId;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewEvidenceRef &&
+          other.kind == kind &&
+          other.date == date &&
+          other.recordId == recordId;
+
+  @override
+  int get hashCode => Object.hash(kind, date, recordId);
+}
+
+/// Whether one calendar day in a trend window has an observation.
+@immutable
+class ReviewTrendPresence {
+  const ReviewTrendPresence({required this.date, required this.recorded});
+
+  final String date;
+  final bool recorded;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewTrendPresence &&
+          other.date == date &&
+          other.recorded == recorded;
+
+  @override
+  int get hashCode => Object.hash(date, recorded);
+}
+
 @freezed
 abstract class ReviewMetric with _$ReviewMetric {
   const factory ReviewMetric({
@@ -115,6 +165,10 @@ abstract class ReviewTrendSeries with _$ReviewTrendSeries {
     required String unit,
     required List<double> values,
     required String currentValue,
+
+    /// One entry per calendar day in the requested window; empty for legacy
+    /// local fixtures that predate presence support.
+    required List<ReviewTrendPresence> presence,
     ReviewObservedMetric? observedMetric,
   }) = _ReviewTrendSeries;
 }
@@ -134,6 +188,8 @@ abstract class ReviewFinding with _$ReviewFinding {
     required SemanticColor color,
     required String title,
     required String body,
+    required List<ReviewEvidenceRef> evidence,
+    ReviewInsightFeedback? feedback,
   }) = _ReviewFinding;
 }
 
@@ -149,6 +205,8 @@ abstract class ReviewExportAction with _$ReviewExportAction {
 @freezed
 abstract class ReviewPatternCard with _$ReviewPatternCard {
   const factory ReviewPatternCard({
+    /// Stable identifier of this pattern, e.g. `hydration_trend`.
+    required String id,
     required ReviewInsightKind kind,
     required String iconName,
     required SemanticColor color,
@@ -156,13 +214,30 @@ abstract class ReviewPatternCard with _$ReviewPatternCard {
     required ReviewStatus status,
     required String body,
     required List<double> sparkline,
+    required List<ReviewEvidenceRef> evidence,
+    ReviewInsightFeedback? feedback,
   }) = _ReviewPatternCard;
 }
 
 enum ReviewStatus { good, stable, needsAttention, insufficientData, unknown }
 
-enum ReviewDataKind { medication, water, sleep, general }
+enum ReviewDataKind {
+  medication,
+  water,
+  sleep,
+  mood,
+  symptom,
+  meal,
+  activity,
+  general,
+}
 
 enum ReviewInsightKind { medication, hydration, sleep, general }
 
 enum ReviewExportKind { hospital, monthly, print, clinicShare }
+
+/// Whether feedback targets a finding or a pattern.
+enum ReviewInsightTargetType { finding, pattern }
+
+/// Durable feedback the user can leave on a finding or pattern.
+enum ReviewInsightFeedback { useful, notApplicable }

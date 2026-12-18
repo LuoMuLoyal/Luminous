@@ -11,6 +11,13 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
   const MockReviewDashboardRepository();
 
   @override
+  TaskEither<LucentFailure, ReviewInsightFeedback> submitInsightFeedback({
+    required ReviewInsightTargetType targetType,
+    required String targetId,
+    required ReviewInsightFeedback feedback,
+  }) => TaskEither.right(feedback);
+
+  @override
   Future<ReviewDashboard> get signedOutDashboard =>
       Future.value(_signedOutDashboard);
 
@@ -84,6 +91,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         unit: 'h',
         values: <double>[0, 0, 0, 0, 0, 0, 0],
         currentValue: '--',
+        presence: const <ReviewTrendPresence>[],
       ),
       ReviewTrendSeries(
         kind: ReviewDataKind.water,
@@ -91,6 +99,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         unit: 'L',
         values: <double>[0, 0, 0, 0, 0, 0, 0],
         currentValue: '--',
+        presence: const <ReviewTrendPresence>[],
       ),
       ReviewTrendSeries(
         kind: ReviewDataKind.medication,
@@ -98,6 +107,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         unit: '%',
         values: <double>[0, 0, 0, 0, 0, 0, 0],
         currentValue: '--',
+        presence: const <ReviewTrendPresence>[],
       ),
     ],
     findings: <ReviewFinding>[
@@ -108,6 +118,8 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.primary,
         title: 'Preparing report',
         body: 'The latest contract-backed report is loading.',
+        evidence: const <ReviewEvidenceRef>[],
+        feedback: null,
       ),
     ],
     exportActions: <ReviewExportAction>[
@@ -129,6 +141,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
     ],
     patterns: <ReviewPatternCard>[
       ReviewPatternCard(
+        id: 'preparing_report',
         kind: ReviewInsightKind.general,
         iconName: 'chart-line',
         color: SemanticColor.primary,
@@ -136,6 +149,8 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         status: ReviewStatus.stable,
         body: 'Pattern cards will appear after the latest report loads.',
         sparkline: <double>[0, 0, 0, 0, 0, 0, 0],
+        evidence: const <ReviewEvidenceRef>[],
+        feedback: null,
       ),
     ],
     digestEnabled: false,
@@ -188,6 +203,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         unit: 'h',
         values: <double>[0, 0, 0, 0, 0, 0, 0],
         currentValue: '--',
+        presence: const <ReviewTrendPresence>[],
       ),
       ReviewTrendSeries(
         kind: ReviewDataKind.water,
@@ -195,6 +211,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         unit: 'L',
         values: <double>[0, 0, 0, 0, 0, 0, 0],
         currentValue: '--',
+        presence: const <ReviewTrendPresence>[],
       ),
       ReviewTrendSeries(
         kind: ReviewDataKind.medication,
@@ -202,6 +219,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         unit: '%',
         values: <double>[0, 0, 0, 0, 0, 0, 0],
         currentValue: '--',
+        presence: const <ReviewTrendPresence>[],
       ),
     ],
     findings: <ReviewFinding>[
@@ -212,6 +230,8 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.primary,
         title: '登录后解锁报告',
         body: '报告会基于你的真实记录生成最近 7 天的聚合结果。',
+        evidence: const <ReviewEvidenceRef>[],
+        feedback: null,
       ),
     ],
     exportActions: <ReviewExportAction>[
@@ -233,6 +253,7 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
     ],
     patterns: <ReviewPatternCard>[
       ReviewPatternCard(
+        id: 'sign_in_waiting',
         kind: ReviewInsightKind.general,
         iconName: 'lock',
         color: SemanticColor.primary,
@@ -240,6 +261,8 @@ class MockReviewDashboardRepository implements ReviewDashboardRepository {
         status: ReviewStatus.insufficientData,
         body: '登录后显示真实模式卡片。',
         sparkline: <double>[0, 0, 0, 0, 0, 0, 0],
+        evidence: const <ReviewEvidenceRef>[],
+        feedback: null,
       ),
     ],
     digestEnabled: false,

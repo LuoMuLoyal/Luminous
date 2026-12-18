@@ -63,6 +63,8 @@ void main() {
       color: SemanticColor.warning,
       title: title,
       body: body,
+      evidence: const [],
+      feedback: null,
     );
   }
 

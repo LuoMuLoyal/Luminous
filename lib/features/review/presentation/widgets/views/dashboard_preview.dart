@@ -35,6 +35,7 @@ class ReviewDashboardPreview extends StatelessWidget {
       color: SemanticColor.primary,
       unit: '%',
       values: [],
+      presence: [],
       currentValue: '--',
     ),
     ReviewTrendSeries(
@@ -42,6 +43,7 @@ class ReviewDashboardPreview extends StatelessWidget {
       color: SemanticColor.info,
       unit: 'L',
       values: [],
+      presence: [],
       currentValue: '--',
     ),
     ReviewTrendSeries(
@@ -49,6 +51,7 @@ class ReviewDashboardPreview extends StatelessWidget {
       color: SemanticColor.warning,
       unit: 'h',
       values: [],
+      presence: [],
       currentValue: '--',
     ),
   ];

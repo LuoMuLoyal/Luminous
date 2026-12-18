@@ -30,6 +30,34 @@ class ReviewDashboardRemoteDataSource {
     return _requireData(response.data, operation: 'fetchDashboard');
   }
 
+  Future<void> submitInsightFeedback({
+    required ReviewInsightTargetType targetType,
+    required String targetId,
+    required ReviewInsightFeedback feedback,
+  }) async {
+    final response = await api.submitReportInsightFeedback(
+      submitReportInsightFeedbackRequest:
+          lucent.SubmitReportInsightFeedbackRequest(
+            targetType: switch (targetType) {
+              ReviewInsightTargetType.finding =>
+                lucent.SubmitReportInsightFeedbackRequestTargetTypeEnum.finding,
+              ReviewInsightTargetType.pattern =>
+                lucent.SubmitReportInsightFeedbackRequestTargetTypeEnum.pattern,
+            },
+            targetId: targetId,
+            feedback: switch (feedback) {
+              ReviewInsightFeedback.useful =>
+                lucent.SubmitReportInsightFeedbackRequestFeedbackEnum.useful,
+              ReviewInsightFeedback.notApplicable =>
+                lucent
+                    .SubmitReportInsightFeedbackRequestFeedbackEnum
+                    .notApplicable,
+            },
+          ),
+    );
+    _requireData(response.data, operation: 'submitInsightFeedback');
+  }
+
   /// Extracts a non-null generated-client payload, throwing
   /// [LucentFailure.network] (emptyResponse) when the success body is absent
   /// (settings / notification `_requireData` precedent).

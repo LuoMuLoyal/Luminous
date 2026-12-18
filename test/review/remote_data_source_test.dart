@@ -47,8 +47,43 @@ void main() {
           lucent.ReportDashboardResponseMetricsKindEnum.water,
         );
         expect(dashboard.trends.single.currentValue, '1.8L');
+        expect(dashboard.trends.single.presence, hasLength(7));
         expect(dashboard.findings.single.title, '饮水改善');
+        expect(
+          dashboard.findings.single.evidence.single.recordId,
+          'rec-water-1',
+        );
+        expect(dashboard.findings.single.feedback?.value, 'useful');
+        expect(dashboard.patterns.single.id, 'hydration_trend');
         expect(dashboard.patterns.single.title, '饮水正在回升');
+      },
+    );
+
+    test(
+      'submitInsightFeedback posts target and feedback to the endpoint',
+      () async {
+        adapter.responseData = <String, Object?>{
+          'targetType': 'finding',
+          'targetId': 'hydration_low',
+          'feedback': 'useful',
+          'updatedAt': '2026-06-12T10:00:00.000Z',
+        };
+
+        await dataSource.submitInsightFeedback(
+          targetType: ReviewInsightTargetType.finding,
+          targetId: 'hydration_low',
+          feedback: ReviewInsightFeedback.useful,
+        );
+
+        final request = adapter.requestAt(
+          'POST',
+          '/api/v1/user/reports/insights/feedback',
+        );
+        expect(request.body, isA<String>());
+        final body = jsonDecode(request.body as String) as Map<String, Object?>;
+        expect(body['targetType'], 'finding');
+        expect(body['targetId'], 'hydration_low');
+        expect(body['feedback'], 'useful');
       },
     );
 
@@ -97,6 +132,10 @@ class _FakeReportAdapter implements HttpClientAdapter {
         'unit': 'L',
         'currentValue': '1.8L',
         'values': <num>[1.2, 1.5, 1.7, 1.6, 1.8, 1.9, 1.8],
+        'presence': <Object?>[
+          for (var day = 1; day <= 7; day++)
+            <String, Object?>{'date': '2026-06-0$day', 'recorded': true},
+        ],
       },
     ],
     'findings': <Object?>[
@@ -105,15 +144,32 @@ class _FakeReportAdapter implements HttpClientAdapter {
         'kind': 'hydration',
         'title': '饮水改善',
         'body': '最近 7 天饮水量较前期更稳定。',
+        'evidence': <Object?>[
+          <String, Object?>{
+            'kind': 'water',
+            'date': '2026-06-08',
+            'recordId': 'rec-water-1',
+          },
+        ],
+        'feedback': 'useful',
       },
     ],
     'patterns': <Object?>[
       <String, Object?>{
+        'id': 'hydration_trend',
         'kind': 'hydration',
         'title': '饮水正在回升',
         'status': 'good',
         'body': '工作日下午的补水频率更稳定。',
         'sparkline': <num>[30, 34, 38, 36, 42, 44, 43],
+        'evidence': <Object?>[
+          <String, Object?>{
+            'kind': 'water',
+            'date': '2026-06-08',
+            'recordId': 'rec-water-1',
+          },
+        ],
+        'feedback': null,
       },
     ],
     'digestEnabled': true,
@@ -136,6 +192,7 @@ class _FakeReportAdapter implements HttpClientAdapter {
         method: options.method,
         path: options.path,
         queryParameters: Map<String, Object?>.from(options.queryParameters),
+        body: options.data,
       ),
     );
 
@@ -159,9 +216,11 @@ class _CapturedReportRequest {
     required this.method,
     required this.path,
     required this.queryParameters,
+    this.body,
   });
 
   final String method;
   final String path;
   final Map<String, Object?> queryParameters;
+  final Object? body;
 }

@@ -73,6 +73,10 @@ String reviewMetricTitle(AppLocalizations l10n, ReviewDataKind kind) {
     ReviewDataKind.medication => l10n.reviewMetricMedicationTitle,
     ReviewDataKind.sleep => l10n.reviewMetricSleepTitle,
     ReviewDataKind.water => l10n.reviewMetricWaterTitle,
+    ReviewDataKind.mood => l10n.reviewMetricMoodTitle,
+    ReviewDataKind.symptom => l10n.reviewMetricSymptomTitle,
+    ReviewDataKind.meal => l10n.reviewMetricMealTitle,
+    ReviewDataKind.activity => l10n.reviewMetricActivityTitle,
     ReviewDataKind.general => l10n.reviewMetricOverallTitle,
   };
 }

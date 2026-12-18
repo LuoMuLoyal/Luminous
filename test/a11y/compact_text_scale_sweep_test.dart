@@ -425,6 +425,7 @@ const List<ReviewTrendSeries> _isoWindowTrends = <ReviewTrendSeries>[
     color: SemanticColor.primary,
     unit: 'L',
     values: <double>[1.0, 1.1, 1.2, 1.0, 1.3, 1.1, 1.2],
+    presence: <ReviewTrendPresence>[],
     currentValue: '1.2',
     observedMetric: ReviewObservedMetric(
       value: 1.2,

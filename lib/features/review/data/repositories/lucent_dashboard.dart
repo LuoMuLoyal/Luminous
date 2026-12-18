@@ -182,6 +182,12 @@ class LucentReviewDashboardRepository implements ReviewDashboardRepository {
       color: style.metricColor(kind),
       unit: dto.unit,
       values: dto.values.map((value) => value.toDouble()).toList(),
+      presence: dto.presence
+          .map(
+            (day) =>
+                ReviewTrendPresence(date: day.date, recorded: day.recorded),
+          )
+          .toList(growable: false),
       currentValue: dto.currentValue,
       // 新客户端将 trends/metrics 的 observedMetric 提升为独立类型
       // （JSON 形状一致），经 JSON 往返复用 _mapObservedMetric。
@@ -204,12 +210,23 @@ class LucentReviewDashboardRepository implements ReviewDashboardRepository {
       color: _insightColor(kind),
       title: dto.title,
       body: dto.body,
+      evidence: dto.evidence
+          .map(
+            (ref) => ReviewEvidenceRef(
+              kind: _mapDataKind(ref.kind.value),
+              date: ref.date,
+              recordId: ref.recordId,
+            ),
+          )
+          .toList(growable: false),
+      feedback: _mapInsightFeedback(dto.feedback?.value),
     );
   }
 
   ReviewPatternCard _mapPattern(lucent.ReportDashboardResponsePatterns dto) {
     final kind = _mapInsightKind(dto.kind.value);
     return ReviewPatternCard(
+      id: dto.id,
       kind: kind,
       iconName: _insightIconName(kind),
       color: _insightColor(kind),
@@ -217,7 +234,25 @@ class LucentReviewDashboardRepository implements ReviewDashboardRepository {
       status: _mapStatus(dto.status.value),
       body: dto.body,
       sparkline: dto.sparkline.map((value) => value.toDouble()).toList(),
+      evidence: dto.evidence
+          .map(
+            (ref) => ReviewEvidenceRef(
+              kind: _mapDataKind(ref.kind.value),
+              date: ref.date,
+              recordId: ref.recordId,
+            ),
+          )
+          .toList(growable: false),
+      feedback: _mapInsightFeedback(dto.feedback?.value),
     );
+  }
+
+  ReviewInsightFeedback? _mapInsightFeedback(String? value) {
+    return switch (value) {
+      'useful' => ReviewInsightFeedback.useful,
+      'not_applicable' => ReviewInsightFeedback.notApplicable,
+      _ => null,
+    };
   }
 
   ReviewDashboardRange _mapRange(String value) {
@@ -253,6 +288,10 @@ class LucentReviewDashboardRepository implements ReviewDashboardRepository {
       'medication' => ReviewDataKind.medication,
       'water' => ReviewDataKind.water,
       'sleep' => ReviewDataKind.sleep,
+      'mood' => ReviewDataKind.mood,
+      'symptom' => ReviewDataKind.symptom,
+      'meal' => ReviewDataKind.meal,
+      'activity' => ReviewDataKind.activity,
       _ => ReviewDataKind.general,
     };
   }
@@ -271,6 +310,10 @@ class LucentReviewDashboardRepository implements ReviewDashboardRepository {
       ReviewDataKind.medication => 'tablets',
       ReviewDataKind.water => 'droplets',
       ReviewDataKind.sleep => 'moon-star',
+      ReviewDataKind.mood => 'smile',
+      ReviewDataKind.symptom => 'thermometer',
+      ReviewDataKind.meal => 'utensils',
+      ReviewDataKind.activity => 'activity',
       ReviewDataKind.general => 'heart-pulse',
     };
   }
@@ -280,6 +323,10 @@ class LucentReviewDashboardRepository implements ReviewDashboardRepository {
       ReviewDataKind.medication => SemanticColor.primary,
       ReviewDataKind.water => SemanticColor.info,
       ReviewDataKind.sleep => SemanticColor.warning,
+      ReviewDataKind.mood => SemanticColor.success,
+      ReviewDataKind.symptom => SemanticColor.warning,
+      ReviewDataKind.meal => SemanticColor.primary,
+      ReviewDataKind.activity => SemanticColor.info,
       ReviewDataKind.general => SemanticColor.success,
     };
   }
@@ -300,6 +347,22 @@ class LucentReviewDashboardRepository implements ReviewDashboardRepository {
       ReviewInsightKind.sleep => SemanticColor.warning,
       ReviewInsightKind.general => SemanticColor.success,
     };
+  }
+
+  @override
+  TaskEither<LucentFailure, ReviewInsightFeedback> submitInsightFeedback({
+    required ReviewInsightTargetType targetType,
+    required String targetId,
+    required ReviewInsightFeedback feedback,
+  }) {
+    return TaskEither.tryCatch(() async {
+      await dataSource.submitInsightFeedback(
+        targetType: targetType,
+        targetId: targetId,
+        feedback: feedback,
+      );
+      return feedback;
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override

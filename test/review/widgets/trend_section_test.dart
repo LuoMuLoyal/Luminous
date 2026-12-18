@@ -61,12 +61,14 @@ void main() {
     List<double> values = const [1.0, 1.1, 1.2, 1.0],
     String currentValue = '1.2',
     ReviewObservedMetric? observed,
+    List<ReviewTrendPresence> presence = const [],
   }) {
     return ReviewTrendSeries(
       kind: kind,
       color: SemanticColor.primary,
       unit: 'L',
       values: values,
+      presence: presence,
       currentValue: currentValue,
       observedMetric: observed,
     );
@@ -224,4 +226,5 @@ void main() {
     expect(find.text('1.2L'), findsOneWidget);
     expect(find.text('健康趋势'), findsOneWidget);
   });
+
 }

@@ -551,6 +551,7 @@ void main() {
                   color: SemanticColor.primary,
                   unit: 'L',
                   values: [1.0, 1.1, 1.2],
+                  presence: [],
                   currentValue: '1.2',
                 ),
                 ReviewTrendSeries(
@@ -558,6 +559,7 @@ void main() {
                   color: SemanticColor.info,
                   unit: 'h',
                   values: [6.5, 7.0, 6.5],
+                  presence: [],
                   currentValue: '6.5',
                 ),
               ],
@@ -636,6 +638,7 @@ void main() {
               color: SemanticColor.primary,
               unit: 'L',
               values: [1.0, 1.2, 1.4],
+              presence: [],
               currentValue: '1.2',
             ),
           ],

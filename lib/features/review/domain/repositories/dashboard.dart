@@ -12,6 +12,13 @@ abstract interface class ReviewDashboardRepository {
     ReviewDashboardQuery query,
   );
 
+  /// Persists the latest feedback the user left on a finding or pattern.
+  TaskEither<LucentFailure, ReviewInsightFeedback> submitInsightFeedback({
+    required ReviewInsightTargetType targetType,
+    required String targetId,
+    required ReviewInsightFeedback feedback,
+  });
+
   /// Signed-out preview value is pure local data — stays a plain [Future]
   /// (today `signedOutDashboard` precedent).
   Future<ReviewDashboard> get signedOutDashboard;
