@@ -6,13 +6,16 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
+import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/domain/entities/user_settings.dart';
+import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
@@ -324,6 +327,39 @@ class _AssistantBackendSettingsPageState
                     ),
                   ),
                 ),
+                const SizedBox(height: Spacing.md),
+                FTileGroup(
+                  style: settingsTileGroup(context.theme),
+                  children: [
+                    FTile(
+                      key: const Key('settings-assistant-memory-erase'),
+                      title: Text(
+                        l10n.settingsAssistantBackendMemoryEraseTitle,
+                        style: context.theme.typography.body.md.copyWith(
+                          color: SemanticColor.destructive.solid(context),
+                        ),
+                      ),
+                      subtitle: Text(
+                        l10n.settingsAssistantBackendMemoryEraseSubtitle,
+                      ),
+                      enabled: signedIn && !disabled,
+                      suffix: Icon(
+                        SemanticIcons.actionDelete,
+                        size: IconSizeTokens.sm,
+                        color: SemanticColor.destructive.solid(context),
+                      ),
+                      onPress: signedIn && !disabled
+                          ? () => unawaited(
+                              _eraseAssistantMemory(
+                                context: context,
+                                l10n: l10n,
+                                signedIn: signedIn,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -502,6 +538,52 @@ class _AssistantBackendSettingsPageState
         context,
         l10n.settingsAssistantBackendEngineChangeNextTurnToast,
       );
+    }
+  }
+
+  Future<void> _eraseAssistantMemory({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required bool signedIn,
+  }) async {
+    if (!signedIn) {
+      unawaited(
+        pushAuthRequiredRoute(context, Routes.settingsAssistantBackend),
+      );
+      return;
+    }
+    if (_isPatching) return;
+    final confirmed = await showDangerConfirmationDialog(
+      context: context,
+      title: l10n.settingsAssistantBackendMemoryEraseConfirmTitle,
+      message: l10n.settingsAssistantBackendMemoryEraseConfirmMessage,
+      confirmLabel: l10n.settingsAssistantBackendMemoryEraseConfirmAction,
+    );
+    if (!confirmed || !context.mounted) return;
+    setState(() => _isPatching = true);
+    try {
+      await unwrapFailure(
+        ref.read(assistantMemoryRepositoryProvider).clearMemory().run(),
+      );
+      if (!context.mounted) return;
+      await Toast.show(
+        context,
+        l10n.settingsAssistantBackendMemoryEraseSuccessToast,
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      await Toast.show(
+        context,
+        userMessageFromError(
+          error,
+          fallback: l10n.settingsAssistantBackendMemoryEraseFailedToast,
+          l10n: l10n,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isPatching = false);
+      }
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/core/design/design.dart';
@@ -9,13 +10,16 @@ import 'package:luminous/core/providers/session/sensitive_action_resolver.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/features/settings/domain/entities/user_settings.dart';
+import 'package:luminous/features/settings/domain/repositories/assistant_memory.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/advanced.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/assistant_backend.dart';
 import 'package:luminous/features/settings/presentation/pages/advanced/feature_flags.dart';
 import 'package:luminous/features/settings/presentation/pages/storage/data_export.dart';
+import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/data_export.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/kv_test_store.dart';
@@ -37,6 +41,20 @@ class _StubSettingsController extends UserSettingsController {
   @override
   Future<void> setAssistantContext(AssistantContextPatch patch) async {
     await onSetContext?.call(patch);
+  }
+}
+
+class _StubAssistantMemoryRepository implements AssistantMemoryRepository {
+  _StubAssistantMemoryRepository({this.failure});
+
+  final LucentFailure? failure;
+  int clearCalls = 0;
+
+  @override
+  TaskEither<LucentFailure, int> clearMemory() {
+    clearCalls++;
+    final failure = this.failure;
+    return failure == null ? TaskEither.right(0) : TaskEither.left(failure);
   }
 }
 
@@ -408,6 +426,112 @@ void main() {
         find.text(l10n.settingsAssistantBackendPrivacyHistoricalNote),
         findsOneWidget,
       );
+    });
+
+    testWidgets('erase memory confirms, calls the repository and shows toast', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
+      final repo = _StubAssistantMemoryRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            userSettingsControllerProvider.overrideWith(
+              () => _StubSettingsController(_buildSettings()),
+            ),
+            assistantMemoryRepositoryProvider.overrideWithValue(repo),
+            sensitiveActionPolicyProvider.overrideWithValue(
+              _testSensitiveActionPolicy(),
+            ),
+          ],
+          child: const TestForuiApp(
+            home: AssistantBackendSettingsPage(),
+            showToaster: true,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final tile = find.byKey(const Key('settings-assistant-memory-erase'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.settingsAssistantBackendMemoryEraseConfirmTitle),
+        findsOneWidget,
+      );
+      expect(repo.clearCalls, 0);
+
+      await tester.tap(
+        find.text(l10n.settingsAssistantBackendMemoryEraseConfirmAction),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(repo.clearCalls, 1);
+      expect(
+        find.text(l10n.settingsAssistantBackendMemoryEraseSuccessToast),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('erase memory shows an error toast on failure', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
+      final repo = _StubAssistantMemoryRepository(
+        failure: const LucentFailure(
+          kind: LucentFailureKind.server,
+          message: '',
+        ),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            userSettingsControllerProvider.overrideWith(
+              () => _StubSettingsController(_buildSettings()),
+            ),
+            assistantMemoryRepositoryProvider.overrideWithValue(repo),
+            sensitiveActionPolicyProvider.overrideWithValue(
+              _testSensitiveActionPolicy(),
+            ),
+          ],
+          child: const TestForuiApp(
+            home: AssistantBackendSettingsPage(),
+            showToaster: true,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final tile = find.byKey(const Key('settings-assistant-memory-erase'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(l10n.settingsAssistantBackendMemoryEraseConfirmAction),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(repo.clearCalls, 1);
+      expect(
+        find.text(l10n.settingsAssistantBackendMemoryEraseSuccessToast),
+        findsNothing,
+      );
+      expect(
+        find.text(l10n.settingsAssistantBackendMemoryEraseFailedToast),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('context toggle shows next-turn toast on success', (
