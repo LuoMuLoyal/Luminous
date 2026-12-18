@@ -191,6 +191,10 @@ class LucentAssistantRepository
                   .map(_mapProposedActionFromJson)
                   .whereType<AssistantProposedAction>()
                   .toList(growable: false),
+              toolApprovals: event.toolApprovals
+                  .map(_mapToolApprovalFromJson)
+                  .whereType<AssistantToolApproval>()
+                  .toList(growable: false),
               generatedBy: _mapGeneratedByJson(event.generatedBy),
             ),
           );
@@ -224,6 +228,10 @@ class LucentAssistantRepository
               proposedActions: event.proposedActions
                   .map(_mapProposedActionFromJson)
                   .whereType<AssistantProposedAction>()
+                  .toList(growable: false),
+              toolApprovals: event.toolApprovals
+                  .map(_mapToolApprovalFromJson)
+                  .whereType<AssistantToolApproval>()
                   .toList(growable: false),
               generatedBy: _mapGeneratedByJson(event.generatedBy),
             ),
@@ -534,6 +542,20 @@ class LucentAssistantRepository
       );
     }
     return List<AssistantToolCitation>.unmodifiable(citations);
+  }
+
+  AssistantToolApproval? _mapToolApprovalFromJson(Map<String, dynamic> json) {
+    final approvalId = json['approvalId']?.toString() ?? '';
+    if (approvalId.isEmpty) return null;
+    final summary = json['summary']?.toString() ?? '';
+    if (summary.isEmpty) return null;
+    return AssistantToolApproval(
+      approvalId: approvalId,
+      toolName: json['toolName']?.toString() ?? '',
+      summary: summary,
+      fingerprint: json['fingerprint']?.toString(),
+      kind: json['kind']?.toString(),
+    );
   }
 
   AssistantProposedAction? _mapProposedActionFromJson(

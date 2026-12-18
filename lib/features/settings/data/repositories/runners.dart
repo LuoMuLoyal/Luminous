@@ -17,6 +17,7 @@ RunnersRepository runnersRepository(Ref ref) {
   return LucentRunnersRepository(
     dataSource: RunnersRemoteDataSource(
       api: ref.watch(lucentClientProvider).runners,
+      dio: ref.watch(lucentDioClientProvider).dio,
     ),
   );
 }
@@ -171,6 +172,20 @@ class LucentRunnersRepository implements RunnersRepository {
         );
       }
       return _mapFetchedFile(dto.result, fallbackPath: path);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, Unit> decideApproval({
+    required String approvalId,
+    required String decision,
+  }) {
+    return TaskEither.tryCatch(() async {
+      await dataSource.decideApproval(
+        approvalId: approvalId,
+        decision: decision,
+      );
+      return unit;
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 

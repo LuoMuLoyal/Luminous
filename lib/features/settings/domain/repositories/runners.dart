@@ -40,4 +40,10 @@ abstract class RunnersRepository {
     required String path,
     int? maxBytes,
   });
+
+  /// Persist allow-once / always / deny for a pending tool approval.
+  TaskEither<LucentFailure, Unit> decideApproval({
+    required String approvalId,
+    required String decision,
+  });
 }

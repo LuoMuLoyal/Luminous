@@ -25,6 +25,7 @@ class AssistantRemoteResultEvent extends AssistantRemoteEvent {
     required this.usedTools,
     required this.generatedAt,
     required this.proposedActions,
+    this.toolApprovals = const <Map<String, dynamic>>[],
     this.toolDetails = const <Map<String, dynamic>>[],
     this.generatedBy,
   });
@@ -34,6 +35,7 @@ class AssistantRemoteResultEvent extends AssistantRemoteEvent {
   final List<String> usedTools;
   final DateTime generatedAt;
   final List<Map<String, dynamic>> proposedActions;
+  final List<Map<String, dynamic>> toolApprovals;
 
   /// Raw per-tool result envelopes; mapped to domain models by the repository.
   final List<Map<String, dynamic>> toolDetails;
@@ -230,6 +232,7 @@ class AssistantRemoteDataSource {
             generatedAt:
                 DateTime.tryParse(generatedAtText ?? '') ?? clock.now(),
             proposedActions: _readMapList(data['proposedActions']),
+            toolApprovals: _readMapList(data['toolApprovals']),
             toolDetails: _readMapList(data['toolDetails']),
             generatedBy: data['generatedBy'] is Map
                 ? requireMap(data['generatedBy'])
