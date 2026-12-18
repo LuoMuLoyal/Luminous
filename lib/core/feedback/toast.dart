@@ -39,8 +39,8 @@ class Toast {
     if (_currentMessage == message && _currentEntry?.showing == true) {
       // 同消息重放只替换 action 引用：按钮按下时读取的是最新回调，因此连续
       // 触发同消息时第二次 action 指向最新闭包。已渲染的 label 在 label 变化时
-      // 不会重绘（当前用例撤销标签恒定，仅回调需最新）；如需标签热更新需重建
-      // toast（TODO）。
+      // 不会重绘（当前用例撤销标签恒定，仅回调需最新）；标签热更新需重建 toast，
+      // 见 docs/TODO.md「审查暂缓项」。
       _currentAction = action;
       _currentTimer?.cancel();
       _currentTimer = Timer(const Duration(milliseconds: 1800), () {

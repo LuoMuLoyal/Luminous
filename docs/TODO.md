@@ -10,7 +10,7 @@ x-luminous-owner: frontend
 
 # Luminous TODO
 
-Last updated: 2026-11-27
+Last updated: 2026-12-18
 
 本文件记录仍缺失或被故意门控的工作。当前实现状态以代码与 `flutter test` 为准；规划以 `plans/` 为准。
 
@@ -30,9 +30,6 @@ Product Loop Program 的延后项如下。
 
 - 纯数字药品查询的精确匹配
   - 当前前后端均不追加不可靠的数字特判；待有可验证的条码/批准文号语义后再立项
-
-- Google OAuth 图标
-  - 修复登录页 Google 图标的显示问题
 
 ## 2026-09-08 Review 页重组后置依赖登记（Review Page Restructure 波次）
 
@@ -82,13 +79,6 @@ Product Loop Program 的延后项如下。
     `EKEventEditViewController`（iOS）的实际弹层行为、以及 iOS 授权弹窗文案未经真机确认
   - 方案：真机验证一次；iOS 侧注意 `NSCalendarsUsageDescription` 缺失会直接终止进程
 
-- iOS 系统权限文案未本地化
-  - 现状：`Info.plist` 的 `NSHealthShareUsageDescription` / `NSCameraUsageDescription` /
-    `NSPhotoLibrary*UsageDescription` / `NSCalendarsUsageDescription` 是中文硬编码，
-    英文用户在系统权限弹窗里看到中文
-  - 方案：补 `en.lproj/InfoPlist.strings` 与 `zh-Hans.lproj/InfoPlist.strings`，
-    并把两个 variant 加进 pbxproj 的 Resources 与 knownRegions
-
 ## 2026-09-06 OAuth 登入门槛调整（UI 隐藏）
 
 - 微信登录与微信身份绑定入口在 UI 层面隐藏（登录页 `OAuthButtonRow` 与账号设置页
@@ -135,12 +125,6 @@ Product Loop Program 的延后项如下。
     且域名与 `WECHAT_IOS_UNIVERSAL_LINK` 是另一套取值
   - 方案：拿到企业资质后，把微信域名补进 `applinks:` 列表，并在 Apple 账号与
     `WECHAT_IOS_UNIVERSAL_LINK` 变量两侧配好
-
-- iOS 系统权限文案未本地化
-  - 现状：`Info.plist` 的 `NSHealthShareUsageDescription` / `NSCameraUsageDescription` /
-    `NSPhotoLibrary*UsageDescription` 是中文硬编码，英文用户在系统权限弹窗里看到中文
-  - 方案：补 `en.lproj/InfoPlist.strings` 与 `zh-Hans.lproj/InfoPlist.strings`，
-    并把两个 variant 加进 pbxproj 的 Resources 与 knownRegions
 
 - 推送与隐私清单待上架前确认
   - 现状：`NSUserTrackingUsageDescription` 未声明；Runner 自身没有 `PrivacyInfo.xcprivacy`
@@ -292,7 +276,6 @@ Product Loop Program 的延后项如下。
 
 - Toast 同消息重放「有 action ↔ 无 action」切换时 suffix 不重建（已限定为既有已知限制并在 `core/feedback/toast.dart` 注释说明）。验收：可接受或为 Toast 增加重建能力。
 
-- 超大文件拆分暂缓（Phase Guide 明确"现在不要做"）：`record/presentation/pages/detail.dart`（853 行）、`record/presentation/widgets/sections/quick_entry_panel.dart`（565 行）、`record/presentation/pages/edit.dart`（511 行）、`report/presentation/pages/page.dart`（438 行）、`settings/presentation/pages/page.dart`（184 行）
 - 剩余约 80 处 `!` 强制解引用：均为安全模式（有前置 null check），留待逐步清理
 
 ## Not in P0-P3 Scope

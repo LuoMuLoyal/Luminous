@@ -121,9 +121,8 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
               enabled: capabilities.ragEnabled,
             ),
             const SizedBox(height: Spacing.lg),
-            // 说明「列表是全局可用，不等于每轮都提供」——否则面板显示全部可用，
-            // 而助手自述「本轮没有可用的记录类工具」时两者互相矛盾（真机反馈，
-            // 见 docs/TODO.md「2026-10-04 助手能力口径」）。
+            // 列表是全局可用，不等于每轮都提供；用 per-turn 说明消解「面板全绿」
+            // 与助手自述「本轮没有记录类工具」的矛盾。
             Text(
               l10n.assistantCapabilitiesPerTurnNote,
               style: typography.body.xs.copyWith(
