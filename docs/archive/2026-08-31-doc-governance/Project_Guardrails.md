@@ -103,7 +103,7 @@ This replaces the long historical error audit as the current quick-read checklis
    (`lib/core/widgets/common/app_dialog_shell.dart`) instead of hand-writing the `Dialog` +
    `ConstrainedBox` + `SafeArea` + `Padding` + scroll wrapper.
 - Auth form validation must reuse `AuthValidationMixin` / `CooldownTimerMixin` from
-   `lib/features/auth/presentation/providers/auth_form_mixin.dart`; do not duplicate email regex,
+   `lib/features/auth/presentation/providers/shared/form_mixin.dart`; do not duplicate email regex,
    code/password validation, or cooldown timer logic.
 - Prefer `flutter_hooks` (`useTextEditingController`, `useEffect`, etc.) for widget-local lifecycle
    over manual `initState`/`dispose` in `StatefulWidget`. Convert new widgets to

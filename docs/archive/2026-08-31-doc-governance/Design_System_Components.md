@@ -7,10 +7,10 @@ updated: 2026-08-31
 
 # Design System Components
 
-本文件是 [[Design_System]] 拆分后的子文档。
+本文件是设计系统总览 [design-system.md](../../reference/design-system.md) 拆分后的子文档。
 
 相关子文档：
-- [[Design_System_Migration]]
+- [Design_System_Migration](Design_System_Migration.md)
 
 ## 组件规范
 
@@ -112,7 +112,7 @@ updated: 2026-08-31
 ## 表单验证
 
 - auth form validation 通过 `AuthValidationMixin` 与 `CooldownTimerMixin`
-   共享（`lib/features/auth/presentation/providers/shared/auth_form_mixin.dart`）。
+   共享（`lib/features/auth/presentation/providers/shared/form_mixin.dart`）。
 - `RegisterFormNotifier`、`PasswordResetNotifier`、`LoginFormNotifier` 均使用两个 mixin。
 - Email validation 委托给 `email_validator` package；任何 auth provider 中不再保留手写 email regex。
 
