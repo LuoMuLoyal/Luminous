@@ -201,15 +201,6 @@ Product Loop Program 的延后项如下。
 
 ## 2026-09-02 代码审查遗留（08-30 / 09-01 review）
 
-- trend 图表零值与无数据的视觉区分（08-30 审查 W-1）
-  - 现状：unknown 天不再补零后，用户主动记录的合法零值贴 X 轴，与「无数据」视觉难区分；
-    `ReviewTrendSection` 由周期/预览组件装配；若把
-    `observedMetric == null` 纳入空态判定，会在旧后端 scalar 兼容路径（observedMetric
-    可空）误伤有数据的曲线
-  - 方案：先确认 backend 对 zero-value 与 no-observation 的表达口径，再决定空态判定与
-    图例文案（走 l10n + 同步 localization.md），并补 widget test 锁定
-    `values:[0,0,0]` + observedMetric(observedCount=3) 不走空态
-
 ## 审查暂缓项
 
 - 剩余约 80 处 `!` 强制解引用：均为安全模式（有前置 null check），留待逐步清理

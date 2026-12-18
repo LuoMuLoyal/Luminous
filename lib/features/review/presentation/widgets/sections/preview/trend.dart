@@ -160,7 +160,9 @@ class _SingleTrendChart extends StatelessWidget {
     final values = series.values;
     final typography = context.theme.typography;
 
-    // Empty state: no observed values at all.
+    // Backend sends observed-only values: unknown days are omitted, while an
+    // explicitly recorded zero remains. Empty state is therefore strictly
+    // "no observed values"; a non-empty all-zero series is real data.
     if (values.isEmpty) {
       return _TrendEmptyState(l10n: l10n);
     }

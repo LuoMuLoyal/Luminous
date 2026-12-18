@@ -154,6 +154,68 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('observed all-zero series renders chart, not empty state', (
+    tester,
+  ) async {
+    const zeroObserved = ReviewObservedMetric(
+      value: 0,
+      state: ReviewObservedMetricState.observed,
+      coverage: ReviewObservedMetricCoverage.sufficient,
+      sources: [ReviewObservedMetricSource.manual],
+      observedCount: 3,
+      expectedCount: 3,
+      windowStart: '2026-08-01',
+      windowEnd: '2026-08-03',
+    );
+
+    await pumpTrend(
+      tester,
+      trends: [
+        series(
+          values: const [0, 0, 0],
+          currentValue: '0',
+          observed: zeroObserved,
+        ),
+      ],
+    );
+
+    // Unknown days are omitted by the backend, while an explicitly recorded
+    // zero stays in `values`; only an empty list is "no data".
+    expect(find.text(l10n.reviewTrendEmptyTitle), findsNothing);
+    expect(find.text('0L'), findsOneWidget);
+    expect(find.text(l10n.reviewTrendCoverage(3, 3)), findsOneWidget);
+  });
+
+  testWidgets(
+    'all-unknown observedMetric with empty values shows empty state',
+    (tester) async {
+      const unknownObserved = ReviewObservedMetric(
+        value: null,
+        state: ReviewObservedMetricState.unknown,
+        coverage: ReviewObservedMetricCoverage.none,
+        sources: [],
+        observedCount: 0,
+        expectedCount: 7,
+        windowStart: '2026-08-01',
+        windowEnd: '2026-08-07',
+      );
+
+      await pumpTrend(
+        tester,
+        trends: [
+          series(
+            values: const [],
+            currentValue: '--',
+            observed: unknownObserved,
+          ),
+        ],
+      );
+
+      expect(find.text(l10n.reviewTrendEmptyTitle), findsOneWidget);
+      expect(find.text(l10n.reviewTrendCoverage(0, 7)), findsNothing);
+    },
+  );
+
   testWidgets('legacy uncontrolled still renders first dimension', (
     tester,
   ) async {
