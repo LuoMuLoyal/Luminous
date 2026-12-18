@@ -141,6 +141,162 @@ class _TrendTabs extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
+// Aligned day model shared by single and multi trend charts.
+
+class _TrendPoint {
+  const _TrendPoint({
+    required this.index,
+    required this.date,
+    required this.value,
+  });
+
+  final int index;
+  final String date;
+  final double? value;
+
+  bool get hasValue => value != null;
+}
+
+class _TrendGeometry {
+  const _TrendGeometry({
+    required this.points,
+    required this.runs,
+    required this.dayCount,
+  });
+
+  final List<_TrendPoint> points;
+
+  /// Contiguous observed runs as indices into [points]. Splitting into runs
+  /// keeps line segments from bridging days with no record.
+  final List<List<int>> runs;
+  final int dayCount;
+}
+
+_TrendGeometry _geometryFor(ReviewTrendSeries series, String startDate) {
+  final points = <_TrendPoint>[];
+  var valueIndex = 0;
+  final presence = series.presence;
+
+  if (presence.isNotEmpty) {
+    for (var index = 0; index < presence.length; index++) {
+      final day = presence[index];
+      double? value;
+      if (day.recorded && valueIndex < series.values.length) {
+        value = series.values[valueIndex].toDouble();
+        valueIndex++;
+      }
+      points.add(_TrendPoint(index: index, date: day.date, value: value));
+    }
+  }
+
+  // Legacy payloads (or local fixtures) without presence keep the previous
+  // index-for-day alignment.
+  if (presence.isEmpty) {
+    for (var index = 0; index < series.values.length; index++) {
+      points.add(
+        _TrendPoint(
+          index: index,
+          date: _shiftedIsoDate(startDate, index),
+          value: series.values[index].toDouble(),
+        ),
+      );
+    }
+  } else {
+    // Defensive: values beyond the recorded presence entries are appended so
+    // a contract drift never drops observed data.
+    while (valueIndex < series.values.length) {
+      final index = points.length;
+      points.add(
+        _TrendPoint(
+          index: index,
+          date: _shiftedIsoDate(startDate, index),
+          value: series.values[valueIndex].toDouble(),
+        ),
+      );
+      valueIndex++;
+    }
+  }
+
+  final runs = <List<int>>[];
+  List<int>? current;
+  for (var index = 0; index < points.length; index++) {
+    if (points[index].hasValue) {
+      current ??= <int>[];
+      current.add(index);
+    } else if (current != null) {
+      runs.add(current);
+      current = null;
+    }
+  }
+  if (current != null) runs.add(current);
+
+  return _TrendGeometry(points: points, runs: runs, dayCount: points.length);
+}
+
+DateTime? _parseDateOnly(String value) {
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(value.trim());
+  if (match == null) return null;
+  final year = int.tryParse(match.group(1)!);
+  final month = int.tryParse(match.group(2)!);
+  final day = int.tryParse(match.group(3)!);
+  if (year == null || month == null || day == null) return null;
+  final parsed = DateTime(year, month, day);
+  if (parsed.year != year || parsed.month != month || parsed.day != day) {
+    return null;
+  }
+  return parsed;
+}
+
+String _isoDate(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
+
+String _shiftedIsoDate(String startDate, int offset) {
+  final start = _parseDateOnly(startDate);
+  if (start == null) return '';
+  return _isoDate(start.add(Duration(days: offset)));
+}
+
+DateTime? _dateForPoint(_TrendPoint point, String startDate) {
+  final parsed = _parseDateOnly(point.date);
+  if (parsed != null) return parsed;
+  final start = _parseDateOnly(startDate);
+  return start?.add(Duration(days: point.index));
+}
+
+List<String> _axisDateLabels(
+  BuildContext context,
+  List<_TrendPoint> points,
+  int dayCount,
+  String startDate,
+) {
+  final locale = Localizations.localeOf(context).toString();
+  final formatter = DateFormat.Md(locale);
+  final start = _parseDateOnly(startDate);
+  return List.generate(dayCount, (index) {
+    final point = index < points.length
+        ? points[index]
+        : _TrendPoint(index: index, date: '', value: null);
+    final date =
+        _parseDateOnly(point.date) ?? start?.add(Duration(days: index));
+    if (date == null) return '${index + 1}';
+    return formatter.format(date);
+  });
+}
+
+String _tooltipDateLabel(
+  BuildContext context,
+  _TrendPoint point,
+  String startDate,
+) {
+  final locale = Localizations.localeOf(context).toString();
+  final date = _dateForPoint(point, startDate);
+  if (date == null) return '';
+  return DateFormat.MMMEd(locale).format(date);
+}
+
+// ---------------------------------------------------------------------------
 // Single-line chart for one metric — shows actual Y-axis values
 
 class _SingleTrendChart extends StatelessWidget {
@@ -168,13 +324,15 @@ class _SingleTrendChart extends StatelessWidget {
     }
 
     final resolvedColor = series.color.solid(context);
-    final dayCount = values.length;
-
-    final spots = values
-        .asMap()
-        .entries
-        .map((e) => FlSpot(e.key.toDouble(), e.value))
-        .toList();
+    final geometry = _geometryFor(series, startDate);
+    final dayCount = geometry.dayCount > 0 ? geometry.dayCount : values.length;
+    final labels = _axisDateLabels(
+      context,
+      geometry.points,
+      dayCount,
+      startDate,
+    );
+    final labelInterval = dayCount <= 7 ? 1.0 : (dayCount / 6).ceilToDouble();
 
     // Use actual data range for Y axis with a small padding.
     final dataMin = values.reduce((a, b) => a < b ? a : b);
@@ -188,8 +346,20 @@ class _SingleTrendChart extends StatelessWidget {
     final minY = (dataMin - yPadding).clamp(0.0, double.infinity);
     final maxY = dataMax + yPadding;
 
-    final labels = _generateDateLabels(dayCount, context);
-    final labelInterval = dayCount <= 7 ? 1.0 : (dayCount / 6).ceilToDouble();
+    final lineBars = <LineChartBarData>[
+      for (final run in geometry.runs)
+        _segmentBar(
+          spots: [
+            for (final index in run)
+              FlSpot(
+                geometry.points[index].index.toDouble(),
+                geometry.points[index].value!,
+              ),
+          ],
+          color: resolvedColor,
+          dayCount: dayCount,
+        ),
+    ];
 
     // Coverage annotation from observedMetric.
     final om = series.observedMetric;
@@ -235,7 +405,7 @@ class _SingleTrendChart extends StatelessWidget {
               child: LineChart(
                 LineChartData(
                   minX: 0,
-                  maxX: (dayCount - 1).toDouble(),
+                  maxX: (dayCount - 1).clamp(0, double.infinity).toDouble(),
                   minY: minY,
                   maxY: maxY,
                   gridData: FlGridData(
@@ -295,11 +465,15 @@ class _SingleTrendChart extends StatelessWidget {
                       getTooltipColor: (_) => colors.card,
                       getTooltipItems: (touchedSpots) {
                         return touchedSpots.map((spot) {
-                          final index = spot.spotIndex;
-                          final value = index >= 0 && index < values.length
-                              ? values[index]
+                          final index = spot.x.round();
+                          final point =
+                              index >= 0 && index < geometry.points.length
+                              ? geometry.points[index]
                               : null;
-                          final dateLabel = _dateLabelForIndex(index, context);
+                          final dateLabel = point == null
+                              ? ''
+                              : _tooltipDateLabel(context, point, startDate);
+                          final value = point?.value;
                           final valueText = value != null
                               ? '${value.toStringAsFixed(value.truncateToDouble() == value ? 0 : 1)}${series.unit}'
                               : series.currentValue;
@@ -314,27 +488,18 @@ class _SingleTrendChart extends StatelessWidget {
                       },
                     ),
                   ),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: spots,
-                      color: resolvedColor,
-                      barWidth: 2,
-                      dotData: FlDotData(
-                        show: dayCount <= 10,
-                        getDotPainter: (spot, percent, bar, index) =>
-                            FlDotCirclePainter(radius: 3, color: resolvedColor),
-                      ),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        color: resolvedColor.withValues(alpha: 0.08),
-                      ),
-                      isCurved: dayCount > 10,
-                      curveSmoothness: 0.3,
-                    ),
-                  ],
+                  lineBarsData: lineBars,
                 ),
               ),
             ),
+            if (series.presence.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.md),
+                child: _TrendPresenceStrip(
+                  geometry: geometry,
+                  color: resolvedColor,
+                ),
+              ),
             // 覆盖率说明（X/N 天 + 数据窗口）与口径说明。
             if (om != null)
               Padding(
@@ -351,28 +516,117 @@ class _SingleTrendChart extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// Generates locale-aware date labels starting from [startDate].
-  List<String> _generateDateLabels(int count, BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final parsed = DateTime.tryParse(startDate);
-    if (parsed == null) {
-      return List.generate(count, (i) => '${i + 1}');
-    }
-    final formatter = DateFormat.Md(locale);
-    return List.generate(count, (i) {
-      final date = parsed.add(Duration(days: i));
-      return formatter.format(date);
-    });
+LineChartBarData _segmentBar({
+  required List<FlSpot> spots,
+  required Color color,
+  required int dayCount,
+}) {
+  return LineChartBarData(
+    spots: spots,
+    color: color,
+    barWidth: 2,
+    dotData: FlDotData(
+      show: dayCount <= 10 || spots.length == 1,
+      getDotPainter: (spot, percent, bar, index) =>
+          FlDotCirclePainter(radius: 3, color: color),
+    ),
+    belowBarData: BarAreaData(
+      show: spots.length > 1,
+      color: color.withValues(alpha: 0.08),
+    ),
+    isCurved: spots.length > 2 && dayCount > 10,
+    curveSmoothness: 0.3,
+  );
+}
+
+/// Per-day presence strip so missing days are locatable, not just excluded
+/// from the line. Gaps use a hollow marker in addition to the color contrast.
+class _TrendPresenceStrip extends StatelessWidget {
+  const _TrendPresenceStrip({required this.geometry, required this.color});
+
+  final _TrendGeometry geometry;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final typography = context.theme.typography;
+    final muted = SemanticColor.neutral.solid(context);
+    final points = geometry.points;
+    if (points.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              for (final point in points)
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      key: Key(
+                        'review-trend-presence-${point.index}-'
+                        '${point.hasValue ? 'recorded' : 'missing'}',
+                      ),
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: point.hasValue ? color : Colors.transparent,
+                        border: Border.all(
+                          color: point.hasValue ? color : muted,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Spacing.xs),
+        Row(
+          children: [
+            _PresenceMarker(filled: true, color: color),
+            const SizedBox(width: Spacing.xs),
+            Text(
+              l10n.reviewTrendPresenceRecordedLegend,
+              style: typography.body.xs.copyWith(color: muted),
+            ),
+            const SizedBox(width: Spacing.md),
+            _PresenceMarker(filled: false, color: muted),
+            const SizedBox(width: Spacing.xs),
+            Text(
+              l10n.reviewTrendPresenceMissingLegend,
+              style: typography.body.xs.copyWith(color: muted),
+            ),
+          ],
+        ),
+      ],
+    );
   }
+}
 
-  /// Returns a locale-aware date label for a specific chart index.
-  String _dateLabelForIndex(int index, BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final parsed = DateTime.tryParse(startDate);
-    if (parsed == null || index < 0) return '';
-    final date = parsed.add(Duration(days: index));
-    return DateFormat.MMMEd(locale).format(date);
+class _PresenceMarker extends StatelessWidget {
+  const _PresenceMarker({required this.filled, required this.color});
+
+  final bool filled;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: filled ? color : Colors.transparent,
+        border: Border.all(color: color, width: 1.5),
+      ),
+    );
   }
 }
 

@@ -250,6 +250,25 @@
       }
     }
   },
+  "reviewTrendPresenceRecordedLegend": "有记录",
+  "reviewTrendPresenceMissingLegend": "未记录",
+  "reviewTrendPresenceDayRecorded": "{date} 有记录",
+  "@reviewTrendPresenceDayRecorded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTrendPresenceDayMissing": "{date} 未记录",
+  "@reviewTrendPresenceDayMissing": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTrendMissingValue": "未记录",
   "reviewCoverageSparseLabel": "数据太少",
   "reviewCoverageDaysCount": "{observed} / {expected} 天",
   "@reviewCoverageDaysCount": {

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:forui/forui.dart';
+import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/utils/review_formatters.dart';
@@ -46,12 +47,49 @@ class ReviewMultiTrendSection extends StatelessWidget {
       return _EmptyMultiTrend(l10n: l10n);
     }
 
-    final dayCount = selected
-        .map((series) => series.values.length)
-        .reduce((a, b) => a > b ? a : b);
-    final labels = _axisLabels(context, dayCount);
+    final geometries = [
+      for (final series in selected)
+        _MultiGeometry.forSeries(series, startDate),
+    ];
+    final dayCount = geometries
+        .map((geometry) => geometry.dayCount)
+        .fold(0, (a, b) => a > b ? a : b);
+    final labels = _axisLabels(context, geometries, dayCount);
     final typography = context.theme.typography;
     final colors = context.theme.colors;
+
+    final lineBars = <LineChartBarData>[];
+    final barSeriesIndex = <int>[];
+    for (var seriesIndex = 0; seriesIndex < selected.length; seriesIndex++) {
+      final series = selected[seriesIndex];
+      final geometry = geometries[seriesIndex];
+      final minValue = series.values.reduce((a, b) => a < b ? a : b);
+      final maxValue = series.values.reduce((a, b) => a > b ? a : b);
+      final span = maxValue - minValue;
+      for (final run in geometry.runs) {
+        final spots = [
+          for (final index in run)
+            FlSpot(
+              geometry.points[index].index.toDouble(),
+              span.abs() < 0.0001
+                  ? 0.5
+                  : (geometry.points[index].value! - minValue) / span,
+            ),
+        ];
+        lineBars.add(
+          LineChartBarData(
+            spots: spots,
+            color: series.color.solid(context),
+            barWidth: 2,
+            dotData: FlDotData(show: dayCount <= 7 || spots.length == 1),
+            belowBarData: BarAreaData(show: false),
+            isCurved: spots.length > 2 && dayCount > 10,
+            curveSmoothness: 0.3,
+          ),
+        );
+        barSeriesIndex.add(seriesIndex);
+      }
+    }
 
     return Container(
       key: const Key('review-multi-trend-section'),
@@ -139,17 +177,24 @@ class ReviewMultiTrendSection extends StatelessWidget {
                     getTooltipColor: (_) => colors.card,
                     getTooltipItems: (touchedSpots) {
                       return touchedSpots.map((spot) {
-                        final series = selected[spot.barIndex];
-                        final index = spot.spotIndex;
-                        final raw = index >= 0 && index < series.values.length
-                            ? series.values[index]
+                        final seriesIndex = barSeriesIndex[spot.barIndex];
+                        final series = selected[seriesIndex];
+                        final geometry = geometries[seriesIndex];
+                        final index = spot.x.round();
+                        final point =
+                            index >= 0 && index < geometry.points.length
+                            ? geometry.points[index]
                             : null;
+                        final raw = point?.value;
                         final valueText = raw == null
-                            ? series.currentValue
+                            ? l10n.reviewTrendMissingValue
                             : '${reviewTrendValueLabel(raw)}${series.unit}';
+                        final dateLabel = point == null
+                            ? ''
+                            : _tooltipDate(context, point, startDate);
                         return LineTooltipItem(
                           '${reviewMetricTitle(l10n, series.kind)} '
-                          '$valueText\n${_dateLabelForIndex(context, index)}',
+                          '$valueText\n$dateLabel',
                           typography.body.xs.copyWith(
                             color: series.color.solid(context),
                             fontWeight: FontWeight.w700,
@@ -159,18 +204,7 @@ class ReviewMultiTrendSection extends StatelessWidget {
                     },
                   ),
                 ),
-                lineBarsData: [
-                  for (final series in selected)
-                    LineChartBarData(
-                      spots: _normalizedSpots(series.values),
-                      color: series.color.solid(context),
-                      barWidth: 2,
-                      dotData: FlDotData(show: dayCount <= 7),
-                      belowBarData: BarAreaData(show: false),
-                      isCurved: dayCount > 10,
-                      curveSmoothness: 0.3,
-                    ),
-                ],
+                lineBarsData: lineBars,
               ),
             ),
           ),
@@ -193,41 +227,37 @@ class ReviewMultiTrendSection extends StatelessWidget {
     return withData.where((series) => wanted.contains(series.kind)).toList();
   }
 
-  /// 每条线各自归一化到 0–1，这样单位不同的维度可以同图比较「形状」。
-  List<FlSpot> _normalizedSpots(List<double> values) {
-    if (values.isEmpty) return const [];
-    final min = values.reduce((a, b) => a < b ? a : b);
-    final max = values.reduce((a, b) => a > b ? a : b);
-    final span = max - min;
-    return [
-      for (var i = 0; i < values.length; i++)
-        FlSpot(
-          i.toDouble(),
-          // 全平的一条线：画在中线，而不是贴底。
-          span < 0.0001 ? 0.5 : (values[i] - min) / span,
-        ),
-    ];
-  }
-
-  List<String> _axisLabels(BuildContext context, int dayCount) {
-    final start = DateTime.tryParse(startDate);
-    if (start == null) {
-      return List.generate(dayCount, (index) => '${index + 1}');
-    }
+  List<String> _axisLabels(
+    BuildContext context,
+    List<_MultiGeometry> geometries,
+    int dayCount,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final formatter = DateFormat.Md(locale);
+    final start = _parseDate(startDate);
     return List.generate(dayCount, (index) {
-      final date = start.add(Duration(days: index));
-      final iso = date.toIso8601String();
-      return reviewShortDateLabel(context, iso);
+      for (final geometry in geometries) {
+        if (index < geometry.points.length) {
+          final parsed = _parseDate(geometry.points[index].date);
+          if (parsed != null) return formatter.format(parsed);
+        }
+      }
+      final date = start?.add(Duration(days: index));
+      return date == null ? '${index + 1}' : formatter.format(date);
     });
   }
 
-  String _dateLabelForIndex(BuildContext context, int index) {
-    final start = DateTime.tryParse(startDate);
-    if (start == null) return '${index + 1}';
-    return reviewShortDateLabel(
-      context,
-      start.add(Duration(days: index)).toIso8601String(),
-    );
+  String _tooltipDate(
+    BuildContext context,
+    _MultiPoint point,
+    String startDate,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final date =
+        _parseDate(point.date) ??
+        _parseDate(startDate)?.add(Duration(days: point.index));
+    if (date == null) return '';
+    return DateFormat.MMMEd(locale).format(date);
   }
 
   double _labelInterval(int dayCount) {
@@ -235,6 +265,110 @@ class ReviewMultiTrendSection extends StatelessWidget {
     if (dayCount <= 14) return 2;
     return (dayCount / 6).ceilToDouble();
   }
+}
+
+class _MultiPoint {
+  const _MultiPoint({
+    required this.index,
+    required this.date,
+    required this.value,
+  });
+
+  final int index;
+  final String date;
+  final double? value;
+
+  bool get hasValue => value != null;
+}
+
+class _MultiGeometry {
+  const _MultiGeometry({
+    required this.points,
+    required this.runs,
+    required this.dayCount,
+  });
+
+  factory _MultiGeometry.forSeries(ReviewTrendSeries series, String startDate) {
+    final points = <_MultiPoint>[];
+    var valueIndex = 0;
+    final presence = series.presence;
+    if (presence.isNotEmpty) {
+      for (var index = 0; index < presence.length; index++) {
+        final day = presence[index];
+        double? value;
+        if (day.recorded && valueIndex < series.values.length) {
+          value = series.values[valueIndex].toDouble();
+          valueIndex++;
+        }
+        points.add(_MultiPoint(index: index, date: day.date, value: value));
+      }
+    }
+    if (presence.isEmpty) {
+      for (var index = 0; index < series.values.length; index++) {
+        points.add(
+          _MultiPoint(
+            index: index,
+            date: _shiftedDate(startDate, index),
+            value: series.values[index].toDouble(),
+          ),
+        );
+      }
+    } else {
+      while (valueIndex < series.values.length) {
+        final index = points.length;
+        points.add(
+          _MultiPoint(
+            index: index,
+            date: _shiftedDate(startDate, index),
+            value: series.values[valueIndex].toDouble(),
+          ),
+        );
+        valueIndex++;
+      }
+    }
+
+    final runs = <List<int>>[];
+    List<int>? current;
+    for (var index = 0; index < points.length; index++) {
+      if (points[index].hasValue) {
+        current ??= <int>[];
+        current.add(index);
+      } else if (current != null) {
+        runs.add(current);
+        current = null;
+      }
+    }
+    if (current != null) runs.add(current);
+
+    return _MultiGeometry(points: points, runs: runs, dayCount: points.length);
+  }
+
+  final List<_MultiPoint> points;
+  final List<List<int>> runs;
+  final int dayCount;
+}
+
+DateTime? _parseDate(String value) {
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(value.trim());
+  if (match == null) return null;
+  final year = int.tryParse(match.group(1)!);
+  final month = int.tryParse(match.group(2)!);
+  final day = int.tryParse(match.group(3)!);
+  if (year == null || month == null || day == null) return null;
+  final parsed = DateTime(year, month, day);
+  if (parsed.year != year || parsed.month != month || parsed.day != day) {
+    return null;
+  }
+  return parsed;
+}
+
+String _shiftedDate(String startDate, int offset) {
+  final start = _parseDate(startDate);
+  if (start == null) return '';
+  final date = start.add(Duration(days: offset));
+  return '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }
 
 /// 图例：色点 + 维度名 + 当前值。

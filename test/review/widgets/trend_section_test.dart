@@ -227,4 +227,47 @@ void main() {
     expect(find.text('健康趋势'), findsOneWidget);
   });
 
+  testWidgets('presence strip locates recorded and missing days', (
+    tester,
+  ) async {
+    final week = [
+      for (var day = 1; day <= 7; day++)
+        ReviewTrendPresence(
+          date: '2026-08-0$day',
+          recorded: day == 1 || day == 3 || day == 6,
+        ),
+    ];
+
+    await pumpTrend(
+      tester,
+      trends: [
+        series(
+          values: const [1.0, 1.2, 1.1],
+          presence: week,
+          observed: const ReviewObservedMetric(
+            value: 1.1,
+            state: ReviewObservedMetricState.observed,
+            coverage: ReviewObservedMetricCoverage.partial,
+            sources: [ReviewObservedMetricSource.manual],
+            observedCount: 3,
+            expectedCount: 7,
+            windowStart: '2026-08-01',
+            windowEnd: '2026-08-07',
+          ),
+        ),
+      ],
+    );
+
+    for (var index = 0; index < week.length; index++) {
+      final suffix = week[index].recorded ? 'recorded' : 'missing';
+      expect(
+        find.byKey(Key('review-trend-presence-$index-$suffix')),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('有记录'), findsOneWidget);
+    expect(find.text('未记录'), findsOneWidget);
+    expect(find.text('已记录 3/7 天'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -243,6 +243,25 @@
       }
     }
   },
+  "reviewTrendPresenceRecordedLegend": "Recorded",
+  "reviewTrendPresenceMissingLegend": "No record",
+  "reviewTrendPresenceDayRecorded": "{date} recorded",
+  "@reviewTrendPresenceDayRecorded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTrendPresenceDayMissing": "{date} no record",
+  "@reviewTrendPresenceDayMissing": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTrendMissingValue": "No record",
   "reviewCoverageSparseLabel": "Too little data",
   "reviewCoverageDaysCount": "{observed} / {expected} days",
   "@reviewCoverageDaysCount": {
