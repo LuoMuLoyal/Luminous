@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/features/customizer/domain/repositories/layout.dart';
+import 'package:luminous/features/settings/data/services/plugin_layout_sync.dart';
 import 'package:luminous/features/settings/domain/entities/plugin.dart';
-import 'package:luminous/features/settings/domain/services/plugin_layout_sync.dart';
 import 'package:luminous/shared/domain/composition/layout.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 import 'package:luminous/shared/domain/failure.dart';

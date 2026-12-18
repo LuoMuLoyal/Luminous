@@ -1,4 +1,3 @@
-import 'package:luminous/features/settings/data/datasources/plugins_local_catalog.dart';
 import 'package:luminous/features/settings/domain/entities/plugin.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';

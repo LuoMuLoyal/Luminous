@@ -14,7 +14,6 @@ import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/customizer/presentation/providers/layout_store.dart';
 import 'package:luminous/features/settings/domain/entities/plugin.dart';
 import 'package:luminous/features/settings/domain/services/plugin_connector_sync.dart';
-import 'package:luminous/features/settings/domain/services/plugin_layout_sync.dart';
 import 'package:luminous/features/settings/domain/services/plugin_rules_sync.dart';
 import 'package:luminous/features/settings/domain/services/plugin_skill_sync.dart';
 import 'package:luminous/features/settings/presentation/providers/connectors/list.dart';
