@@ -89,6 +89,6 @@ codegen 只重写 `error.dart`，freezed part 要再跑一次 build_runner（或
 
 ## 未完成
 
-模型清单（`lib/features/settings/domain/local_model/catalog.dart` 的 `availableModels` 已内置，release manifest 尚未发布）、下载源、
-真机验证、平台原生库打包、app 接线、GBNF 生成器、设备可用性探测。全部记在 `docs/TODO.md`
-的「端侧 LLM」小节。
+模型清单与 HuggingFace 下载源、GBNF 生成器（`jsonSchemaToGbnf`）、平台原生库打包、
+内存探测与 app 接线已完成；仍缺真机验证、ABI/contextLength 可用性探测与助手对
+「端侧运行时」开关的实际消费。全部记在 `docs/TODO.md` 的「端侧 LLM」小节。

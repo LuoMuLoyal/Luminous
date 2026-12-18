@@ -3,24 +3,22 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api.dart';
 import 'dart:async';
 import 'dart:convert';
-
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
-import 'api.dart';
 import 'error.dart';
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
 import 'options.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// Main entrypoint of the Rust API
 class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
-  RustLib._();
-
   @internal
   static final instance = RustLib._();
+
+  RustLib._();
 
   /// Initialize flutter_rust_bridge
   static Future<void> init({
@@ -68,14 +66,14 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => -942659073;
+  int get rustContentHash => 600605536;
 
-  static const kDefaultExternalLibraryLoaderConfig =
-      ExternalLibraryLoaderConfig(
-        stem: 'llama_native_rust',
-        ioDirectory: 'rust/target/release/',
-        webPrefix: 'pkg/',
-      );
+  static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
+    stem: 'llama_native_rust',
+    ioDirectory:
+        '//?/C:/Users/25080/AppData/Local/Temp/opencode/frb_stub/target/release',
+    webPrefix: 'pkg/',
+  );
 }
 
 abstract class RustLibApi extends BaseApi {
@@ -90,6 +88,8 @@ abstract class RustLibApi extends BaseApi {
     required String prompt,
     required GenerationOptions options,
   });
+
+  Future<String> crateApiJsonSchemaToGrammar({required String schemaJson});
 
   Future<LlamaSession> crateApiLoadSession({
     required String modelPath,
@@ -152,8 +152,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiFormatChatPromptConstMeta => const TaskConstMeta(
-    debugName: 'format_chat_prompt',
-    argNames: ['session', 'roles', 'contents'],
+    debugName: "format_chat_prompt",
+    argNames: ["session", "roles", "contents"],
   );
 
   @override
@@ -196,9 +196,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiGenerateConstMeta => const TaskConstMeta(
-    debugName: 'generate',
-    argNames: ['session', 'prompt', 'options', 'sink'],
+    debugName: "generate",
+    argNames: ["session", "prompt", "options", "sink"],
   );
+
+  @override
+  Future<String> crateApiJsonSchemaToGrammar({required String schemaJson}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(schemaJson, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_llama_error,
+        ),
+        constMeta: kCrateApiJsonSchemaToGrammarConstMeta,
+        argValues: [schemaJson],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsonSchemaToGrammarConstMeta =>
+      const TaskConstMeta(
+        debugName: "json_schema_to_grammar",
+        argNames: ["schemaJson"],
+      );
 
   @override
   Future<LlamaSession> crateApiLoadSession({
@@ -214,7 +245,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 4,
             port: port_,
           );
         },
@@ -231,43 +262,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiLoadSessionConstMeta => const TaskConstMeta(
-    debugName: 'load_session',
-    argNames: ['modelPath', 'options'],
+    debugName: "load_session",
+    argNames: ["modelPath", "options"],
   );
 
   @override
   Future<void> crateApiReleaseSession({required LlamaSession session}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLlamaSession(
-            session,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 4,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_llama_error,
-        ),
-        constMeta: kCrateApiReleaseSessionConstMeta,
-        argValues: [session],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiReleaseSessionConstMeta =>
-      const TaskConstMeta(debugName: 'release_session', argNames: ['session']);
-
-  @override
-  Future<ModelInfo> crateApiSessionInfo({required LlamaSession session}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -284,6 +284,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_llama_error,
+        ),
+        constMeta: kCrateApiReleaseSessionConstMeta,
+        argValues: [session],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiReleaseSessionConstMeta =>
+      const TaskConstMeta(debugName: "release_session", argNames: ["session"]);
+
+  @override
+  Future<ModelInfo> crateApiSessionInfo({required LlamaSession session}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLlamaSession(
+            session,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
           decodeSuccessData: sse_decode_model_info,
           decodeErrorData: sse_decode_llama_error,
         ),
@@ -295,7 +326,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiSessionInfoConstMeta =>
-      const TaskConstMeta(debugName: 'session_info', argNames: ['session']);
+      const TaskConstMeta(debugName: "session_info", argNames: ["session"]);
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_LlamaSession => wire
@@ -442,11 +473,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 5:
         return LlamaError_GrammarInvalid(dco_decode_String(raw[1]));
       case 6:
-        return const LlamaError_Cancelled();
+        return LlamaError_Cancelled();
       case 7:
         return LlamaError_InvalidState(dco_decode_String(raw[1]));
       default:
-        throw Exception('unreachable');
+        throw Exception("unreachable");
     }
   }
 
@@ -499,7 +530,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    final inner = sse_decode_String(deserializer);
+    var inner = sse_decode_String(deserializer);
     return AnyhowException(inner);
   }
 
@@ -550,7 +581,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    final inner = sse_decode_list_prim_u_8_strict(deserializer);
+    var inner = sse_decode_list_prim_u_8_strict(deserializer);
     return utf8.decoder.convert(inner);
   }
 
@@ -579,11 +610,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   EngineOptions sse_decode_engine_options(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    final var_contextLength = sse_decode_u_32(deserializer);
-    final var_batchSize = sse_decode_u_32(deserializer);
-    final var_threads = sse_decode_i_32(deserializer);
-    final var_gpuLayers = sse_decode_i_32(deserializer);
-    final var_useMmap = sse_decode_bool(deserializer);
+    var var_contextLength = sse_decode_u_32(deserializer);
+    var var_batchSize = sse_decode_u_32(deserializer);
+    var var_threads = sse_decode_i_32(deserializer);
+    var var_gpuLayers = sse_decode_i_32(deserializer);
+    var var_useMmap = sse_decode_bool(deserializer);
     return EngineOptions(
       contextLength: var_contextLength,
       batchSize: var_batchSize,
@@ -604,14 +635,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    final var_maxTokens = sse_decode_i_32(deserializer);
-    final var_temperature = sse_decode_f_32(deserializer);
-    final var_topP = sse_decode_f_32(deserializer);
-    final var_topK = sse_decode_i_32(deserializer);
-    final var_repeatPenalty = sse_decode_f_32(deserializer);
-    final var_repeatLastN = sse_decode_i_32(deserializer);
-    final var_stopSequences = sse_decode_list_String(deserializer);
-    final var_grammar = sse_decode_opt_String(deserializer);
+    var var_maxTokens = sse_decode_i_32(deserializer);
+    var var_temperature = sse_decode_f_32(deserializer);
+    var var_topP = sse_decode_f_32(deserializer);
+    var var_topK = sse_decode_i_32(deserializer);
+    var var_repeatPenalty = sse_decode_f_32(deserializer);
+    var var_repeatLastN = sse_decode_i_32(deserializer);
+    var var_stopSequences = sse_decode_list_String(deserializer);
+    var var_grammar = sse_decode_opt_String(deserializer);
     return GenerationOptions(
       maxTokens: var_maxTokens,
       temperature: var_temperature,
@@ -634,8 +665,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<String> sse_decode_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
-    final len_ = sse_decode_i_32(deserializer);
-    final ans_ = <String>[];
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_String(deserializer));
     }
@@ -645,7 +676,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    final len_ = sse_decode_i_32(deserializer);
+    var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
   }
 
@@ -653,30 +684,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LlamaError sse_decode_llama_error(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
-    final tag_ = sse_decode_i_32(deserializer);
+    var tag_ = sse_decode_i_32(deserializer);
     switch (tag_) {
       case 0:
-        final var_field0 = sse_decode_String(deserializer);
+        var var_field0 = sse_decode_String(deserializer);
         return LlamaError_BackendUnavailable(var_field0);
       case 1:
-        final var_field0 = sse_decode_String(deserializer);
+        var var_field0 = sse_decode_String(deserializer);
         return LlamaError_ModelUnreadable(var_field0);
       case 2:
-        final var_field0 = sse_decode_String(deserializer);
+        var var_field0 = sse_decode_String(deserializer);
         return LlamaError_ContextUnavailable(var_field0);
       case 3:
-        final var_field0 = sse_decode_String(deserializer);
+        var var_field0 = sse_decode_String(deserializer);
         return LlamaError_PromptRejected(var_field0);
       case 4:
-        final var_field0 = sse_decode_String(deserializer);
+        var var_field0 = sse_decode_String(deserializer);
         return LlamaError_DecodeFailed(var_field0);
       case 5:
-        final var_field0 = sse_decode_String(deserializer);
+        var var_field0 = sse_decode_String(deserializer);
         return LlamaError_GrammarInvalid(var_field0);
       case 6:
-        return const LlamaError_Cancelled();
+        return LlamaError_Cancelled();
       case 7:
-        final var_field0 = sse_decode_String(deserializer);
+        var var_field0 = sse_decode_String(deserializer);
         return LlamaError_InvalidState(var_field0);
       default:
         throw UnimplementedError('');
@@ -686,12 +717,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   ModelInfo sse_decode_model_info(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    final var_architecture = sse_decode_String(deserializer);
-    final var_name = sse_decode_String(deserializer);
-    final var_trainedContextLength = sse_decode_u_32(deserializer);
-    final var_embeddingSize = sse_decode_u_32(deserializer);
-    final var_layerCount = sse_decode_u_32(deserializer);
-    final var_hasChatTemplate = sse_decode_bool(deserializer);
+    var var_architecture = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_trainedContextLength = sse_decode_u_32(deserializer);
+    var var_embeddingSize = sse_decode_u_32(deserializer);
+    var var_layerCount = sse_decode_u_32(deserializer);
+    var var_hasChatTemplate = sse_decode_bool(deserializer);
     return ModelInfo(
       architecture: var_architecture,
       name: var_name,

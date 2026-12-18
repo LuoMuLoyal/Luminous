@@ -3,20 +3,11 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
 import 'frb_generated.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// How a model is loaded.
 class EngineOptions {
-  const EngineOptions({
-    required this.contextLength,
-    required this.batchSize,
-    required this.threads,
-    required this.gpuLayers,
-    required this.useMmap,
-  });
-
   /// KV-cache window. Memory scales linearly with this — not with
   /// `max_tokens` — so it is what decides whether a device can hold the model.
   final int contextLength;
@@ -34,6 +25,14 @@ class EngineOptions {
   /// Memory-map the weights instead of copying them, so the OS can evict clean
   /// pages under pressure rather than killing the app.
   final bool useMmap;
+
+  const EngineOptions({
+    required this.contextLength,
+    required this.batchSize,
+    required this.threads,
+    required this.gpuLayers,
+    required this.useMmap,
+  });
 
   @override
   int get hashCode =>
@@ -57,17 +56,6 @@ class EngineOptions {
 
 /// Sampling and decoding settings for one generation.
 class GenerationOptions {
-  const GenerationOptions({
-    required this.maxTokens,
-    required this.temperature,
-    required this.topP,
-    required this.topK,
-    required this.repeatPenalty,
-    required this.repeatLastN,
-    required this.stopSequences,
-    this.grammar,
-  });
-
   final int maxTokens;
 
   /// 0 means greedy; `top_p` / `top_k` are then ignored.
@@ -85,6 +73,17 @@ class GenerationOptions {
   /// This is why a small local model can be trusted with machine-readable
   /// output: the sampler cannot emit a token the grammar rejects.
   final String? grammar;
+
+  const GenerationOptions({
+    required this.maxTokens,
+    required this.temperature,
+    required this.topP,
+    required this.topK,
+    required this.repeatPenalty,
+    required this.repeatLastN,
+    required this.stopSequences,
+    this.grammar,
+  });
 
   @override
   int get hashCode =>
@@ -114,15 +113,6 @@ class GenerationOptions {
 
 /// What the GGUF reports about itself.
 class ModelInfo {
-  const ModelInfo({
-    required this.architecture,
-    required this.name,
-    required this.trainedContextLength,
-    required this.embeddingSize,
-    required this.layerCount,
-    required this.hasChatTemplate,
-  });
-
   final String architecture;
   final String name;
 
@@ -135,6 +125,15 @@ class ModelInfo {
   /// Whether the file carries its own chat template, which is what makes
   /// prompt format the model's responsibility rather than the app's.
   final bool hasChatTemplate;
+
+  const ModelInfo({
+    required this.architecture,
+    required this.name,
+    required this.trainedContextLength,
+    required this.embeddingSize,
+    required this.layerCount,
+    required this.hasChatTemplate,
+  });
 
   @override
   int get hashCode =>

@@ -52,6 +52,10 @@ abstract interface class LlamaBridge {
     required GenerationOptions options,
   });
 
+  /// Converts a JSON Schema document to a GBNF grammar using llama.cpp's
+  /// bundled converter.
+  Future<String> jsonSchemaToGrammar(String schemaJson);
+
   /// Releases the session's native resources.
   Future<void> releaseSession(Object session);
 }

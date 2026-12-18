@@ -148,6 +148,12 @@ final class RustBridgeBindings implements LlamaBridge {
   }
 
   @override
+  Future<String> jsonSchemaToGrammar(String schemaJson) async {
+    await _ensureReady();
+    return ffi.jsonSchemaToGrammar(schemaJson: schemaJson);
+  }
+
+  @override
   Future<void> releaseSession(Object session) async {
     await _ensureReady();
     await ffi.releaseSession(session: session as ffi.LlamaSession);

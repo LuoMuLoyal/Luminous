@@ -110,6 +110,14 @@ pub fn generate(
     })
 }
 
+/// Converts a JSON Schema document into a GBNF grammar using llama.cpp's own
+/// converter (from `llama-cpp-2`'s `common` feature), rather than
+/// re-implementing schema-to-GBNF in Dart.
+pub fn json_schema_to_grammar(schema_json: String) -> Result<String, LlamaError> {
+    llama_cpp_2::json_schema_to_grammar(&schema_json)
+        .map_err(|error| LlamaError::GrammarInvalid(error.to_string()))
+}
+
 /// Releases the model and its context.
 ///
 /// Idempotent: a second call finds `None` and succeeds, so the Dart disposal path
@@ -149,6 +157,15 @@ mod tests {
         let session = released();
         assert!(release_session(&session).is_ok());
         assert!(release_session(&session).is_ok());
+    }
+
+    #[test]
+    fn converts_a_json_schema_with_llama_cpp() {
+        let grammar = json_schema_to_grammar(
+            r#"{"type":"object","properties":{"city":{"type":"string"},"unit":{"enum":["c","f"]}},"required":["city"]}"#.to_owned(),
+        )
+        .expect("schema conversion should succeed");
+        assert!(grammar.contains("root ::="), "grammar was: {grammar}");
     }
 
     #[test]

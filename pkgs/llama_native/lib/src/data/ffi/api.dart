@@ -3,11 +3,10 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
 import 'error.dart';
 import 'frb_generated.dart';
 import 'options.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `with_engine`
 
@@ -54,6 +53,12 @@ Stream<String> generate({
   prompt: prompt,
   options: options,
 );
+
+/// Converts a JSON Schema document into a GBNF grammar using llama.cpp's own
+/// converter (from `llama-cpp-2`'s `common` feature), rather than
+/// re-implementing schema-to-GBNF in Dart.
+Future<String> jsonSchemaToGrammar({required String schemaJson}) =>
+    RustLib.instance.api.crateApiJsonSchemaToGrammar(schemaJson: schemaJson);
 
 /// Releases the model and its context.
 ///

@@ -82,6 +82,11 @@ final class FakeBridge implements LlamaBridge {
   }
 
   @override
+  Future<String> jsonSchemaToGrammar(String schemaJson) async {
+    return 'root ::= "ok"';
+  }
+
+  @override
   Future<void> releaseSession(Object session) async {
     releaseCalls += 1;
   }
