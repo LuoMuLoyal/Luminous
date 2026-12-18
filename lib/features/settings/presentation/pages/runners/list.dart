@@ -65,7 +65,7 @@ class RunnersSettingsPage extends ConsumerWidget {
             );
           }
           return SettingsList(
-            applicationType: ApplicationType.material,
+            applicationType: ApplicationType.both,
             sections: [
               SettingsSection(
                 title: Text(l10n.settingsRunnersDescription),
@@ -80,7 +80,7 @@ class RunnersSettingsPage extends ConsumerWidget {
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       title: Text(item.displayName),
-                      description: Text(_subtitle(l10n, item)),
+                      titleDescription: Text(_subtitle(l10n, item)),
                       onPressed: (context) => unawaited(
                         SettingsRunnerDetailRoute(id: item.id).push(context),
                       ),

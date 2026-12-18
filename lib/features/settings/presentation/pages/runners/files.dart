@@ -102,7 +102,7 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
               return a.name.toLowerCase().compareTo(b.name.toLowerCase());
             });
           return SettingsList(
-            applicationType: ApplicationType.material,
+            applicationType: ApplicationType.both,
             sections: [
               SettingsSection(
                 title: Text(_breadcrumbLabel(listing.path)),
@@ -123,7 +123,9 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
                         leading: const Icon(SemanticIcons.runnerFile),
                         title: Text(entry.name),
                         value: Text(_formatSize(entry.size)),
-                        description: Text(l10n.settingsRunnersFilesShareAction),
+                        titleDescription: Text(
+                          l10n.settingsRunnersFilesShareAction,
+                        ),
                         onPressed: _sharing
                             ? null
                             : (_) => unawaited(_shareFile(context, entry)),

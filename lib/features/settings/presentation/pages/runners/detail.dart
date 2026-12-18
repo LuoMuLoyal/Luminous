@@ -62,7 +62,10 @@ class RunnerDetailPage extends ConsumerWidget {
             );
           }
           return SettingsList(
-            applicationType: ApplicationType.material,
+            // Cupertino grouped lists on Apple platforms; Material elsewhere.
+            // `titleDescription` keeps secondary text in-row; `description`
+            // would become a footer and split the inset group (settings_ui).
+            applicationType: ApplicationType.both,
             sections: [
               SettingsSection(
                 title: Text(l10n.settingsRunnersStatusSection),
@@ -82,7 +85,9 @@ class RunnerDetailPage extends ConsumerWidget {
                   SettingsTile.navigation(
                     leading: const Icon(SemanticIcons.runnerFolder),
                     title: Text(l10n.settingsRunnersBrowseFilesAction),
-                    description: Text(l10n.settingsRunnersBrowseFilesSubtitle),
+                    titleDescription: Text(
+                      l10n.settingsRunnersBrowseFilesSubtitle,
+                    ),
                     onPressed: (context) => unawaited(
                       SettingsRunnerFilesRoute(id: id).push(context),
                     ),
@@ -99,7 +104,7 @@ class RunnerDetailPage extends ConsumerWidget {
                   ])
                     SettingsTile(
                       title: Text(_tierTitle(l10n, tier)),
-                      description: Text(_tierSubtitle(l10n, tier)),
+                      titleDescription: Text(_tierSubtitle(l10n, tier)),
                       trailing: runner.permissionTier == tier
                           ? Icon(
                               SemanticIcons.statusDone,
@@ -125,7 +130,6 @@ class RunnerDetailPage extends ConsumerWidget {
                   for (final capability in RunnerCapabilityIds.all)
                     SettingsTile.switchTile(
                       title: Text(_capabilityLabel(l10n, capability)),
-                      description: Text(capability),
                       initialValue: runner.approvedCapabilities.contains(
                         capability,
                       ),
@@ -152,7 +156,7 @@ class RunnerDetailPage extends ConsumerWidget {
                   ])
                     SettingsTile(
                       title: Text(_memoryTitle(l10n, mode)),
-                      description: Text(_memorySubtitle(l10n, mode)),
+                      titleDescription: Text(_memorySubtitle(l10n, mode)),
                       trailing: runner.memoryMode == mode
                           ? Icon(
                               SemanticIcons.statusDone,
@@ -182,7 +186,7 @@ class RunnerDetailPage extends ConsumerWidget {
                   ])
                     SettingsTile(
                       title: Text(_packTitle(l10n, pack)),
-                      description: Text(_packSubtitle(l10n, pack)),
+                      titleDescription: Text(_packSubtitle(l10n, pack)),
                       trailing: runner.workspacePack == pack
                           ? Icon(
                               SemanticIcons.statusDone,
@@ -202,15 +206,6 @@ class RunnerDetailPage extends ConsumerWidget {
                     ),
                 ],
               ),
-              if (runner.permissionTier == RunnerPermissionTier.ask)
-                SettingsSection(
-                  title: Text(l10n.settingsRunnersTierAsk),
-                  tiles: [
-                    SettingsTile(
-                      title: Text(l10n.settingsRunnersShellConfirmHint),
-                    ),
-                  ],
-                ),
               SettingsSection(
                 title: Text(l10n.settingsRunnersDangerSection),
                 tiles: [
