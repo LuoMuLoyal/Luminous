@@ -60,14 +60,16 @@ void main() {
             Response<dynamic>(requestOptions: RequestOptions(path: '')),
       );
 
-      final url = await AvatarUploader(filesApi: filesApi, dio: dio).upload(
-        userId: 'user-1',
-        bytes: Uint8List.fromList(const [1, 2, 3]),
-        contentType: 'image/jpeg',
-        fileName: 'photo.jpg',
-      );
+      final uploaded = await AvatarUploader(filesApi: filesApi, dio: dio)
+          .upload(
+            userId: 'user-1',
+            bytes: Uint8List.fromList(const [1, 2, 3]),
+            contentType: 'image/jpeg',
+            fileName: 'photo.jpg',
+          );
 
-      expect(url, 'https://cdn.example.com/avatar.jpg');
+      expect(uploaded.url, 'https://cdn.example.com/avatar.jpg');
+      expect(uploaded.objectKey, 'avatars/user-1/server-key.jpg');
       final captured =
           verify(
                 () => filesApi.createUpload(
@@ -83,6 +85,31 @@ void main() {
       expect(captured.fileName, isNot(matches(RegExp(r'[\\/]'))));
     },
   );
+
+  test('discard deletes the uploaded object and swallows failures', () async {
+    when(
+      () => filesApi.deleteFileObject(objectKey: any(named: 'objectKey')),
+    ).thenAnswer(
+      (_) async => Response<void>(
+        requestOptions: RequestOptions(path: '/api/v1/user/files/object'),
+        statusCode: 204,
+      ),
+    );
+
+    final uploader = AvatarUploader(filesApi: filesApi, dio: dio);
+    await uploader.discard('files/user-1/avatar.jpg');
+
+    verify(
+      () => filesApi.deleteFileObject(objectKey: 'files/user-1/avatar.jpg'),
+    ).called(1);
+
+    when(
+      () => filesApi.deleteFileObject(objectKey: any(named: 'objectKey')),
+    ).thenThrow(
+      DioException(requestOptions: RequestOptions(path: '/files/object')),
+    );
+    await expectLater(uploader.discard('files/user-1/avatar.jpg'), completes);
+  });
 
   group('client-side validation', () {
     late AvatarUploader uploader;

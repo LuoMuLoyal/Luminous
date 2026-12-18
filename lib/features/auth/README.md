@@ -63,6 +63,9 @@ owner: frontend
   loopback `http` 带端口,或 `https` + `CORS_ORIGIN` 白名单 origin + 固定 provider 路径。
   客户端 `nativeOAuthCallbackUri` 用 `LUMINOUS_DEEP_LINK_HOST` 拼 https 站点回调;
   未配置域名时自动退回外部浏览器 + 手工粘贴流程。改这条约束要同步后端,别在客户端放宽。
+- 头像上传返回 `UploadedAvatar(url, objectKey)`;若随后 `PATCH /account` 失败,
+  notifier 调 `AvatarUploader.discard(objectKey)` 走 `DELETE /files/object`
+  清理已 PUT 的对象。替换/移除旧头像的清理由服务端在资料更新时完成,客户端不传旧键。
 - `LoginRoute.returnTo` 控制登录后回跳。
 - 旧 `account_settings.dart`/`account_settings_helpers.dart`/`account_settings_sections.dart`(被 `AccountManagePage` 取代后不可达)已删除,勿再引入;账号页共用 helper 只保留 `account_manage_helpers.dart`。
 - 账号页(`account_manage_sections.dart`)与账号安全中心只列可管理项,行直接用 Forui `FTile`(标签走 `title`/当前值走 `AppTileValue`/箭头走 `suffix`)并分组在 `FTileGroup` 里(版面、分隔线、按压反馈都由 Forui 提供,不再自绘行或卡片);值列只放**当前值**,纯跳转行不传 `details`,说明性长句留在目标页或弹窗。头像与昵称归个人信息页(`Routes.profile`),这里只跳转,不再持有 `AccountSummaryCard` 之类的第二份资料展示与编辑。

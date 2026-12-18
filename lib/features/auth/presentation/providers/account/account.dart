@@ -109,17 +109,27 @@ class AuthAccountNotifier extends Notifier<AuthAccountState>
     if (user == null) {
       return _fail(_notSignedInFailure);
     }
+    final uploader = ref.read(avatarUploaderProvider);
+    UploadedAvatar? uploaded;
     try {
-      final url = await ref
-          .read(avatarUploaderProvider)
-          .upload(
-            userId: user.id,
-            bytes: bytes,
-            contentType: contentType,
-            fileName: fileName,
-          );
-      return await updateProfile(nickname: nickname, avatar: url);
+      uploaded = await uploader.upload(
+        userId: user.id,
+        bytes: bytes,
+        contentType: contentType,
+        fileName: fileName,
+      );
+      final saved = await updateProfile(
+        nickname: nickname,
+        avatar: uploaded.url,
+      );
+      if (!saved) {
+        await uploader.discard(uploaded.objectKey);
+      }
+      return saved;
     } catch (error) {
+      if (uploaded != null) {
+        await uploader.discard(uploaded.objectKey);
+      }
       return _fail(error);
     }
   }

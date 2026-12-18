@@ -19,13 +19,22 @@ AvatarUploader avatarUploader(Ref ref) {
   );
 }
 
+/// Result of a completed avatar PUT: the public URL persisted on the profile
+/// and the storage key needed to remove the object if the profile save fails.
+class UploadedAvatar {
+  const UploadedAvatar({required this.url, required this.objectKey});
+
+  final String url;
+  final String objectKey;
+}
+
 class AvatarUploader {
   const AvatarUploader({required this.filesApi, required this.dio});
 
   final FilesApi filesApi;
   final Dio dio;
 
-  Future<String> upload({
+  Future<UploadedAvatar> upload({
     required String userId,
     required Uint8List bytes,
     required String contentType,
@@ -70,7 +79,20 @@ class AvatarUploader {
       bytes: bytes,
       contentType: contentType,
     );
-    return upload.requirePublicUrl();
+    return UploadedAvatar(
+      url: upload.requirePublicUrl(),
+      objectKey: upload.objectKey,
+    );
+  }
+
+  /// Best-effort removal of an object uploaded for an avatar save that never
+  /// committed (e.g. the profile PATCH failed after the PUT succeeded).
+  Future<void> discard(String objectKey) async {
+    try {
+      await filesApi.deleteFileObject(objectKey: objectKey);
+    } catch (_) {
+      // Cleanup must not mask the profile-save failure already surfaced.
+    }
   }
 
   /// 5 MB，与 profile 页的 UX 预检同一个上限。

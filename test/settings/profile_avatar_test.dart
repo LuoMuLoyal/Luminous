@@ -295,6 +295,75 @@ void main() {
       expect(request.fileName, isNot(matches(RegExp(r'[\\/]'))));
     });
 
+    testWidgets('a failed profile save deletes the uploaded avatar object', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(393, 852);
+      addTearDown(() {
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetPhysicalSize();
+      });
+
+      when(
+        () => filesApi.createUpload(
+          createUploadRequest: any(named: 'createUploadRequest'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<api.CreateFileUploadResponse>(
+          requestOptions: RequestOptions(path: '/api/v1/user/files/upload'),
+          data: api.CreateFileUploadResponse(
+            provider: 's3',
+            bucket: 'lucent',
+            objectKey: 'files/user-1/object.jpg',
+            uploadUrl: 'https://upload.example.com/signed',
+            headers: const {'Content-Type': 'image/jpeg'},
+            publicUrl: _uploadedAvatarUrl,
+            expiresAt: '2026-01-01T00:00:00Z',
+            maxSizeBytes: 10485760,
+          ),
+        ),
+      );
+      when(
+        () => dio.put<dynamic>(
+          any(),
+          data: any(named: 'data'),
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            Response<dynamic>(requestOptions: RequestOptions(path: '')),
+      );
+      when(
+        () => filesApi.deleteFileObject(objectKey: any(named: 'objectKey')),
+      ).thenAnswer(
+        (_) async => Response<void>(
+          requestOptions: RequestOptions(path: '/api/v1/user/files/object'),
+          statusCode: 204,
+        ),
+      );
+
+      final remote = FakeLucentAuthRepository()
+        ..failUpdateAccountProfile = true;
+      final container = _container(
+        remote: remote,
+        avatarUploader: AvatarUploader(filesApi: filesApi, dio: dio),
+        hasStoredAvatar: false,
+      );
+
+      await tester.pumpWidget(_app(container));
+      await tester.pumpAndSettle();
+
+      final uploaded = await _upload(container);
+      await tester.pumpAndSettle();
+
+      expect(uploaded, isFalse);
+      verify(
+        () => filesApi.deleteFileObject(objectKey: 'files/user-1/object.jpg'),
+      ).called(1);
+      expect(container.read(authSessionProvider).userSnapshot?.avatar, isNull);
+    });
+
     testWidgets('a failed upload surfaces the failure and writes nothing', (
       tester,
     ) async {
