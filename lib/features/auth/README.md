@@ -60,9 +60,10 @@ owner: frontend
   `host == 'login'` + `path == '/oauth/qq'`,该函数对非 http(s) 把 authority 拼回 path,
   单斜杠与三斜杠两种写法都要能识别。
 - OAuth callback URI 的合法形状由**后端**决定(`AuthOAuthStateService.normalizeCallbackUri`):
-  loopback `http` 带端口,或 `https` + `CORS_ORIGIN` 白名单 origin + 固定 provider 路径。
-  客户端 `nativeOAuthCallbackUri` 用 `LUMINOUS_DEEP_LINK_HOST` 拼 https 站点回调;
-  未配置域名时自动退回外部浏览器 + 手工粘贴流程。改这条约束要同步后端,别在客户端放宽。
+  loopback `http` 带端口,或 `https` + `CORS_ORIGIN` 白名单 origin + 固定 provider 路径,
+  或 `OAUTH_CALLBACK_SCHEMES` 白名单内的自定义 scheme(路径仍须精确匹配 provider 回调)。
+  客户端 `nativeOAuthCallbackUri` 目前用 `LUMINOUS_DEEP_LINK_HOST` 拼 https 站点回调;
+  未配置域名时退回外部浏览器 + 手工粘贴流程。改这条约束要同步后端,别在客户端放宽。
 - 头像上传返回 `UploadedAvatar(url, objectKey)`;若随后 `PATCH /account` 失败,
   notifier 调 `AvatarUploader.discard(objectKey)` 走 `DELETE /files/object`
   清理已 PUT 的对象。替换/移除旧头像的清理由服务端在资料更新时完成,客户端不传旧键。

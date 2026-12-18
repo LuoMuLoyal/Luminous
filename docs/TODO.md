@@ -60,15 +60,6 @@ Product Loop Program 的延后项如下。
   - 方案：服务端文件就位后，真机复验 `https://<域名>/login/oauth/qq?code=&state=`
     能直接进 app 并完成登录
 
-- OAuth 回调的移动端自定义 scheme 未被后端放行
-  - 现状：Lucent `normalizeCallbackUri` 对非 loopback 只接受 `https:` +
-    固定 `/login/oauth/<provider>` 路径 + `CORS_ORIGIN` 白名单内的 origin。
-    客户端 P0-3 因此改用 `https://<LUMINOUS_DEEP_LINK_HOST>/login/oauth/<provider>`
-    作为回调，需该 origin 进 `CORS_ORIGIN` 才能用
-  - 阻塞：契约属 Lucent 侧，已在 `Lucent/docs/TODO.md` 登记
-  - 方案：若要走 `com.devluo.luminous://` 这类自定义 scheme 直达，需 Lucent 放宽
-    `normalizeCallbackUri`；否则维持 https 中转形态
-
 - 深链回调真机验证（A6）
   - 现状：客户端链路与单测已就位，但 Android/iOS 真机各跑一次「深链进 app 并完成登录」
     尚未执行（开发机为 Windows，iOS 只能靠 CI）
