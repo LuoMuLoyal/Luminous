@@ -229,6 +229,7 @@ export 'package:lucent_api/src/model/connector_tools_response.dart';
 export 'package:lucent_api/src/model/connector_tools_response_tools.dart';
 export 'package:lucent_api/src/model/context_response.dart';
 export 'package:lucent_api/src/model/context_response_allergies.dart';
+export 'package:lucent_api/src/model/context_response_archived_medicines.dart';
 export 'package:lucent_api/src/model/context_response_conditions.dart';
 export 'package:lucent_api/src/model/context_response_current_medicines.dart';
 export 'package:lucent_api/src/model/context_response_profile.dart';

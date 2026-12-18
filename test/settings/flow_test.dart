@@ -415,6 +415,7 @@ class _FakeSettingsProfileRemoteDataSource
       allergies: const [],
       conditions: const [],
       currentMedicines: const [],
+      archivedMedicines: const [],
     );
   }
 }

@@ -19,6 +19,7 @@ class _FakeHealthContextRepository implements HealthContextRepository {
   Object? throwOnNext;
   int callCount = 0;
   String? lastMethodCalled;
+  CurrentMedicineUpdateInput? lastMedicineUpdate;
   List<String> deleteCallIds = [];
 
   /// Consumes [throwOnNext] and turns it into a Left failure.
@@ -123,7 +124,10 @@ class _FakeHealthContextRepository implements HealthContextRepository {
     CurrentMedicineUpdateInput input,
   ) {
     lastMethodCalled = 'updateCurrentMedicine';
+    lastMedicineUpdate = input;
     callCount++;
+    final failure = _consumeThrowOnNext();
+    if (failure != null) return TaskEither.left(failure);
     return TaskEither.right(_snapshot);
   }
 
@@ -374,6 +378,32 @@ void main() {
       expect(c.read(currentMedicineFormProvider).saved, isTrue);
       expect(fakeRepo.deleteCallIds, ['m1']);
     });
+
+    test('restore current medicine re-enables and clears endedAt', () async {
+      final c = buildContainer();
+      await c.read(currentMedicineFormProvider.notifier).restore('m1');
+
+      final state = c.read(currentMedicineFormProvider);
+      expect(state.saved, isTrue);
+      expect(state.restored, isTrue);
+      expect(fakeRepo.lastMethodCalled, 'updateCurrentMedicine');
+      expect(fakeRepo.lastMedicineUpdate?.isCurrent, isTrue);
+      expect(fakeRepo.lastMedicineUpdate?.endedAt, isNull);
+    });
+
+    test(
+      'restore current medicine failure stores the failure object',
+      () async {
+        fakeRepo.throwOnNext = Exception('Restore failed');
+        final c = buildContainer();
+        await c.read(currentMedicineFormProvider.notifier).restore('m1');
+
+        final state = c.read(currentMedicineFormProvider);
+        expect(state.saved, isFalse);
+        expect(state.restored, isFalse);
+        expect(state.error, isA<LucentFailure>());
+      },
+    );
 
     test(
       'create current medicine failure stores the mapped failure object',

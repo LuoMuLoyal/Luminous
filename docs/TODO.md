@@ -130,11 +130,6 @@ Product Loop Program 的延后项如下。
     用户可在编排页自行添加；`aiSummariesEnabled` 设置语义不变（Today 摘要仍受其门控）
   - 待 agentic 计划统一 AI 数据层（P0-3）后复核这些组件是否需要归档
 
-- 药箱项「停用/归档」语义（F-2，0.1.0 后）
-  - 现状：药箱项只能软删除，短期事件结束后「停药」会丢可见性
-  - 方案：增加停用/归档状态，保留历史不出现在当前用药；涉及 health-context API 与药箱 UI
-  - 依据：用药改造计划 3.3 节 F-2 与 2026-08-16 决策记录「处方 OCR、药箱停用/归档语义增强均为 0.1.0 后事项」；0.1.0 后按既有 P0→P1→P2 与全局依赖顺序恢复
-
 - Flutter 3.47.1 升级（analyze/APK/Web 已通过，全量测试被语义回归阻塞）
   - 当前 `refactor` 已含全部配置类改动：fluwx 6.0.2 / health 13.3.2 / jpush 3.5.1、AGP 9.1.0 + Gradle 9.3.1 + built-in Kotlin、iOS 16.0 / macOS 12.0 部署目标、CI 版本、`LUMOS_GRADLE_MIRROR=aliyun` 镜像兜底（默认关闭）
   - 阻塞：flutter/flutter#191095 semantics 回归（MergeSemantics 嵌套兄弟 merge 组断言）在 3.47.1 上仍可复现；analyze、Android release、Web release 已通过，待上游修复后重跑全量测试再合并

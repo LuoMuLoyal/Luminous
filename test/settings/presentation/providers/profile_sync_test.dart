@@ -66,6 +66,7 @@ ContextResponse _testDto() => ContextResponse(
   allergies: [],
   conditions: [],
   currentMedicines: [],
+  archivedMedicines: const [],
 );
 
 void main() {

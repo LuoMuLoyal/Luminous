@@ -367,6 +367,12 @@
   "mineArchiveViewDetailAction": "查看详情",
   "mineArchiveEditAction": "编辑",
   "mineHelpFeedbackTitle": "意见反馈",
-  "mineHelpFeedbackSubtitle": "报告问题或提出建议"
+  "mineHelpFeedbackSubtitle": "报告问题或提出建议",
+  "mineEditMedicineArchiveAction": "停用",
+  "mineEditMedicineArchivedToast": "已停用",
+  "mineEditMedicineRestoreAction": "恢复为当前用药",
+  "mineEditMedicineRestoredToast": "已恢复为当前用药",
+  "mineEditMedicineArchivedNotice": "此用药已停用，仍保留在历史记录中，可随时恢复为当前用药。",
+  "mineArchiveMedicineArchivedLabel": "已停用",
+  "mineArchiveMedicineEndedPrefix": "停用日期"
 }
-

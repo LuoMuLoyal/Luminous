@@ -120,7 +120,10 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
     }
 
     // When there are existing records, show a list bottom sheet first.
-    if (_recordCount() > 0) {
+    // Medicines also check the sheet when only archived rows exist, so stopped
+    // medicines stay reachable even with zero active ones.
+    if (_recordCount() > 0 ||
+        entry.titleKey == MineCopyKey.archiveMedicineTitle) {
       final l10n = AppLocalizations.of(context)!;
       HealthContextSnapshot? snapshot;
       try {
@@ -144,7 +147,9 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
     return switch (entry.titleKey) {
       MineCopyKey.archiveAllergyTitle => snapshot.allergies.isNotEmpty,
       MineCopyKey.archiveConditionTitle => snapshot.conditions.isNotEmpty,
-      MineCopyKey.archiveMedicineTitle => snapshot.currentMedicines.isNotEmpty,
+      MineCopyKey.archiveMedicineTitle =>
+        snapshot.currentMedicines.isNotEmpty ||
+            snapshot.archivedMedicines.isNotEmpty,
       _ => false,
     };
   }
@@ -155,7 +160,7 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
     HealthContextSnapshot snapshot,
     AppLocalizations l10n,
   ) {
-    final records = _collectRecords(snapshot);
+    final records = _collectRecords(snapshot, l10n);
 
     unawaited(
       showFSheet<void>(
@@ -209,6 +214,7 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
                       return ArchiveRecordListTile(
                         title: record.title,
                         subtitle: record.subtitle,
+                        statusLabel: record.statusLabel,
                         onTap: () {
                           Navigator.of(sheetContext).pop();
                           unawaited(
@@ -246,7 +252,10 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
     );
   }
 
-  List<ArchiveRecordItem> _collectRecords(HealthContextSnapshot snapshot) {
+  List<ArchiveRecordItem> _collectRecords(
+    HealthContextSnapshot snapshot,
+    AppLocalizations l10n,
+  ) {
     return switch (entry.titleKey) {
       MineCopyKey.archiveAllergyTitle =>
         snapshot.allergies
@@ -268,16 +277,25 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
               ),
             )
             .toList(),
-      MineCopyKey.archiveMedicineTitle =>
-        snapshot.currentMedicines
-            .map(
-              (m) => ArchiveRecordItem(
-                title: m.displayName,
-                subtitle: m.strengthText ?? m.doseText,
-                editRoute: '/mine/medicine/${m.id}/edit',
-              ),
-            )
-            .toList(),
+      MineCopyKey.archiveMedicineTitle => [
+        ...snapshot.currentMedicines.map(
+          (m) => ArchiveRecordItem(
+            title: m.displayName,
+            subtitle: m.strengthText ?? m.doseText,
+            editRoute: '/mine/medicine/${m.id}/edit',
+          ),
+        ),
+        ...snapshot.archivedMedicines.map(
+          (m) => ArchiveRecordItem(
+            title: m.displayName,
+            subtitle: m.endedAt == null
+                ? (m.strengthText ?? m.doseText)
+                : '${l10n.mineArchiveMedicineEndedPrefix} ${m.endedAt}',
+            statusLabel: l10n.mineArchiveMedicineArchivedLabel,
+            editRoute: '/mine/medicine/${m.id}/edit',
+          ),
+        ),
+      ],
       _ => const [],
     };
   }
@@ -288,11 +306,13 @@ class ArchiveRecordListTile extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
+    this.statusLabel,
     required this.onTap,
   });
 
   final String title;
   final String? subtitle;
+  final String? statusLabel;
   final VoidCallback onTap;
 
   @override
@@ -331,6 +351,16 @@ class ArchiveRecordListTile extends StatelessWidget {
                 ],
               ),
             ),
+            if (statusLabel != null) ...[
+              const SizedBox(width: Spacing.sm),
+              Text(
+                statusLabel!,
+                style: typography.body.xs.copyWith(
+                  color: SemanticColor.neutral.solid(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
             const SizedBox(width: Spacing.sm),
             Icon(
               SemanticIcons.actionNext,
@@ -348,10 +378,12 @@ class ArchiveRecordItem {
   const ArchiveRecordItem({
     required this.title,
     this.subtitle,
+    this.statusLabel,
     required this.editRoute,
   });
 
   final String title;
   final String? subtitle;
+  final String? statusLabel;
   final String editRoute;
 }

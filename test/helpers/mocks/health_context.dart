@@ -12,6 +12,7 @@ import 'package:luminous/shared/domain/failure.dart';
 /// [currentMedicines]) for provider overrides in widget tests.
 HealthContextSnapshot testHealthSnapshot({
   List<CurrentMedicineItem> currentMedicines = const [],
+  List<CurrentMedicineItem> archivedMedicines = const [],
 }) {
   return HealthContextSnapshot(
     summary: const HealthSummary(
@@ -38,6 +39,7 @@ HealthContextSnapshot testHealthSnapshot({
     allergies: [],
     conditions: [],
     currentMedicines: currentMedicines,
+    archivedMedicines: archivedMedicines,
   );
 }
 

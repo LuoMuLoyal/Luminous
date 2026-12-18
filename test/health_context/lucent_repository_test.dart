@@ -198,11 +198,12 @@ ContextResponse _buildDto({
     allergies: [],
     conditions: [],
     currentMedicines: [],
+    archivedMedicines: const [],
   );
 }
 
 String _encodeSnapshot() {
-  return '{"summary":{"age":null,"onboardingCompleted":true,"activeAllergyCount":0,"conditionCount":0,"currentMedicineCount":0,"missingCoreProfileFields":[]},"profile":{"birthDate":null,"sexAtBirth":null,"heightCm":null,"activityLevel":null,"dietaryPreferences":null,"locale":null,"timezone":null,"unitSystem":null,"onboardingCompletedAt":null,"extras":{}},"allergies":[],"conditions":[],"currentMedicines":[]}';
+  return '{"summary":{"age":null,"onboardingCompleted":true,"activeAllergyCount":0,"conditionCount":0,"currentMedicineCount":0,"missingCoreProfileFields":[]},"profile":{"birthDate":null,"sexAtBirth":null,"heightCm":null,"activityLevel":null,"dietaryPreferences":null,"locale":null,"timezone":null,"unitSystem":null,"onboardingCompletedAt":null,"extras":{}},"allergies":[],"conditions":[],"currentMedicines":[],"archivedMedicines":[]}';
 }
 
 // ── Tests ───────────────────────────────────────────────────────
@@ -696,6 +697,7 @@ void main() {
         ],
         conditions: [],
         currentMedicines: [],
+        archivedMedicines: const [],
       );
 
       await expectTaskRight(
@@ -756,6 +758,7 @@ void main() {
           ),
         ],
         currentMedicines: [],
+        archivedMedicines: const [],
       );
 
       await expectTaskRight(
@@ -817,6 +820,7 @@ void main() {
             updatedAt: '2026-07-11T08:00:00.000Z',
           ),
         ],
+        archivedMedicines: const [],
       );
 
       await expectTaskRight(
@@ -864,6 +868,7 @@ void main() {
         allergies: [],
         conditions: [],
         currentMedicines: [],
+        archivedMedicines: const [],
       );
 
       await expectTaskRight(

@@ -51,6 +51,7 @@ void main() {
         allergies: const [],
         conditions: const [],
         currentMedicines: const [],
+        archivedMedicines: const [],
       );
       final s = mapper.fromDto(dto).summary;
       expect(s.age, 30);
@@ -65,6 +66,7 @@ void main() {
         allergies: const [],
         conditions: const [],
         currentMedicines: const [],
+        archivedMedicines: const [],
       );
       expect(mapper.fromDto(dto).summary.age, isNull);
     });
@@ -82,6 +84,7 @@ void main() {
         allergies: const [],
         conditions: const [],
         currentMedicines: const [],
+        archivedMedicines: const [],
       );
       final p = mapper.fromDto(dto).profile;
       expect(p.heightCm, 175);
@@ -95,6 +98,7 @@ void main() {
         allergies: const [],
         conditions: const [],
         currentMedicines: const [],
+        archivedMedicines: const [],
       );
       final p = mapper.fromDto(dto).profile;
       expect(p.heightCm, isNull);
@@ -124,6 +128,7 @@ void main() {
         ],
         conditions: const [],
         currentMedicines: const [],
+        archivedMedicines: const [],
       );
       final a = mapper.fromDto(dto).allergies.first;
       expect(a.id, 'a1');
@@ -136,6 +141,7 @@ void main() {
         allergies: const [],
         conditions: const [],
         currentMedicines: const [],
+        archivedMedicines: const [],
       );
       expect(mapper.fromDto(dto).allergies, isEmpty);
     });
@@ -192,6 +198,24 @@ void main() {
             updatedAt: 't',
           ),
         ],
+        archivedMedicines: [
+          ContextResponseArchivedMedicines(
+            id: 'm-archived',
+            source_: ContextResponseArchivedMedicinesSource_Enum.manual,
+            sourceRefId: null,
+            displayName: 'Amoxicillin',
+            strengthText: '500mg',
+            doseText: null,
+            route: null,
+            startedAt: '2025-12-01',
+            endedAt: '2026-01-01',
+            isCurrent: false,
+            note: null,
+            sourcePayload: null,
+            createdAt: 't',
+            updatedAt: 't',
+          ),
+        ],
       );
       final s = mapper.fromDto(dto);
       expect(s.summary.age, 42);
@@ -199,6 +223,9 @@ void main() {
       expect(s.allergies.first.id, 'a1');
       expect(s.conditions.first.id, 'c1');
       expect(s.currentMedicines.first.id, 'm1');
+      expect(s.archivedMedicines.single.id, 'm-archived');
+      expect(s.archivedMedicines.single.isCurrent, isFalse);
+      expect(s.archivedMedicines.single.endedAt, '2026-01-01');
     });
   });
 }

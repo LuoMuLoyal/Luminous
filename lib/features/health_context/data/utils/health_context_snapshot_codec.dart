@@ -40,6 +40,9 @@ abstract final class HealthContextSnapshotCodec {
       'currentMedicines': snapshot.currentMedicines
           .map(_medicineToJson)
           .toList(),
+      'archivedMedicines': snapshot.archivedMedicines
+          .map(_medicineToJson)
+          .toList(),
     });
   }
 
@@ -88,6 +91,10 @@ abstract final class HealthContextSnapshotCodec {
       currentMedicines: (map['currentMedicines'] as List<dynamic>)
           .map((e) => _medicineFromJson(e as Map<String, dynamic>))
           .toList(),
+      archivedMedicines:
+          (map['archivedMedicines'] as List<dynamic>? ?? const <dynamic>[])
+              .map((e) => _medicineFromJson(e as Map<String, dynamic>))
+              .toList(),
     );
   }
 

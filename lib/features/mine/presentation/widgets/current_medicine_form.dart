@@ -1,7 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
-import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +22,9 @@ class CurrentMedicineForm extends StatelessWidget {
     required this.noteController,
     required this.onSave,
     required this.onDelete,
+    required this.onRestore,
     required this.showDelete,
+    required this.isArchived,
   });
 
   final AppLocalizations l10n;
@@ -36,13 +37,48 @@ class CurrentMedicineForm extends StatelessWidget {
   final TextEditingController noteController;
   final VoidCallback onSave;
   final VoidCallback onDelete;
+  final VoidCallback onRestore;
   final bool showDelete;
+  final bool isArchived;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.theme.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (isArchived) ...[
+          DecoratedBox(
+            key: const Key('medicine-archived-notice'),
+            decoration: BoxDecoration(
+              color: SemanticColor.neutral.subtle(context),
+              borderRadius: context.theme.style.borderRadius.md,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    SemanticIcons.statusInfo,
+                    size: IconSizeTokens.sm,
+                    color: colors.foreground,
+                  ),
+                  const SizedBox(width: Spacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.mineEditMedicineArchivedNotice,
+                      style: context.theme.typography.body.sm.copyWith(
+                        color: colors.foreground,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: Spacing.lg),
+        ],
         // Group 1 — 药品信息
         SectionLabel(label: l10n.mineEditMedicineSectionInfo),
         FCard(
@@ -166,21 +202,25 @@ class CurrentMedicineForm extends StatelessWidget {
                   onPress: onSave,
                   child: Text(l10n.mineEditSaveAction),
                 ),
-                if (showDelete) ...[
+                // Stopping is reversible (the row stays in the archive and can
+                // be restored), so it uses a normal outline button with no
+                // confirmation alert or destructive styling.
+                if (showDelete && !isArchived) ...[
                   const SizedBox(height: Spacing.md),
                   FButton(
-                    key: const Key('medicine-delete-button'),
-                    variant: FButtonVariant.destructive,
-                    onPress: () async {
-                      final confirmed = await showDangerConfirmationDialog(
-                        context: context,
-                        title: l10n.mineEditDeleteConfirmTitle,
-                        message: l10n.mineEditDeleteConfirmMessage,
-                        confirmLabel: l10n.mineEditDeleteAction,
-                      );
-                      if (confirmed) onDelete();
-                    },
-                    child: Text(l10n.mineEditDeleteAction),
+                    key: const Key('medicine-archive-button'),
+                    variant: FButtonVariant.outline,
+                    onPress: onDelete,
+                    child: Text(l10n.mineEditMedicineArchiveAction),
+                  ),
+                ],
+                if (isArchived) ...[
+                  const SizedBox(height: Spacing.md),
+                  FButton(
+                    key: const Key('medicine-restore-button'),
+                    variant: FButtonVariant.outline,
+                    onPress: onRestore,
+                    child: Text(l10n.mineEditMedicineRestoreAction),
                   ),
                 ],
               ],

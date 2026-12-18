@@ -215,6 +215,7 @@ abstract class CurrentMedicineFormState with _$CurrentMedicineFormState {
     Object? error,
     @Default(false) bool saved,
     @Default(false) bool deleted,
+    @Default(false) bool restored,
   }) = _CurrentMedicineFormState;
 }
 
@@ -249,6 +250,37 @@ class CurrentMedicineFormNotifier extends Notifier<CurrentMedicineFormState> {
       ref
           .read(talkerProvider)
           .error('CurrentMedicineFormNotifier.save: failed: $e');
+      state = CurrentMedicineFormState(
+        isSaving: false,
+        error: LucentErrorMapper.fromObject(e),
+      );
+    }
+  }
+
+  /// Re-enables an archived medicine as current without touching its details.
+  Future<void> restore(String id) async {
+    state = const CurrentMedicineFormState(isSaving: true);
+
+    try {
+      final repository = ref.read(healthContextRepositoryProvider);
+      final result = await repository
+          .updateCurrentMedicine(
+            id,
+            const CurrentMedicineUpdateInput(isCurrent: true, endedAt: null),
+          )
+          .run();
+      result.fold((failure) => throw failure, (_) {});
+      ref
+          .read(dataChangeBusProvider.notifier)
+          .emit(DataChangeTopic.healthContext);
+      ref
+          .read(dataChangeBusProvider.notifier)
+          .emit(DataChangeTopic.currentMedicines);
+      state = const CurrentMedicineFormState(saved: true, restored: true);
+    } catch (e) {
+      ref
+          .read(talkerProvider)
+          .error('CurrentMedicineFormNotifier.restore: failed: $e');
       state = CurrentMedicineFormState(
         isSaving: false,
         error: LucentErrorMapper.fromObject(e),

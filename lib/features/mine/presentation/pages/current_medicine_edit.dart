@@ -40,6 +40,7 @@ class CurrentMedicineEditPage extends HookConsumerWidget {
     final noteController = useTextEditingController();
     final prefilled = useState(false);
     final notFound = useState(false);
+    final isArchived = useState(false);
 
     void tryPrefill() {
       if (prefilled.value) return;
@@ -52,9 +53,12 @@ class CurrentMedicineEditPage extends HookConsumerWidget {
         return;
       }
 
-      final item = snapshot.currentMedicines.firstWhereOrNull(
+      final active = snapshot.currentMedicines.firstWhereOrNull(
         (m) => m.id == id,
       );
+      final item =
+          active ??
+          snapshot.archivedMedicines.firstWhereOrNull((m) => m.id == id);
       if (item == null) {
         notFound.value = true;
         prefilled.value = true;
@@ -62,6 +66,7 @@ class CurrentMedicineEditPage extends HookConsumerWidget {
       }
 
       prefilled.value = true;
+      isArchived.value = active == null;
       displayNameController.text = item.displayName;
       strengthTextController.text = item.strengthText ?? '';
       doseTextController.text = item.doseText ?? '';
@@ -126,17 +131,30 @@ class CurrentMedicineEditPage extends HookConsumerWidget {
       }
     }
 
+    void onRestore() {
+      if (medicineId != null) {
+        unawaited(
+          ref.read(currentMedicineFormProvider.notifier).restore(medicineId!),
+        );
+      }
+    }
+
     final session = ref.watch(authSessionProvider);
 
     ref.listen<CurrentMedicineFormState>(currentMedicineFormProvider, (
       prev,
       next,
     ) {
-      if (next.saved && prev?.saved != true) {
+      if (next.restored && prev?.restored != true) {
+        unawaited(Toast.show(context, l10n.mineEditMedicineRestoredToast));
+        if (context.mounted) context.pop();
+      } else if (next.saved && prev?.saved != true) {
         unawaited(
           Toast.show(
             context,
-            next.deleted ? l10n.mineEditDeletedToast : l10n.mineEditSavedToast,
+            next.deleted
+                ? l10n.mineEditMedicineArchivedToast
+                : l10n.mineEditSavedToast,
           ),
         );
         if (context.mounted) context.pop();
@@ -240,7 +258,9 @@ class CurrentMedicineEditPage extends HookConsumerWidget {
               noteController: noteController,
               onSave: onSave,
               onDelete: onDelete,
+              onRestore: onRestore,
               showDelete: !isNew,
+              isArchived: isArchived.value,
             ),
           ),
         );

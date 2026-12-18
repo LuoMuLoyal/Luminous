@@ -187,6 +187,7 @@ import 'package:lucent_api/src/model/connector_tools_response.dart';
 import 'package:lucent_api/src/model/connector_tools_response_tools.dart';
 import 'package:lucent_api/src/model/context_response.dart';
 import 'package:lucent_api/src/model/context_response_allergies.dart';
+import 'package:lucent_api/src/model/context_response_archived_medicines.dart';
 import 'package:lucent_api/src/model/context_response_conditions.dart';
 import 'package:lucent_api/src/model/context_response_current_medicines.dart';
 import 'package:lucent_api/src/model/context_response_profile.dart';
@@ -1421,6 +1422,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ContextResponseAllergies':
       return ContextResponseAllergies.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContextResponseArchivedMedicines':
+      return ContextResponseArchivedMedicines.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'ContextResponseConditions':
       return ContextResponseConditions.fromJson(value as Map<String, dynamic>)

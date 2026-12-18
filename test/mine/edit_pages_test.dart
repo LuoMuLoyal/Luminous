@@ -214,7 +214,9 @@ void main() {
     expect(fakeRepo.medicineCreate, isNull);
   });
 
-  testWidgets('Medicine delete calls soft-delete', (tester) async {
+  testWidgets('Medicine archive calls soft-delete with reversible copy', (
+    tester,
+  ) async {
     final fakeRepo = _FakeHealthContextRepository();
 
     await tester.pumpWidget(
@@ -228,14 +230,57 @@ void main() {
     await tester.tap(find.text('open-profile-edit'));
     await tester.pumpAndSettle();
 
-    await _scrollToSave(tester);
-    await tester.tap(find.byKey(const Key('medicine-delete-button')));
-    await tester.pumpAndSettle();
-    // Confirm in the danger dialog
-    await tester.tap(find.text('删除').last);
+    await _scrollToSave(
+      tester,
+      find.byKey(const Key('medicine-archive-button')),
+    );
+    await tester.tap(find.byKey(const Key('medicine-archive-button')));
     await tester.pump(const Duration(seconds: 2));
 
     expect(fakeRepo.medicineDeleted, 'med-1');
+  });
+
+  testWidgets('Archived medicine shows notice and restores as current', (
+    tester,
+  ) async {
+    final fakeRepo = _FakeHealthContextRepository();
+    final snapshot = _snapshotWithItems.copyWith(
+      currentMedicines: const [],
+      archivedMedicines: const [_archivedMedicine],
+    );
+
+    await tester.pumpWidget(
+      _app(
+        fakeRepo,
+        const CurrentMedicineEditPage(medicineId: 'med-archived-1'),
+        snapshot: snapshot,
+      ),
+    );
+
+    await tester.tap(find.text('open-profile-edit'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('medicine-archived-notice')), findsOneWidget);
+    expect(find.byKey(const Key('medicine-archive-button')), findsNothing);
+    final field = tester.widget<FTextField>(
+      find.byKey(const Key('medicine-displayname-field')),
+    );
+    expect(
+      (field.control as FTextFieldManagedControl).controller?.text,
+      'Amoxicillin',
+    );
+
+    await _scrollToSave(
+      tester,
+      find.byKey(const Key('medicine-restore-button')),
+    );
+    await tester.tap(find.byKey(const Key('medicine-restore-button')));
+    await tester.pump(const Duration(seconds: 2));
+
+    final update = fakeRepo.medicineUpdate;
+    expect(update, isNotNull);
+    expect(update!.isCurrent, isTrue);
+    expect(update.endedAt, isNull);
   });
 }
 
@@ -420,6 +465,22 @@ const _snapshot = HealthContextSnapshot(
   allergies: [],
   conditions: [],
   currentMedicines: [],
+);
+
+const _archivedMedicine = CurrentMedicineItem(
+  id: 'med-archived-1',
+  source: 'manual',
+  sourceRefId: null,
+  displayName: 'Amoxicillin',
+  strengthText: '500mg',
+  doseText: null,
+  route: 'oral',
+  startedAt: '2025-12-01',
+  endedAt: '2026-01-01',
+  isCurrent: false,
+  note: null,
+  createdAt: '',
+  updatedAt: '',
 );
 
 const _snapshotWithItems = HealthContextSnapshot(

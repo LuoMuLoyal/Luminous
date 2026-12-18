@@ -10,6 +10,9 @@ class HealthContextMapper {
       allergies: dto.allergies.map(_mapAllergy).toList(),
       conditions: dto.conditions.map(_mapCondition).toList(),
       currentMedicines: dto.currentMedicines.map(_mapCurrentMedicine).toList(),
+      archivedMedicines: dto.archivedMedicines
+          .map(_mapArchivedMedicine)
+          .toList(),
     );
   }
 
@@ -72,6 +75,24 @@ class HealthContextMapper {
   }
 
   CurrentMedicineItem _mapCurrentMedicine(ContextResponseCurrentMedicines m) {
+    return CurrentMedicineItem(
+      id: m.id,
+      source: m.source_.value,
+      sourceRefId: m.sourceRefId?.toString(),
+      displayName: m.displayName,
+      strengthText: m.strengthText?.toString(),
+      doseText: m.doseText?.toString(),
+      route: m.route?.toString(),
+      startedAt: m.startedAt?.toString(),
+      endedAt: m.endedAt?.toString(),
+      isCurrent: m.isCurrent,
+      note: m.note?.toString(),
+      createdAt: m.createdAt,
+      updatedAt: m.updatedAt,
+    );
+  }
+
+  CurrentMedicineItem _mapArchivedMedicine(ContextResponseArchivedMedicines m) {
     return CurrentMedicineItem(
       id: m.id,
       source: m.source_.value,

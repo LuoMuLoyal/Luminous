@@ -70,6 +70,23 @@ HealthContextSnapshot _snapshot() => const HealthContextSnapshot(
       updatedAt: '2026-01-02T00:00:00Z',
     ),
   ],
+  archivedMedicines: [
+    CurrentMedicineItem(
+      id: 'm2',
+      source: 'manual',
+      sourceRefId: null,
+      displayName: '阿莫西林',
+      strengthText: '500mg',
+      doseText: null,
+      route: 'oral',
+      startedAt: '2025-12-01',
+      endedAt: '2026-01-01',
+      isCurrent: false,
+      note: null,
+      createdAt: '2025-12-01T00:00:00Z',
+      updatedAt: '2026-01-02T00:00:00Z',
+    ),
+  ],
 );
 
 /// Encodes a snapshot, then rewrites one field of the JSON to a wrong type —
@@ -101,6 +118,9 @@ void main() {
       expect(decoded.allergies.single.label, '青霉素');
       expect(decoded.conditions.single.label, '高血压');
       expect(decoded.currentMedicines.single.displayName, '阿司匹林');
+      expect(decoded.archivedMedicines.single.displayName, '阿莫西林');
+      expect(decoded.archivedMedicines.single.isCurrent, isFalse);
+      expect(decoded.archivedMedicines.single.endedAt, '2026-01-01');
     });
   });
 
@@ -151,6 +171,18 @@ void main() {
       final decoded = HealthContextSnapshotCodec.decode(jsonEncode(map));
 
       expect(decoded.profile.dietaryPreferences, isNull);
+    });
+
+    test('old cache rows without archivedMedicines decode as empty', () {
+      final map =
+          jsonDecode(HealthContextSnapshotCodec.encode(_snapshot()))
+              as Map<String, dynamic>;
+      map.remove('archivedMedicines');
+
+      final decoded = HealthContextSnapshotCodec.decode(jsonEncode(map));
+
+      expect(decoded.archivedMedicines, isEmpty);
+      expect(decoded.currentMedicines, hasLength(1));
     });
 
     test('a wrong-typed summary age is dropped', () {

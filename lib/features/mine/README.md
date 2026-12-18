@@ -36,3 +36,4 @@ owner: frontend
 - 「数据导出/AI 隐私」入口在本页 `presentation/widgets/sections/ai_privacy.dart`,页面本体属 settings——导出与 FAQ 逻辑不要写进 mine。
 - 完成度按「有用」而非「有值」计,`onboardingCompleted` 由首次启动引导写入,只表示引导是否完成,不纳入档案完成度(口径见 `data/repositories/lucent.dart` 注释)。
 - wire enum 的展示文案统一走 `presentation/utils/health_enum_l10n.dart`,勿在页面内直接渲染英文 wire 值。
+- 用药「停用」保留软删除语义（置 `isCurrent=false` 并补 `endedAt`），不是不可逆删除：入口用普通 outline 按钮、不弹 destructive 确认框；已停用药来自快照 `archivedMedicines`，在 Mine 档案的用药列表底部以「已停用」标识展示，进入编辑页可点「恢复为当前用药」（PATCH `isCurrent=true` 且清空 `endedAt`）。

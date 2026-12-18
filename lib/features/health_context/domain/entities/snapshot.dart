@@ -11,6 +11,8 @@ abstract class HealthContextSnapshot with _$HealthContextSnapshot {
     required List<AllergyItem> allergies,
     required List<ConditionItem> conditions,
     required List<CurrentMedicineItem> currentMedicines,
+    @Default(<CurrentMedicineItem>[])
+    List<CurrentMedicineItem> archivedMedicines,
   }) = _HealthContextSnapshot;
 }
 

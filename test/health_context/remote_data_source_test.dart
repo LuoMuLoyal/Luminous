@@ -444,6 +444,7 @@ Map<String, Object?> _healthContextBody(List<Map<String, Object?>> items) {
     'allergies': allergies,
     'conditions': conditions,
     'currentMedicines': currentMedicines,
+    'archivedMedicines': <Map<String, Object?>>[],
   };
 }
 

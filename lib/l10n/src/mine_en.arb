@@ -367,6 +367,12 @@
   "mineArchiveViewDetailAction": "View details",
   "mineArchiveEditAction": "Edit",
   "mineHelpFeedbackTitle": "Feedback",
-  "mineHelpFeedbackSubtitle": "Report issues or suggest improvements"
+  "mineHelpFeedbackSubtitle": "Report issues or suggest improvements",
+  "mineEditMedicineArchiveAction": "Stop medicine",
+  "mineEditMedicineArchivedToast": "Stopped",
+  "mineEditMedicineRestoreAction": "Restore as current medicine",
+  "mineEditMedicineRestoredToast": "Restored to current medicines",
+  "mineEditMedicineArchivedNotice": "This medicine is stopped. It stays in your history and you can restore it anytime.",
+  "mineArchiveMedicineArchivedLabel": "Stopped",
+  "mineArchiveMedicineEndedPrefix": "Stopped on"
 }
-
