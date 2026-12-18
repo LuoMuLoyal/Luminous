@@ -421,6 +421,47 @@ abstract class AssistantToolCitation with _$AssistantToolCitation {
   }) = _AssistantToolCitation;
 }
 
+/// Server-issued runner/connector tool approval shown as an in-chat card.
+@immutable
+class AssistantToolApproval {
+  const AssistantToolApproval({
+    required this.approvalId,
+    required this.toolName,
+    required this.summary,
+    this.fingerprint,
+    this.kind,
+    this.executionState = AssistantToolApprovalExecutionState.pending,
+  });
+
+  final String approvalId;
+  final String toolName;
+  final String summary;
+  final String? fingerprint;
+  final String? kind;
+  final AssistantToolApprovalExecutionState executionState;
+
+  bool get isActionable =>
+      executionState == AssistantToolApprovalExecutionState.pending ||
+      executionState == AssistantToolApprovalExecutionState.failed;
+
+  AssistantToolApproval copyWith({
+    AssistantToolApprovalExecutionState? executionState,
+  }) {
+    return AssistantToolApproval(
+      approvalId: approvalId,
+      toolName: toolName,
+      summary: summary,
+      fingerprint: fingerprint,
+      kind: kind,
+      executionState: executionState ?? this.executionState,
+    );
+  }
+}
+
+enum AssistantToolApprovalExecutionState { pending, allowed, denied, failed }
+
+enum AssistantToolApprovalDecision { allowOnce, allowAlways, deny }
+
 @freezed
 abstract class AssistantMessage with _$AssistantMessage {
   const factory AssistantMessage({
@@ -431,6 +472,8 @@ abstract class AssistantMessage with _$AssistantMessage {
     @Default(<AssistantToolDetail>[]) List<AssistantToolDetail> toolDetails,
     @Default(<AssistantProposedAction>[])
     List<AssistantProposedAction> proposedActions,
+    @Default(<AssistantToolApproval>[])
+    List<AssistantToolApproval> toolApprovals,
     @Default(<String>[]) List<String> attachmentIds,
     @Default(<AssistantAttachmentView>[])
     List<AssistantAttachmentView> attachments,
