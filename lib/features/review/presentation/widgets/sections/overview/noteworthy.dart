@@ -4,14 +4,15 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/utils/icons.dart';
 import 'package:luminous/features/review/presentation/utils/review_formatters.dart';
+import 'package:luminous/features/review/presentation/widgets/shared/insight_details.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// ② 值得注意区：dashboard findings 的结构化摘要卡，最多 2 张。
 ///
 /// 呈现当前周期内后端判定值得注意的变化（标题 + 正文 + 数据窗口
-/// startDate–endDate）。无 findings 时给一行弃权占位，不生成长文。
-/// 反馈（有用/不适用）与证据引用字段属 Wave 2，本期不做假按钮。
+/// startDate–endDate），附带可展开的证据引用与反馈按钮。无 findings 时给一行
+/// 弃权占位，不生成长文。
 class ReviewNoteworthySection extends StatelessWidget {
   const ReviewNoteworthySection({
     super.key,
@@ -149,6 +150,15 @@ class _NoteworthyCard extends StatelessWidget {
               style: typography.body.xs.copyWith(
                 color: SemanticColor.neutral.solid(context),
               ),
+            ),
+            ReviewEvidenceDisclosure(
+              evidence: finding.evidence,
+              insightId: finding.id,
+            ),
+            ReviewInsightFeedbackBar(
+              targetType: ReviewInsightTargetType.finding,
+              targetId: finding.id,
+              fallbackFeedback: finding.feedback,
             ),
           ],
         ),

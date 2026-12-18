@@ -3,6 +3,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/utils/icons.dart';
+import 'package:luminous/features/review/presentation/widgets/shared/insight_details.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -155,6 +156,15 @@ class _FindingCard extends StatelessWidget {
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               widthFactor: 0.9,
+            ),
+            ReviewEvidenceDisclosure(
+              evidence: finding.evidence,
+              insightId: finding.id,
+            ),
+            ReviewInsightFeedbackBar(
+              targetType: ReviewInsightTargetType.finding,
+              targetId: finding.id,
+              fallbackFeedback: finding.feedback,
             ),
           ],
         ),

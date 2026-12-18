@@ -114,6 +114,21 @@
   "reviewExportLinkMissingToast": "导出已完成，但下载链接不可用",
   "reviewExportOpenFailedToast": "导出已完成，但无法打开下载链接",
   "reviewPatternSectionTitle": "健康模式分析",
+  "reviewInsightFeedbackUseful": "有用",
+  "reviewInsightFeedbackNotApplicable": "不适用",
+  "reviewInsightFeedbackSaved": "已记录反馈",
+  "reviewInsightFeedbackFailed": "反馈提交失败，请稍后重试",
+  "reviewEvidenceToggleShow": "查看依据（{count}）",
+  "@reviewEvidenceToggleShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewEvidenceToggleHide": "收起依据",
+  "reviewEvidenceFromRecord": "来自记录",
+  "reviewEvidenceFromPlan": "来自用药计划",
   "reviewReferenceNotice": "仅供参考，不构成诊断或治疗建议",
   "@reportDataInsufficientMetricsHint": {
     "placeholders": {

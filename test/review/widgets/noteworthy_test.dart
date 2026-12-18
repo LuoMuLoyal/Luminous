@@ -1,11 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
+import 'package:luminous/features/review/presentation/providers/data_access.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/overview/noteworthy.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/kv_test_store.dart';
+import '../../helpers/mocks/report.dart';
 import '../../helpers/test_forui_app.dart';
 
 void main() {
@@ -25,6 +31,7 @@ void main() {
     String startDate = '2026-08-01',
     String endDate = '2026-08-07',
     ReviewDashboardRange? range,
+    List<Override> overrides = const [],
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
@@ -34,15 +41,19 @@ void main() {
     });
 
     await tester.pumpWidget(
-      TestForuiApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: ReviewNoteworthySection(
-              findings: findings,
-              l10n: l10n,
-              startDate: startDate,
-              endDate: endDate,
-              range: range,
+      ProviderScope(
+        overrides: overrides,
+        child: TestForuiApp(
+          showToaster: true,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ReviewNoteworthySection(
+                findings: findings,
+                l10n: l10n,
+                startDate: startDate,
+                endDate: endDate,
+                range: range,
+              ),
             ),
           ),
         ),
@@ -164,4 +175,67 @@ void main() {
     expect(find.text('饮水提升'), findsOneWidget);
     expect(find.text('用药稳定'), findsNothing);
   });
+
+  testWidgets('expands evidence and submits useful feedback', (tester) async {
+    final repository = _RecordingFeedbackRepository();
+    final withEvidence = finding().copyWith(
+      evidence: const [
+        ReviewEvidenceRef(
+          kind: ReviewDataKind.water,
+          date: '2026-08-02',
+          recordId: 'rec-water-1',
+        ),
+      ],
+    );
+
+    await pumpNoteworthy(
+      tester,
+      findings: [withEvidence],
+      overrides: [
+        reviewDashboardRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+
+    expect(find.textContaining('来自记录'), findsNothing);
+    await tester.tap(
+      find.byKey(const Key('review-evidence-toggle-hydration_low')),
+    );
+    await tester.pump();
+    expect(find.text('饮水 · 8月2日 · 来自记录'), findsOneWidget);
+
+    await tester.tap(find.text('收起依据'));
+    await tester.pump();
+    expect(find.text('饮水 · 8月2日 · 来自记录'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const Key('review-feedback-finding-hydration_low-useful')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(repository.targetType, ReviewInsightTargetType.finding);
+    expect(repository.targetId, 'hydration_low');
+    expect(repository.feedback, ReviewInsightFeedback.useful);
+    await tester.pump(const Duration(seconds: 2));
+  });
+}
+
+class _RecordingFeedbackRepository extends MockReviewDashboardRepository {
+  _RecordingFeedbackRepository();
+
+  ReviewInsightTargetType? targetType;
+  String? targetId;
+  ReviewInsightFeedback? feedback;
+
+  @override
+  TaskEither<LucentFailure, ReviewInsightFeedback> submitInsightFeedback({
+    required ReviewInsightTargetType targetType,
+    required String targetId,
+    required ReviewInsightFeedback feedback,
+  }) {
+    this.targetType = targetType;
+    this.targetId = targetId;
+    this.feedback = feedback;
+    return TaskEither.right(feedback);
+  }
 }
