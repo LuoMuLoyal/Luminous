@@ -51,7 +51,7 @@ Future<ReviewDashboard> reviewDashboard(
           onTimeout: () => Either.left(
             timeoutFailure(
               code: NetworkErrorCode.receiveTimeout,
-              message: 'review_dashboard_timeout',
+              message: NetworkErrorCode.receiveTimeout.name,
             ),
           ),
         ),

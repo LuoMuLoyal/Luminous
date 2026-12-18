@@ -67,7 +67,7 @@ Future<EventReview?> reviewCurrent(Ref ref) {
           onTimeout: () => Either.left(
             timeoutFailure(
               code: NetworkErrorCode.receiveTimeout,
-              message: 'review_current_timeout',
+              message: NetworkErrorCode.receiveTimeout.name,
             ),
           ),
         ),
@@ -109,7 +109,7 @@ Future<ReviewEventPage> reviewHistory(Ref ref) {
           onTimeout: () => Either.left(
             timeoutFailure(
               code: NetworkErrorCode.receiveTimeout,
-              message: 'review_history_timeout',
+              message: NetworkErrorCode.receiveTimeout.name,
             ),
           ),
         ),
@@ -148,7 +148,7 @@ Future<EventReview> reviewDetail(Ref ref, String eventId) {
           onTimeout: () => Either.left(
             timeoutFailure(
               code: NetworkErrorCode.receiveTimeout,
-              message: 'review_detail_timeout',
+              message: NetworkErrorCode.receiveTimeout.name,
             ),
           ),
         ),
