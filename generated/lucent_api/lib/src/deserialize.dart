@@ -617,6 +617,23 @@ import 'package:lucent_api/src/model/update_user_context_profile_request.dart';
 import 'package:lucent_api/src/model/upsert_check_in_request.dart';
 import 'package:lucent_api/src/model/upsert_group_request.dart';
 import 'package:lucent_api/src/model/upsert_group_request_slots.dart';
+import 'package:lucent_api/src/model/user_data_export_response.dart';
+import 'package:lucent_api/src/model/user_data_export_response_account.dart';
+import 'package:lucent_api/src/model/user_data_export_response_daily_records.dart';
+import 'package:lucent_api/src/model/user_data_export_response_daily_records_attachments.dart';
+import 'package:lucent_api/src/model/user_data_export_response_dose_logs.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_context.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_context_allergies.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_context_archived_medicines.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_context_conditions.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_context_current_medicines.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_context_profile.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_context_summary.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_events.dart';
+import 'package:lucent_api/src/model/user_data_export_response_health_events_check_ins.dart';
+import 'package:lucent_api/src/model/user_data_export_response_reminders.dart';
+import 'package:lucent_api/src/model/user_data_export_response_settings.dart';
+import 'package:lucent_api/src/model/user_data_export_response_settings_assistant_context.dart';
 import 'package:lucent_api/src/model/user_settings_response.dart';
 import 'package:lucent_api/src/model/user_settings_response_assistant_context.dart';
 
@@ -3188,6 +3205,89 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'UpsertGroupRequestSlots':
       return UpsertGroupRequestSlots.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UserDataExportResponse':
+      return UserDataExportResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UserDataExportResponseAccount':
+      return UserDataExportResponseAccount.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseDailyRecords':
+      return UserDataExportResponseDailyRecords.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseDailyRecordsAttachments':
+      return UserDataExportResponseDailyRecordsAttachments.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseDoseLogs':
+      return UserDataExportResponseDoseLogs.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthContext':
+      return UserDataExportResponseHealthContext.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthContextAllergies':
+      return UserDataExportResponseHealthContextAllergies.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthContextArchivedMedicines':
+      return UserDataExportResponseHealthContextArchivedMedicines.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthContextConditions':
+      return UserDataExportResponseHealthContextConditions.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthContextCurrentMedicines':
+      return UserDataExportResponseHealthContextCurrentMedicines.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthContextProfile':
+      return UserDataExportResponseHealthContextProfile.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthContextSummary':
+      return UserDataExportResponseHealthContextSummary.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthEvents':
+      return UserDataExportResponseHealthEvents.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseHealthEventsCheckIns':
+      return UserDataExportResponseHealthEventsCheckIns.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseReminders':
+      return UserDataExportResponseReminders.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseSettings':
+      return UserDataExportResponseSettings.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseSettingsAssistantContext':
+      return UserDataExportResponseSettingsAssistantContext.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'UserSettingsResponse':
       return UserSettingsResponse.fromJson(value as Map<String, dynamic>)

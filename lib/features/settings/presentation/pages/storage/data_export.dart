@@ -2,12 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/sensitive_action_resolver.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/presentation/providers/data_export.dart';
+import 'package:luminous/features/settings/presentation/providers/raw_data_export.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -51,6 +55,51 @@ class DataExportPage extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(height: Spacing.xl),
+            FCard(
+              key: const Key('raw-health-data-export-card'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.settingsRawExportTitle,
+                    style: context.theme.typography.body.md.copyWith(
+                      color: colors.foreground,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: Spacing.sm),
+                  Text(
+                    l10n.settingsRawExportDescription,
+                    style: context.theme.typography.body.sm.copyWith(
+                      color: colors.foreground,
+                    ),
+                  ),
+                  const SizedBox(height: Spacing.md),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        SemanticIcons.statusInfo,
+                        size: IconSizeTokens.sm,
+                        color: SemanticColor.neutral.solid(context),
+                      ),
+                      const SizedBox(width: Spacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.settingsRawExportPrivacy,
+                          style: context.theme.typography.body.xs.copyWith(
+                            color: SemanticColor.neutral.solid(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.xl),
+                  _buildRawExportButton(context, ref, l10n),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -60,6 +109,90 @@ class DataExportPage extends ConsumerWidget {
       title: l10n.mineSettingExportTitle,
       child: SingleChildScrollView(child: content),
     );
+  }
+
+  Widget _buildRawExportButton(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
+    final inFlight = ref.watch(rawDataExportInFlightProvider);
+    return SizedBox(
+      width: double.infinity,
+      child: FButton(
+        key: const Key('raw-data-export-button'),
+        onPress: inFlight ? null : () => _exportRawHealthData(context, ref),
+        child: inFlight
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: Center(child: FCircularProgress()),
+                  ),
+                  const SizedBox(width: Spacing.sm),
+                  Flexible(
+                    child: Text(
+                      l10n.settingsRawExportLoading,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              )
+            : Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      SemanticIcons.actionExport,
+                      size: IconSizeTokens.md,
+                    ),
+                    const SizedBox(width: Spacing.sm),
+                    Flexible(
+                      child: Text(
+                        l10n.settingsRawExportAction,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  Future<void> _exportRawHealthData(BuildContext context, WidgetRef ref) async {
+    if (ref.read(rawDataExportInFlightProvider)) return;
+    final l10n = AppLocalizations.of(context)!;
+    final inFlight = ref.read(rawDataExportInFlightProvider.notifier);
+    inFlight.setInFlight(true);
+    try {
+      await ref
+          .read(rawHealthDataExporterProvider)
+          .exportAndShare(subject: l10n.settingsRawExportShareSubject);
+    } catch (error, stackTrace) {
+      appTalker.handle(
+        error,
+        stackTrace,
+        'DataExportPage._exportRawHealthData: failed',
+      );
+      if (!context.mounted) return;
+      await Toast.show(
+        context,
+        error is LucentFailure
+            ? userMessageFromError(
+                error,
+                l10n: l10n,
+                fallback: l10n.settingsRawExportFailedToast,
+              )
+            : l10n.settingsRawExportFailedToast,
+      );
+    } finally {
+      inFlight.setInFlight(false);
+    }
   }
 
   Widget _buildActionButton(

@@ -28,6 +28,7 @@ class LucentClient {
   SkillsApi get skills => _api.getSkillsApi();
   DailyRecordsApi get dailyRecords => _api.getDailyRecordsApi();
   DataExportApi get dataExport => _api.getDataExportApi();
+  DataPortabilityApi get dataPortability => _api.getDataPortabilityApi();
   EnvironmentApi get environment => _api.getEnvironmentApi();
   FilesApi get files => _api.getFilesApi();
   HealthApi get health => _api.getHealthApi();

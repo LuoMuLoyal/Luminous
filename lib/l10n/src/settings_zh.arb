@@ -667,5 +667,12 @@
   "settingsPluginsEnableConfirmAction": "启用",
   "settingsPluginsKindBuiltin": "内置",
   "settingsPluginsKindDeclarative": "声明式",
-  "settingsPluginsKindServer": "服务端"
+  "settingsPluginsKindServer": "服务端",
+  "settingsRawExportTitle": "原始健康数据",
+  "settingsRawExportDescription": "生成包含个人资料、健康档案、记录、提醒、用药打卡、健康事件与设置的 JSON 文件，可通过系统分享保存。",
+  "settingsRawExportPrivacy": "文件包含你的敏感健康信息，请妥善保管。",
+  "settingsRawExportAction": "导出为 JSON",
+  "settingsRawExportLoading": "正在生成…",
+  "settingsRawExportFailedToast": "生成导出文件失败，请重试",
+  "settingsRawExportShareSubject": "Luminous 健康数据导出"
 }

@@ -16,6 +16,7 @@ import 'package:lucent_api/src/api/channels_api.dart';
 import 'package:lucent_api/src/api/connectors_api.dart';
 import 'package:lucent_api/src/api/daily_records_api.dart';
 import 'package:lucent_api/src/api/data_export_api.dart';
+import 'package:lucent_api/src/api/data_portability_api.dart';
 import 'package:lucent_api/src/api/environment_api.dart';
 import 'package:lucent_api/src/api/files_api.dart';
 import 'package:lucent_api/src/api/health_api.dart';
@@ -214,6 +215,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   DataExportApi getDataExportApi() {
     return DataExportApi(dio);
+  }
+
+  /// Get DataPortabilityApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  DataPortabilityApi getDataPortabilityApi() {
+    return DataPortabilityApi(dio);
   }
 
   /// Get EnvironmentApi instance, base route and serializer can be overridden by a given but be careful,

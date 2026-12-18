@@ -13,7 +13,7 @@ owner: frontend
 
 ## 职责与边界
 
-- 管:user settings 的读/patch(ADR-0003 authGuarded)、本地通知偏好与权限状态、数据导出请求、离线保留期/图片质量偏好、睡眠提醒本地通知协调(application/)、语言/时区/单位偏好经 health-context profile 回写后端、semver 比较服务、MCP 连接器(目录 / 远程 URL / mcpServers 导入、启停、工具白/黑名单、probe、OAuth 粘贴码)、助手技能增删改启停(settings → 连接器 / 技能)。
+- 管:user settings 的读/patch(ADR-0003 authGuarded)、本地通知偏好与权限状态、数据导出请求与原始健康数据 JSON 导出、离线保留期/图片质量偏好、睡眠提醒本地通知协调(application/)、语言/时区/单位偏好经 health-context profile 回写后端、semver 比较服务、MCP 连接器(目录 / 远程 URL / mcpServers 导入、启停、工具白/黑名单、probe、OAuth 粘贴码)、助手技能增删改启停(settings → 连接器 / 技能)。
 - 不管:药品提醒排程(medicine)、账号资料字段编辑(mine)、推送通道与消息展示(notification)。
 
 ## 对外契约
@@ -39,6 +39,7 @@ owner: frontend
   输入框必须过 `normalizeApiUrl`(core/config/developer_settings.dart → `LucentBaseUrl.normalize`):
   省略 scheme 的 `host:port` 会被补成 `http://host:port` 后落盘,非法值只在 sheet 内报错、
   不写偏好——写进去会让 Dio 的 `BaseOptions` 抛 `FormatException` 并拖垮 provider 图。
+- 数据导出页(`presentation/pages/storage/data_export.dart`)含两块独立卡片:就诊报告 PDF 请求与原始健康数据 JSON 导出。后者经 `raw_data_export.dart` 调 `GET /user/portability` 生成 JSON 临时文件,用系统分享保存;卡片写明文件含敏感健康信息,导出进行中禁用按钮并显示进度,失败显示本地化 toast。按 Apple HIG,可复用的系统分享 sheet 承担结果出口,不额外叠加成功 alert。
 - 个人信息页(`presentation/pages/profile.dart`)是「左标签 / 右当前值 / 点击进编辑」的分组列表:页面不内联常驻输入框、也没有整体保存按钮;每个健康字段由单字段 sheet 独立提交,只发送被改动的那一个(其余保持 `healthContextNoChange`)。
 - 身高/体重滚轮(`widgets/shared/quantity_sheet.dart`)的取值可能被 clamp 到滚轮边界(旧数据越界,如 260cm 超过 250 上限)。clamp 命中时必须把边界值**同步写回** `slot`,否则用户不动滚轮直接确认会把越界值原样回写。反向约束同样重要:只在真正越界时回写——滚轮按整数取值,无条件回写会让每次打开 sheet 都轻微改写用户当前值(60kg 会变成 132lb 折回的 59.87kg)。`imperial` 在 sheet 打开后视为不可变(late final `_indexes`),要支持切换需走 `didUpdateWidget`。
 - 头像与昵称只在个人信息页可改;账号管理页(`/account`)与账号安全中心只跳转过来,不复制概要卡片或第二份编辑入口。
