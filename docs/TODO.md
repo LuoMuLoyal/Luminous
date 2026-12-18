@@ -115,12 +115,8 @@ Product Loop Program 的延后项如下。
   - 现状：toast 测试通过先完成入场动画规避；生产未复现，暂不处理，后续升级 forui 时留意
 ## 2026-09-11 上传链路与主题信号遗留
 
-## 2026-10-04 硬编码文案迁移后仍留在代码里的三类串
+## 2026-10-04 硬编码文案迁移后仍留在代码里的非展示串
 
-- **记录指标中文标题会落库并上报**：`health_data/data/mappers/health_record_mapping.dart` 的
-  12 处（`心率/血压/血氧/…`）作为 `DailyRecordCreateInput.title` 写入本地库并 POST 给 Lucent，
-  不是纯展示文案——本地化需要「稳定指标键 + 渲染期查文案」，同时要能给已存的旧中文行兜底；
-  另一条路是服务端拥有标题文案。属产品/后端决策（Lucent 侧见 `Lucent/docs/TODO.md`）。
 - **prompt/关键词类中文不属文案**：OCR 纠错表与单位词表（`scan/domain/services/
   medicine_ocr_extractor.dart`）、命令面板模糊搜索别名（`core/widgets/common/dialog/
   command_palette.dart`）、日志文案、`DateFormat` 格式串——已确认不上屏，保持原状；
