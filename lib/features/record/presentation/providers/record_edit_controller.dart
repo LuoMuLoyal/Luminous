@@ -437,11 +437,13 @@ class RecordEditController extends Notifier<RecordEditState> {
     return <DailyRecordAttachmentInput>[attachment];
   }
 
-  Map<String, dynamic>? _buildPayload() {
+  Object? _buildPayload() {
     return switch (state.kind) {
       DailyRecordKind.sleep => _buildSleepPayload(),
       DailyRecordKind.meal => _buildMealPayload(),
-      _ => null,
+      // Omit payload on PATCH so stable metric keys (vitalType /
+      // activityType / metricType) and other metadata stay intact.
+      _ => dailyRecordNoChange,
     };
   }
 
