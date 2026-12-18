@@ -88,6 +88,11 @@ List<Widget> _withSpacing(List<GridEntry> entries, double spacing) {
 /// components, none after the last. Before this, every conditionally visible
 /// section needed a matching `SizedBox.shrink()` placeholder in the page so the
 /// gaps stayed correct.
+///
+/// State-split contract: pages own loading/error gates (`PageStateSwitch` or
+/// ReviewView's explicit guard); hosts only render resolved component content
+/// and never grow a second set of skeleton/error states. The contract test in
+/// `test/core/composition/contract_test.dart` enforces every mount site.
 class ComponentHost extends ConsumerWidget {
   const ComponentHost({
     super.key,

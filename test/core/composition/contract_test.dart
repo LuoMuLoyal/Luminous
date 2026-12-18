@@ -168,6 +168,71 @@ void main() {
     });
   });
 
+  group('component host state split', () {
+    test('hosts only mount inside surfaces that already split page state', () {
+      // Decision (2026-10-29): page-level state stays unified. Hosts render
+      // content only; they never grow their own skeleton/error states. Every
+      // file that instantiates a host must therefore sit behind a page-level
+      // PageStateSwitch (or, for review, the explicit skeleton/error guard).
+      final hostPattern = RegExp(r'ComponentHost(?:Sliver|GridSliver|Grid)?\(');
+      final mounted = <String>{
+        for (final entity in Directory(
+          'lib/features',
+        ).listSync(recursive: true))
+          if (entity is File &&
+              entity.path.endsWith('.dart') &&
+              hostPattern.hasMatch(entity.readAsStringSync()))
+            entity.path.replaceAll('\\', '/'),
+      };
+
+      const expected = <String>{
+        'lib/features/today/presentation/widgets/views/mobile_dashboard.dart',
+        'lib/features/today/presentation/widgets/views/desktop_dashboard.dart',
+        'lib/features/record/presentation/widgets/views/dashboard_view.dart',
+        'lib/features/mine/presentation/widgets/views/dashboard_view.dart',
+        'lib/features/medicine/presentation/widgets/views/mobile_dashboard_view.dart',
+        'lib/features/review/presentation/widgets/views/review_view.dart',
+      };
+      expect(
+        mounted,
+        expected,
+        reason:
+            'a new ComponentHost mount needs an explicit page-level state '
+            'split (route 1 in docs/TODO.md history); do not let a host render '
+            'its own skeleton/error',
+      );
+
+      for (final page in const <String>[
+        'lib/features/today/presentation/pages/page.dart',
+        'lib/features/record/presentation/pages/page.dart',
+        'lib/features/mine/presentation/pages/page.dart',
+        'lib/features/medicine/presentation/pages/page.dart',
+      ]) {
+        final source = File(page).readAsStringSync();
+        expect(
+          source.contains('PageStateSwitch'),
+          isTrue,
+          reason: '$page mounts component hosts but no longer splits state',
+        );
+      }
+
+      final review = File(
+        'lib/features/review/presentation/widgets/views/review_view.dart',
+      ).readAsStringSync();
+      final hostAt = review.indexOf('ComponentHostGrid(');
+      expect(
+        review.indexOf('ReviewSkeletonView'),
+        lessThan(hostAt),
+        reason: 'review must render its skeleton before mounting the host',
+      );
+      expect(
+        review.indexOf('StateErrorView('),
+        lessThan(hostAt),
+        reason: 'review must render its error state before mounting the host',
+      );
+    });
+  });
+
   group('today surface assembly', () {
     test('the mobile surface renders a host, not a section list', () {
       final source = File(
