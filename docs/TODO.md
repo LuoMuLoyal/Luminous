@@ -245,9 +245,7 @@ Product Loop Program 的延后项如下。
 
 ## 2026-08-31 文档治理遗留（doc-governance-overhaul 收尾）
 
-- 七规则观察期收敛（`tool/luminous_lints`，warn 观察基线 27 处，全部为 `layered_import`）：`layered_import` 清零后按计划逐条转 error（`--fatal` 门禁接入 pre-push）
-- `layered_import` 剩余 27 处真实违规待重构：presentation→presentation 跨 feature 页面/widget 17 处（settings/shared widget、medicine/routes、health_event/sheets 等）、data→data 10 处
-- 七规则 IDE 插件集成：主包依赖图 freezed 钉 analyzer 12.x，而 analysis server 要求插件与其内置 analyzer 一致（14.1.0）；主包升级兼容 analyzer 14 后在 `analysis_options.yaml` 的 `plugins:` 接入 `luminous_lints`（当前仅 CLI 观察）
+- 自定义 lint 规则 IDE 插件集成：主包依赖图 freezed 钉 analyzer 12.x，而 analysis server 要求插件与其内置 analyzer 一致（14.1.0）；主包升级兼容 analyzer 14 后在 `analysis_options.yaml` 的 `plugins:` 接入 `luminous_lints`（当前仅 CLI 观察）
 
 ## 2026-10-30 arch_guard 剩余循环依赖
 
