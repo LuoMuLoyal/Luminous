@@ -268,6 +268,7 @@ export 'package:lucent_api/src/model/create_model_provider_request_models_thinki
 export 'package:lucent_api/src/model/create_notification_request.dart';
 export 'package:lucent_api/src/model/create_qq_authorize_url_request.dart';
 export 'package:lucent_api/src/model/create_request_request.dart';
+export 'package:lucent_api/src/model/create_runner_pairing_code_request.dart';
 export 'package:lucent_api/src/model/create_skill_request.dart';
 export 'package:lucent_api/src/model/create_upload_request.dart';
 export 'package:lucent_api/src/model/create_wechat_web_authorize_url_request.dart';
@@ -284,6 +285,8 @@ export 'package:lucent_api/src/model/daily_record_summary_response.dart';
 export 'package:lucent_api/src/model/daily_record_summary_response_summaries.dart';
 export 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest.dart';
 export 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest_attachments.dart';
+export 'package:lucent_api/src/model/decide_runner_approval_request.dart';
+export 'package:lucent_api/src/model/decide_runner_approval_response.dart';
 export 'package:lucent_api/src/model/delete_account_request.dart';
 export 'package:lucent_api/src/model/discover_models_request.dart';
 export 'package:lucent_api/src/model/dose_log_list_response.dart';

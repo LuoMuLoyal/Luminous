@@ -17,7 +17,6 @@ RunnersRepository runnersRepository(Ref ref) {
   return LucentRunnersRepository(
     dataSource: RunnersRemoteDataSource(
       api: ref.watch(lucentClientProvider).runners,
-      dio: ref.watch(lucentDioClientProvider).dio,
     ),
   );
 }

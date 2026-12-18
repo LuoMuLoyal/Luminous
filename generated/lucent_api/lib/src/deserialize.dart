@@ -226,6 +226,7 @@ import 'package:lucent_api/src/model/create_model_provider_request_models_thinki
 import 'package:lucent_api/src/model/create_notification_request.dart';
 import 'package:lucent_api/src/model/create_qq_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_request_request.dart';
+import 'package:lucent_api/src/model/create_runner_pairing_code_request.dart';
 import 'package:lucent_api/src/model/create_skill_request.dart';
 import 'package:lucent_api/src/model/create_upload_request.dart';
 import 'package:lucent_api/src/model/create_wechat_web_authorize_url_request.dart';
@@ -242,6 +243,8 @@ import 'package:lucent_api/src/model/daily_record_summary_response.dart';
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries.dart';
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest.dart';
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest_attachments.dart';
+import 'package:lucent_api/src/model/decide_runner_approval_request.dart';
+import 'package:lucent_api/src/model/decide_runner_approval_response.dart';
 import 'package:lucent_api/src/model/delete_account_request.dart';
 import 'package:lucent_api/src/model/discover_models_request.dart';
 import 'package:lucent_api/src/model/dose_log_list_response.dart';
@@ -1582,6 +1585,11 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateRequestRequest':
       return CreateRequestRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CreateRunnerPairingCodeRequest':
+      return CreateRunnerPairingCodeRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'CreateSkillRequest':
       return CreateSkillRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1649,6 +1657,14 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'DailyRecordSummaryResponseSummariesLatestAttachments':
       return DailyRecordSummaryResponseSummariesLatestAttachments.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'DecideRunnerApprovalRequest':
+      return DecideRunnerApprovalRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DecideRunnerApprovalResponse':
+      return DecideRunnerApprovalResponse.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;

@@ -8,7 +8,7 @@ import 'package:luminous/features/settings/domain/entities/runner.dart';
 import '../helpers/task_either.dart';
 
 class _FakeRunnersRemote extends RunnersRemoteDataSource {
-  _FakeRunnersRemote() : super(api: lucent.RunnersApi(Dio()), dio: Dio());
+  _FakeRunnersRemote() : super(api: lucent.RunnersApi(Dio()));
 
   lucent.RunnerDeviceListResponse? listResponse;
   lucent.RunnerPairingCodeResponse? pairingResponse;

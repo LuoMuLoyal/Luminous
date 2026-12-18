@@ -26,6 +26,8 @@ class PairRunnerRequest {
 
     this.capabilities,
 
+    this.approvedCapabilities,
+
     this.protocolVersion,
   });
 
@@ -41,6 +43,9 @@ class PairRunnerRequest {
   @JsonKey(name: r'capabilities', required: false, includeIfNull: false)
   final List<String>? capabilities;
 
+  @JsonKey(name: r'approvedCapabilities', required: false, includeIfNull: false)
+  final List<String>? approvedCapabilities;
+
   // minimum: 0
   // maximum: 9007199254740991
   @JsonKey(name: r'protocolVersion', required: false, includeIfNull: false)
@@ -54,6 +59,7 @@ class PairRunnerRequest {
           other.displayName == displayName &&
           other.platform == platform &&
           other.capabilities == capabilities &&
+          other.approvedCapabilities == approvedCapabilities &&
           other.protocolVersion == protocolVersion;
 
   @override
@@ -62,6 +68,7 @@ class PairRunnerRequest {
       displayName.hashCode +
       platform.hashCode +
       capabilities.hashCode +
+      approvedCapabilities.hashCode +
       protocolVersion.hashCode;
 
   factory PairRunnerRequest.fromJson(Map<String, dynamic> json) =>

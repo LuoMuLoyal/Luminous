@@ -9,6 +9,9 @@ import 'dart:convert';
 import 'package:lucent_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:lucent_api/src/model/create_runner_pairing_code_request.dart';
+import 'package:lucent_api/src/model/decide_runner_approval_request.dart';
+import 'package:lucent_api/src/model/decide_runner_approval_response.dart';
 import 'package:lucent_api/src/model/invoke_runner_request.dart';
 import 'package:lucent_api/src/model/invoke_runner_response.dart';
 import 'package:lucent_api/src/model/pair_runner_request.dart';
@@ -28,6 +31,7 @@ class RunnersApi {
   ///
   ///
   /// Parameters:
+  /// * [createRunnerPairingCodeRequest]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -38,6 +42,7 @@ class RunnersApi {
   /// Returns a [Future] containing a [Response] with a [RunnerPairingCodeResponse] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<RunnerPairingCodeResponse>> createRunnerPairingCode({
+    required CreateRunnerPairingCodeRequest createRunnerPairingCodeRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -50,11 +55,26 @@ class RunnersApi {
       method: r'POST',
       headers: <String, dynamic>{...?headers},
       extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      contentType: 'application/json',
       validateStatus: validateStatus,
     );
 
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(createRunnerPairingCodeRequest);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
     final _response = await _dio.request<Object>(
       _path,
+      data: _bodyData,
       options: _options,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
@@ -83,6 +103,99 @@ class RunnersApi {
     }
 
     return Response<RunnerPairingCodeResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Decide a pending runner/connector tool approval (allow once / always / deny)
+  ///
+  ///
+  /// Parameters:
+  /// * [approvalId]
+  /// * [decideRunnerApprovalRequest]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [DecideRunnerApprovalResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<DecideRunnerApprovalResponse>> decideRunnerApproval({
+    required String approvalId,
+    required DecideRunnerApprovalRequest decideRunnerApprovalRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/api/v1/runners/approvals/{approvalId}/decide'.replaceAll(
+      '{'
+      r'approvalId'
+      '}',
+      approvalId.toString(),
+    );
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(decideRunnerApprovalRequest);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    DecideRunnerApprovalResponse? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<
+              DecideRunnerApprovalResponse,
+              DecideRunnerApprovalResponse
+            >(rawData, 'DecideRunnerApprovalResponse', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<DecideRunnerApprovalResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

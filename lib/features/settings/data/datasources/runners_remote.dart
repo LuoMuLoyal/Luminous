@@ -1,13 +1,11 @@
-import 'package:dio/dio.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 
 /// Thin remote transport for lucent-runner devices.
 class RunnersRemoteDataSource {
-  RunnersRemoteDataSource({required this.api, required this.dio});
+  RunnersRemoteDataSource({required this.api});
 
   final RunnersApi api;
-  final Dio dio;
 
   Future<RunnerDeviceListResponse> listDevices() async {
     final response = await api.listRunners();
@@ -15,7 +13,9 @@ class RunnersRemoteDataSource {
   }
 
   Future<RunnerPairingCodeResponse> createPairingCode() async {
-    final response = await api.createRunnerPairingCode();
+    final response = await api.createRunnerPairingCode(
+      createRunnerPairingCodeRequest: CreateRunnerPairingCodeRequest(),
+    );
     return _require(response.data, 'createRunnerPairingCode');
   }
 
@@ -45,14 +45,23 @@ class RunnersRemoteDataSource {
     return _require(response.data, 'invokeRunner');
   }
 
-  /// Interim until OpenAPI regenerates `decideRunnerApproval`.
   Future<void> decideApproval({
     required String approvalId,
     required String decision,
   }) async {
-    final response = await dio.post<Map<String, dynamic>>(
-      '/api/v1/runners/approvals/$approvalId/decide',
-      data: <String, dynamic>{'decision': decision},
+    final wireDecision = switch (decision) {
+      'allow-once' => DecideRunnerApprovalRequestDecisionEnum.allowOnce,
+      'allow-always' => DecideRunnerApprovalRequestDecisionEnum.allowAlways,
+      'deny' => DecideRunnerApprovalRequestDecisionEnum.deny,
+      _ => throw LucentFailure.business(
+        message: 'Unknown approval decision: $decision',
+      ),
+    };
+    final response = await api.decideRunnerApproval(
+      approvalId: approvalId,
+      decideRunnerApprovalRequest: DecideRunnerApprovalRequest(
+        decision: wireDecision,
+      ),
     );
     _require(response.data, 'decideRunnerApproval');
   }
