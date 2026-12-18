@@ -320,9 +320,7 @@ Future<void> _pumpToday(WidgetTester tester, double scale) {
         todayRepositoryProvider.overrideWithValue(const MockTodayRepository()),
         todaySuggestionProvider.overrideWith(StaticTodaySuggestionNotifier.new),
       ],
-      child: TestForuiApp(
-        home: scaledForTextScale(const today.TodayPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const today.TodayPage()),
     ),
   );
 }
@@ -344,9 +342,7 @@ Future<void> _pumpRecord(WidgetTester tester, double scale) {
           (ref) async => testHealthSnapshot(),
         ),
       ],
-      child: TestForuiApp(
-        home: scaledForTextScale(const record.RecordPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const record.RecordPage()),
     ),
   );
 }
@@ -364,7 +360,8 @@ Future<void> _pumpMedicine(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiApp(
-        home: scaledForTextScale(const medicine.MedicinePage(), scale),
+        textScale: scale,
+        home: const medicine.MedicinePage(),
       ),
     ),
   );
@@ -389,9 +386,7 @@ Future<void> _pumpReview(WidgetTester tester, double scale) {
               const DailyRecordListData(items: <DailyRecordItem>[], total: 0),
         ),
       ],
-      child: TestForuiApp(
-        home: scaledForTextScale(const review.ReviewPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const review.ReviewPage()),
     ),
   );
 }
@@ -402,24 +397,22 @@ Future<void> _pumpReviewTrendSection(WidgetTester tester, double scale) {
   return _pumpApp(
     tester,
     TestForuiApp(
-      home: scaledForTextScale(
-        Builder(
-          builder: (context) => Scaffold(
-            body: SingleChildScrollView(
-              child: ReviewTrendSection(
-                trends: _isoWindowTrends,
-                selectedQuery: const ReviewDashboardQuery(
-                  range: ReviewDashboardRange.last7Days,
-                ),
-                onQueryChanged: (_) {},
-                l10n: AppLocalizations.of(context)!,
-                startDate: '2026-09-28',
-                showRangePill: false,
+      textScale: scale,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: SingleChildScrollView(
+            child: ReviewTrendSection(
+              trends: _isoWindowTrends,
+              selectedQuery: const ReviewDashboardQuery(
+                range: ReviewDashboardRange.last7Days,
               ),
+              onQueryChanged: (_) {},
+              l10n: AppLocalizations.of(context)!,
+              startDate: '2026-09-28',
+              showRangePill: false,
             ),
           ),
         ),
-        scale,
       ),
     ),
   );
@@ -458,9 +451,7 @@ Future<void> _pumpMine(WidgetTester tester, double scale) {
         ),
         notificationUnreadCountProvider.overrideWith((ref) => 0),
       ],
-      child: TestForuiApp(
-        home: scaledForTextScale(const mine.MinePage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const mine.MinePage()),
     ),
   );
 }
@@ -483,13 +474,13 @@ Future<void> _pumpAssistant(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiRouterApp(
+        textScale: scale,
         routerConfig: GoRouter(
           initialLocation: '/assistant',
           routes: [
             GoRoute(
               path: '/assistant',
-              builder: (context, state) =>
-                  scaledForTextScale(const AssistantPage(), scale),
+              builder: (context, state) => const AssistantPage(),
             ),
             GoRoute(
               path: '/login',
@@ -519,13 +510,13 @@ Future<void> _pumpSettings(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiRouterApp(
+        textScale: scale,
         routerConfig: GoRouter(
           initialLocation: '/settings',
           routes: [
             GoRoute(
               path: '/settings',
-              builder: (context, state) =>
-                  scaledForTextScale(const settings.SettingsPage(), scale),
+              builder: (context, state) => const settings.SettingsPage(),
             ),
           ],
         ),
@@ -548,13 +539,13 @@ Future<void> _pumpRecordCreate(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiRouterApp(
+        textScale: scale,
         routerConfig: GoRouter(
           initialLocation: '/',
           routes: [
             GoRoute(
               path: '/',
-              builder: (context, state) =>
-                  scaledForTextScale(const RecordCreatePage(), scale),
+              builder: (context, state) => const RecordCreatePage(),
             ),
             GoRoute(
               path: '/home',
@@ -572,7 +563,8 @@ Future<void> _pumpQuickEntrySettings(WidgetTester tester, double scale) {
     tester,
     ProviderScope(
       child: TestForuiApp(
-        home: scaledForTextScale(const QuickEntrySettingsPage(), scale),
+        textScale: scale,
+        home: const QuickEntrySettingsPage(),
       ),
     ),
   );
@@ -583,7 +575,8 @@ Future<void> _pumpQuickEntryReorder(WidgetTester tester, double scale) {
     tester,
     ProviderScope(
       child: TestForuiApp(
-        home: scaledForTextScale(const QuickEntryReorderPage(), scale),
+        textScale: scale,
+        home: const QuickEntryReorderPage(),
       ),
     ),
   );
@@ -606,10 +599,8 @@ Future<void> _pumpMedicineDetail(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiApp(
-        home: scaledForTextScale(
-          const MedicineDetailPage(source: 'cn', id: 'cn_1'),
-          scale,
-        ),
+        textScale: scale,
+        home: const MedicineDetailPage(source: 'cn', id: 'cn_1'),
       ),
     ),
   );
@@ -630,10 +621,8 @@ Future<void> _pumpMedicineDetailDrugbank(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiApp(
-        home: scaledForTextScale(
-          const MedicineDetailPage(source: 'drugbank', id: 'DB01050'),
-          scale,
-        ),
+        textScale: scale,
+        home: const MedicineDetailPage(source: 'drugbank', id: 'DB01050'),
       ),
     ),
   );
@@ -651,7 +640,8 @@ Future<void> _pumpMedicineRiskCheck(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiApp(
-        home: scaledForTextScale(const MedicineRiskCheckPage(), scale),
+        textScale: scale,
+        home: const MedicineRiskCheckPage(),
       ),
     ),
   );
@@ -674,13 +664,13 @@ Future<void> _pumpMedicineSearch(WidgetTester tester, double scale) async {
         ),
       ],
       child: TestForuiRouterApp(
+        textScale: scale,
         routerConfig: GoRouter(
           initialLocation: '/medicine/search',
           routes: [
             GoRoute(
               path: '/medicine/search',
-              builder: (context, state) =>
-                  scaledForTextScale(const search.SearchPage(), scale),
+              builder: (context, state) => const search.SearchPage(),
             ),
           ],
         ),
@@ -716,9 +706,7 @@ Future<void> _pumpSyncFailures(WidgetTester tester, double scale) {
           (ref) async => <MineSyncEntry>[_pendingSyncEntry()],
         ),
       ],
-      child: TestForuiApp(
-        home: scaledForTextScale(const SyncFailuresPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const SyncFailuresPage()),
     ),
   );
 }
@@ -735,13 +723,13 @@ Future<void> _pumpProfile(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiRouterApp(
+        textScale: scale,
         routerConfig: GoRouter(
           initialLocation: '/profile',
           routes: [
             GoRoute(
               path: '/profile',
-              builder: (context, state) =>
-                  scaledForTextScale(const ProfilePage(), scale),
+              builder: (context, state) => const ProfilePage(),
             ),
           ],
         ),
@@ -779,7 +767,7 @@ Future<void> _pumpHealthContextEdit(
           (ref) => Future.value(testHealthSnapshot()),
         ),
       ],
-      child: TestForuiApp(home: scaledForTextScale(page, scale)),
+      child: TestForuiApp(textScale: scale, home: page),
     ),
   );
 }
@@ -790,7 +778,8 @@ Future<void> _pumpAccessibility(WidgetTester tester, double scale) {
     tester,
     ProviderScope(
       child: TestForuiApp(
-        home: scaledForTextScale(const AccessibilitySettingsPage(), scale),
+        textScale: scale,
+        home: const AccessibilitySettingsPage(),
       ),
     ),
   );
@@ -807,9 +796,7 @@ Future<void> _pumpAbout(WidgetTester tester, double scale) {
         ),
         packageInfoProvider.overrideWith((ref) async => _fakePackageInfo()),
       ],
-      child: TestForuiApp(
-        home: scaledForTextScale(const AboutSettingsPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const AboutSettingsPage()),
     ),
   );
 }
@@ -825,7 +812,8 @@ Future<void> _pumpNotification(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiApp(
-        home: scaledForTextScale(const NotificationSettingsPage(), scale),
+        textScale: scale,
+        home: const NotificationSettingsPage(),
       ),
     ),
   );
@@ -836,7 +824,8 @@ Future<void> _pumpDataStorage(WidgetTester tester, double scale) {
     tester,
     ProviderScope(
       child: TestForuiApp(
-        home: scaledForTextScale(const DataStorageSettingsPage(), scale),
+        textScale: scale,
+        home: const DataStorageSettingsPage(),
       ),
     ),
   );
@@ -846,9 +835,7 @@ Future<void> _pumpAdvanced(WidgetTester tester, double scale) {
   return _pumpApp(
     tester,
     ProviderScope(
-      child: TestForuiApp(
-        home: scaledForTextScale(const AdvancedSettingsPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const AdvancedSettingsPage()),
     ),
   );
 }
@@ -857,9 +844,7 @@ Future<void> _pumpHelp(WidgetTester tester, double scale) {
   return _pumpApp(
     tester,
     ProviderScope(
-      child: TestForuiApp(
-        home: scaledForTextScale(const HelpSettingsPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const HelpSettingsPage()),
     ),
   );
 }
@@ -868,9 +853,7 @@ Future<void> _pumpLanguage(WidgetTester tester, double scale) {
   return _pumpApp(
     tester,
     ProviderScope(
-      child: TestForuiApp(
-        home: scaledForTextScale(const LanguageSettingsPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const LanguageSettingsPage()),
     ),
   );
 }
@@ -879,9 +862,7 @@ Future<void> _pumpTheme(WidgetTester tester, double scale) {
   return _pumpApp(
     tester,
     ProviderScope(
-      child: TestForuiApp(
-        home: scaledForTextScale(const ThemeSettingsPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const ThemeSettingsPage()),
     ),
   );
 }
@@ -890,9 +871,7 @@ Future<void> _pumpDnd(WidgetTester tester, double scale) {
   return _pumpApp(
     tester,
     ProviderScope(
-      child: TestForuiApp(
-        home: scaledForTextScale(const DndSettingsPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const DndSettingsPage()),
     ),
   );
 }
@@ -902,7 +881,8 @@ Future<void> _pumpSleepReminder(WidgetTester tester, double scale) {
     tester,
     ProviderScope(
       child: TestForuiApp(
-        home: scaledForTextScale(const SleepReminderSettingsPage(), scale),
+        textScale: scale,
+        home: const SleepReminderSettingsPage(),
       ),
     ),
   );
@@ -913,7 +893,8 @@ Future<void> _pumpFeatureFlags(WidgetTester tester, double scale) {
     tester,
     ProviderScope(
       child: TestForuiApp(
-        home: scaledForTextScale(const FeatureFlagsSettingsPage(), scale),
+        textScale: scale,
+        home: const FeatureFlagsSettingsPage(),
       ),
     ),
   );
@@ -930,7 +911,8 @@ Future<void> _pumpAiSettings(WidgetTester tester, double scale) {
         ),
       ],
       child: TestForuiApp(
-        home: scaledForTextScale(const AssistantBackendSettingsPage(), scale),
+        textScale: scale,
+        home: const AssistantBackendSettingsPage(),
       ),
     ),
   );
@@ -944,9 +926,7 @@ Future<void> _pumpDataExport(WidgetTester tester, double scale) {
         ...compositionTestOverrides(),
         dataExportControllerProvider.overrideWith(_StubExportController.new),
       ],
-      child: TestForuiApp(
-        home: scaledForTextScale(const DataExportPage(), scale),
-      ),
+      child: TestForuiApp(textScale: scale, home: const DataExportPage()),
     ),
   );
 }

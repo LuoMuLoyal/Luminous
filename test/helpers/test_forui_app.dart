@@ -36,12 +36,14 @@ class TestForuiApp extends StatelessWidget {
     this.locale = const Locale('zh'),
     this.home,
     this.showToaster = false,
+    this.textScale = 1.0,
   });
 
   final ThemeMode themeMode;
   final Locale locale;
   final Widget? home;
   final bool showToaster;
+  final double textScale;
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +53,23 @@ class TestForuiApp extends StatelessWidget {
       themeMode: themeMode,
       locale: locale,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => FTheme(
-        data: Theme.of(context).brightness == Brightness.dark
-            ? _foruiDark
-            : _foruiLight,
-        child: showToaster
-            ? FToaster(child: child ?? const SizedBox.shrink())
-            : child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final content = child ?? const SizedBox.shrink();
+        final scaled = textScale == 1.0
+            ? content
+            : MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                child: content,
+              );
+        return FTheme(
+          data: Theme.of(context).brightness == Brightness.dark
+              ? _foruiDark
+              : _foruiLight,
+          child: showToaster ? FToaster(child: scaled) : scaled,
+        );
+      },
       // material_ui's GlobalMaterialLocalizations.delegates covers
       // material_ui's MaterialLocalizations (for forui widgets).
       // fl.* delegates cover Flutter framework's MaterialLocalizations /
@@ -88,6 +99,7 @@ class TestForuiRouterApp extends StatelessWidget {
     this.themeMode = ThemeMode.light,
     this.locale = const Locale('zh'),
     this.showToaster = false,
+    this.textScale = 1.0,
     required this.routerConfig,
   });
 
@@ -99,6 +111,7 @@ class TestForuiRouterApp extends StatelessWidget {
   /// show toasts whose action outlives the current route (e.g. the
   /// add-to-box success toast after the recognition dialog is closed).
   final bool showToaster;
+  final double textScale;
 
   final RouterConfig<Object> routerConfig;
 
@@ -110,14 +123,23 @@ class TestForuiRouterApp extends StatelessWidget {
       themeMode: themeMode,
       locale: locale,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => FTheme(
-        data: Theme.of(context).brightness == Brightness.dark
-            ? _foruiDark
-            : _foruiLight,
-        child: showToaster
-            ? FToaster(child: child ?? const SizedBox.shrink())
-            : child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final content = child ?? const SizedBox.shrink();
+        final scaled = textScale == 1.0
+            ? content
+            : MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                child: content,
+              );
+        return FTheme(
+          data: Theme.of(context).brightness == Brightness.dark
+              ? _foruiDark
+              : _foruiLight,
+          child: showToaster ? FToaster(child: scaled) : scaled,
+        );
+      },
       // material_ui's GlobalMaterialLocalizations.delegates covers
       // material_ui's MaterialLocalizations (for forui widgets).
       // fl.* delegates cover Flutter framework's MaterialLocalizations /
