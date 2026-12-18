@@ -5,7 +5,9 @@
 import 'package:llama_native/llama_native.dart';
 import 'package:luminous/features/settings/data/local_model/resolver.dart';
 import 'package:luminous/features/settings/data/local_model/store.dart';
+import 'package:luminous/features/settings/domain/device_memory.dart';
 import 'package:luminous/features/settings/domain/local_model/catalog.dart';
+import 'package:luminous/features/settings/domain/local_model/context_budget.dart';
 
 /// Everything the app needs to run an on-device model, assembled.
 ///
@@ -27,13 +29,16 @@ final class LocalAssistant {
     required ModelStore store,
     required ModelSourceResolver resolver,
     required LlamaBridge bridge,
+    DeviceMemoryProbe? memoryProbe,
   }) : _store = store,
        _resolver = resolver,
-       _bridge = bridge;
+       _bridge = bridge,
+       _memoryProbe = memoryProbe;
 
   final ModelStore _store;
   final ModelSourceResolver _resolver;
   final LlamaBridge _bridge;
+  final DeviceMemoryProbe? _memoryProbe;
 
   LlamaEngine? _engine;
   LocalModel? _loaded;
@@ -77,14 +82,20 @@ final class LocalAssistant {
 
     await _store.ensure(model, onProgress: onProgress);
 
+    final resolvedContextLength =
+        contextLength ??
+        contextLengthForModel(
+          model,
+          memoryGb: await _memoryProbe?.totalMemoryGb(),
+        );
     final engine = await RustLlamaEngine.open(
       _bridge,
       _store.pathOf(model),
       options: EngineOptions(
-        // The runtime window is a deliberate cap, not the model's trained maximum:
-        // KV memory scales linearly with it, and a model trained for 32K does not
-        // need 32K to answer an assistant turn.
-        contextLength: contextLength ?? _contextLengthFor(model),
+        // The runtime window is a deliberate cap, not the model's trained
+        // maximum: KV memory scales linearly with it, and 4 GB devices get a
+        // smaller window than 6+ GB ones (see contextLengthForModel).
+        contextLength: resolvedContextLength,
       ),
     );
 
@@ -156,15 +167,5 @@ final class LocalAssistant {
       stream: generate(prompt, options: options),
       shouldCancel: shouldCancel,
     );
-  }
-
-  /// The window to allocate for [model].
-  ///
-  /// Capped at 4096 because KV memory is the difference between a model that fits
-  /// and one the OS kills, and an assistant turn does not need more. A model trained
-  /// for less keeps its own limit.
-  int _contextLengthFor(LocalModel model) {
-    const cap = 4096;
-    return model.contextLength < cap ? model.contextLength : cap;
   }
 }

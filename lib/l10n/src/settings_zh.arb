@@ -315,6 +315,8 @@
   "settingsLocalModelEntryHint": "在本机运行，对话不离开设备",
   "settingsLocalModelDescription": "模型在本机运行，对话不离开设备。首次使用需下载，占用存储空间。",
   "settingsLocalModelUnavailable": "暂时无法获取模型列表",
+  "settingsLocalModelUnsupportedTitle": "当前平台不支持端侧模型",
+  "settingsLocalModelUnsupportedDescription": "此设备的系统或 CPU 架构没有可用的本地推理运行时，助手会继续使用云端后端。",
   "settingsLocalModelDownload": "下载",
   "settingsLocalModelDownloading": "下载中",
   "settingsLocalModelUse": "使用",

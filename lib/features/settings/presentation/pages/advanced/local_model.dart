@@ -37,6 +37,12 @@ class LocalModelPage extends ConsumerWidget {
           tone: StateTone.danger,
         ),
         AsyncData(:final value) when value.loading => const _Loading(),
+        AsyncData(:final value) when !value.platformSupported =>
+          StateMessageView(
+            title: l10n.settingsLocalModelUnsupportedTitle,
+            description: l10n.settingsLocalModelUnsupportedDescription,
+            icon: SemanticIcons.statusWarning,
+          ),
         AsyncData(:final value) => _Body(state: value),
         _ => const _Loading(),
       },

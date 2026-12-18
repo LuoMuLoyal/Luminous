@@ -315,6 +315,8 @@
   "settingsLocalModelEntryHint": "Runs on this device; conversations never leave it",
   "settingsLocalModelDescription": "Models run on this device, so conversations never leave it. The first use downloads the model and takes up storage.",
   "settingsLocalModelUnavailable": "The model list is unavailable",
+  "settingsLocalModelUnsupportedTitle": "On-device models are not supported on this platform",
+  "settingsLocalModelUnsupportedDescription": "This device’s OS or CPU architecture has no local inference runtime, so the assistant keeps using the cloud backend.",
   "settingsLocalModelDownload": "Download",
   "settingsLocalModelDownloading": "Downloading",
   "settingsLocalModelUse": "Use",

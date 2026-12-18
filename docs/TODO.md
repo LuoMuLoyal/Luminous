@@ -259,9 +259,9 @@ Product Loop Program 的延后项如下。
 - **真机验证**：Desktop 上 crate 编译通过、DLL 已生成，但模型从未被加载过。
   `contextLength`、`gpuLayers`、`threads` 的实际表现全部来自文档而非实测，
   第一次加载很可能要调这组参数。
-- **设备可用性探测的剩余部分**：已按总内存过滤模型（`DeviceMemoryProbe`）；还没有
-  ABI 探测与按设备内存选择更小 `contextLength`，加载/推理失败时也尚未在助手入口自动
-  降级到 Lucent 后端。
+- **设备可用性探测的剩余部分**：已按总内存过滤模型（`DeviceMemoryProbe`）、按设备内存
+  收窄 `contextLength`（4 GB 为 2048，其余 4096），并按 OS/ABI 判断是否存在本地运行时；
+  加载/推理失败时仍尚未在助手入口自动降级到 Lucent 后端。
 - **settings 里的「端侧运行时」开关仍是空壳**：只存 SharedPreferences 并显示，
   没有任何代码读它去决定是否使用 `LocalAssistant`。接线前它对用户无效。
 

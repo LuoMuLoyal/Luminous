@@ -42,6 +42,9 @@ abstract class ModelPickerState with _$ModelPickerState {
     @Default([]) List<ModelChoice> choices,
     @Default(true) bool loading,
 
+    /// Whether this OS/ABI has a bundled native llama runtime.
+    @Default(true) bool platformSupported,
+
     /// Set when the whole listing could not be prepared. Per-row resolution
     /// failures live on [ModelChoice.model] instead.
     String? failure,
@@ -70,6 +73,9 @@ abstract class ModelPickerState with _$ModelPickerState {
 class ModelPickerController extends _$ModelPickerController {
   @override
   Future<ModelPickerState> build() async {
+    if (!ref.watch(localModelPlatformProvider).supportsLocalInference) {
+      return const ModelPickerState(loading: false, platformSupported: false);
+    }
     final assistant = ref.watch(localAssistantProvider);
     final resolver = ref.watch(modelSourceResolverProvider);
     final probe = ref.watch(localModelMemoryProvider);

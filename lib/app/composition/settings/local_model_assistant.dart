@@ -5,10 +5,12 @@ import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/settings/data/local_model/assistant.dart';
 import 'package:luminous/features/settings/data/local_model/device_memory_probe.dart';
+import 'package:luminous/features/settings/data/local_model/platform_support.dart';
 import 'package:luminous/features/settings/data/local_model/resolver.dart';
 import 'package:luminous/features/settings/data/local_model/store.dart';
 import 'package:luminous/features/settings/domain/device_memory.dart';
 import 'package:luminous/features/settings/domain/local_model/catalog.dart';
+import 'package:luminous/features/settings/domain/local_model/support.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'local_model_assistant.g.dart';
@@ -53,12 +55,18 @@ LocalAssistant localAssistant(Ref ref) {
   return LocalAssistant(
     store: store,
     resolver: resolver,
+    memoryProbe: ref.watch(localModelMemoryProvider),
     // Constructing the bindings does not load the native library; that happens on
     // the first call, keeping a cold start from paying for Rust when the assistant
     // is never opened.
     bridge: RustBridgeBindings(),
   );
 }
+
+/// Whether this platform/ABI has a native llama runtime to load.
+@Riverpod(keepAlive: true)
+LocalModelPlatformProbe localModelPlatform(Ref ref) =>
+    const PlatformLocalModelProbe();
 
 /// The model the user last chose, from `KvStore`.
 ///
