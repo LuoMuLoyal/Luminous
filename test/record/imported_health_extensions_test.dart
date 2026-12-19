@@ -16,7 +16,9 @@ import 'package:luminous/features/record/presentation/widgets/imported/cycle/sec
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/symptom_chips_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/biomarker_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/comparison_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/document_row_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/result_rows_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/timeline_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/plan_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/blister_section.dart';
@@ -29,9 +31,14 @@ import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
 
 class _FakePlanRepository implements PlanRepository {
-  _FakePlanRepository(this.plans);
+  final DateTime createdAt = DateTime(2026, 6, 1);
+  _FakePlanRepository(List<MealPlan> initialPlans) : plans = [...initialPlans];
 
   final List<MealPlan> plans;
+  CreateMealPlanInput? createdInput;
+  String? updatedId;
+  UpdateMealPlanInput? updatedInput;
+  String? deletedId;
 
   @override
   TaskEither<LucentFailure, MealPlanListData> listPlans({
@@ -40,34 +47,88 @@ class _FakePlanRepository implements PlanRepository {
   }) => TaskEither.right(MealPlanListData(items: plans, total: plans.length));
 
   @override
-  TaskEither<LucentFailure, MealPlan> createPlan(CreateMealPlanInput input) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, MealPlan> createPlan(CreateMealPlanInput input) {
+    createdInput = input;
+    final plan = MealPlan(
+      id: 'plan-created',
+      title: input.title,
+      goal: input.goal,
+      subtitle: input.subtitle,
+      calories: input.calories,
+      days: input.days,
+      mealsPerDay: input.mealsPerDay,
+      proteinG: input.proteinG,
+      carbsG: input.carbsG,
+      fatG: input.fatG,
+      tags: input.tags ?? const [],
+      difficulty: input.difficulty,
+      active: input.active ?? false,
+      day: input.day ?? 1,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    );
+    plans.add(plan);
+    return TaskEither.right(plan);
+  }
 
   @override
   TaskEither<LucentFailure, MealPlan> getPlan(String id) =>
-      throw UnimplementedError();
+      TaskEither.right(plans.firstWhere((plan) => plan.id == id));
 
   @override
   TaskEither<LucentFailure, MealPlan> updatePlan(
     String id,
     UpdateMealPlanInput input,
-  ) => throw UnimplementedError();
+  ) {
+    updatedId = id;
+    updatedInput = input;
+    final index = plans.indexWhere((plan) => plan.id == id);
+    final current = plans[index];
+    final next = MealPlan(
+      id: current.id,
+      title: input.title,
+      goal: input.goal,
+      subtitle: input.subtitle,
+      calories: input.calories,
+      days: input.days,
+      mealsPerDay: input.mealsPerDay,
+      proteinG: input.proteinG,
+      carbsG: input.carbsG,
+      fatG: input.fatG,
+      tags: input.tags,
+      difficulty: input.difficulty,
+      active: input.active,
+      day: input.day,
+      createdAt: current.createdAt,
+      updatedAt: createdAt,
+    );
+    plans[index] = next;
+    return TaskEither.right(next);
+  }
 
   @override
-  TaskEither<LucentFailure, void> deletePlan(String id) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, void> deletePlan(String id) {
+    deletedId = id;
+    plans.removeWhere((plan) => plan.id == id);
+    return TaskEither.right(null);
+  }
 }
 
 class _FakeLabsRepository implements LabsRepository {
+  final DateTime createdAt = DateTime(2026, 6, 1);
   _FakeLabsRepository({
-    required this.summaries,
+    required List<LabReportSummary> summaries,
     required this.report,
     required this.trends,
-  });
+  }) : summaries = [...summaries];
 
   final List<LabReportSummary> summaries;
-  final LabReport report;
-  final LabTrendData trends;
+  LabReport report;
+  LabTrendData trends;
+  CreateLabInput? createdInput;
+  String? updatedId;
+  UpdateLabInput? updatedInput;
+  String? deletedId;
 
   @override
   TaskEither<LucentFailure, LabReportListData> listLabs({
@@ -91,30 +152,134 @@ class _FakeLabsRepository implements LabsRepository {
   }) => TaskEither.right(trends);
 
   @override
-  TaskEither<LucentFailure, LabReport> createLab(CreateLabInput input) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, LabReport> createLab(CreateLabInput input) {
+    createdInput = input;
+    final saved = _reportFromInput(
+      id: 'lab-created',
+      title: input.title,
+      type: input.type,
+      lab: input.lab,
+      occurredAt: input.occurredAt,
+      note: input.note,
+      source: input.source,
+      results: input.results ?? const [],
+    );
+    report = saved;
+    summaries.insert(
+      0,
+      LabReportSummary(
+        id: saved.id,
+        title: saved.title,
+        type: saved.type,
+        lab: saved.lab,
+        occurredAt: saved.occurredAt,
+        source: saved.source,
+        resultCount: saved.results.length,
+        createdAt: createdAt,
+        updatedAt: createdAt,
+      ),
+    );
+    return TaskEither.right(saved);
+  }
 
   @override
   TaskEither<LucentFailure, LabReport> updateLab(
     String id,
     UpdateLabInput input,
-  ) => throw UnimplementedError();
+  ) {
+    updatedId = id;
+    updatedInput = input;
+    final saved = _reportFromInput(
+      id: id,
+      title: input.title,
+      type: input.type,
+      lab: input.lab,
+      occurredAt: input.occurredAt,
+      note: input.note,
+      source: input.source,
+      results: input.results,
+    );
+    report = saved;
+    final index = summaries.indexWhere((summary) => summary.id == id);
+    if (index >= 0) {
+      summaries[index] = LabReportSummary(
+        id: id,
+        title: saved.title,
+        type: saved.type,
+        lab: saved.lab,
+        occurredAt: saved.occurredAt,
+        source: saved.source,
+        resultCount: saved.results.length,
+        createdAt: createdAt,
+        updatedAt: createdAt,
+      );
+    }
+    return TaskEither.right(saved);
+  }
 
   @override
-  TaskEither<LucentFailure, void> deleteLab(String id) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, void> deleteLab(String id) {
+    deletedId = id;
+    summaries.removeWhere((summary) => summary.id == id);
+    return TaskEither.right(null);
+  }
+
+  LabReport _reportFromInput({
+    required String id,
+    required String title,
+    required String? type,
+    required String? lab,
+    required DateTime occurredAt,
+    required String? note,
+    required String? source,
+    required List<LabResultInput> results,
+  }) {
+    return LabReport(
+      id: id,
+      title: title,
+      type: type,
+      lab: lab,
+      occurredAt: occurredAt,
+      note: note,
+      source: source,
+      results: [
+        for (var i = 0; i < results.length; i++)
+          LabResult(
+            id: 'result-$i',
+            name: results[i].name,
+            value: results[i].value,
+            text: results[i].text,
+            unit: results[i].unit,
+            low: results[i].low,
+            high: results[i].high,
+            rangeText: results[i].rangeText,
+            flag: results[i].flag ?? LabResultFlag.unknown,
+            position: results[i].position ?? i,
+          ),
+      ],
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    );
+  }
 }
 
 class _FakeMedsRepository implements MedsRepository {
+  final DateTime createdAt = DateTime(2026, 6, 1);
   _FakeMedsRepository({
-    required this.stock,
+    required List<MedStockItem> stock,
     required this.taper,
     required this.history,
-  });
+  }) : stock = [...stock];
 
   final List<MedStockItem> stock;
-  final TaperData taper;
+  TaperData taper;
   final DoseHistoryData history;
+  String? savedStockId;
+  SaveStockInput? savedStockInput;
+  String? deletedStockId;
+  String? savedTaperId;
+  SaveTaperInput? savedTaperInput;
+  String? deletedTaperId;
 
   @override
   TaskEither<LucentFailure, MedStockListData> listStock() =>
@@ -132,24 +297,67 @@ class _FakeMedsRepository implements MedsRepository {
   TaskEither<LucentFailure, MedStockItem> saveStock(
     String medId,
     SaveStockInput input,
-  ) => throw UnimplementedError();
+  ) {
+    savedStockId = medId;
+    savedStockInput = input;
+    final index = stock.indexWhere((item) => item.medId == medId);
+    final current = stock[index];
+    final next = MedStockItem(
+      medId: current.medId,
+      name: current.name,
+      strength: current.strength,
+      stock: input.stock,
+      total: input.total,
+      refillAt: input.refillAt,
+      updatedAt: createdAt,
+    );
+    stock[index] = next;
+    return TaskEither.right(next);
+  }
 
   @override
-  TaskEither<LucentFailure, void> deleteStock(String medId) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, void> deleteStock(String medId) {
+    deletedStockId = medId;
+    final index = stock.indexWhere((item) => item.medId == medId);
+    if (index >= 0) {
+      stock[index] = MedStockItem(
+        medId: stock[index].medId,
+        name: stock[index].name,
+        strength: stock[index].strength,
+      );
+    }
+    return TaskEither.right(null);
+  }
 
   @override
   TaskEither<LucentFailure, TaperData> saveTaper(
     String medId,
     SaveTaperInput input,
-  ) => throw UnimplementedError();
+  ) {
+    savedTaperId = medId;
+    savedTaperInput = input;
+    final saved = TaperData(
+      medId: medId,
+      startDate: input.startDate,
+      phases: [
+        for (final phase in input.phases)
+          TaperPhase(dose: phase.dose, unit: phase.unit, days: phase.days),
+      ],
+    );
+    taper = saved;
+    return TaskEither.right(saved);
+  }
 
   @override
-  TaskEither<LucentFailure, void> deleteTaper(String medId) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, void> deleteTaper(String medId) {
+    deletedTaperId = medId;
+    taper = TaperData(medId: medId, phases: const []);
+    return TaskEither.right(null);
+  }
 }
 
 class _FakeCycleRepository implements CycleRepository {
+  final DateTime createdAt = DateTime(2026, 6, 1);
   _FakeCycleRepository(List<CycleEntry> initialEntries)
     : entries = [...initialEntries];
 
@@ -157,6 +365,7 @@ class _FakeCycleRepository implements CycleRepository {
   String? updatedId;
   UpdateCycleInput? updatedInput;
   CreateCycleInput? createdInput;
+  String? deletedId;
 
   @override
   TaskEither<LucentFailure, CycleListData> listCycle({
@@ -164,7 +373,10 @@ class _FakeCycleRepository implements CycleRepository {
     required DateTime to,
     int? limit,
   }) => TaskEither.right(
-    CycleListData(items: List<CycleEntry>.unmodifiable(entries), total: entries.length),
+    CycleListData(
+      items: List<CycleEntry>.unmodifiable(entries),
+      total: entries.length,
+    ),
   );
 
   @override
@@ -214,8 +426,11 @@ class _FakeCycleRepository implements CycleRepository {
   }
 
   @override
-  TaskEither<LucentFailure, void> deleteCycle(String id) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, void> deleteCycle(String id) {
+    deletedId = id;
+    entries.removeWhere((entry) => entry.id == id);
+    return TaskEither.right(null);
+  }
 }
 
 Widget _host(Widget child, List<Override> overrides) => ProviderScope(
@@ -247,10 +462,9 @@ void main() {
         updatedAt: createdAt,
       );
       await tester.pumpWidget(
-        _host(
-          const MealPlanSummarySection(),
-          [planRepositoryProvider.overrideWithValue(_FakePlanRepository([plan]))],
-        ),
+        _host(const MealPlanSummarySection(), [
+          planRepositoryProvider.overrideWithValue(_FakePlanRepository([plan])),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('meal-plan-summary-card')), findsOneWidget);
@@ -259,10 +473,9 @@ void main() {
 
     testWidgets('hides when no active plan', (tester) async {
       await tester.pumpWidget(
-        _host(
-          const MealPlanSummarySection(),
-          [planRepositoryProvider.overrideWithValue(_FakePlanRepository([]))],
-        ),
+        _host(const MealPlanSummarySection(), [
+          planRepositoryProvider.overrideWithValue(_FakePlanRepository([])),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('meal-plan-summary-card')), findsNothing);
@@ -328,10 +541,9 @@ void main() {
 
     testWidgets('trend section renders readable series', (tester) async {
       await tester.pumpWidget(
-        _host(
-          const LabTrendSection(),
-          [labsRepositoryProvider.overrideWithValue(repo)],
-        ),
+        _host(const LabTrendSection(), [
+          labsRepositoryProvider.overrideWithValue(repo),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('lab-trend-card')), findsOneWidget);
@@ -340,10 +552,9 @@ void main() {
 
     testWidgets('result rows render latest report', (tester) async {
       await tester.pumpWidget(
-        _host(
-          const LabResultRowsSection(),
-          [labsRepositoryProvider.overrideWithValue(repo)],
-        ),
+        _host(const LabResultRowsSection(), [
+          labsRepositoryProvider.overrideWithValue(repo),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('lab-result-rows')), findsOneWidget);
@@ -415,10 +626,9 @@ void main() {
 
     testWidgets('blister strip renders stock medicines', (tester) async {
       await tester.pumpWidget(
-        _host(
-          const BlisterStripSection(),
-          [medsRepositoryProvider.overrideWithValue(repo)],
-        ),
+        _host(const BlisterStripSection(), [
+          medsRepositoryProvider.overrideWithValue(repo),
+        ]),
       );
       await tester.pump(const Duration(seconds: 1));
       expect(find.byKey(const Key('medicine-blister-strip')), findsOneWidget);
@@ -426,10 +636,9 @@ void main() {
 
     testWidgets('taper timeline renders configured phases', (tester) async {
       await tester.pumpWidget(
-        _host(
-          const TaperTimelineSection(),
-          [medsRepositoryProvider.overrideWithValue(repo)],
-        ),
+        _host(const TaperTimelineSection(), [
+          medsRepositoryProvider.overrideWithValue(repo),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('medicine-taper-timeline')), findsOneWidget);
@@ -440,10 +649,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _host(
-          const DoseHistoryCalendarSection(),
-          [medsRepositoryProvider.overrideWithValue(repo)],
-        ),
+        _host(const DoseHistoryCalendarSection(), [
+          medsRepositoryProvider.overrideWithValue(repo),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('dose-history-calendar')), findsOneWidget);
@@ -479,10 +687,9 @@ void main() {
 
     testWidgets('symptom chips show logged symptoms', (tester) async {
       await tester.pumpWidget(
-        _host(
-          const CycleSymptomChipsSection(),
-          [cycleRepositoryProvider.overrideWithValue(repo)],
-        ),
+        _host(const CycleSymptomChipsSection(), [
+          cycleRepositoryProvider.overrideWithValue(repo),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('cycle-symptom-chips')), findsOneWidget);
@@ -494,10 +701,9 @@ void main() {
     ) async {
       final editable = _FakeCycleRepository(entries);
       await tester.pumpWidget(
-        _host(
-          const CycleSymptomChipsSection(),
-          [cycleRepositoryProvider.overrideWithValue(editable)],
-        ),
+        _host(const CycleSymptomChipsSection(), [
+          cycleRepositoryProvider.overrideWithValue(editable),
+        ]),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cramps'));
@@ -508,10 +714,9 @@ void main() {
 
     testWidgets('flow picker reflects latest period flow', (tester) async {
       await tester.pumpWidget(
-        _host(
-          const CycleFlowPickerSection(),
-          [cycleRepositoryProvider.overrideWithValue(repo)],
-        ),
+        _host(const CycleFlowPickerSection(), [
+          cycleRepositoryProvider.overrideWithValue(repo),
+        ]),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('cycle-flow-picker')), findsOneWidget);
@@ -523,13 +728,12 @@ void main() {
     ) async {
       final editable = _FakeCycleRepository(entries);
       await tester.pumpWidget(
-        _host(
-          const CycleFlowPickerSection(),
-          [cycleRepositoryProvider.overrideWithValue(editable)],
-        ),
+        _host(const CycleFlowPickerSection(), [
+          cycleRepositoryProvider.overrideWithValue(editable),
+        ]),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Light'));
+      await tester.tap(find.text('少'));
       await tester.pumpAndSettle();
       expect(editable.updatedId, 'c1');
       expect(editable.updatedInput?.flow, CycleFlow.light);
@@ -552,5 +756,452 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('cycle-calendar')), findsOneWidget);
     });
+  });
+
+  group('create and edit entry points', () {
+    testWidgets('empty meal plan creates a plan and enforces 44pt targets', (
+      tester,
+    ) async {
+      final repo = _FakePlanRepository([]);
+      await tester.pumpWidget(
+        _host(const MealPlanSummarySection(), [
+          planRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('meal-plan-empty-card')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('meal-plan-create-button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSize(find.byKey(const Key('plan-editor-save'))).height,
+        greaterThanOrEqualTo(44),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('plan-field-title'))).height,
+        greaterThanOrEqualTo(44),
+      );
+
+      await tester.enterText(find.byKey(const Key('plan-field-title')), '增肌餐单');
+      await tester.enterText(find.byKey(const Key('plan-field-goal')), '增肌');
+      await tester.enterText(
+        find.byKey(const Key('plan-field-calories')),
+        '2500',
+      );
+      await tester.enterText(find.byKey(const Key('plan-field-days')), '30');
+      await tester.enterText(
+        find.byKey(const Key('plan-field-meals-per-day')),
+        '5',
+      );
+      await tester.enterText(find.byKey(const Key('plan-field-day')), '2');
+      await tester.ensureVisible(find.byKey(const Key('plan-editor-save')));
+      await tester.tap(find.byKey(const Key('plan-editor-save')));
+      await tester.pumpAndSettle();
+
+      expect(repo.createdInput?.title, '增肌餐单');
+      expect(repo.createdInput?.calories, 2500);
+      expect(repo.createdInput?.days, 30);
+      expect(repo.createdInput?.mealsPerDay, 5);
+      expect(find.byKey(const Key('meal-plan-summary-card')), findsOneWidget);
+    });
+
+    testWidgets('plan validation shows inline error instead of succeeding', (
+      tester,
+    ) async {
+      final repo = _FakePlanRepository([]);
+      await tester.pumpWidget(
+        _host(const MealPlanSummarySection(), [
+          planRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('meal-plan-create-button')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('plan-editor-save')));
+      await tester.tap(find.byKey(const Key('plan-editor-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-editor-error')), findsOneWidget);
+      expect(repo.createdInput, isNull);
+    });
+
+    testWidgets('editing and deleting an existing plan writes through', (
+      tester,
+    ) async {
+      final plan = MealPlan(
+        id: 'p1',
+        title: '旧餐单',
+        goal: '减脂',
+        calories: 1800,
+        days: 14,
+        mealsPerDay: 4,
+        active: true,
+        day: 3,
+        tags: const ['旧标签'],
+        createdAt: DateTime(2026, 6, 1),
+        updatedAt: DateTime(2026, 6, 1),
+      );
+      final repo = _FakePlanRepository([plan]);
+      await tester.pumpWidget(
+        _host(const MealPlanSummarySection(), [
+          planRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('meal-plan-edit-button')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('plan-field-title')), '新餐单');
+      await tester.enterText(find.byKey(const Key('plan-field-goal')), '');
+      await tester.ensureVisible(find.byKey(const Key('plan-editor-save')));
+      await tester.tap(find.byKey(const Key('plan-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.updatedId, 'p1');
+      expect(repo.updatedInput?.title, '新餐单');
+      expect(repo.updatedInput?.goal, isNull);
+
+      await tester.tap(find.byKey(const Key('meal-plan-summary-card')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('plan-editor-delete')));
+      await tester.tap(find.byKey(const Key('plan-editor-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('imported-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(repo.deletedId, 'p1');
+    });
+
+    testWidgets('empty lab timeline creates a report with results', (
+      tester,
+    ) async {
+      final repo = _FakeLabsRepository(
+        summaries: const [],
+        report: LabReport(
+          id: 'empty',
+          title: '',
+          occurredAt: DateTime(2026, 6, 1),
+          results: const [],
+          createdAt: DateTime(2026, 6, 1),
+          updatedAt: DateTime(2026, 6, 1),
+        ),
+        trends: const LabTrendData(series: [], total: 0),
+      );
+      await tester.pumpWidget(
+        _host(const LabTimelineSection(), [
+          labsRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('lab-document-timeline')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('lab-timeline-add-button')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('lab-field-title')), '血常规');
+      await tester.ensureVisible(
+        find.byKey(const Key('lab-add-result-button')),
+      );
+      await tester.tap(find.byKey(const Key('lab-add-result-button')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('lab-result-name-0')),
+        '血红蛋白',
+      );
+      await tester.enterText(
+        find.byKey(const Key('lab-result-value-0')),
+        '135',
+      );
+      await tester.enterText(find.byKey(const Key('lab-result-unit-0')), 'g/L');
+      await tester.enterText(find.byKey(const Key('lab-result-low-0')), '120');
+      await tester.enterText(find.byKey(const Key('lab-result-high-0')), '160');
+      await tester.ensureVisible(find.byKey(const Key('lab-editor-save')));
+      await tester.tap(find.byKey(const Key('lab-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.createdInput?.title, '血常规');
+      expect(repo.createdInput?.results?.single.name, '血红蛋白');
+      expect(repo.createdInput?.results?.single.value, 135);
+      expect(repo.createdInput?.results?.single.low, 120);
+      expect(repo.createdInput?.results?.single.high, 160);
+    });
+
+    testWidgets('stock slot opens editor and saves stock', (tester) async {
+      final repo = _FakeMedsRepository(
+        stock: const [
+          MedStockItem(medId: 'm1', name: '二甲双胍', stock: 12, total: 30),
+        ],
+        taper: TaperData(medId: 'm1', phases: const []),
+        history: DoseHistoryData(
+          month: DateTime(2026, 6),
+          days: const [],
+          totals: const DoseHistoryTotals(
+            taken: 0,
+            skipped: 0,
+            missed: 0,
+            planned: 0,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        _host(const BlisterStripSection(), [
+          medsRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.byKey(const ValueKey<String>('blister-slot-0')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('stock-field-stock')), '9');
+      await tester.ensureVisible(find.byKey(const Key('stock-editor-save')));
+      await tester.tap(find.byKey(const Key('stock-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.savedStockId, 'm1');
+      expect(repo.savedStockInput?.stock, 9);
+    });
+
+    testWidgets('taper create and edit flows write through', (tester) async {
+      final repo = _FakeMedsRepository(
+        stock: const [MedStockItem(medId: 'm1', name: '二甲双胍')],
+        taper: TaperData(medId: 'm1', phases: const []),
+        history: DoseHistoryData(
+          month: DateTime(2026, 6),
+          days: const [],
+          totals: const DoseHistoryTotals(
+            taken: 0,
+            skipped: 0,
+            missed: 0,
+            planned: 0,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        _host(const TaperTimelineSection(), [
+          medsRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('medicine-taper-empty-card')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('medicine-taper-add-button')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('taper-phase-dose-0')), '2');
+      await tester.enterText(find.byKey(const Key('taper-phase-unit-0')), '片');
+      await tester.enterText(find.byKey(const Key('taper-phase-days-0')), '7');
+      await tester.ensureVisible(find.byKey(const Key('taper-editor-save')));
+      await tester.tap(find.byKey(const Key('taper-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.savedTaperId, 'm1');
+      expect(repo.savedTaperInput?.phases.single.dose, 2);
+      expect(repo.savedTaperInput?.phases.single.unit, '片');
+      expect(repo.savedTaperInput?.phases.single.days, 7);
+    });
+
+    testWidgets('cycle calendar creates and edits an event', (tester) async {
+      final entries = [
+        CycleEntry(
+          id: 'c1',
+          date: DateTime(2026, 6, 18),
+          type: CycleEntryType.period,
+          flow: CycleFlow.medium,
+          symptoms: const [],
+          predicted: false,
+          uncertain: false,
+          createdAt: DateTime(2026, 6, 1),
+          updatedAt: DateTime(2026, 6, 1),
+        ),
+      ];
+      final repo = _FakeCycleRepository(entries);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [cycleRepositoryProvider.overrideWithValue(repo)],
+          child: const TestForuiApp(
+            home: Scaffold(
+              body: SizedBox(
+                height: 600,
+                child: SingleChildScrollView(child: CycleCalendarSection()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('cycle-calendar-add-button')),
+      );
+      await tester.tap(find.byKey(const Key('cycle-calendar-add-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cycle-type-symptoms')));
+      await tester.pump();
+      await tester.enterText(
+        find.byKey(const Key('cycle-field-symptoms')),
+        'cramps, fatigue',
+      );
+      await tester.ensureVisible(find.byKey(const Key('cycle-editor-save')));
+      await tester.tap(find.byKey(const Key('cycle-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.createdInput?.type, CycleEntryType.symptoms);
+      expect(repo.createdInput?.symptoms, ['cramps', 'fatigue']);
+    });
+
+    testWidgets('lab report detail edits an existing report', (tester) async {
+      final summary = LabReportSummary(
+        id: 'r1',
+        title: '旧报告',
+        occurredAt: DateTime(2026, 6, 1),
+        resultCount: 1,
+        createdAt: DateTime(2026, 6, 1),
+        updatedAt: DateTime(2026, 6, 1),
+      );
+      final report = LabReport(
+        id: 'r1',
+        title: '旧报告',
+        occurredAt: DateTime(2026, 6, 1),
+        results: const [
+          LabResult(
+            id: 'res1',
+            name: '血红蛋白',
+            value: 135,
+            unit: 'g/L',
+            flag: LabResultFlag.normal,
+            position: 0,
+          ),
+        ],
+        createdAt: DateTime(2026, 6, 1),
+        updatedAt: DateTime(2026, 6, 1),
+      );
+      final repo = _FakeLabsRepository(
+        summaries: [summary],
+        report: report,
+        trends: const LabTrendData(series: [], total: 0),
+      );
+      await tester.pumpWidget(
+        _host(const LabDocumentRowSection(), [
+          labsRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('lab-document-row')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('lab-report-edit-button')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('lab-field-title')), '新报告');
+      await tester.ensureVisible(find.byKey(const Key('lab-editor-save')));
+      await tester.tap(find.byKey(const Key('lab-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.updatedId, 'r1');
+      expect(repo.updatedInput?.title, '新报告');
+      expect(repo.updatedInput?.results.single.name, '血红蛋白');
+    });
+
+    testWidgets('existing taper edits through the timeline button', (
+      tester,
+    ) async {
+      final repo = _FakeMedsRepository(
+        stock: const [
+          MedStockItem(medId: 'm1', name: '二甲双胍', stock: 10, total: 20),
+        ],
+        taper: TaperData(
+          medId: 'm1',
+          startDate: DateTime(2026, 6, 1),
+          phases: const [
+            TaperPhase(dose: 2, unit: '片', days: 7),
+            TaperPhase(dose: 1, unit: '片'),
+          ],
+        ),
+        history: DoseHistoryData(
+          month: DateTime(2026, 6),
+          days: const [],
+          totals: const DoseHistoryTotals(
+            taken: 0,
+            skipped: 0,
+            missed: 0,
+            planned: 0,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        _host(const TaperTimelineSection(), [
+          medsRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('medicine-taper-edit-button')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('taper-phase-dose-0')), '3');
+      await tester.ensureVisible(find.byKey(const Key('taper-editor-save')));
+      await tester.tap(find.byKey(const Key('taper-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.savedTaperId, 'm1');
+      expect(repo.savedTaperInput?.phases.length, 2);
+      expect(repo.savedTaperInput?.phases.first.dose, 3);
+    });
+
+    testWidgets('cycle event button opens editor and saves changes', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final repo = _FakeCycleRepository([
+        CycleEntry(
+          id: 'c1',
+          date: today,
+          type: CycleEntryType.period,
+          flow: CycleFlow.medium,
+          symptoms: const [],
+          predicted: false,
+          uncertain: false,
+          createdAt: DateTime(2026, 6, 1),
+          updatedAt: DateTime(2026, 6, 1),
+        ),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [cycleRepositoryProvider.overrideWithValue(repo)],
+          child: const TestForuiApp(
+            home: Scaffold(
+              body: SizedBox(
+                height: 600,
+                child: SingleChildScrollView(child: CycleCalendarSection()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('cycle-event-c1')));
+      await tester.tap(find.byKey(const Key('cycle-event-c1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cycle-flow-heavy')));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('cycle-editor-save')));
+      await tester.tap(find.byKey(const Key('cycle-editor-save')));
+      await tester.pumpAndSettle();
+      expect(repo.updatedId, 'c1');
+      expect(repo.updatedInput?.flow, CycleFlow.heavy);
+      expect(repo.updatedInput?.date, today);
+    });
+
+    testWidgets(
+      'plan editor renders in dark mode at 1.3 text scale on a phone',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final repo = _FakePlanRepository([]);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [planRepositoryProvider.overrideWithValue(repo)],
+            child: const TestForuiApp(
+              themeMode: ThemeMode.dark,
+              textScale: 1.3,
+              home: Scaffold(
+                body: SingleChildScrollView(child: MealPlanSummarySection()),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('meal-plan-create-button')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('plan-editor-save')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
