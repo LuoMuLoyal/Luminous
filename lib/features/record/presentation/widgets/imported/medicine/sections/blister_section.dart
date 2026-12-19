@@ -7,7 +7,7 @@ import 'package:luminous/features/record/presentation/widgets/imported/medicine/
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Section adapter for the `medicine.blister_strip` component.
+/// Section adapter for the `drug.blister_strip` component.
 ///
 /// Uses Lucent `/api/v1/meds/stock` rows as the current-medication list. An
 /// empty stock list hides the strip instead of drawing seven fake empty wells.

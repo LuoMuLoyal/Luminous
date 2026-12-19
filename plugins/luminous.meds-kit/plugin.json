@@ -33,7 +33,7 @@
   "contributes": {
     "components": [
       {
-        "id": "medicine.blister_strip",
+        "id": "drug.blister_strip",
         "surfaces": ["record"],
         "sizes": ["compact", "regular", "wide"]
       },
