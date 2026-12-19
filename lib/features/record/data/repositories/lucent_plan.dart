@@ -1,0 +1,195 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:fpdart/fpdart.dart';
+import 'package:lucent_api/lucent_api.dart' as lucent;
+import 'package:luminous/core/database/cache_constants.dart';
+import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
+import 'package:luminous/core/network/app_log.dart';
+import 'package:luminous/core/network/contract/error_mapper.dart';
+import 'package:luminous/core/network/contract/failure.dart';
+import 'package:luminous/core/network/wire_time.dart';
+import 'package:luminous/features/record/data/datasources/plans_remote.dart';
+import 'package:luminous/features/record/domain/entities/meal_plan.dart';
+import 'package:luminous/features/record/domain/repositories/plan.dart';
+import 'package:luminous/shared/domain/failure.dart';
+
+const _planCachePrefix = 'plans:';
+
+/// Cache-first implementation of [PlanRepository].
+///
+/// List/item hits return immediately and trigger a throttled background
+/// refresh; writes invalidate the whole `plans:` cache prefix.
+class LucentPlanRepository implements PlanRepository {
+  LucentPlanRepository({required this.dataSource, required this.cache});
+
+  final PlansRemoteDataSource dataSource;
+  final HealthExtensionCacheDao cache;
+
+  DateTime? _lastListRefresh;
+
+  static String _listKey({bool? active, int? limit}) =>
+      'plans:list:${active ?? 'all'}:${limit ?? 'default'}';
+
+  static String _itemKey(String id) => 'plans:item:$id';
+
+  @override
+  TaskEither<LucentFailure, MealPlanListData> listPlans({
+    bool? active,
+    int? limit,
+  }) {
+    return TaskEither.tryCatch(() async {
+      final key = _listKey(active: active, limit: limit);
+      final cached = await cache.fetch(key);
+      if (cached != null) {
+        try {
+          final dto = lucent.PlanListResponse.fromJson(
+            jsonDecode(cached) as Map<String, dynamic>,
+          );
+          _refreshListInBackground(active: active, limit: limit, key: key);
+          return _mapList(dto);
+        } catch (e, st) {
+          appLog.warning('Plan list cache parse failed, using network', e, st);
+        }
+      }
+
+      final dto = await dataSource.listPlans(active: active, limit: limit);
+      await cache.replace(key, jsonEncode(dto.toJson()));
+      return _mapList(dto);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, MealPlan> createPlan(CreateMealPlanInput input) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.createPlan(
+        lucent.CreatePlanRequest(
+          title: input.title,
+          goal: input.goal,
+          subtitle: input.subtitle,
+          calories: input.calories,
+          days: input.days,
+          mealsPerDay: input.mealsPerDay,
+          proteinG: input.proteinG,
+          carbsG: input.carbsG,
+          fatG: input.fatG,
+          tags: input.tags,
+          difficulty: input.difficulty,
+          active: input.active,
+          day: input.day,
+        ),
+      );
+      await cache.removeByPrefix(_planCachePrefix);
+      return _mapItem(dto);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, MealPlan> getPlan(String id) {
+    return TaskEither.tryCatch(() async {
+      final key = _itemKey(id);
+      final cached = await cache.fetch(key);
+      if (cached != null) {
+        try {
+          final dto = lucent.PlanResponse.fromJson(
+            jsonDecode(cached) as Map<String, dynamic>,
+          );
+          return _mapItem(dto);
+        } catch (e, st) {
+          appLog.warning('Plan item cache parse failed, using network', e, st);
+        }
+      }
+
+      final dto = await dataSource.getPlan(id);
+      await cache.replace(key, jsonEncode(dto.toJson()));
+      return _mapItem(dto);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, MealPlan> updatePlan(
+    String id,
+    UpdateMealPlanInput input,
+  ) {
+    return TaskEither.tryCatch(() async {
+      final dto = await dataSource.updatePlan(
+        id,
+        lucent.UpdatePlanRequest(
+          title: input.title,
+          goal: input.goal,
+          subtitle: input.subtitle,
+          calories: input.calories,
+          days: input.days,
+          mealsPerDay: input.mealsPerDay,
+          proteinG: input.proteinG,
+          carbsG: input.carbsG,
+          fatG: input.fatG,
+          tags: input.tags,
+          difficulty: input.difficulty,
+          active: input.active,
+          day: input.day,
+        ),
+      );
+      await cache.removeByPrefix(_planCachePrefix);
+      return _mapItem(dto);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, void> deletePlan(String id) {
+    return TaskEither.tryCatch(() async {
+      await dataSource.deletePlan(id);
+      await cache.removeByPrefix(_planCachePrefix);
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  void _refreshListInBackground({
+    required bool? active,
+    required int? limit,
+    required String key,
+  }) {
+    final now = DateTime.now();
+    final last = _lastListRefresh;
+    if (last != null && now.difference(last) < backgroundRefreshThrottle) {
+      return;
+    }
+    _lastListRefresh = now;
+
+    unawaited(
+      Future(() async {
+        try {
+          final dto = await dataSource.listPlans(active: active, limit: limit);
+          await cache.replace(key, jsonEncode(dto.toJson()));
+        } catch (e) {
+          appLog.warning('Plan list background refresh failed: $e');
+        }
+      }),
+    );
+  }
+
+  MealPlanListData _mapList(lucent.PlanListResponse dto) => MealPlanListData(
+    items: dto.items
+        .map((item) => _mapItem(lucent.PlanResponse.fromJson(item.toJson())))
+        .toList(growable: false),
+    total: dto.total.toInt(),
+  );
+
+  MealPlan _mapItem(lucent.PlanResponse dto) => MealPlan(
+    id: dto.id,
+    title: dto.title,
+    goal: dto.goal,
+    subtitle: dto.subtitle,
+    calories: dto.calories.toInt(),
+    days: dto.days.toInt(),
+    mealsPerDay: dto.mealsPerDay.toInt(),
+    proteinG: dto.proteinG?.toInt(),
+    carbsG: dto.carbsG?.toInt(),
+    fatG: dto.fatG?.toInt(),
+    tags: List<String>.unmodifiable(dto.tags),
+    difficulty: dto.difficulty,
+    active: dto.active,
+    day: dto.day.toInt(),
+    createdAt: parseDateTimeOrEpoch(dto.createdAt),
+    updatedAt: parseDateTimeOrEpoch(dto.updatedAt),
+  );
+}
