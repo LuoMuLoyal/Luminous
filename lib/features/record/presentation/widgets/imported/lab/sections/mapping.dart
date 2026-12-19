@@ -1,4 +1,4 @@
-import 'package:luminous/features/record/domain/entities/lab_report.dart';
+import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_document_row.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_trend_chart.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/reports/biomarker_models.dart';

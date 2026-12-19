@@ -10,7 +10,7 @@ import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/meds_remote.dart';
-import 'package:luminous/features/record/domain/entities/med_stock.dart';
+import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/domain/repositories/meds.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
@@ -59,14 +59,13 @@ class LucentMedsRepository implements MedsRepository {
     SaveStockInput input,
   ) {
     return TaskEither.tryCatch(() async {
+      final refillAt = input.refillAt;
       final dto = await dataSource.saveStock(
         medId,
         lucent.SaveStockRequest(
           stock: input.stock,
           total: input.total,
-          refillAt: input.refillAt == null
-              ? null
-              : formatWireDateKey(input.refillAt!),
+          refillAt: refillAt == null ? null : formatWireDateKey(refillAt),
         ),
       );
       await cache.removeByPrefix(_medsCachePrefix);

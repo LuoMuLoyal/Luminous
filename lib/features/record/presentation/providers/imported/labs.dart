@@ -1,4 +1,4 @@
-import 'package:luminous/features/record/domain/entities/lab_report.dart';
+import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

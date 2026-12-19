@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/features/record/domain/entities/lab_report.dart';
+import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_result_rows.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';

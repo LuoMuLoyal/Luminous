@@ -1,4 +1,4 @@
-import 'package:luminous/features/record/domain/entities/med_stock.dart';
+import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/features/record/domain/entities/cycle_entry.dart';
+import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
 import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/cycle_chips.dart';
 import 'package:luminous/l10n/app_localizations.dart';

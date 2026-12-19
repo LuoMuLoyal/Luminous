@@ -10,7 +10,7 @@ import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/cycle_remote.dart';
-import 'package:luminous/features/record/domain/entities/cycle_entry.dart';
+import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
 import 'package:luminous/features/record/domain/repositories/cycle.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
@@ -72,7 +72,7 @@ class LucentCycleRepository implements CycleRepository {
         lucent.CreateCycleRequest(
           date: formatWireDateKey(input.date),
           type: _toCreateType(input.type),
-          flow: input.flow == null ? null : _toCreateFlow(input.flow!),
+          flow: _toCreateFlow(input.flow),
           symptoms: input.symptoms,
           predicted: input.predicted,
           uncertain: input.uncertain,
@@ -111,12 +111,13 @@ class LucentCycleRepository implements CycleRepository {
     UpdateCycleInput input,
   ) {
     return TaskEither.tryCatch(() async {
+      final date = input.date;
       final dto = await dataSource.updateCycle(
         id,
         lucent.UpdateCycleRequest(
-          date: input.date == null ? null : formatWireDateKey(input.date!),
-          type: input.type == null ? null : _toUpdateType(input.type!),
-          flow: input.flow == null ? null : _toUpdateFlow(input.flow!),
+          date: date == null ? null : formatWireDateKey(date),
+          type: _toUpdateType(input.type),
+          flow: _toUpdateFlow(input.flow),
           symptoms: input.symptoms,
           predicted: input.predicted,
           uncertain: input.uncertain,
@@ -171,24 +172,27 @@ class LucentCycleRepository implements CycleRepository {
         CycleEntryType.fertile => lucent.CreateCycleRequestTypeEnum.fertile,
       };
 
-  lucent.UpdateCycleRequestTypeEnum _toUpdateType(CycleEntryType type) =>
+  lucent.UpdateCycleRequestTypeEnum? _toUpdateType(CycleEntryType? type) =>
       switch (type) {
+        null => null,
         CycleEntryType.period => lucent.UpdateCycleRequestTypeEnum.period,
         CycleEntryType.symptoms => lucent.UpdateCycleRequestTypeEnum.symptoms,
         CycleEntryType.intimacy => lucent.UpdateCycleRequestTypeEnum.intimacy,
         CycleEntryType.fertile => lucent.UpdateCycleRequestTypeEnum.fertile,
       };
 
-  lucent.CreateCycleRequestFlowEnum _toCreateFlow(CycleFlow flow) =>
+  lucent.CreateCycleRequestFlowEnum? _toCreateFlow(CycleFlow? flow) =>
       switch (flow) {
+        null => null,
         CycleFlow.none => lucent.CreateCycleRequestFlowEnum.none,
         CycleFlow.light => lucent.CreateCycleRequestFlowEnum.light,
         CycleFlow.medium => lucent.CreateCycleRequestFlowEnum.medium,
         CycleFlow.heavy => lucent.CreateCycleRequestFlowEnum.heavy,
       };
 
-  lucent.UpdateCycleRequestFlowEnum _toUpdateFlow(CycleFlow flow) =>
+  lucent.UpdateCycleRequestFlowEnum? _toUpdateFlow(CycleFlow? flow) =>
       switch (flow) {
+        null => null,
         CycleFlow.none => lucent.UpdateCycleRequestFlowEnum.none,
         CycleFlow.light => lucent.UpdateCycleRequestFlowEnum.light,
         CycleFlow.medium => lucent.UpdateCycleRequestFlowEnum.medium,

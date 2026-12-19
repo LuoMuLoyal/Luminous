@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/features/record/domain/entities/med_stock.dart';
+import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/dose_history_calendar.dart';
 import 'package:luminous/l10n/app_localizations.dart';

@@ -1,5 +1,5 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:luminous/features/record/domain/entities/lab_report.dart';
+import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Domain boundary for Lucent lab reports and trends (`/api/v1/labs`).

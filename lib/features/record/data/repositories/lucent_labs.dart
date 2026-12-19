@@ -10,7 +10,7 @@ import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/labs_remote.dart';
-import 'package:luminous/features/record/domain/entities/lab_report.dart';
+import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/domain/repositories/labs.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
@@ -233,13 +233,14 @@ class LucentLabsRepository implements LabsRepository {
   }
 
   lucent.UpdateLabRequest _toUpdateRequest(UpdateLabInput input) {
+    final occurredAt = input.occurredAt;
     return lucent.UpdateLabRequest(
       title: input.title,
       type: input.type,
       lab: input.lab,
-      occurredAt: input.occurredAt == null
+      occurredAt: occurredAt == null
           ? null
-          : formatWireDateKey(input.occurredAt!),
+          : formatWireDateKey(occurredAt),
       note: input.note,
       source_: input.source,
       results: input.results?.map(_toUpdateResult).toList(growable: false),
@@ -255,7 +256,7 @@ class LucentLabsRepository implements LabsRepository {
       low: input.low,
       high: input.high,
       rangeText: input.rangeText,
-      flag: input.flag == null ? null : _toCreateFlag(input.flag!),
+      flag: _toCreateFlag(input.flag),
       position: input.position,
     );
   }
@@ -269,28 +270,30 @@ class LucentLabsRepository implements LabsRepository {
       low: input.low,
       high: input.high,
       rangeText: input.rangeText,
-      flag: input.flag == null ? null : _toUpdateFlag(input.flag!),
+      flag: _toUpdateFlag(input.flag),
       position: input.position,
     );
   }
 
-  lucent.CreateLabRequestResultsFlagEnum _toCreateFlag(LabResultFlag flag) {
-    return switch (flag) {
-      LabResultFlag.low => lucent.CreateLabRequestResultsFlagEnum.low,
-      LabResultFlag.normal => lucent.CreateLabRequestResultsFlagEnum.normal,
-      LabResultFlag.high => lucent.CreateLabRequestResultsFlagEnum.high,
-      LabResultFlag.unknown => lucent.CreateLabRequestResultsFlagEnum.unknown,
-    };
-  }
+  lucent.CreateLabRequestResultsFlagEnum? _toCreateFlag(LabResultFlag? flag) =>
+      switch (flag) {
+        null => null,
+        LabResultFlag.low => lucent.CreateLabRequestResultsFlagEnum.low,
+        LabResultFlag.normal => lucent.CreateLabRequestResultsFlagEnum.normal,
+        LabResultFlag.high => lucent.CreateLabRequestResultsFlagEnum.high,
+        LabResultFlag.unknown =>
+          lucent.CreateLabRequestResultsFlagEnum.unknown,
+      };
 
-  lucent.UpdateLabRequestResultsFlagEnum _toUpdateFlag(LabResultFlag flag) {
-    return switch (flag) {
-      LabResultFlag.low => lucent.UpdateLabRequestResultsFlagEnum.low,
-      LabResultFlag.normal => lucent.UpdateLabRequestResultsFlagEnum.normal,
-      LabResultFlag.high => lucent.UpdateLabRequestResultsFlagEnum.high,
-      LabResultFlag.unknown => lucent.UpdateLabRequestResultsFlagEnum.unknown,
-    };
-  }
+  lucent.UpdateLabRequestResultsFlagEnum? _toUpdateFlag(LabResultFlag? flag) =>
+      switch (flag) {
+        null => null,
+        LabResultFlag.low => lucent.UpdateLabRequestResultsFlagEnum.low,
+        LabResultFlag.normal => lucent.UpdateLabRequestResultsFlagEnum.normal,
+        LabResultFlag.high => lucent.UpdateLabRequestResultsFlagEnum.high,
+        LabResultFlag.unknown =>
+          lucent.UpdateLabRequestResultsFlagEnum.unknown,
+      };
 
   LabResultFlag _fromResponseFlag(
     lucent.LabReportResponseResultsFlagEnum flag,

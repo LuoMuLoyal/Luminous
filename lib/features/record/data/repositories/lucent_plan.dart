@@ -10,7 +10,7 @@ import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/plans_remote.dart';
-import 'package:luminous/features/record/domain/entities/meal_plan.dart';
+import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
 import 'package:luminous/features/record/domain/repositories/plan.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
