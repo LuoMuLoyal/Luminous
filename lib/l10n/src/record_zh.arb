@@ -49,6 +49,8 @@
   "recordCreateValueVital": "数值（如 120/80）",
   "recordCreateValueSymptom": "严重程度 / 感受",
   "recordCreateValueSleep": "时长（如 8h）",
+  "recordCreateFieldMoodLevel": "今天的心情",
+  "recordCreateMoodRequiredToast": "请先选择情绪档位",
   "recordSleepEntryMissingTimes": "请选择就寝与起床时间",
   "recordSleepBedtimeLabel": "就寝时间",
   "recordSleepWakeTimeLabel": "起床时间",

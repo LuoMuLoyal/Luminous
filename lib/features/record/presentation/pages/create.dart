@@ -22,6 +22,7 @@ import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/services/sleep_entry.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
 import 'package:luminous/features/record/presentation/utils/sleep_formatters.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/form_fields.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/pending_image.dart';
@@ -68,6 +69,7 @@ class RecordCreatePage extends HookConsumerWidget {
     final sleepDeepMinutes = useState<int?>(null);
     final sleepLightMinutes = useState<int?>(null);
     final sleepRemMinutes = useState<int?>(null);
+    final moodLevel = useState<int?>(null);
 
     // Apply kind defaults (initState equivalent)
     useEffect(() {
@@ -116,6 +118,12 @@ class RecordCreatePage extends HookConsumerWidget {
       );
     }
 
+    /// 手动情绪记录与快捷录入写同一份结构化 `moodLevel` / `moodLabel`。
+    Map<String, dynamic>? moodPayloadForKind(DailyRecordKind k) {
+      if (k != DailyRecordKind.mood) return null;
+      return moodPayloadForLevel(moodLevel.value);
+    }
+
     /// 当前的睡眠草稿校验错误；非睡眠类型或草稿合法时为 null。
     SleepEntryValidationError? sleepValidationError() {
       if (kind.value != DailyRecordKind.sleep) return null;
@@ -146,6 +154,9 @@ class RecordCreatePage extends HookConsumerWidget {
       if (!rules.showUnit &&
           unitController.text.trim() == dailyRecordWaterDefaultUnit) {
         unitController.clear();
+      }
+      if (newKind != DailyRecordKind.mood) {
+        moodLevel.value = null;
       }
       if (newKind != DailyRecordKind.sleep) {
         sleepBedtime.value = null;
@@ -269,13 +280,20 @@ class RecordCreatePage extends HookConsumerWidget {
         }
       }
 
-      // Title field: required for vital/symptom/meal/note/mood/activity
-      if (rules.showTitle) {
+      // Title field: required for vital/symptom/meal/note/activity; optional on
+      // mood records whose structured data is the selected mood level.
+      if (rules.titleRequired) {
         final rawTitle = titleController.text.trim();
         if (rawTitle.isEmpty) {
           titleError.value = l10n.recordCreateTitleRequiredToast;
           return;
         }
+      }
+
+      if (kind.value == DailyRecordKind.mood && moodLevel.value == null) {
+        if (!context.mounted) return;
+        unawaited(Toast.show(context, l10n.recordCreateMoodRequiredToast));
+        return;
       }
 
       saving.value = true;
@@ -294,7 +312,9 @@ class RecordCreatePage extends HookConsumerWidget {
                     : null,
                 unit: rules.showUnit ? unitTextForKind(kind.value) : null,
                 note: optionalText(noteController),
-                payload: sleepPayloadForKind(kind.value),
+                payload:
+                    sleepPayloadForKind(kind.value) ??
+                    moodPayloadForKind(kind.value),
                 attachments: attachments,
               ),
             )
@@ -407,6 +427,8 @@ class RecordCreatePage extends HookConsumerWidget {
                   onDeepMinutesChanged: (v) => sleepDeepMinutes.value = v,
                   onLightMinutesChanged: (v) => sleepLightMinutes.value = v,
                   onRemMinutesChanged: (v) => sleepRemMinutes.value = v,
+                  moodLevel: moodLevel.value,
+                  onMoodLevelChanged: (v) => moodLevel.value = v,
                   selectedImageBytes: selectedImage.value?.bytes,
                   selectedImageFileName: selectedImage.value?.fileName,
                   onPickImage: onPickImage,
@@ -430,6 +452,7 @@ class RecordCreatePage extends HookConsumerWidget {
           noteController: noteController,
           titleController: titleController,
           selectedImage: selectedImage.value,
+          moodLevel: moodLevel.value,
         ),
         onPopInvokedWithResult: (didPop, result) async {
           if (didPop) return;
@@ -449,12 +472,14 @@ class RecordCreatePage extends HookConsumerWidget {
     required TextEditingController noteController,
     required TextEditingController titleController,
     required PendingDailyRecordImage? selectedImage,
+    int? moodLevel,
   }) {
     return valueController.text.trim().isNotEmpty ||
         unitController.text.trim().isNotEmpty ||
         noteController.text.trim().isNotEmpty ||
         titleController.text.trim().isNotEmpty ||
-        selectedImage != null;
+        selectedImage != null ||
+        moodLevel != null;
   }
 
   static Future<bool> _confirmDiscardChanges(BuildContext context) async {

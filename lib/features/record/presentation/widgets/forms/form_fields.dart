@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,11 +154,16 @@ class DailyRecordFormFields extends StatelessWidget {
 class DailyRecordFormRules {
   const DailyRecordFormRules({
     required this.showTitle,
+    required this.titleRequired,
     required this.showValue,
     required this.showUnit,
   });
 
   final bool showTitle;
+
+  /// Whether an empty title blocks saving. Mood's title is optional because
+  /// its structured data is the selected mood level.
+  final bool titleRequired;
   final bool showValue;
   final bool showUnit;
 }
@@ -166,41 +172,49 @@ DailyRecordFormRules dailyRecordFormRules(DailyRecordKind kind) {
   return switch (kind) {
     DailyRecordKind.water => const DailyRecordFormRules(
       showTitle: false,
+      titleRequired: false,
       showValue: true,
       showUnit: true,
     ),
     DailyRecordKind.vital => const DailyRecordFormRules(
       showTitle: true,
+      titleRequired: true,
       showValue: true,
       showUnit: true,
     ),
     DailyRecordKind.symptom => const DailyRecordFormRules(
       showTitle: true,
+      titleRequired: true,
       showValue: true,
       showUnit: false,
     ),
     DailyRecordKind.note => const DailyRecordFormRules(
       showTitle: true,
+      titleRequired: true,
       showValue: false,
       showUnit: false,
     ),
     DailyRecordKind.meal => const DailyRecordFormRules(
       showTitle: true,
+      titleRequired: true,
       showValue: true,
       showUnit: false,
     ),
     DailyRecordKind.mood => const DailyRecordFormRules(
       showTitle: true,
+      titleRequired: false,
       showValue: false,
       showUnit: false,
     ),
     DailyRecordKind.activity => const DailyRecordFormRules(
       showTitle: true,
+      titleRequired: true,
       showValue: true,
       showUnit: false,
     ),
     DailyRecordKind.sleep => const DailyRecordFormRules(
       showTitle: false,
+      titleRequired: false,
       showValue: false,
       showUnit: false,
     ),
@@ -261,4 +275,77 @@ String _normalizedWaterUnit(String value) {
     dailyRecordWaterTimesUnit => dailyRecordWaterTimesUnit,
     _ => dailyRecordWaterDefaultUnit,
   };
+}
+
+/// Five-level structured mood selector shared by the manual create/edit form.
+///
+/// Options, emoji prefixes and canonical payload labels come from the same
+/// [recordFastEntryChoicesFor] list the quick-entry dialog uses, so manual
+/// records write the exact `moodLevel` / `moodLabel` pair the backend reads.
+class MoodStructuredFields extends StatelessWidget {
+  const MoodStructuredFields({
+    super.key,
+    required this.selectedLevel,
+    required this.onLevelChanged,
+    this.enabled = true,
+  });
+
+  final int? selectedLevel;
+  final ValueChanged<int> onLevelChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final choices = recordFastEntryChoicesFor(DailyRecordKind.mood, l10n);
+    final typography = context.theme.typography;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.recordCreateFieldMoodLevel,
+          style: typography.body.sm.copyWith(
+            fontWeight: FontWeight.w600,
+            color: SemanticColor.neutral.solid(context),
+          ),
+        ),
+        const SizedBox(height: Spacing.sm),
+        Wrap(
+          key: const Key('record-mood-level-selector'),
+          spacing: Spacing.sm,
+          runSpacing: Spacing.sm,
+          children: [
+            for (final choice in choices)
+              if (moodLevelOfChoice(choice) case final level?)
+                Semantics(
+                  button: true,
+                  selected: selectedLevel == level,
+                  child: ConstrainedBox(
+                    // Apple HIG: keep a comfortable 44 pt minimum hit region
+                    // at every text size instead of shrinking with the label.
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    child: FButton(
+                      key: Key('record-mood-level-$level'),
+                      variant: selectedLevel == level
+                          ? FButtonVariant.primary
+                          : FButtonVariant.outline,
+                      onPress: enabled ? () => onLevelChanged(level) : null,
+                      prefix: choice.prefix,
+                      child: Text(
+                        choice.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+          ],
+        ),
+      ],
+    );
+  }
 }

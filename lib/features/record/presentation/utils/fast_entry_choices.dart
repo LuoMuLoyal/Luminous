@@ -30,6 +30,70 @@ class RecordFastChoice {
   final Map<String, dynamic>? payload;
 }
 
+/// Canonical mood labels keyed by their 1–5 level.
+const moodLabelByLevel = <int, String>{
+  5: 'great',
+  4: 'good',
+  3: 'okay',
+  2: 'bad',
+  1: 'terrible',
+};
+
+/// Parses stored mood labels back to their 1–5 level inside edit forms.
+const moodLevelByLabel = <String, int>{
+  'great': 5,
+  'good': 4,
+  'okay': 3,
+  'bad': 2,
+  'terrible': 1,
+};
+
+/// Reads the 1–5 level carried by a quick-entry mood choice payload.
+int? moodLevelOfChoice(RecordFastChoice choice) {
+  final level = choice.payload?['moodLevel'];
+  if (level is int && level >= 1 && level <= 5) return level;
+  return null;
+}
+
+/// Builds the canonical structured mood payload for a selected level.
+Map<String, dynamic>? moodPayloadForLevel(int? level) {
+  final label = level == null ? null : moodLabelByLevel[level];
+  if (label == null) return null;
+  return <String, dynamic>{'moodLevel': level, 'moodLabel': label};
+}
+
+/// Resolves the editable mood level from a stored payload (and legacy numeric
+/// `value`), matching the backend's structured-only parsing.
+int? moodLevelFromStored({Map<String, dynamic>? payload, String? value}) {
+  if (payload != null) {
+    final level = payload['moodLevel'];
+    if (level is num && level == level.roundToDouble()) {
+      final rounded = level.toInt();
+      if (rounded >= 1 && rounded <= 5) return rounded;
+    }
+    if (level is String) {
+      final parsed = int.tryParse(level.trim());
+      if (parsed != null && parsed >= 1 && parsed <= 5) return parsed;
+    }
+    final label = payload['moodLabel'];
+    if (label is String) {
+      final mapped = moodLevelByLabel[label.trim().toLowerCase()];
+      if (mapped != null) return mapped;
+    }
+  }
+  final numericValue = value?.trim();
+  if (numericValue != null && numericValue.isNotEmpty) {
+    final parsed = double.tryParse(numericValue);
+    if (parsed != null &&
+        parsed == parsed.roundToDouble() &&
+        parsed >= 1 &&
+        parsed <= 5) {
+      return parsed.toInt();
+    }
+  }
+  return null;
+}
+
 /// 快速选项的稳定码（症状目前取 payload `symptom` 的目录码）。
 ///
 /// 偏好里「启用了哪些症状」必须存码：以前存的是本地化标题，切换语言后

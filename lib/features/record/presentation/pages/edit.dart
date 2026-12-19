@@ -156,6 +156,8 @@ class RecordEditPage extends HookConsumerWidget {
                   SleepEntryValidationError.missingTimes,
             ),
           );
+        case RecordEditSaveResult.invalidMood:
+          await Toast.show(context, l10n.recordCreateMoodRequiredToast);
         case RecordEditSaveResult.failed:
           await Toast.show(context, l10n.recordCreateFailedToast);
       }
@@ -321,6 +323,14 @@ class RecordEditPage extends HookConsumerWidget {
                             onDeepMinutesChanged: controller.setDeepMinutes,
                             onLightMinutesChanged: controller.setLightMinutes,
                             onRemMinutesChanged: controller.setRemMinutes,
+                          ),
+                        ],
+                        if (state.kind == DailyRecordKind.mood) ...[
+                          const SizedBox(height: Spacing.md),
+                          MoodStructuredFields(
+                            selectedLevel: state.moodLevel,
+                            onLevelChanged: controller.setMoodLevel,
+                            enabled: !state.saving && !state.deleting,
                           ),
                         ],
                         if (state.kind == DailyRecordKind.meal) ...[

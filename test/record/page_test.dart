@@ -1694,6 +1694,87 @@ void main() {
     expect(input.note, 'No special symptoms');
   });
 
+  testWidgets(
+    'Record create mood requires a level and writes structured payload',
+    (tester) async {
+      final dailyRepo = _FakeDailyRecordRepository();
+
+      await _pumpRecordRouter(
+        tester,
+        dailyRecordRepository: dailyRepo,
+        initialLocation: '/record/create?kind=mood&date=2026-06-06',
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('record-mood-level-selector')),
+        findsOneWidget,
+      );
+      for (final level in [1, 2, 3, 4, 5]) {
+        expect(find.byKey(Key('record-mood-level-$level')), findsOneWidget);
+      }
+
+      final saveButton = find.byKey(const Key('record-create-save-action'));
+      await tester.ensureVisible(saveButton);
+      await tester.pump();
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      expect(dailyRepo.createInput, isNull);
+
+      final good = find.byKey(const Key('record-mood-level-4'));
+      await tester.ensureVisible(good);
+      await tester.pump();
+      await tester.tap(good);
+      await tester.pump();
+
+      await tester.ensureVisible(saveButton);
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+
+      final input = dailyRepo.createInput;
+      expect(input, isNotNull);
+      expect(input!.kind, DailyRecordKind.mood);
+      expect(input.title, isNull);
+      expect(input.value, isNull);
+      expect(input.unit, isNull);
+      expect(input.payload, {'moodLevel': 4, 'moodLabel': 'good'});
+    },
+  );
+
+  testWidgets('Record edit mood echoes the stored level and saves payload', (
+    tester,
+  ) async {
+    final dailyRepo = _FakeDailyRecordRepository(
+      itemKind: DailyRecordKind.mood,
+      itemTitle: null,
+      itemValue: null,
+      itemPayload: const {'moodLevel': 5, 'moodLabel': 'great'},
+    );
+
+    await _pumpRecordRouter(
+      tester,
+      dailyRecordRepository: dailyRepo,
+      initialLocation: '/record/test-id-1/edit',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('record-mood-level-selector')), findsOneWidget);
+    // No mood error should fire: the persisted level was restored into state.
+    final saveButton = find.byKey(const Key('record-edit-save-action'));
+    await tester.ensureVisible(saveButton);
+    await tester.pump();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(dailyRepo.lastUpdateInput?.payload, {
+      'moodLevel': 5,
+      'moodLabel': 'great',
+    });
+  });
+
   testWidgets('Record edit water can clear value and note', (tester) async {
     final repo = _FakeDailyRecordRepository(
       itemKind: DailyRecordKind.water,

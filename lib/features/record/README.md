@@ -51,6 +51,10 @@ owner: frontend
 - 症状:payload `symptom`(目录码) + `severity`(`mild`/`moderate`/`severe`/`unknown`)是**数据真相**;
   记录级 `title`/`value` 只是展示文案(时间线/详情渲染用),规则与统计不得解析它们。`unknown` 表示用户判断
   不了,服务端跳过该条而不是记最小严重度。
+- 情绪:payload `moodLevel`(1–5) / `moodLabel`(`great`/`good`/`okay`/`bad`/`terrible`)是**数据真相**;
+  快捷录入与手动创建/编辑复用同一套五档选项(`recordFastEntryChoicesFor(mood)`,
+  手动表单选择器 `MoodStructuredFields` 位于 `widgets/forms/form_fields.dart`),编辑已有结构化情绪回显档位。
+  手动页 `title` 仅作可选展示且不参与评分;无结构化 payload 的旧纯标题记录视为未知,读路径不按标题猜分。
 - 睡眠:一次性录入(类型/就寝/起床/质量/备注 → 一条记录,时长算出),归属日 = **起床日**并在界面写出,
   小睡为显式类型、必须同日且 ≤3 小时,夜间睡眠 ≤16 小时;payload 键位唯一出处
   `domain/services/sleep_entry.dart`(断言见 test/record/domain/services/sleep_entry_test.dart、

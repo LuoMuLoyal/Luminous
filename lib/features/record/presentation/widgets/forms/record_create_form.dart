@@ -47,6 +47,8 @@ class RecordCreateForm extends StatelessWidget {
     required this.onDeepMinutesChanged,
     required this.onLightMinutesChanged,
     required this.onRemMinutesChanged,
+    required this.moodLevel,
+    required this.onMoodLevelChanged,
     required this.selectedImageBytes,
     required this.selectedImageFileName,
     required this.onPickImage,
@@ -82,6 +84,8 @@ class RecordCreateForm extends StatelessWidget {
   final ValueChanged<int?> onDeepMinutesChanged;
   final ValueChanged<int?> onLightMinutesChanged;
   final ValueChanged<int?> onRemMinutesChanged;
+  final int? moodLevel;
+  final ValueChanged<int> onMoodLevelChanged;
   final Uint8List? selectedImageBytes;
   final String? selectedImageFileName;
   final VoidCallback onPickImage;
@@ -145,6 +149,14 @@ class RecordCreateForm extends StatelessWidget {
             onDeepMinutesChanged: onDeepMinutesChanged,
             onLightMinutesChanged: onLightMinutesChanged,
             onRemMinutesChanged: onRemMinutesChanged,
+          ),
+        ],
+        if (kind == DailyRecordKind.mood) ...[
+          const SizedBox(height: Spacing.md),
+          MoodStructuredFields(
+            selectedLevel: moodLevel,
+            onLevelChanged: onMoodLevelChanged,
+            enabled: !saving,
           ),
         ],
         const SizedBox(height: Spacing.md),

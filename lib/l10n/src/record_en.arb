@@ -49,6 +49,8 @@
   "recordCreateValueVital": "Value (e.g. 120/80)",
   "recordCreateValueSymptom": "Severity / feeling",
   "recordCreateValueSleep": "Duration (e.g. 8h)",
+  "recordCreateFieldMoodLevel": "How are you feeling?",
+  "recordCreateMoodRequiredToast": "Choose a mood first",
   "recordSleepEntryMissingTimes": "Select bedtime and wake time",
   "recordSleepBedtimeLabel": "Bedtime",
   "recordSleepWakeTimeLabel": "Wake time",

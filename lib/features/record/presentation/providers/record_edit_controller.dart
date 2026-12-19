@@ -13,13 +13,14 @@ import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/services/sleep_entry.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/utils/detail_labels.dart';
+import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
 import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/form_fields.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/pending_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Outcome of a save attempt, mapped to user-facing feedback by the page.
-enum RecordEditSaveResult { saved, invalidSleep, failed }
+enum RecordEditSaveResult { saved, invalidSleep, invalidMood, failed }
 
 /// Immutable form state for the record edit page.
 ///
@@ -50,6 +51,7 @@ class RecordEditState {
     this.lightMinutes,
     this.remMinutes,
     this.initialSleepDuration,
+    this.moodLevel,
     this.dishNames = const [],
     this.saving = false,
     this.deleting = false,
@@ -88,6 +90,9 @@ class RecordEditState {
   final int? lightMinutes;
   final int? remMinutes;
 
+  /// Selected 1–5 mood level when editing a mood record.
+  final int? moodLevel;
+
   /// 可编辑的菜名列表(契约 v2:客户端唯一能改的餐食字段)。
   final List<String> dishNames;
 
@@ -121,6 +126,8 @@ class RecordEditState {
     int? remMinutes,
     List<String>? dishNames,
     int? initialSleepDuration,
+    int? moodLevel,
+    bool clearMoodLevel = false,
     bool? saving,
     bool? deleting,
   }) {
@@ -148,6 +155,7 @@ class RecordEditState {
       remMinutes: remMinutes ?? this.remMinutes,
       dishNames: dishNames ?? this.dishNames,
       initialSleepDuration: initialSleepDuration ?? this.initialSleepDuration,
+      moodLevel: clearMoodLevel ? null : (moodLevel ?? this.moodLevel),
       saving: saving ?? this.saving,
       deleting: deleting ?? this.deleting,
     );
@@ -189,6 +197,7 @@ class RecordEditController extends Notifier<RecordEditState> {
     if (state.deepMinutes != snap.deepMinutes) return true;
     if (state.lightMinutes != snap.lightMinutes) return true;
     if (state.remMinutes != snap.remMinutes) return true;
+    if (state.moodLevel != snap.moodLevel) return true;
     if (state.attachmentsChanged != snap.attachmentsChanged) return true;
     if (state.selectedImage != snap.selectedImage) return true;
     return false;
@@ -234,6 +243,10 @@ class RecordEditController extends Notifier<RecordEditState> {
         lightMinutes: light is num && light > 0 ? light.round() : null,
         remMinutes: rem is num && rem > 0 ? rem.round() : null,
         initialSleepDuration: _positiveInt(record.payload?['durationMinutes']),
+        moodLevel: moodLevelFromStored(
+          payload: record.payload,
+          value: record.value,
+        ),
         dishNames: parseMealDishNames(record.payload),
       );
       _loadedSnapshot = state;
@@ -252,12 +265,15 @@ class RecordEditController extends Notifier<RecordEditState> {
       deepMinutes: null,
       lightMinutes: null,
       remMinutes: null,
+      clearMoodLevel: true,
     );
   }
 
   void setOccurredAt(DateTime? date, {String? time}) {
     state = state.copyWith(occurredAt: date, occurredTime: time);
   }
+
+  void setMoodLevel(int value) => state = state.copyWith(moodLevel: value);
 
   void setBedtime(TimeOfDay? value) => state = state.copyWith(bedtime: value);
   void setWakeTime(TimeOfDay? value) => state = state.copyWith(wakeTime: value);
@@ -363,6 +379,9 @@ class RecordEditController extends Notifier<RecordEditState> {
     if (state.kind == DailyRecordKind.sleep && !isValidSleepValue()) {
       return RecordEditSaveResult.invalidSleep;
     }
+    if (state.kind == DailyRecordKind.mood && state.moodLevel == null) {
+      return RecordEditSaveResult.invalidMood;
+    }
     state = state.copyWith(saving: true);
     try {
       final repo = ref.read(dailyRecordRepositoryProvider);
@@ -441,6 +460,8 @@ class RecordEditController extends Notifier<RecordEditState> {
     return switch (state.kind) {
       DailyRecordKind.sleep => _buildSleepPayload(),
       DailyRecordKind.meal => _buildMealPayload(),
+      DailyRecordKind.mood =>
+        moodPayloadForLevel(state.moodLevel) ?? dailyRecordNoChange,
       // Omit payload on PATCH so stable metric keys (vitalType /
       // activityType / metricType) and other metadata stay intact.
       _ => dailyRecordNoChange,

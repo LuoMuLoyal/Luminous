@@ -176,6 +176,42 @@ void main() {
       });
     });
 
+    group('mood payload helpers', () {
+      test('builds canonical payload for a selected level', () {
+        expect(moodPayloadForLevel(5), {'moodLevel': 5, 'moodLabel': 'great'});
+        expect(moodPayloadForLevel(3), {'moodLevel': 3, 'moodLabel': 'okay'});
+        expect(moodPayloadForLevel(1), {
+          'moodLevel': 1,
+          'moodLabel': 'terrible',
+        });
+        expect(moodPayloadForLevel(null), isNull);
+        expect(moodPayloadForLevel(0), isNull);
+        expect(moodPayloadForLevel(6), isNull);
+      });
+
+      test(
+        'restores level from structured payload or legacy numeric value',
+        () {
+          expect(
+            moodLevelFromStored(
+              payload: const {'moodLevel': 4, 'moodLabel': 'good'},
+            ),
+            4,
+          );
+          expect(
+            moodLevelFromStored(payload: const {'moodLabel': 'terrible'}),
+            1,
+          );
+          expect(moodLevelFromStored(payload: const {}, value: '5'), 5);
+          expect(moodLevelFromStored(payload: null, value: '9'), isNull);
+          expect(
+            moodLevelFromStored(payload: const {'moodLabel': 'unknown_mood'}),
+            isNull,
+          );
+        },
+      );
+    });
+
     group('unmapped kinds return empty list', () {
       // 餐食不再有硬编码快录选项：走相机 / 手动确认弹窗。
       test('meal returns empty', () {
