@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
+import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/medicine/domain/entities/reminder/sound.dart';
@@ -96,12 +97,12 @@ class ReminderFormBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          SectionLabel(label: l10n.medicineReminderMedicineSectionTitle),
+          SizedBox(height: context.titleContentGap),
           _FormCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SectionTitle(label: l10n.medicineReminderMedicineSectionTitle),
-                const AppDivider(),
                 if (isEdit && selectedMedicine != null)
                   SelectedMedicineRow(medicine: selectedMedicine)
                 else
@@ -135,12 +136,13 @@ class ReminderFormBody extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: Spacing.lg),
+          const SizedBox(height: Spacing.xl2),
+          SectionLabel(label: l10n.medicineReminderSettingsSectionTitle),
+          SizedBox(height: context.titleContentGap),
           _FormCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SectionTitle(label: l10n.medicineReminderSettingsSectionTitle),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: Spacing.lg,
@@ -202,12 +204,13 @@ class ReminderFormBody extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: Spacing.lg),
+          const SizedBox(height: Spacing.xl2),
+          SectionLabel(label: l10n.medicineReminderMethodLabel),
+          SizedBox(height: context.titleContentGap),
           _FormCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SectionTitle(label: l10n.medicineReminderMethodLabel),
                 SwitchRow(
                   title: l10n.medicineReminderNotificationOn,
                   subtitle: l10n.medicineReminderDeviceLocalHint,
@@ -294,29 +297,5 @@ class _FormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FCard(child: child);
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        Spacing.lg,
-        Spacing.lg,
-        Spacing.lg,
-        context.titleContentGap,
-      ),
-      child: Text(
-        label,
-        style: context.theme.typography.body.md.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
   }
 }

@@ -37,18 +37,18 @@ class DailyRecordImageAttachmentField extends StatelessWidget {
     final fileName = selectedFileName ?? existingAttachment?.fileName;
     final typography = context.theme.typography;
 
-    return FCard(
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.recordImageSectionTitle,
-              style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: Spacing.md),
-            Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.recordImageSectionTitle,
+          style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: Spacing.md),
+        FCard(
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.lg),
+            child: Row(
               children: [
                 _AttachmentPreview(
                   selectedBytes: selectedBytes,
@@ -145,9 +145,9 @@ class DailyRecordImageAttachmentField extends StatelessWidget {
                 ),
               ],
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
