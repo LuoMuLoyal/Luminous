@@ -147,8 +147,7 @@ an issue. Licence corrections are treated as documentation defects.
 ## Vendored source code (imported widgets)
 
 The following files are copied from MIT-licensed open-source Flutter apps and adapted into
-Luminous host components. Each vendored file keeps its attribution header; the upstream MIT
-notice and copyright line are reproduced here as required by the licence.
+Luminous host components. Each vendored file keeps its attribution header; the upstream MIT notice and copyright line are reproduced here as required by the licence. Apache-2.0 Cura files keep the upstream NOTICE, and BSD-3-Clause cycle files keep the copyright, conditions, and disclaimer.
 
 | Source project | Upstream commit | Licence / copyright | Vendored into |
 | --- | --- | --- | --- |
@@ -160,6 +159,11 @@ notice and copyright line are reproduced here as required by the licence.
 | Calories-Tracking (`qtuwn/Calories-Tracking`) | `2897c97` | MIT — Copyright (c) 2026 qtuwn | `imported/meal/{meal_plan_summary_card,meal_hydration_tile}.dart` |
 | HealthPi Move (`Protocentral/healthypi_move_flutter`) | `9871339` | MIT — Copyright (c) 2024-2026 ProtoCentral | `imported/health/{health_ring_gauge,health_sparkline,health_trend_charts}.dart` |
 | GenUI Personal Health Companion (`rebelappstudio/genui_personal_health_companion`) | `47786ae` | MIT — Copyright (c) 2026 Rebel App Studio | `imported/health/health_sleep_chart.dart` |
+| FITNS (`Parthmagdum/FITNS`) | `fed7119` | MIT — Copyright (c) 2026 Parth Magdum | `imported/activity/{week_bars,step_bars,sleep_summary_card}.dart`, `imported/vitals/{weight_trend_card,weight_insights}.dart` |
+| health_tracker_reports (`mandarnilange/health_tracker_reports`) | `146409e` | MIT — Copyright (c) 2025 Mandar Nilange | `imported/lab/{biomarker_card,comparison_table}.dart`, `imported/vitals/vital_trend_chart.dart` |
+| Cura (`Tarun-032/Cura`) — Apache-2.0 NOTICE preserved in vendored files | `b417455` | Apache-2.0 — Copyright 2026 Tarun-032 | `imported/lab/{cura_trend_chart,cura_result_rows,cura_document_row,cura_timeline}.dart` |
+| medication-tracker (`DevMostafaHegazy/medication-tracker`) | `9e8c23d` | MIT — Copyright (c) 2026 Mostafa Hegazy | `imported/medicine/{blister_strip,taper_timeline,dose_history_calendar}.dart` + `medicine/{blister,taper,history,common}/` |
+| awesome-period-tracker (`photosunthesis/awesome-period-tracker`) | `25a8692` | BSD-3-Clause — Copyright (c) 2025 Sun Adriann Envidiado | `imported/cycle/{cycle_calendar,cycle_chips}.dart` + `cycle/models/` |
 
 MIT License permission notice (applies to the vendored files above):
 
