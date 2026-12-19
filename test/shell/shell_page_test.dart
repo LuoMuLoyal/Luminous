@@ -121,7 +121,7 @@ void main() {
       setMobileScreenSize(tester);
       await pumpShell(tester, router: buildRouter());
 
-      for (final tab in shellTabRegistry) {
+      for (final tab in shellTabRegistry.where((tab) => tab.defaultVisible)) {
         expect(find.byKey(shellTabKey(tab.id)), findsOneWidget);
       }
     });
@@ -187,8 +187,8 @@ void main() {
       await pumpShell(tester, router: buildRouter());
 
       expect(find.byType(DesktopSidebar), findsOneWidget);
-      // 五个 tab 的 test key 都在侧栏里（其余为 footer 的四个工具入口）。
-      for (final tab in shellTabRegistry) {
+      // 五个常规 tab 的 test key 都在侧栏里（其余为 footer 的四个工具入口）。
+      for (final tab in shellTabRegistry.where((tab) => tab.defaultVisible)) {
         expect(find.byKey(shellTabKey(tab.id)), findsOneWidget);
       }
       expect(

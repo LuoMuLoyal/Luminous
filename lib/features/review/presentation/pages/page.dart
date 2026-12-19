@@ -209,7 +209,7 @@ class _ReviewTopBar extends ConsumerWidget {
       queryParameters: {'prompt': prompt},
     ).toString();
     if (session.canAccessProtectedData) {
-      unawaited(context.push(location));
+      context.go(location);
       return;
     }
     if (session.isLoading) {

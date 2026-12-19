@@ -86,7 +86,7 @@ class AppShortcuts extends StatelessWidget {
           ),
           OpenAssistantIntent: CallbackAction<OpenAssistantIntent>(
             onInvoke: (_) {
-              unawaited(context.push(Routes.assistant));
+              context.go(Routes.assistant);
               return null;
             },
           ),

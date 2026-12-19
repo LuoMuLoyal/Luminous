@@ -248,7 +248,10 @@ class _SidebarGroup {
 
 const List<_SidebarGroup> _sidebarGroups = [
   _SidebarGroup(tabIds: [TabId.today, TabId.record], label: _labelToday),
-  _SidebarGroup(tabIds: [TabId.medicine, TabId.review], label: _labelKnowledge),
+  _SidebarGroup(
+    tabIds: [TabId.medicine, TabId.review, TabId.assistant],
+    label: _labelKnowledge,
+  ),
   _SidebarGroup(tabIds: [TabId.mine], label: _labelAccount),
 ];
 
@@ -422,7 +425,7 @@ class _SidebarFooter extends ConsumerWidget {
         FSidebarItem(
           icon: const Icon(SemanticIcons.actionHelp),
           label: Text(l10n.desktopSidebarHelp),
-          onPress: () => context.push(Routes.assistant),
+          onPress: () => context.go(Routes.assistant),
         ),
       ],
     );

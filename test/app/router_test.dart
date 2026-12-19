@@ -224,6 +224,7 @@ void main() {
       '/medicine',
       '/review',
       '/mine',
+      '/assistant',
     ];
 
     for (final path in shellPaths) {
@@ -304,7 +305,6 @@ void main() {
       '/settings/help',
       '/settings/about',
       '/review/review/evt-1',
-      '/assistant',
       '/notifications',
       '/notifications/123',
       '/login',

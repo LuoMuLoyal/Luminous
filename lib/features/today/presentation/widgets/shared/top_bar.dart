@@ -10,6 +10,8 @@ import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/surface_title_button.dart';
+import 'package:luminous/features/shell/presentation/providers/nav_config.dart'
+    show assistantInVisibleNavProvider;
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,19 +23,23 @@ import 'package:material_ui/material_ui.dart';
 /// (Forui 0.24.x known issue).
 ///
 /// 标题即入口：点标题进入 `today` surface 的编排页（[SurfaceTitleButton]）。
-class TodayTopBar extends StatelessWidget {
+class TodayTopBar extends ConsumerWidget {
   const TodayTopBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final showAssistantEntry = !ref.watch(assistantInVisibleNavProvider);
 
     return FHeader.nested(
       title: SurfaceTitleEntry(
         surface: SurfaceId.today,
         title: l10n.todayHeroTitle,
       ),
-      suffixes: const [_AssistantEntryButton(), _NotificationButton()],
+      suffixes: [
+        if (showAssistantEntry) const _AssistantEntryButton(),
+        const _NotificationButton(),
+      ],
     );
   }
 }
@@ -52,7 +58,7 @@ class _AssistantEntryButton extends ConsumerWidget {
         key: const Key('today-assistant-entry'),
         onPress: () async {
           if (session.canAccessProtectedData) {
-            unawaited(context.push(Routes.assistant));
+            context.go(Routes.assistant);
             return;
           }
           if (session.isLoading) {

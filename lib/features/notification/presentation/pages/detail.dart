@@ -263,6 +263,10 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
   }
 
   void _handleAction(BuildContext context, String route) {
+    if (route == Routes.assistant) {
+      context.go(route);
+      return;
+    }
     unawaited(context.push(route));
   }
 }

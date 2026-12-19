@@ -6,9 +6,11 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/feedback/connectivity_banner.dart';
+import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/presentation/providers/nav_config.dart';
 import 'package:luminous/features/shell/presentation/sidebar/desktop.dart';
 import 'package:luminous/features/shell/presentation/tab.dart';
+import 'package:luminous/features/shell/presentation/widgets/nav_bar_style.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,6 +34,15 @@ class ShellPage extends ConsumerWidget {
     // 第 i 格显示哪个 tab，切换时经 branchIndex 翻译回 go_router 的分支。
     // 这就是留在 go_router 也能做「顺序可配」的关键——顺序是数据层的事。
     final tabs = ref.watch(visibleNavProvider);
+    final appearance = ref.watch(navAppearanceProvider);
+    final assistantPinned = ref.watch(assistantInVisibleNavProvider);
+    final currentDefinition = shellTabRegistry
+        .where((tab) => tab.branchIndex == navigationShell.currentIndex)
+        .firstOrNull;
+    final hideChrome =
+        currentDefinition?.id == TabId.assistant && !assistantPinned;
+    final glassActive =
+        appearance.glassEnabled && !MediaQuery.highContrastOf(context);
 
     // FBottomNavigationBar 的选中态按"在可见列表里的位置"算；
     // branch 的当前下标要先翻译过来，否则用户调整顺序后高亮会错位。
@@ -47,7 +58,12 @@ class ShellPage extends ConsumerWidget {
       child: FScaffold(
         childPad: false,
         resizeToAvoidBottomInset: false,
-        sidebar: isDesktop
+        scaffoldStyle: glassActive
+            ? const FScaffoldStyleDelta.delta(
+                footerDecoration: DecorationDelta.value(BoxDecoration()),
+              )
+            : const FScaffoldStyleDelta.context(),
+        sidebar: isDesktop && !hideChrome
             ? SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -64,13 +80,15 @@ class ShellPage extends ConsumerWidget {
                 ),
               )
             : null,
-        footer: isDesktop
+        footer: isDesktop || hideChrome
             ? null
             : _MobileBottomNavigationBar(
                 tabs: tabs,
                 activeIndex: activeVisibleIndex,
                 l10n: l10n,
                 onSelectTab: onSelectTab,
+                appearance: appearance,
+                glass: glassActive,
               ),
         child: Column(
           children: [
@@ -102,12 +120,16 @@ class _MobileBottomNavigationBar extends StatelessWidget {
     required this.activeIndex,
     required this.l10n,
     required this.onSelectTab,
+    required this.appearance,
+    required this.glass,
   });
 
   final List<ResolvedTab> tabs;
   final int activeIndex;
   final AppLocalizations l10n;
   final ValueChanged<int> onSelectTab;
+  final NavAppearance appearance;
+  final bool glass;
 
   @override
   Widget build(BuildContext context) {
@@ -119,15 +141,16 @@ class _MobileBottomNavigationBar extends StatelessWidget {
     // 退而求其次高亮第一格，避免运行期断言。
     final safeIndex = activeIndex >= 0 ? activeIndex : 0;
 
-    return FBottomNavigationBar(
+    final bar = FBottomNavigationBar(
       index: safeIndex,
+      style: resolveNavBarStyle(context, appearance),
       onChange: (index) {
         if (index != activeIndex) {
           unawaited(HapticFeedback.selectionClick());
         }
         onSelectTab(index);
       },
-      safeAreaBottom: true,
+      safeAreaBottom: !glass,
       children: [
         for (var i = 0; i < tabs.length; i++)
           FBottomNavigationBarItem(
@@ -136,6 +159,24 @@ class _MobileBottomNavigationBar extends StatelessWidget {
             label: Text(tabs[i].label(l10n)),
           ),
       ],
+    );
+
+    if (!glass) return bar;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.md,
+          0,
+          Spacing.md,
+          Spacing.sm,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(navGlassCornerRadius(context)),
+          child: bar,
+        ),
+      ),
     );
   }
 }

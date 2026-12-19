@@ -90,7 +90,7 @@ void main() {
       KvTestStore.install();
       await pumpShell(tester);
 
-      for (final tab in shellTabRegistry) {
+      for (final tab in shellTabRegistry.where((tab) => tab.defaultVisible)) {
         expect(find.byKey(shellTabKey(tab.id)), findsOneWidget);
       }
     });
@@ -307,9 +307,10 @@ void main() {
       await pumpShell(tester);
 
       expect(find.byType(FBottomNavigationBarItem), findsNWidgets(5));
-      for (final tab in shellTabRegistry) {
+      for (final tab in shellTabRegistry.where((tab) => tab.defaultVisible)) {
         expect(find.byKey(shellTabKey(tab.id)), findsOneWidget);
       }
+      expect(find.byKey(shellTabKey(TabId.assistant)), findsNothing);
     });
   });
 

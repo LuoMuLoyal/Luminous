@@ -107,7 +107,7 @@ class _CommandPaletteState extends State<CommandPalette> {
         icon: SemanticIcons.actionHelp,
         keywords: ['help', 'assistant', '帮助', '助手', l10n.desktopSidebarHelp],
         category: l10n.commandPaletteActions,
-        onExecute: () => context.push(Routes.assistant),
+        onExecute: () => context.go(Routes.assistant),
       ),
     ];
   }

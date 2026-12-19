@@ -7,10 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/today/today_suggestion.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/widgets/common/feedback/refresh_indicator.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/health_event/domain/entities/health_event.dart';
 import 'package:luminous/features/health_event/presentation/providers/active_event.dart';
+import 'package:luminous/features/shell/domain/entities/nav_config.dart';
+import 'package:luminous/features/shell/domain/services/nav_rules.dart';
 import 'package:luminous/features/today/domain/entities/dashboard.dart';
 import 'package:luminous/features/today/presentation/pages/page.dart';
 import 'package:luminous/features/today/presentation/providers/dashboard.dart';
@@ -440,6 +443,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('assistant-page'), findsOneWidget);
+  });
+
+  testWidgets('Today top bar hides assistant entry when assistant is in nav', (
+    tester,
+  ) async {
+    final base = completeNavConfig(const NavConfig(), const [
+      TabId.today,
+      TabId.record,
+      TabId.medicine,
+      TabId.review,
+      TabId.mine,
+      TabId.assistant,
+    ]);
+    final config = NavConfig(
+      tabs: [
+        for (final tab in base)
+          tab.tabId == TabId.assistant
+              ? tab.copyWith(isVisible: true)
+              : tab.tabId == TabId.mine
+              ? tab.copyWith(isVisible: false)
+              : tab,
+      ],
+    );
+    KvTestStore.install(seed: {PrefKeys.shellNavConfig: config.toJson()});
+    _setMobileViewport(tester);
+
+    await tester.pumpWidget(_signedInTodayApp());
+    await _settleDashboard(tester);
+
+    expect(find.byKey(const Key('today-assistant-entry')), findsNothing);
   });
 
   testWidgets('Signed-out renders preview dashboard without crash', (
