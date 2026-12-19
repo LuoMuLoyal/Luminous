@@ -157,6 +157,7 @@ dependencies:
   workmanager: ^0.10.10
   hive_ce: ^2.22.0
   flutter_reorderable_grid_view: ^5.7.0
+  drag_and_drop_lists: ^0.4.2
   # A2UI 1.0：渲染 + 协议核心。`genui` 已 discontinued（官方指向这两个包）。
   # 协议版本 1.0 与 pub 包版本无关——包仍是 0.x。
   a2ui_flutter: ^0.5.0
