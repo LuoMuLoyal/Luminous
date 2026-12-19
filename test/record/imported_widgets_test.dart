@@ -108,27 +108,84 @@ void main() {
     expect(find.text(l10n.recordExerciseLibraryEmpty), findsOneWidget);
   });
 
-  test('health-kit registration is gated by plugin flag', () {
-    final enabled = ComponentRegistry();
-    registerRecordComponents(enabled);
-    final disabled = ComponentRegistry();
-    registerRecordComponents(disabled, registerImportedKit: false);
+  test('imported widgets are gated by their official builtin plugin', () {
+    const healthKitIds = [
+      recordHeatmapId,
+      recordMeasurementProgressId,
+      recordHydrationId,
+      recordGoalRingId,
+      recordHealthTrendId,
+      recordWeekBarsId,
+      recordTrendBarId,
+      recordSleepChartId,
+    ];
+    const mealKitIds = [
+      recordMealNutritionId,
+      recordMealMacroId,
+      recordNutrientTargetId,
+    ];
+    const workoutKitIds = [
+      recordBodyMapId,
+      recordExerciseLibraryId,
+      recordTrailPreviewId,
+    ];
 
-    expect(enabled.contains(recordHeatmapId), isTrue);
-    expect(enabled.contains(recordBodyMapId), isTrue);
-    expect(enabled.contains(recordExerciseLibraryId), isTrue);
-    expect(enabled.contains(recordMealNutritionId), isTrue);
-    expect(enabled.contains(recordMeasurementProgressId), isTrue);
-    expect(enabled.contains(recordHydrationId), isTrue);
-    expect(enabled.contains(recordGoalRingId), isTrue);
-    expect(enabled.contains(recordHealthTrendId), isTrue);
-    expect(disabled.contains(recordHeatmapId), isFalse);
-    expect(disabled.contains(recordBodyMapId), isFalse);
-    expect(disabled.contains(recordExerciseLibraryId), isFalse);
-    expect(disabled.contains(recordMealNutritionId), isFalse);
-    expect(disabled.contains(recordMeasurementProgressId), isFalse);
-    expect(disabled.contains(recordHydrationId), isFalse);
-    expect(disabled.contains(recordGoalRingId), isFalse);
-    expect(disabled.contains(recordHealthTrendId), isFalse);
+    final allEnabled = ComponentRegistry();
+    registerRecordComponents(allEnabled);
+    for (final id in [...healthKitIds, ...mealKitIds, ...workoutKitIds]) {
+      expect(allEnabled.contains(id), isTrue, reason: '${id.value} 应默认注册');
+    }
+
+    final allDisabled = ComponentRegistry();
+    registerRecordComponents(
+      allDisabled,
+      registerHealthKit: false,
+      registerMealKit: false,
+      registerWorkoutKit: false,
+    );
+    for (final id in [...healthKitIds, ...mealKitIds, ...workoutKitIds]) {
+      expect(allDisabled.contains(id), isFalse, reason: '${id.value} 不应注册');
+    }
+
+    // Each plugin gates only its own widgets; core record components stay.
+    final healthOnly = ComponentRegistry();
+    registerRecordComponents(
+      healthOnly,
+      registerMealKit: false,
+      registerWorkoutKit: false,
+    );
+    expect(healthOnly.contains(recordTimelineId), isTrue);
+    for (final id in healthKitIds) {
+      expect(healthOnly.contains(id), isTrue, reason: '${id.value} 应注册');
+    }
+    for (final id in [...mealKitIds, ...workoutKitIds]) {
+      expect(healthOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
+    }
+
+    final mealOnly = ComponentRegistry();
+    registerRecordComponents(
+      mealOnly,
+      registerHealthKit: false,
+      registerWorkoutKit: false,
+    );
+    for (final id in mealKitIds) {
+      expect(mealOnly.contains(id), isTrue, reason: '${id.value} 应注册');
+    }
+    for (final id in [...healthKitIds, ...workoutKitIds]) {
+      expect(mealOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
+    }
+
+    final workoutOnly = ComponentRegistry();
+    registerRecordComponents(
+      workoutOnly,
+      registerHealthKit: false,
+      registerMealKit: false,
+    );
+    for (final id in workoutKitIds) {
+      expect(workoutOnly.contains(id), isTrue, reason: '${id.value} 应注册');
+    }
+    for (final id in [...healthKitIds, ...mealKitIds]) {
+      expect(workoutOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
+    }
   });
 }

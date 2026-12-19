@@ -17,6 +17,7 @@ MealAnalysisViewData? parseMealAnalysisViewData(Map<String, dynamic>? payload) {
     status: status,
     failureReason: asString(analysis['failureReason']),
     calorieRange: _parseCalorieRange(analysis['calorieRange']),
+    macros: _parseMacros(analysis['macros']),
     dishes: _parseDishes(analysis),
     items: _parseItems(analysis),
   );
@@ -40,6 +41,23 @@ MealCalorieRangeViewData? _parseCalorieRange(Object? value) {
     max: max,
     bucket: asString(data['bucket']),
   );
+}
+
+MealMacrosViewData? _parseMacros(Object? value) {
+  final data = asMap(value);
+  if (data == null) return null;
+  double? read(String key) {
+    final n = asNum(data[key]);
+    return n != null && n.isFinite && n >= 0 ? n.toDouble() : null;
+  }
+
+  final macros = MealMacrosViewData(
+    carbsG: read('carbsG'),
+    proteinG: read('proteinG'),
+    fatG: read('fatG'),
+    fiberG: read('fiberG'),
+  );
+  return macros.isEmpty ? null : macros;
 }
 
 List<MealDishViewData> _parseDishes(Map<String, dynamic> analysis) {

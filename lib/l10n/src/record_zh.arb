@@ -562,5 +562,17 @@
   "recordHydrationTitle": "今日饮水",
   "recordHydrationGoal": "目标",
   "recordHydrationAdd250": "+250 ml",
-  "recordHydrationAdd500": "+500 ml"
+  "recordHydrationAdd500": "+500 ml",
+  "recordMealMacroTitle": "餐食营养",
+  "recordMealMacroCarbs": "碳水",
+  "recordMealMacroProtein": "蛋白质",
+  "recordMealMacroFat": "脂肪",
+  "recordMealMacroFiber": "膳食纤维",
+  "recordMealMacroHealth": "健康度",
+  "recordMealMacroTotal": "合计",
+  "recordMealMacroTips": "营养提示",
+  "recordMealMacroEmpty": "暂无宏量营养数据",
+  "recordMealNutrientTargetsTitle": "三大营养素",
+  "recordSleepChartTitle": "睡眠分期",
+  "recordTrailPreviewTitle": "运动轨迹"
 }

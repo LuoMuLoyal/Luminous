@@ -562,5 +562,17 @@
   "recordHydrationTitle": "Hydration",
   "recordHydrationGoal": "Goal",
   "recordHydrationAdd250": "+250 ml",
-  "recordHydrationAdd500": "+500 ml"
+  "recordHydrationAdd500": "+500 ml",
+  "recordMealMacroTitle": "Meal nutrition",
+  "recordMealMacroCarbs": "Carbs",
+  "recordMealMacroProtein": "Protein",
+  "recordMealMacroFat": "Fat",
+  "recordMealMacroFiber": "Fiber",
+  "recordMealMacroHealth": "Health",
+  "recordMealMacroTotal": "Total",
+  "recordMealMacroTips": "Nutrition tips",
+  "recordMealMacroEmpty": "No macro data",
+  "recordMealNutrientTargetsTitle": "Macronutrient targets",
+  "recordSleepChartTitle": "Sleep stages",
+  "recordTrailPreviewTitle": "Activity route"
 }

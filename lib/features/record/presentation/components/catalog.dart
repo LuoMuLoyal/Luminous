@@ -2,14 +2,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/activity/week_bars_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_goal_ring_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/health/health_sleep_chart_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_trend_chart_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/health/trend_bar_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/hydration_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrition_card.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_map_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_library.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/workout_progress_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/workout/workout_route_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/calendar/section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/date_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/filter/panel_section.dart';
@@ -37,7 +43,8 @@ const recordCalendarId = ComponentId('calendar.month');
 const recordNewEntryId = ComponentId('quick_entry.panel');
 const recordFilterPanelId = ComponentId('filter.panel');
 
-/// Imported open-source widgets, gated by `luminous.health-kit`.
+/// Imported open-source widgets, gated per official builtin plugin:
+/// `luminous.health-kit`, `luminous.meal-kit`, `luminous.workout-kit`.
 /// They stay out of the default layout and appear as opt-in catalog choices.
 const recordHeatmapId = ComponentId('calendar.heatmap');
 const recordBodyMapId = ComponentId('body.anatomy_map');
@@ -47,6 +54,12 @@ const recordMeasurementProgressId = ComponentId('trend.measurement_progress');
 const recordHydrationId = ComponentId('water.hydration_tile');
 const recordGoalRingId = ComponentId('health.goal_ring');
 const recordHealthTrendId = ComponentId('health.trend_chart');
+const recordWeekBarsId = ComponentId('water.week_bars');
+const recordTrendBarId = ComponentId('health.bar_chart');
+const recordMealMacroId = ComponentId('meal.macro_breakdown');
+const recordNutrientTargetId = ComponentId('meal.nutrient_target_bars');
+const recordSleepChartId = ComponentId('health.sleep_chart');
+const recordTrailPreviewId = ComponentId('workout.route_preview');
 
 /// Surface definition: record 表面可以挂载哪些组件、默认显示什么。
 ///
@@ -70,6 +83,12 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordHydrationId,
     recordGoalRingId,
     recordHealthTrendId,
+    recordWeekBarsId,
+    recordTrendBarId,
+    recordMealMacroId,
+    recordNutrientTargetId,
+    recordSleepChartId,
+    recordTrailPreviewId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [
@@ -89,12 +108,15 @@ const recordSurfaceDefinition = SurfaceDefinition(
 
 /// 把 record 的每个组件注册进 [registry]。
 ///
-/// [registerImportedKit] gates the four vendored open-source widgets
-/// (`luminous.health-kit`). When false the descriptors are omitted, so layouts
-/// still referencing them degrade as unknown ids.
+/// [registerHealthKit] / [registerMealKit] / [registerWorkoutKit] 分别对应
+/// 三个官方内置导入组件包（`luminous.health-kit` / `luminous.meal-kit` /
+/// `luminous.workout-kit`）。为 false 时跳过对应描述符，布局里仍引用它们的
+/// 条目会按未知 id 降级跳过。
 void registerRecordComponents(
   ComponentRegistry registry, {
-  bool registerImportedKit = true,
+  bool registerHealthKit = true,
+  bool registerMealKit = true,
+  bool registerWorkoutKit = true,
 }) {
   registry.registerDescriptor(const _DateComponent());
   registry.registerDescriptor(const _QuickEntryComponent());
@@ -103,15 +125,25 @@ void registerRecordComponents(
   registry.registerDescriptor(const _CalendarComponent());
   registry.registerDescriptor(const _NewEntryComponent());
   registry.registerDescriptor(const _FilterPanelComponent());
-  if (registerImportedKit) {
+  if (registerHealthKit) {
     registry.registerDescriptor(const _HeatmapComponent());
-    registry.registerDescriptor(const _BodyMapComponent());
-    registry.registerDescriptor(const _ExerciseLibraryComponent());
-    registry.registerDescriptor(const _MealNutritionComponent());
     registry.registerDescriptor(const _MeasurementProgressComponent());
     registry.registerDescriptor(const _HydrationComponent());
     registry.registerDescriptor(const _GoalRingComponent());
     registry.registerDescriptor(const _HealthTrendComponent());
+    registry.registerDescriptor(const _WeekBarsComponent());
+    registry.registerDescriptor(const _TrendBarComponent());
+    registry.registerDescriptor(const _SleepChartComponent());
+  }
+  if (registerMealKit) {
+    registry.registerDescriptor(const _MealNutritionComponent());
+    registry.registerDescriptor(const _MealMacroComponent());
+    registry.registerDescriptor(const _NutrientTargetComponent());
+  }
+  if (registerWorkoutKit) {
+    registry.registerDescriptor(const _BodyMapComponent());
+    registry.registerDescriptor(const _ExerciseLibraryComponent());
+    registry.registerDescriptor(const _TrailPreviewComponent());
   }
 }
 
@@ -288,6 +320,156 @@ class _HealthTrendComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const HealthTrendChartSection();
+}
+
+class _WeekBarsComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _WeekBarsComponent();
+
+  @override
+  ComponentId get id => recordWeekBarsId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const WeekBarsSection();
+}
+
+class _TrendBarComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _TrendBarComponent();
+
+  @override
+  ComponentId get id => recordTrendBarId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const TrendBarSection();
+}
+
+class _MealMacroComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _MealMacroComponent();
+
+  @override
+  ComponentId get id => recordMealMacroId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const MealMacroBreakdownSection();
+}
+
+class _NutrientTargetComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _NutrientTargetComponent();
+
+  @override
+  ComponentId get id => recordNutrientTargetId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const MealNutrientTargetSection();
+}
+
+class _SleepChartComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _SleepChartComponent();
+
+  @override
+  ComponentId get id => recordSleepChartId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const HealthSleepChartSection();
+}
+
+class _TrailPreviewComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _TrailPreviewComponent();
+
+  @override
+  ComponentId get id => recordTrailPreviewId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const WorkoutRouteSection();
 }
 
 class _MeasurementProgressComponent

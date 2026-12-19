@@ -10,6 +10,7 @@ class MealAnalysisViewData {
     required this.status,
     required this.failureReason,
     required this.calorieRange,
+    this.macros,
     required this.dishes,
     required this.items,
   });
@@ -22,6 +23,9 @@ class MealAnalysisViewData {
   final String? failureReason;
 
   final MealCalorieRangeViewData? calorieRange;
+
+  /// Optional structured macronutrient grams (Lucent contract v2).
+  final MealMacrosViewData? macros;
 
   /// 菜名(模型识别 + 用户改名);用户可编辑的只有这一份列表。
   final List<MealDishViewData> dishes;
@@ -55,6 +59,24 @@ class MealCalorieRangeViewData {
   /// 与列表角标同口径:实现集中在 [formatCoarseCalorieRange],不要在这里就地
   /// 重算,否则详情页与列表会对同一条记录显示不同的区间。
   String get coarseLabel => formatCoarseCalorieRange(min: min, max: max);
+}
+
+/// Optional macronutrient grams returned by meal analysis.
+class MealMacrosViewData {
+  const MealMacrosViewData({
+    this.carbsG,
+    this.proteinG,
+    this.fatG,
+    this.fiberG,
+  });
+
+  final double? carbsG;
+  final double? proteinG;
+  final double? fatG;
+  final double? fiberG;
+
+  bool get isEmpty =>
+      carbsG == null && proteinG == null && fatG == null && fiberG == null;
 }
 
 class MealDishViewData {

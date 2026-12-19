@@ -50,6 +50,7 @@ class LucentClient {
   ProductEventsApi get productEvents => ProductEventsApi(_api.dio);
   ReminderDeliveriesApi get reminderDeliveries =>
       _api.getReminderDeliveriesApi();
+  TrailsApi get trails => _api.getTrailsApi();
   ReportsApi get reports => _api.getReportsApi();
   RunnersApi get runners => _api.getRunnersApi();
   AppInfoApi get appInfo => _api.getAppInfoApi();
