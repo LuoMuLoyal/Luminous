@@ -96,7 +96,9 @@ owner: frontend
   - `luminous.meds-kit`：药品泡罩板、减量计划时间线与月度服药历史日历；
   - `luminous.cycle-kit`：周期日历、症状标签与经期流量选择器。
   vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health,lab,medicine,cycle}/`；关闭的插件对应组件不注册、
-  不进默认布局，启用后只在 record catalog 可选。来源与完整许可见 `THIRD_PARTY_NOTICES.md`，
-  截图页分别为 `plugins/health-kit`、`plugins/meal-kit`、`plugins/workout-kit`。
+  不进默认布局，启用后可在对应 surface 的组件目录中可选挂载（record 全部；labs 组件可在 review；
+  `drug.blister_strip` 可在 medicine/today；`dose.taper_timeline` 可在 medicine；`dose.history_calendar`
+  可在 medicine/review）。来源与完整许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`、
+  `plugins/meal-kit`、`plugins/workout-kit`、`plugins/labs-kit`、`plugins/meds-kit`、`plugins/cycle-kit`。
 
-- 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期日历/症状与流量 chip，BSD-3）。`water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 接现有记录数据；`meal.plan_summary` 读 `/api/v1/plans`、化验组件读 `/api/v1/labs` 与 `/api/v1/labs/trends`、用药组件读 `/api/v1/meds/*`、周期组件读 `/api/v1/cycle`。新增数据层统一走生成客户端 + `HealthExtensionCacheDao`（`extensions/health_extension_cache_entries.dart`）cache-first 缓存与后台刷新，写操作清理对应前缀；组件在有真实数据时渲染，缺失时隐藏，不伪造默认值。
+- 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期日历/症状与流量 chip，BSD-3）。`water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 接现有记录数据；`meal.plan_summary` 读 `/api/v1/plans`、化验组件读 `/api/v1/labs` 与 `/api/v1/labs/trends`、用药组件读 `/api/v1/meds/*`、周期组件读 `/api/v1/cycle`。新增数据层统一走生成客户端 + `HealthExtensionCacheDao`（`extensions/health_extension_cache_entries.dart`）cache-first 缓存与后台刷新，写操作清理对应前缀；组件在有真实数据时渲染，缺失时隐藏，不伪造默认值。`cycle.symptom_chips` 与 `cycle.flow_picker` 的切换直接经 `/api/v1/cycle` 写回（无对应事件时当天新建），失败回滚并提示。
