@@ -653,5 +653,28 @@
     }
   },
   "recordPlanSummaryKcalUnit": "千卡",
-  "recordPlanSummaryGramUnit": "克"
+  "recordPlanSummaryGramUnit": "克",
+  "recordLabTrendReadings": "{count} 次记录",
+  "@recordLabTrendReadings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordLabCheckValue": "核对数值",
+  "recordLabTimelineTitle": "化验报告",
+  "recordLabTimelineSubtitle": "按时间查看报告",
+  "recordLabTimelineEmpty": "暂无化验报告",
+  "recordLabLoading": "正在加载化验报告…",
+  "recordLabLoadFailed": "化验报告加载失败",
+  "recordLabComparisonReport": "报告",
+  "recordLabComparisonValue": "数值",
+  "recordLabComparisonChange": "变化",
+  "recordLabComparisonStatus": "状态",
+  "recordLabComparisonNormal": "正常",
+  "recordLabComparisonHigh": "偏高",
+  "recordLabComparisonLow": "偏低",
+  "recordVitalSystolic": "收缩压",
+  "recordVitalDiastolic": "舒张压"
 }

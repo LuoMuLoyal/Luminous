@@ -653,5 +653,28 @@
     }
   },
   "recordPlanSummaryKcalUnit": "kcal",
-  "recordPlanSummaryGramUnit": "g"
+  "recordPlanSummaryGramUnit": "g",
+  "recordLabTrendReadings": "{count} readings",
+  "@recordLabTrendReadings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordLabCheckValue": "Check value",
+  "recordLabTimelineTitle": "Lab reports",
+  "recordLabTimelineSubtitle": "Reports over time",
+  "recordLabTimelineEmpty": "No lab reports yet",
+  "recordLabLoading": "Loading lab report…",
+  "recordLabLoadFailed": "Could not load lab report",
+  "recordLabComparisonReport": "Report",
+  "recordLabComparisonValue": "Value",
+  "recordLabComparisonChange": "Change",
+  "recordLabComparisonStatus": "Status",
+  "recordLabComparisonNormal": "Normal",
+  "recordLabComparisonHigh": "High",
+  "recordLabComparisonLow": "Low",
+  "recordVitalSystolic": "Systolic",
+  "recordVitalDiastolic": "Diastolic"
 }
