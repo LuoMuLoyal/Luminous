@@ -22,6 +22,9 @@ void main() {
       OfficialPluginIds.reviewEventLite,
       OfficialPluginIds.healthKit,
       OfficialPluginIds.mealKit,
+      OfficialPluginIds.labsKit,
+      OfficialPluginIds.medsKit,
+      OfficialPluginIds.cycleKit,
       OfficialPluginIds.workoutKit,
     ]);
     expect(
@@ -53,6 +56,9 @@ void main() {
       OfficialPluginIds.healthKit,
       OfficialPluginIds.mealKit,
       OfficialPluginIds.workoutKit,
+      OfficialPluginIds.labsKit,
+      OfficialPluginIds.medsKit,
+      OfficialPluginIds.cycleKit,
     ]) {
       final item = items.firstWhere((item) => item.id == id);
       expect(item.defaultEnabled, isFalse, reason: '$id 默认关闭');
