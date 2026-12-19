@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_result_rows.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/editors/lab_report_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +55,7 @@ class LabResultRowsSection extends ConsumerWidget {
             checkValueLabel: l10n.recordLabCheckValue,
           ),
           const SizedBox(height: Spacing.sm),
-          ImportedTouchTarget(
+          HitTarget(
             child: FButton(
               key: const Key('lab-result-edit-button'),
               variant: FButtonVariant.outline,

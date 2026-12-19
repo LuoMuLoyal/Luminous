@@ -771,14 +771,20 @@ void main() {
       await tester.tap(find.byKey(const Key('meal-plan-create-button')));
       await tester.pumpAndSettle();
 
-      expect(
-        tester.getSize(find.byKey(const Key('plan-editor-save'))).height,
-        greaterThanOrEqualTo(44),
+      await tester.ensureVisible(find.byKey(const Key('plan-editor-save')));
+      await tester.pumpAndSettle();
+      final saveRect = tester.getRect(
+        find.byKey(const Key('plan-editor-save')),
       );
-      expect(
-        tester.getSize(find.byKey(const Key('plan-field-title'))).height,
-        greaterThanOrEqualTo(44),
-      );
+      expect(saveRect.height, lessThan(44));
+
+      // The compact button keeps its 36dp visual height while taps in the
+      // invisible margin still reach it (HIG 44pt hit target). The top margin
+      // sits inside the sheet Column's bounds (the bottom edge is the last
+      // child of the scroll content).
+      await tester.tapAt(saveRect.topCenter - const Offset(0, 3));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-editor-error')), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('plan-field-title')), '增肌餐单');
       await tester.enterText(find.byKey(const Key('plan-field-goal')), '增肌');

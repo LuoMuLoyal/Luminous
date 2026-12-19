@@ -6,11 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -260,7 +260,7 @@ class _TaperEditorState extends ConsumerState<_TaperEditor> {
       errorText: _error,
       errorKey: const Key('taper-editor-error'),
       children: [
-        ImportedTouchTarget(
+        HitTarget(
           child: FSelect<String>.rich(
             key: const Key('taper-field-medicine'),
             label: Text(l10n.recordTaperFieldMedicine),
@@ -283,7 +283,7 @@ class _TaperEditorState extends ConsumerState<_TaperEditor> {
           ),
         ),
         const SizedBox(height: Spacing.xs),
-        ImportedTouchTarget(
+        HitTarget(
           child: FButton(
             key: const Key('taper-field-start-date'),
             variant: FButtonVariant.outline,
@@ -318,7 +318,7 @@ class _TaperEditorState extends ConsumerState<_TaperEditor> {
             ),
             const SizedBox(height: Spacing.md),
           ],
-        ImportedTouchTarget(
+        HitTarget(
           child: FButton(
             key: const Key('taper-add-phase-button'),
             variant: FButtonVariant.outline,
@@ -360,7 +360,7 @@ class _PhaseCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('taper-phase-dose-$index'),
                       control: FTextFieldControl.managed(
@@ -375,7 +375,7 @@ class _PhaseCard extends StatelessWidget {
                 ),
                 const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('taper-phase-unit-$index'),
                       control: FTextFieldControl.managed(
@@ -393,7 +393,7 @@ class _PhaseCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('taper-phase-days-$index'),
                       control: FTextFieldControl.managed(
@@ -406,7 +406,7 @@ class _PhaseCard extends StatelessWidget {
                 ),
                 if (canRemove) ...[
                   const SizedBox(width: Spacing.sm),
-                  ImportedTouchTarget(
+                  HitTarget(
                     child: FButton(
                       key: Key('taper-phase-remove-$index'),
                       variant: FButtonVariant.destructive,

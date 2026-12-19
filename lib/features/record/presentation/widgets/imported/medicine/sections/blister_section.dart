@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/blister_strip.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/editors/stock_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/taper/accent_palette.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,7 +49,7 @@ class BlisterStripSection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Spacing.md),
-                ImportedTouchTarget(
+                HitTarget(
                   child: FButton(
                     key: const Key('medicine-blister-manage-button'),
                     variant: FButtonVariant.outline,

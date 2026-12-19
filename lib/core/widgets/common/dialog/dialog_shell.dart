@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -224,20 +225,22 @@ class DialogActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FButton(
-      variant: variant,
-      size: size,
-      onPress: onPress,
-      // Forui FButton 默认 mainAxisSize.max:在有界宽度里会撑满整行,按钮就永远
-      // 不会并排(与「右下角按钮行」的语义相反)。min 让它贴合标签宽度,
-      // 由 [DialogActionRow] 的 Wrap 决定并排还是换行。
-      mainAxisSize: MainAxisSize.min,
-      child: Flexible(
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
+    return HitTarget(
+      child: FButton(
+        variant: variant,
+        size: size,
+        onPress: onPress,
+        // Forui FButton 默认 mainAxisSize.max:在有界宽度里会撑满整行,按钮就永远
+        // 不会并排(与「右下角按钮行」的语义相反)。min 让它贴合标签宽度,
+        // 由 [DialogActionRow] 的 Wrap 决定并排还是换行。
+        mainAxisSize: MainAxisSize.min,
+        child: Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
     );

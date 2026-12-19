@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
 import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/cycle_calendar.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/editors/cycle_event_editor.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,7 +74,7 @@ class _CycleCalendarSectionState extends ConsumerState<CycleCalendarSection> {
               runSpacing: Spacing.sm,
               children: [
                 for (final entry in selectedEntries)
-                  ImportedTouchTarget(
+                  HitTarget(
                     child: FButton(
                       key: Key('cycle-event-${entry.id}'),
                       variant: FButtonVariant.outline,
@@ -95,7 +95,7 @@ class _CycleCalendarSectionState extends ConsumerState<CycleCalendarSection> {
           const SizedBox(height: Spacing.sm),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: ImportedTouchTarget(
+            child: HitTarget(
               child: FButton(
                 key: const Key('cycle-calendar-add-button'),
                 variant: FButtonVariant.outline,

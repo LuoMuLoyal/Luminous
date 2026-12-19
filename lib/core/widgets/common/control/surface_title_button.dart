@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tab 页顶部的标题。
@@ -43,24 +44,26 @@ class SurfaceTitleButton extends StatelessWidget {
     final opener = open;
     if (opener == null) return label;
 
-    return FButton(
-      key: Key('surface-title-${surface.wireValue}'),
-      variant: FButtonVariant.ghost,
-      size: FButtonSizeVariant.sm,
-      mainAxisSize: MainAxisSize.min,
-      onPress: () => opener(context, surface),
-      child: Row(
+    return HitTarget(
+      child: FButton(
+        key: Key('surface-title-${surface.wireValue}'),
+        variant: FButtonVariant.ghost,
+        size: FButtonSizeVariant.sm,
         mainAxisSize: MainAxisSize.min,
-        children: [
-          // 图标在文字之前：先拿到自己的固有宽度，文字再占剩下的空间。
-          Icon(
-            SemanticIcons.actionEdit,
-            size: IconSizeTokens.sm,
-            color: SemanticColor.neutral.solid(context),
-          ),
-          const SizedBox(width: Spacing.xs),
-          Flexible(child: label),
-        ],
+        onPress: () => opener(context, surface),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // 图标在文字之前：先拿到自己的固有宽度，文字再占剩下的空间。
+            Icon(
+              SemanticIcons.actionEdit,
+              size: IconSizeTokens.sm,
+              color: SemanticColor.neutral.solid(context),
+            ),
+            const SizedBox(width: Spacing.xs),
+            Flexible(child: label),
+          ],
+        ),
       ),
     );
   }

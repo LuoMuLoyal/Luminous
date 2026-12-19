@@ -4,7 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,11 +95,13 @@ class ImportedEditorScaffold extends StatelessWidget {
                         ),
                       ),
                     ),
-                    IconButton(
-                      key: const Key('imported-editor-close'),
-                      tooltip: l10n.recordEditorCancel,
-                      icon: const Icon(SemanticIcons.actionClose),
-                      onPressed: () => Navigator.of(context).pop(),
+                    HitTarget(
+                      child: IconButton(
+                        key: const Key('imported-editor-close'),
+                        tooltip: l10n.recordEditorCancel,
+                        icon: const Icon(SemanticIcons.actionClose),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
                     ),
                   ],
                 ),
@@ -119,7 +121,7 @@ class ImportedEditorScaffold extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: Spacing.xl),
-                ImportedTouchTarget(
+                HitTarget(
                   child: FButton(
                     key: saveKey,
                     onPress: saving ? null : onSave,
@@ -140,7 +142,7 @@ class ImportedEditorScaffold extends StatelessWidget {
                 ),
                 if (onDelete != null && deleteLabel != null) ...[
                   const SizedBox(height: Spacing.md),
-                  ImportedTouchTarget(
+                  HitTarget(
                     child: FButton(
                       key: deleteKey,
                       variant: FButtonVariant.destructive,
@@ -189,7 +191,7 @@ Future<bool?> showImportedDeleteDialog(
           spacing: Spacing.sm,
           runSpacing: Spacing.sm,
           children: [
-            ImportedTouchTarget(
+            HitTarget(
               child: FButton(
                 variant: FButtonVariant.ghost,
                 mainAxisSize: MainAxisSize.min,
@@ -201,7 +203,7 @@ Future<bool?> showImportedDeleteDialog(
                 ),
               ),
             ),
-            ImportedTouchTarget(
+            HitTarget(
               child: FButton(
                 key: confirmKey,
                 variant: FButtonVariant.destructive,

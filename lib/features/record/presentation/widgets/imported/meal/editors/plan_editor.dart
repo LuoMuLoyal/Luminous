@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/plan.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -248,7 +248,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
       errorText: _error,
       errorKey: const Key('plan-editor-error'),
       children: [
-        ImportedTouchTarget(
+        HitTarget(
           child: FTextField(
             key: const Key('plan-field-title'),
             control: FTextFieldControl.managed(controller: _title),
@@ -257,7 +257,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        ImportedTouchTarget(
+        HitTarget(
           child: FTextField(
             key: const Key('plan-field-goal'),
             control: FTextFieldControl.managed(controller: _goal),
@@ -266,7 +266,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        ImportedTouchTarget(
+        HitTarget(
           child: FTextField(
             key: const Key('plan-field-subtitle'),
             control: FTextFieldControl.managed(controller: _subtitle),
@@ -278,7 +278,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
         Row(
           children: [
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('plan-field-calories'),
                   control: FTextFieldControl.managed(controller: _calories),
@@ -289,7 +289,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('plan-field-days'),
                   control: FTextFieldControl.managed(controller: _days),
@@ -304,7 +304,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
         Row(
           children: [
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('plan-field-meals-per-day'),
                   control: FTextFieldControl.managed(controller: _mealsPerDay),
@@ -315,7 +315,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('plan-field-day'),
                   control: FTextFieldControl.managed(controller: _day),
@@ -330,7 +330,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
         Row(
           children: [
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('plan-field-protein'),
                   control: FTextFieldControl.managed(controller: _protein),
@@ -341,7 +341,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('plan-field-carbs'),
                   control: FTextFieldControl.managed(controller: _carbs),
@@ -352,7 +352,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('plan-field-fat'),
                   control: FTextFieldControl.managed(controller: _fat),
@@ -364,7 +364,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
           ],
         ),
         const SizedBox(height: Spacing.md),
-        ImportedTouchTarget(
+        HitTarget(
           child: FTextField(
             key: const Key('plan-field-tags'),
             control: FTextFieldControl.managed(controller: _tags),
@@ -372,7 +372,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        ImportedTouchTarget(
+        HitTarget(
           child: FTextField(
             key: const Key('plan-field-difficulty'),
             control: FTextFieldControl.managed(controller: _difficulty),
@@ -391,7 +391,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
               l10n.recordPlanFieldActive,
               style: context.theme.typography.body.sm,
             ),
-            ImportedTouchTarget(
+            HitTarget(
               child: FSwitch(
                 key: const Key('plan-field-active'),
                 value: _active,

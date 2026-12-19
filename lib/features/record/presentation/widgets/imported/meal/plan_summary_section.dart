@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
 import 'package:luminous/features/record/presentation/providers/imported/plan.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/editors/plan_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_plan_summary_card.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,7 +60,7 @@ class _EmptyPlanCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: Spacing.md),
-              ImportedTouchTarget(
+              HitTarget(
                 child: FButton(
                   key: const Key('meal-plan-create-button'),
                   onPress: onCreate,
@@ -122,7 +122,7 @@ class _PlanCard extends StatelessWidget {
             spacing: Spacing.sm,
             runSpacing: Spacing.sm,
             children: [
-              ImportedTouchTarget(
+              HitTarget(
                 child: FButton(
                   key: const Key('meal-plan-edit-button'),
                   variant: FButtonVariant.outline,
@@ -134,7 +134,7 @@ class _PlanCard extends StatelessWidget {
                   ),
                 ),
               ),
-              ImportedTouchTarget(
+              HitTarget(
                 child: FButton(
                   key: const Key('meal-plan-new-button'),
                   variant: FButtonVariant.ghost,

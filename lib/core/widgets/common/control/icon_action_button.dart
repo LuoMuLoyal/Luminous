@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Icon button with tooltip, used for compact action entries in page top bars.
@@ -29,11 +30,13 @@ class IconActionButton extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          FButton.icon(
-            onPress: onTap,
-            variant: FButtonVariant.ghost,
-            size: FButtonSizeVariant.sm,
-            child: Icon(icon, size: IconSizeTokens.sm),
+          HitTarget(
+            child: FButton.icon(
+              onPress: onTap,
+              variant: FButtonVariant.ghost,
+              size: FButtonSizeVariant.sm,
+              child: Icon(icon, size: IconSizeTokens.sm),
+            ),
           ),
           if (showBadge)
             Positioned(

@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -321,13 +322,9 @@ class MoodStructuredFields extends StatelessWidget {
                 Semantics(
                   button: true,
                   selected: selectedLevel == level,
-                  child: ConstrainedBox(
-                    // Apple HIG: keep a comfortable 44 pt minimum hit region
-                    // at every text size instead of shrinking with the label.
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
+                  child: HitTarget(
+                    // Apple HIG 44pt hit region without inflating the compact
+                    // pill height.
                     child: FButton(
                       key: Key('record-mood-level-$level'),
                       variant: selectedLevel == level

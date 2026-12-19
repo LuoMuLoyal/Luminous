@@ -4,11 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -305,7 +305,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
       errorText: _error,
       errorKey: const Key('lab-editor-error'),
       children: [
-        ImportedTouchTarget(
+        HitTarget(
           child: FTextField(
             key: const Key('lab-field-title'),
             control: FTextFieldControl.managed(controller: _title),
@@ -317,7 +317,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
         Row(
           children: [
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('lab-field-type'),
                   control: FTextFieldControl.managed(controller: _type),
@@ -328,7 +328,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('lab-field-lab'),
                   control: FTextFieldControl.managed(controller: _lab),
@@ -347,7 +347,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
           ),
         ),
         const SizedBox(height: Spacing.xs),
-        ImportedTouchTarget(
+        HitTarget(
           child: FButton(
             key: const Key('lab-field-date'),
             variant: FButtonVariant.outline,
@@ -356,7 +356,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        ImportedTouchTarget(
+        HitTarget(
           child: FTextField(
             key: const Key('lab-field-note'),
             control: FTextFieldControl.managed(controller: _note),
@@ -381,7 +381,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
           ),
           const SizedBox(height: Spacing.md),
         ],
-        ImportedTouchTarget(
+        HitTarget(
           child: FButton(
             key: const Key('lab-add-result-button'),
             variant: FButtonVariant.outline,
@@ -418,7 +418,7 @@ class _ResultCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ImportedTouchTarget(
+            HitTarget(
               child: FTextField(
                 key: Key('lab-result-name-$index'),
                 control: FTextFieldControl.managed(controller: draft.name),
@@ -430,7 +430,7 @@ class _ResultCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('lab-result-value-$index'),
                       control: FTextFieldControl.managed(
@@ -446,7 +446,7 @@ class _ResultCard extends StatelessWidget {
                 ),
                 const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('lab-result-text-$index'),
                       control: FTextFieldControl.managed(
@@ -463,7 +463,7 @@ class _ResultCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('lab-result-unit-$index'),
                       control: FTextFieldControl.managed(
@@ -476,7 +476,7 @@ class _ResultCard extends StatelessWidget {
                 ),
                 const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('lab-result-low-$index'),
                       control: FTextFieldControl.managed(controller: draft.low),
@@ -490,7 +490,7 @@ class _ResultCard extends StatelessWidget {
                 ),
                 const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: ImportedTouchTarget(
+                  child: HitTarget(
                     child: FTextField(
                       key: Key('lab-result-high-$index'),
                       control: FTextFieldControl.managed(
@@ -507,7 +507,7 @@ class _ResultCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Spacing.sm),
-            ImportedTouchTarget(
+            HitTarget(
               child: FTextField(
                 key: Key('lab-result-range-$index'),
                 control: FTextFieldControl.managed(controller: draft.rangeText),
@@ -518,7 +518,7 @@ class _ResultCard extends StatelessWidget {
             const SizedBox(height: Spacing.sm),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FButton(
                   key: Key('lab-result-remove-$index'),
                   variant: FButtonVariant.destructive,
@@ -563,7 +563,7 @@ class LabReportAddCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Spacing.md),
-            ImportedTouchTarget(
+            HitTarget(
               child: FButton(
                 key: buttonKey,
                 variant: FButtonVariant.outline,

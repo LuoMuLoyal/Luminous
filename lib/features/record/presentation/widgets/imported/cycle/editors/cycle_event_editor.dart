@@ -5,11 +5,11 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
 import 'package:luminous/core/widgets/common/control/pill_chip.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -234,7 +234,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
           ),
         ),
         const SizedBox(height: Spacing.xs),
-        ImportedTouchTarget(
+        HitTarget(
           child: FButton(
             key: const Key('cycle-field-date'),
             variant: FButtonVariant.outline,
@@ -259,7 +259,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
           runSpacing: Spacing.sm,
           children: [
             for (final type in CycleEntryType.values)
-              ImportedTouchTarget(
+              HitTarget(
                 child: PillChip(
                   key: Key('cycle-type-${type.name}'),
                   label: _typeLabel(l10n, type),
@@ -288,7 +288,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
             runSpacing: Spacing.sm,
             children: [
               for (final flow in CycleFlow.values)
-                ImportedTouchTarget(
+                HitTarget(
                   child: PillChip(
                     key: Key('cycle-flow-${flow.name}'),
                     label: _flowLabel(l10n, flow),
@@ -301,7 +301,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
         ],
         if (_type == CycleEntryType.symptoms) ...[
           const SizedBox(height: Spacing.md),
-          ImportedTouchTarget(
+          HitTarget(
             child: FTextField(
               key: const Key('cycle-field-symptoms'),
               control: FTextFieldControl.managed(controller: _symptoms),
@@ -321,7 +321,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
               l10n.recordCycleFieldPredicted,
               style: context.theme.typography.body.sm,
             ),
-            ImportedTouchTarget(
+            HitTarget(
               child: FSwitch(
                 key: const Key('cycle-field-predicted'),
                 value: _predicted,
@@ -341,7 +341,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
               l10n.recordCycleFieldUncertain,
               style: context.theme.typography.body.sm,
             ),
-            ImportedTouchTarget(
+            HitTarget(
               child: FSwitch(
                 key: const Key('cycle-field-uncertain'),
                 value: _uncertain,

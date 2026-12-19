@@ -4,11 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -168,7 +168,7 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
         Row(
           children: [
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('stock-field-stock'),
                   control: FTextFieldControl.managed(controller: _stock),
@@ -179,7 +179,7 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: ImportedTouchTarget(
+              child: HitTarget(
                 child: FTextField(
                   key: const Key('stock-field-total'),
                   control: FTextFieldControl.managed(controller: _total),
@@ -203,7 +203,7 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
           runSpacing: Spacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ImportedTouchTarget(
+            HitTarget(
               child: FButton(
                 key: const Key('stock-field-refill-date'),
                 variant: FButtonVariant.outline,
@@ -218,7 +218,7 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
               ),
             ),
             if (_refillAt != null)
-              ImportedTouchTarget(
+              HitTarget(
                 child: FButton(
                   key: const Key('stock-clear-refill-date'),
                   variant: FButtonVariant.ghost,

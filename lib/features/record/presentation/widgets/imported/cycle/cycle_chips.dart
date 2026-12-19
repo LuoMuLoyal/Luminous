@@ -39,6 +39,7 @@
 // tokens and theme surfaces. Visual chip/tile design preserved.
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'models/cycle_event.dart';
@@ -116,29 +117,31 @@ class CycleSymptomChips extends StatelessWidget {
                 : () => onRemoveSymptom!(symptom),
           ),
         if (onAddSymptom != null)
-          Material(
-            color: colors.card,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: colors.border),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onAddSymptom,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(Icons.add, size: 18, color: colors.foreground),
-                    const SizedBox(width: 2),
-                    Text(
-                      addLabel,
-                      style: typography.body.xs.copyWith(
-                        color: colors.foreground,
+          HitTarget(
+            child: Material(
+              color: colors.card,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: colors.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onAddSymptom,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(Icons.add, size: 18, color: colors.foreground),
+                      const SizedBox(width: 2),
+                      Text(
+                        addLabel,
+                        style: typography.body.xs.copyWith(
+                          color: colors.foreground,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -171,47 +174,52 @@ class _SymptomChip extends StatelessWidget {
         ? primary.foreground(context)
         : colors.foreground;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: background,
-            border: Border.all(
-              color: selected ? primary.solid(context) : colors.border,
+    return HitTarget(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onToggle,
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: background,
+              border: Border.all(
+                color: selected ? primary.solid(context) : colors.border,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.foreground.withValues(alpha: 0.06),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: colors.foreground.withValues(alpha: 0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (selected)
-                Icon(Icons.check, size: 18, color: foreground)
-              else if (onRemove != null)
-                GestureDetector(
-                  onTap: onRemove,
-                  child: Icon(Icons.close_rounded, size: 18, color: foreground),
-                )
-              else
-                Icon(Icons.add, size: 18, color: foreground),
-              SizedBox(width: selected ? 2 : 4),
-              Text(
-                label,
-                style: typography.body.xs.copyWith(color: foreground),
-              ),
-            ],
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (selected)
+                  Icon(Icons.check, size: 18, color: foreground)
+                else if (onRemove != null)
+                  GestureDetector(
+                    onTap: onRemove,
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: foreground,
+                    ),
+                  )
+                else
+                  Icon(Icons.add, size: 18, color: foreground),
+                SizedBox(width: selected ? 2 : 4),
+                Text(
+                  label,
+                  style: typography.body.xs.copyWith(color: foreground),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -271,8 +279,7 @@ class CycleFlowPicker extends StatelessWidget {
         for (final flow in options)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+            child: HitTarget(
               child: Material(
                 color: colors.card,
                 shape: RoundedRectangleBorder(

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/editors/taper_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/taper_timeline.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,7 +48,7 @@ class TaperTimelineSection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Spacing.md),
-                ImportedTouchTarget(
+                HitTarget(
                   child: FButton(
                     key: const Key('medicine-taper-add-button'),
                     variant: FButtonVariant.outline,
@@ -116,7 +116,7 @@ class TaperTimelineSection extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              ImportedTouchTarget(
+              HitTarget(
                 child: FButton(
                   key: const Key('medicine-taper-edit-button'),
                   variant: FButtonVariant.ghost,

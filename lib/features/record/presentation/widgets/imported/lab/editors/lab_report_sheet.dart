@@ -4,6 +4,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
@@ -11,7 +12,6 @@ import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_
 import 'package:luminous/features/record/presentation/widgets/imported/lab/editors/lab_report_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/touch_target.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,7 +89,7 @@ class _ReportDetail extends ConsumerWidget {
           spacing: Spacing.sm,
           runSpacing: Spacing.sm,
           children: [
-            ImportedTouchTarget(
+            HitTarget(
               child: FButton(
                 key: const Key('lab-report-edit-button'),
                 variant: FButtonVariant.outline,
@@ -109,7 +109,7 @@ class _ReportDetail extends ConsumerWidget {
                 ),
               ),
             ),
-            ImportedTouchTarget(
+            HitTarget(
               child: FButton(
                 key: const Key('lab-report-delete-button'),
                 variant: FButtonVariant.destructive,
