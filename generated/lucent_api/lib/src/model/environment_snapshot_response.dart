@@ -49,7 +49,7 @@ class EnvironmentSnapshotResponse {
   )
   final EnvironmentSnapshotResponseDataSourceEnum dataSource;
 
-  /// ISO-8601 timestamp for the static reference data refresh.
+  /// ISO-8601 timestamp of the snapshot data (provider report time when live).
   @JsonKey(name: r'updatedAt', required: true, includeIfNull: false)
   final String updatedAt;
 

@@ -16,7 +16,7 @@ class EnvironmentApi {
 
   const EnvironmentApi(this._dio);
 
-  /// Get static environment snapshot reference data
+  /// Get environment snapshot reference or live weather data
   ///
   ///
   /// Parameters:
