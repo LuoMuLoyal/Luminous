@@ -3,6 +3,8 @@ library;
 
 export 'package:luminous/app/composition/record/health_labs.dart'
     show labsRepositoryProvider;
+export 'package:luminous/app/composition/record/health_meds.dart'
+    show medsRepositoryProvider;
 export 'package:luminous/app/composition/record/health_plan.dart'
     show planRepositoryProvider;
 export 'package:luminous/app/composition/record/record_access.dart';
