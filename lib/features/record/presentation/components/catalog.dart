@@ -11,6 +11,7 @@ import 'package:luminous/features/record/presentation/widgets/imported/health/he
 import 'package:luminous/features/record/presentation/widgets/imported/health/trend_bar_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/hydration_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrition_card.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/meal/plan_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
@@ -59,6 +60,7 @@ const recordHealthTrendId = ComponentId('health.trend_chart');
 const recordWeekBarsId = ComponentId('water.week_bars');
 const recordTrendBarId = ComponentId('health.bar_chart');
 const recordMealMacroId = ComponentId('meal.macro_breakdown');
+const recordMealPlanSummaryId = ComponentId('meal.plan_summary');
 const recordNutrientTargetId = ComponentId('meal.nutrient_target_bars');
 const recordSleepChartId = ComponentId('health.sleep_chart');
 const recordWeightTrendId = ComponentId('vitals.weight_trend');
@@ -83,6 +85,7 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordBodyMapId,
     recordExerciseLibraryId,
     recordMealNutritionId,
+    recordMealPlanSummaryId,
     recordMeasurementProgressId,
     recordHydrationId,
     recordGoalRingId,
@@ -147,6 +150,7 @@ void registerRecordComponents(
     registry.registerDescriptor(const _MealNutritionComponent());
     registry.registerDescriptor(const _MealMacroComponent());
     registry.registerDescriptor(const _NutrientTargetComponent());
+    registry.registerDescriptor(const _MealPlanSummaryComponent());
   }
   if (registerWorkoutKit) {
     registry.registerDescriptor(const _BodyMapComponent());
@@ -428,6 +432,31 @@ class _NutrientTargetComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const MealNutrientTargetSection();
+}
+
+class _MealPlanSummaryComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _MealPlanSummaryComponent();
+
+  @override
+  ComponentId get id => recordMealPlanSummaryId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const MealPlanSummarySection();
 }
 
 class _SleepChartComponent extends ComponentDescriptor<NoComponentConfig> {

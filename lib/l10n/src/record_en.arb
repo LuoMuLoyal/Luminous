@@ -634,5 +634,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recordPlanSummaryActive": "Active",
+  "recordPlanSummaryDuration": "{days} days",
+  "@recordPlanSummaryDuration": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPlanSummaryMealsPerDay": "{count} meals/day",
+  "@recordPlanSummaryMealsPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPlanSummaryKcalUnit": "kcal",
+  "recordPlanSummaryGramUnit": "g"
 }

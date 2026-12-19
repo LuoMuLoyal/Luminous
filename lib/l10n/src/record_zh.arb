@@ -634,5 +634,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recordPlanSummaryActive": "进行中",
+  "recordPlanSummaryDuration": "{days} 天",
+  "@recordPlanSummaryDuration": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPlanSummaryMealsPerDay": "每日 {count} 餐",
+  "@recordPlanSummaryMealsPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPlanSummaryKcalUnit": "千卡",
+  "recordPlanSummaryGramUnit": "克"
 }
