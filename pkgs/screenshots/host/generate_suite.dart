@@ -613,6 +613,17 @@ const _medicineWorkbenchLayout = SurfaceLayout(
   ],
 );
 
+/// 记录页插件组件展示布局：四个导入组件 + 日期条，供插件截图验证。
+const _healthKitRecordLayout = SurfaceLayout(
+  placements: [
+    ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('calendar.heatmap')),
+    ComponentPlacement(id: ComponentId('meal.nutrition_card')),
+    ComponentPlacement(id: ComponentId('body.anatomy_map')),
+    ComponentPlacement(id: ComponentId('workout.exercise_library')),
+  ],
+);
+
 /// 今日页 + 已生成的 `generative.today` 组件。
 ///
 /// 复用默认布局的顺序，只在摘要之后插入生成式格子——这正是用户打开实验
@@ -661,6 +672,8 @@ Future<ProviderContainer> _pumpPage(
   bool desktopChrome = false,
   // 打开实验开关并注入一份已生成的 surface 消息，用于截「生成式 UI」。
   bool generative = false,
+  // 插件组件展示：给 record 表面换上一份包含导入组件的布局。
+  bool pluginShowcase = false,
 }) async {
   // ignore: invalid_use_of_visible_for_testing_member -- this file is a test-run generator.
   KvTestStore.install(seed: const <String, Object>{});
@@ -777,6 +790,7 @@ Future<ProviderContainer> _pumpPage(
         _SimulatedLayoutRepository({
           SurfaceId.medicine: _medicineWorkbenchLayout,
           if (generative) SurfaceId.today: _generativeTodayLayout,
+          if (pluginShowcase) SurfaceId.record: _healthKitRecordLayout,
         }),
       ),
       // 生成式 UI 由实验开关控制（默认 false）。关闭时 `generative.<surface>`
@@ -1131,6 +1145,9 @@ class _ExtraCapture {
     this.assistantConversation,
     this.prepare,
     this.signedOut = false,
+    this.pluginShowcase = false,
+    this.longCapture = false,
+    this.scrolledCapture = false,
   });
 
   final String group;
@@ -1157,9 +1174,25 @@ class _ExtraCapture {
   /// golden is taken, which shows up as a capture of the shell rather than the
   /// form.
   final bool signedOut;
+
+  /// Installs the health-kit showcase layout on the Record surface.
+  final bool pluginShowcase;
+
+  /// Whether the extra also emits scroll frames / long screenshot.
+  final bool longCapture;
+  final bool scrolledCapture;
 }
 
 final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
+  _ExtraCapture(
+    group: 'plugins',
+    page: 'health-kit',
+    route: '/record',
+    note: '导入组件：月历热力图 / 肌群图 / 动作库 / 餐食摘要（luminous.health-kit）',
+    pluginShowcase: true,
+    longCapture: true,
+    scrolledCapture: true,
+  ),
   _ExtraCapture(
     group: 'assistant',
     page: 'write-proposal',
@@ -1663,6 +1696,7 @@ void main() {
     bool desktop = false,
     // 打开实验开关 + 注入一份已生成的 surface 消息，用于截生成式 UI。
     bool generative = false,
+    bool pluginShowcase = false,
 
     /// 本页要额外导出的区块；空表示只出整页帧。
     List<ComponentCapture> components = const <ComponentCapture>[],
@@ -1686,6 +1720,7 @@ void main() {
       signedIn: !signedOut,
       desktopChrome: desktop,
       generative: generative,
+      pluginShowcase: pluginShowcase,
     );
 
     // Navigate by route rather than tapping through the UI: the catalog is
@@ -2032,12 +2067,13 @@ void main() {
         assistantConversation: extra.assistantConversation,
         prepareWithContainer: extra.prepare,
         signedOut: extra.signedOut,
+        pluginShowcase: extra.pluginShowcase,
         // extras 是「同一条路由的某个特定状态」：弹层/抽屉/候选面板本身不占
         // 整页，翻页帧只会是首屏的原样复制；整页长截图也会在同一路由上重复
         // 产出内容几乎相同的图（趋势的三个维度就是这样）。它们的价值只在
-        // 首屏那一帧。
-        longCapture: false,
-        scrolledCapture: false,
+        // 首屏那一帧。插件展示页显式选择整页截图。
+        longCapture: extra.longCapture,
+        scrolledCapture: extra.scrolledCapture,
         record: (name, count) => manifest.writeln(
           '| `$name` | ${extra.group} | ${extra.page} | '
           '`${extra.route}` | $count | ${extra.note}'

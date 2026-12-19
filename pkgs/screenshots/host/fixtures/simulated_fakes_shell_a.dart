@@ -647,6 +647,13 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
   ) => TaskEither.right(_dashboardFor(query));
 
   @override
+  TaskEither<LucentFailure, ReviewInsightFeedback> submitInsightFeedback({
+    required ReviewInsightTargetType targetType,
+    required String targetId,
+    required ReviewInsightFeedback feedback,
+  }) => TaskEither.right(feedback);
+
+  @override
   Future<ReviewDashboard> get signedOutDashboard => Future.value(
     _dashboardFor(
       const ReviewDashboardQuery(range: ReviewDashboardRange.last7Days),
@@ -691,6 +698,16 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
   );
 
   static const _adherenceSparkline = <double>[74, 78, 80, 79, 84, 81, 82];
+
+  static const _weekPresence = <ReviewTrendPresence>[
+    ReviewTrendPresence(date: '2026-06-12', recorded: true),
+    ReviewTrendPresence(date: '2026-06-13', recorded: true),
+    ReviewTrendPresence(date: '2026-06-14', recorded: true),
+    ReviewTrendPresence(date: '2026-06-15', recorded: true),
+    ReviewTrendPresence(date: '2026-06-16', recorded: true),
+    ReviewTrendPresence(date: '2026-06-17', recorded: true),
+    ReviewTrendPresence(date: '2026-06-18', recorded: true),
+  ];
 
   static final _dashboard = ReviewDashboard(
     range: ReviewDashboardRange.last7Days,
@@ -761,6 +778,7 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.primary,
         unit: '%',
         values: _adherenceSparkline,
+        presence: _weekPresence,
         currentValue: '82',
         observedMetric: _metric(
           value: 82,
@@ -773,6 +791,7 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.info,
         unit: 'ml',
         values: const <double>[1200, 1400, 1650, 1500, 1750, 1600, 1500],
+        presence: _weekPresence,
         currentValue: '1500',
         observedMetric: _metric(
           value: 1500,
@@ -785,6 +804,7 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.neutral,
         unit: 'h',
         values: const <double>[6.8, 7.1, 7.4, 7.0, 7.6, 7.3, 7.2],
+        presence: _weekPresence,
         currentValue: '7.2',
         observedMetric: _metric(value: 7.2, observedCount: 7, expectedCount: 7),
       ),
@@ -797,6 +817,12 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.primary,
         title: '服药依从率 82%',
         body: '本周 28 次计划服药完成 23 次，晚间那一次最容易漏服。',
+        evidence: [
+          ReviewEvidenceRef(
+            kind: ReviewDataKind.medication,
+            date: '2026-06-18',
+          ),
+        ],
       ),
       ReviewFinding(
         id: 'hydration_low',
@@ -805,6 +831,9 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.info,
         title: '饮水集中在上午',
         body: '1500 ml 中有 1000 ml 在 12:00 前完成，午后偏少。',
+        evidence: [
+          ReviewEvidenceRef(kind: ReviewDataKind.water, date: '2026-06-18'),
+        ],
       ),
       ReviewFinding(
         id: 'sleep_insufficient',
@@ -813,6 +842,9 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         color: SemanticColor.neutral,
         title: '入睡时间稳定',
         body: '最近 7 天平均入睡 23:10，睡眠时长在 6.8 至 7.6 小时之间。',
+        evidence: [
+          ReviewEvidenceRef(kind: ReviewDataKind.sleep, date: '2026-06-18'),
+        ],
       ),
     ],
     exportActions: const <ReviewExportAction>[
@@ -839,6 +871,7 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
     ],
     patterns: const <ReviewPatternCard>[
       ReviewPatternCard(
+        id: 'evening_misses',
         kind: ReviewInsightKind.medication,
         iconName: 'badge-check',
         color: SemanticColor.primary,
@@ -846,8 +879,15 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         status: ReviewStatus.needsAttention,
         body: '近 7 天有 5 次 20:00 的药未记录，白天几乎不缺席。',
         sparkline: _adherenceSparkline,
+        evidence: [
+          ReviewEvidenceRef(
+            kind: ReviewDataKind.medication,
+            date: '2026-06-18',
+          ),
+        ],
       ),
       ReviewPatternCard(
+        id: 'afternoon_hydration_low',
         kind: ReviewInsightKind.hydration,
         iconName: 'droplets',
         color: SemanticColor.info,
@@ -855,8 +895,12 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         status: ReviewStatus.stable,
         body: '14:00 至 18:00 的平均饮水为 210 ml。',
         sparkline: <double>[420, 380, 260, 240, 210, 230, 210],
+        evidence: [
+          ReviewEvidenceRef(kind: ReviewDataKind.water, date: '2026-06-18'),
+        ],
       ),
       ReviewPatternCard(
+        id: 'weekend_sleep_better',
         kind: ReviewInsightKind.sleep,
         iconName: 'moon-star',
         color: SemanticColor.neutral,
@@ -864,8 +908,12 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         status: ReviewStatus.good,
         body: '周末平均 7.5 小时，工作日平均 7.0 小时。',
         sparkline: <double>[6.9, 7.0, 7.1, 7.0, 7.2, 7.5, 7.6],
+        evidence: [
+          ReviewEvidenceRef(kind: ReviewDataKind.sleep, date: '2026-06-18'),
+        ],
       ),
       ReviewPatternCard(
+        id: 'stable_blood_pressure',
         kind: ReviewInsightKind.general,
         iconName: 'trending-up',
         color: SemanticColor.success,
@@ -873,6 +921,9 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
         status: ReviewStatus.good,
         body: '晨起血压 7 天都在 117–121 / 74–78 mmHg 区间。',
         sparkline: <double>[120, 119, 121, 117, 118, 119, 118],
+        evidence: [
+          ReviewEvidenceRef(kind: ReviewDataKind.general, date: '2026-06-18'),
+        ],
       ),
     ],
     digestEnabled: true,
