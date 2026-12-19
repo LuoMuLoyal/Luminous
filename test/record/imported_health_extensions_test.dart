@@ -150,9 +150,13 @@ class _FakeMedsRepository implements MedsRepository {
 }
 
 class _FakeCycleRepository implements CycleRepository {
-  _FakeCycleRepository(this.entries);
+  _FakeCycleRepository(List<CycleEntry> initialEntries)
+    : entries = [...initialEntries];
 
   final List<CycleEntry> entries;
+  String? updatedId;
+  UpdateCycleInput? updatedInput;
+  CreateCycleInput? createdInput;
 
   @override
   TaskEither<LucentFailure, CycleListData> listCycle({
@@ -160,22 +164,54 @@ class _FakeCycleRepository implements CycleRepository {
     required DateTime to,
     int? limit,
   }) => TaskEither.right(
-    CycleListData(items: entries, total: entries.length),
+    CycleListData(items: List<CycleEntry>.unmodifiable(entries), total: entries.length),
   );
 
   @override
-  TaskEither<LucentFailure, CycleEntry> createCycle(CreateCycleInput input) =>
-      throw UnimplementedError();
+  TaskEither<LucentFailure, CycleEntry> createCycle(CreateCycleInput input) {
+    createdInput = input;
+    final created = CycleEntry(
+      id: 'cycle-created',
+      date: input.date,
+      type: input.type,
+      flow: input.flow,
+      symptoms: input.symptoms ?? const [],
+      predicted: input.predicted ?? false,
+      uncertain: input.uncertain ?? false,
+      createdAt: DateTime(2026, 6, 1),
+      updatedAt: DateTime(2026, 6, 1),
+    );
+    entries.add(created);
+    return TaskEither.right(created);
+  }
 
   @override
   TaskEither<LucentFailure, CycleEntry> getCycle(String id) =>
-      throw UnimplementedError();
+      TaskEither.right(entries.firstWhere((e) => e.id == id));
 
   @override
   TaskEither<LucentFailure, CycleEntry> updateCycle(
     String id,
     UpdateCycleInput input,
-  ) => throw UnimplementedError();
+  ) {
+    updatedId = id;
+    updatedInput = input;
+    final index = entries.indexWhere((e) => e.id == id);
+    final current = entries[index];
+    final next = CycleEntry(
+      id: current.id,
+      date: input.date ?? current.date,
+      type: input.type ?? current.type,
+      flow: input.flow ?? current.flow,
+      symptoms: input.symptoms ?? current.symptoms,
+      predicted: input.predicted ?? current.predicted,
+      uncertain: input.uncertain ?? current.uncertain,
+      createdAt: current.createdAt,
+      updatedAt: DateTime(2026, 6, 2),
+    );
+    entries[index] = next;
+    return TaskEither.right(next);
+  }
 
   @override
   TaskEither<LucentFailure, void> deleteCycle(String id) =>
@@ -453,6 +489,23 @@ void main() {
       expect(find.text('Cramps'), findsOneWidget);
     });
 
+    testWidgets('symptom chip toggles update the latest symptom event', (
+      tester,
+    ) async {
+      final editable = _FakeCycleRepository(entries);
+      await tester.pumpWidget(
+        _host(
+          const CycleSymptomChipsSection(),
+          [cycleRepositoryProvider.overrideWithValue(editable)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cramps'));
+      await tester.pumpAndSettle();
+      expect(editable.updatedId, 'c2');
+      expect(editable.updatedInput?.symptoms, ['headache']);
+    });
+
     testWidgets('flow picker reflects latest period flow', (tester) async {
       await tester.pumpWidget(
         _host(
@@ -463,6 +516,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('cycle-flow-picker')), findsOneWidget);
       expect(find.text('经期流量'), findsOneWidget);
+    });
+
+    testWidgets('flow selection updates the latest period event', (
+      tester,
+    ) async {
+      final editable = _FakeCycleRepository(entries);
+      await tester.pumpWidget(
+        _host(
+          const CycleFlowPickerSection(),
+          [cycleRepositoryProvider.overrideWithValue(editable)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Light'));
+      await tester.pumpAndSettle();
+      expect(editable.updatedId, 'c1');
+      expect(editable.updatedInput?.flow, CycleFlow.light);
     });
 
     testWidgets('calendar mounts with cycle event data', (tester) async {
