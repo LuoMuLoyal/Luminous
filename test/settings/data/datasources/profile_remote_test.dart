@@ -78,6 +78,7 @@ String _healthContextResponseJson({
     'allergies': [],
     'conditions': [],
     'currentMedicines': [],
+    'archivedMedicines': [],
   });
 }
 

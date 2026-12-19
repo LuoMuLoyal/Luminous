@@ -18,7 +18,7 @@ void main() {
     test('matches host case-insensitively', () {
       expect(
         isOAuthCallbackNavigation(
-          Uri.parse('https://API.Luminous.App/login/oauth/qq?code=c&state=s'),
+          Uri.parse('https://API.EXAMPLE.COM/login/oauth/qq?code=c&state=s'),
           callback,
         ),
         isTrue,

@@ -229,9 +229,7 @@ void main() {
           'a.md':
               'Legacy `lib/pages/`, `lib/stores/` trees; the `docs/tests` '
               'option; template `docs/logs/migration-log/YYYY-MM-DD.md`; '
-              'renamed `lib/pages` and '
-              '`lib/features/auth/presentation/providers/shared/'
-              'auth_form_mixin.dart`.\n',
+              'renamed `lib/pages`.\n',
         },
       );
 

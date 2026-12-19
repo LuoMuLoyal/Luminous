@@ -31,7 +31,7 @@ void main() {
       expect(
         isAcceptedDeepLink(
           Uri.parse('https://api.example.com/login/oauth/qq'),
-          host: 'API.Luminous.App',
+          host: 'API.EXAMPLE.COM',
         ),
         isTrue,
       );

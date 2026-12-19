@@ -99,7 +99,7 @@ dart run scripts/workflows/daily.dart
   （`type` / `status` / `generated.by` / `generated.at`）、新鲜度、当前概念的阅读入口
   （被其他文档链接）、`lib/features/*` README 覆盖完整性；已接入每日检查（阻断式）。
 - `scripts/docs/links.dart --changed`：pre-commit 只检查变更文档的外链；变更集含文档删除/重命名时全量扫描以捕获指向已删文档的入链。
-- 七条自定义 lint 规则（`tool/luminous_lints`）的规则清单与豁免路径以 `AGENTS.md` 的 "Custom Lint Rules" 一节为准；`links.dart` 的 `exemptRepoPaths` 豁免面保持最小——当前仅剩 archive 归档文档的 `auth_form_mixin` 旧路径一条，待归档文档下次触碰时随路径与退役 wikilink 一并修正后删除（见 `docs/TODO.md`）。
+- 七条自定义 lint 规则（`tool/luminous_lints`）的规则清单与豁免路径以 `AGENTS.md` 的 "Custom Lint Rules" 一节为准；`links.dart` 的 `exemptRepoPaths` 豁免面保持最小，归档与迁移日志由 `isRepoPathCheckScopedOut` 跳过路径校验。
 - 迁移日志条目描述变更范围与验证结论，不写需要持续同步的精确数字（如测试总数）。
 - `scripts/contract/verify_openapi.dart` 校验 Lucent OpenAPI JSON 与生成客户端 `generated/lucent_api/` 布局（入口文件与 Today Analysis API 关键端点存在）。
 - ARB 文件按功能模块拆分为 `lib/l10n/src/{fragment}_{locale}.arb`，通过 `scripts/l10n/arb_tools.dart` 合并。**绝对不要直接编辑 `app_zh.arb` / `app_en.arb`**。
