@@ -257,6 +257,11 @@ is the machine projection; the interpretive contract lives in
 | `actionThemeDark` | `` | `FLucideIcons.moon` | 深色主题。 |
 | `settingsTheme` | `` | `FLucideIcons.palette` | 设置页入口：主题。 |
 | `settingsDataStorage` | `` | `FLucideIcons.hardDrive` | 设置页入口：数据与存储。 |
+| `settingsRunner` | `` | `FLucideIcons.laptop` | 设置页入口：本机 Runner 设备。 |
+| `settingsPlugin` | `` | `FLucideIcons.blocks` |  |
+| `settingsChannel` | `` | `FLucideIcons.messageCircle` |  |
+| `runnerFolder` | `` | `FLucideIcons.folder` | Runner 工作区文件夹。 |
+| `runnerFile` | `` | `FLucideIcons.file` | Runner 工作区文件。 |
 | `settingsAdvanced` | `` | `FLucideIcons.flaskConical` | 设置页入口：高级设置。 |
 | `settingsAccessibility` | `` | `FLucideIcons.accessibility` | 设置页入口：无障碍。 |
 | `settingsLanguage` | `` | `FLucideIcons.languages` | 设置页入口：语言。 |

@@ -185,9 +185,9 @@ MIT License permission notice (applies to the vendored files above):
 <!-- gen:third-party:start -->
 
 本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。
-共 327 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
+共 333 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
 
-许可分布：BSD-3-Clause 158 · MIT 119 · Apache-2.0 28 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
+许可分布：BSD-3-Clause 160 · MIT 121 · Apache-2.0 30 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
 
 **强 copyleft（AGPL / GPL / LGPL）：无。**
 
@@ -240,7 +240,7 @@ MIT License permission notice (applies to the vendored files above):
 | [`cross_file`](https://pub.dev/packages/cross_file) | 0.3.5+5 | BSD-3-Clause |
 | [`crypto`](https://pub.dev/packages/crypto) | 3.0.7 | BSD-3-Clause |
 | [`csslib`](https://pub.dev/packages/csslib) | 1.0.2 | BSD-3-Clause |
-| [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) | 1.0.1 | BSD-3-Clause |
+| [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) | 1.1.8 | BSD-3-Clause |
 | [`dart_pubspec_licenses`](https://pub.dev/packages/dart_pubspec_licenses) | 3.0.12 | MIT |
 | [`dart_style`](https://pub.dev/packages/dart_style) | 3.1.13 | BSD-3-Clause |
 | [`dbus`](https://pub.dev/packages/dbus) | 0.8.1 | MPL-2.0 |
@@ -251,6 +251,7 @@ MIT License permission notice (applies to the vendored files above):
 | [`dio`](https://pub.dev/packages/dio) | 5.11.1 | MIT |
 | [`dio_web_adapter`](https://pub.dev/packages/dio_web_adapter) | 2.1.2 | MIT |
 | [`dots_indicator`](https://pub.dev/packages/dots_indicator) | 5.0.0 | MIT |
+| [`drag_and_drop_lists`](https://pub.dev/packages/drag_and_drop_lists) | 0.4.2 | BSD-3-Clause |
 | [`drift`](https://pub.dev/packages/drift) | 2.35.2 | MIT |
 | [`drift_dev`](https://pub.dev/packages/drift_dev) | 2.35.1 | MIT |
 | [`email_validator`](https://pub.dev/packages/email_validator) | 3.0.0 | MIT |
@@ -360,6 +361,7 @@ MIT License permission notice (applies to the vendored files above):
 | [`jni`](https://pub.dev/packages/jni) | 0.14.2 | BSD-3-Clause |
 | [`jpush_flutter`](https://pub.dev/packages/jpush_flutter) | 3.5.8 | MIT |
 | [`json_annotation`](https://pub.dev/packages/json_annotation) | 4.12.0 | BSD-3-Clause |
+| [`json_schema`](https://pub.dev/packages/json_schema) | 5.2.2 | MIT |
 | [`json_schema_builder`](https://pub.dev/packages/json_schema_builder) | 0.1.7 | BSD-3-Clause |
 | [`json_serializable`](https://pub.dev/packages/json_serializable) | 6.14.1 | BSD-3-Clause |
 | [`leak_tracker`](https://pub.dev/packages/leak_tracker) | 11.0.2 | BSD-3-Clause |
@@ -415,11 +417,13 @@ MIT License permission notice (applies to the vendored files above):
 | [`preact_signals`](https://pub.dev/packages/preact_signals) | 1.9.4 | Apache-2.0 |
 | [`process`](https://pub.dev/packages/process) | 5.0.5 | BSD-3-Clause |
 | [`provider`](https://pub.dev/packages/provider) | 6.1.5+1 | MIT |
-| [`pub_semver`](https://pub.dev/packages/pub_semver) | 2.2.0 | BSD-3-Clause |
+| [`pub_semver`](https://pub.dev/packages/pub_semver) | 2.2.1 | BSD-3-Clause |
 | [`pubspec_parse`](https://pub.dev/packages/pubspec_parse) | 1.5.0 | BSD-3-Clause |
+| [`quiver`](https://pub.dev/packages/quiver) | 3.2.2 | Apache-2.0 |
 | [`rational`](https://pub.dev/packages/rational) | 2.2.3 | Apache-2.0 |
 | [`recase`](https://pub.dev/packages/recase) | 4.1.0 | BSD-2-Clause |
 | [`record_use`](https://pub.dev/packages/record_use) | 1.1.1 | BSD-3-Clause |
+| [`rfc_6901`](https://pub.dev/packages/rfc_6901) | 0.2.1 | MIT |
 | [`riverpod`](https://pub.dev/packages/riverpod) | 3.4.3 | MIT |
 | [`riverpod_analyzer_utils`](https://pub.dev/packages/riverpod_analyzer_utils) | 1.0.0-dev.12 | MIT |
 | [`riverpod_annotation`](https://pub.dev/packages/riverpod_annotation) | 4.0.7 | MIT |
@@ -433,6 +437,7 @@ MIT License permission notice (applies to the vendored files above):
 | [`sentry`](https://pub.dev/packages/sentry) | 9.24.0 | BSD-3-Clause |
 | [`sentry_dio`](https://pub.dev/packages/sentry_dio) | 9.24.0 | MIT |
 | [`sentry_flutter`](https://pub.dev/packages/sentry_flutter) | 9.24.0 | MIT |
+| [`settings_ui`](https://pub.dev/packages/settings_ui) | 4.0.2 | Apache-2.0 |
 | [`share_plus`](https://pub.dev/packages/share_plus) | 13.3.1 | BSD-3-Clause |
 | [`share_plus_platform_interface`](https://pub.dev/packages/share_plus_platform_interface) | 7.2.0 | BSD-3-Clause |
 | [`shelf`](https://pub.dev/packages/shelf) | 1.4.2 | BSD-3-Clause |
@@ -476,6 +481,7 @@ MIT License permission notice (applies to the vendored files above):
 | [`units_converter`](https://pub.dev/packages/units_converter) | 3.3.2 | MIT |
 | [`universal_io`](https://pub.dev/packages/universal_io) | 2.3.1 | Apache-2.0 |
 | [`universal_platform`](https://pub.dev/packages/universal_platform) | 1.1.0 | MIT |
+| [`uri`](https://pub.dev/packages/uri) | 1.0.0 | BSD-3-Clause |
 | [`url_launcher`](https://pub.dev/packages/url_launcher) | 6.3.3 | BSD-3-Clause |
 | [`url_launcher_android`](https://pub.dev/packages/url_launcher_android) | 6.3.32 | BSD-3-Clause |
 | [`url_launcher_ios`](https://pub.dev/packages/url_launcher_ios) | 6.4.1 | BSD-3-Clause |
