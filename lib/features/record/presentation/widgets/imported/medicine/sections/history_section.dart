@@ -26,7 +26,10 @@ class _DoseHistoryCalendarSectionState
 
   @override
   Widget build(BuildContext context) {
-    final history = ref.watch(importedDoseHistoryProvider(_month)).asData?.value;
+    final history = ref
+        .watch(importedDoseHistoryProvider(_month))
+        .asData
+        ?.value;
     if (history == null || history.days.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -41,7 +44,9 @@ class _DoseHistoryCalendarSectionState
         children: [
           Text(
             l10n.recordDoseHistoryTitle,
-            style: typography.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: typography.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: Spacing.sm),
           DoseHistoryCalendar(
