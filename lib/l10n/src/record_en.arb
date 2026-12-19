@@ -722,5 +722,7 @@
   "recordDoseHistoryTaken": "All taken",
   "recordDoseHistoryMissed": "Missed dose",
   "recordDoseHistorySkipped": "Skipped dose",
-  "recordDoseHistoryUpcoming": "Upcoming"
+  "recordDoseHistoryUpcoming": "Upcoming",
+  "recordCycleSymptomsTitle": "Symptoms",
+  "recordCycleFlowTitle": "Period flow"
 }

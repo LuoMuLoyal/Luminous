@@ -722,5 +722,7 @@
   "recordDoseHistoryTaken": "全部已服",
   "recordDoseHistoryMissed": "漏服",
   "recordDoseHistorySkipped": "已跳过",
-  "recordDoseHistoryUpcoming": "待服"
+  "recordDoseHistoryUpcoming": "待服",
+  "recordCycleSymptomsTitle": "症状",
+  "recordCycleFlowTitle": "经期流量"
 }
