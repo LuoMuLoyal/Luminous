@@ -12,6 +12,7 @@ bool builtinPluginDefaultEnabled(String pluginId) {
     OfficialPluginIds.healthKit => false,
     OfficialPluginIds.mealKit => false,
     OfficialPluginIds.workoutKit => false,
+    OfficialPluginIds.labsKit => false,
     _ => false,
   };
 }

@@ -231,6 +231,25 @@
       ]
     },
     {
+      "id": "luminous.labs-kit",
+      "name": {
+        "zh-CN": "化验报告组件包",
+        "en-US": "Lab reports kit"
+      },
+      "publisher": "luminous",
+      "tier": "official",
+      "kind": "builtin",
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minAppVersion": "0.1.0",
+          "pluginApi": "^1",
+          "path": "plugins/luminous.labs-kit/"
+        }
+      ]
+    },
+    {
       "id": "luminous.workout-kit",
       "name": {
         "zh-CN": "运动组件包",

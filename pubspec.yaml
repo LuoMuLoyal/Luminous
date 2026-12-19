@@ -298,3 +298,4 @@ flutter:
     - plugins/luminous.health-kit/
     - plugins/luminous.meal-kit/
     - plugins/luminous.workout-kit/
+    - plugins/luminous.labs-kit/
