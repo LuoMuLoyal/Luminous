@@ -1,8 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
+import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
+import 'package:luminous/features/record/presentation/providers/dashboard.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/activity/sleep_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_map_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_library.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -11,6 +17,37 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
+
+class _FixedRecordDate extends SelectedRecordDateNotifier {
+  _FixedRecordDate(this.date);
+
+  final DateTime date;
+
+  @override
+  DateTime build() => date;
+}
+
+DailyRecordItem _importedRecord({
+  required String id,
+  required DailyRecordKind kind,
+  required String occurredAt,
+  String? occurredTime,
+  String? value,
+  String? unit,
+  String? source,
+  Map<String, dynamic>? payload,
+}) => DailyRecordItem(
+  id: id,
+  kind: kind,
+  occurredAt: occurredAt,
+  occurredTime: occurredTime,
+  value: value,
+  unit: unit,
+  source: source,
+  payload: payload,
+  createdAt: '2026-06-18T07:40:00+08:00',
+  updatedAt: '2026-06-18T07:40:00+08:00',
+);
 
 void main() {
   setUp(KvTestStore.install);
@@ -108,6 +145,144 @@ void main() {
     expect(find.text(l10n.recordExerciseLibraryEmpty), findsOneWidget);
   });
 
+  testWidgets('WeightTrendSection plots weigh-ins from the recent week', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
+    final records = [
+      _importedRecord(
+        id: 'w1',
+        kind: DailyRecordKind.vital,
+        occurredAt: '2026-06-11',
+        occurredTime: '07:30',
+        value: '70.5',
+        unit: 'kg',
+        payload: const {'vitalType': 'weight'},
+      ),
+      _importedRecord(
+        id: 'w2',
+        kind: DailyRecordKind.vital,
+        occurredAt: '2026-06-18',
+        occurredTime: '07:30',
+        value: '69.8',
+        unit: 'kg',
+        payload: const {'vitalType': 'weight'},
+      ),
+      // Non-weight vitals are ignored, never plotted as weight.
+      _importedRecord(
+        id: 'bp',
+        kind: DailyRecordKind.vital,
+        occurredAt: '2026-06-18',
+        occurredTime: '08:00',
+        value: '118',
+        unit: 'mmHg',
+        payload: const {'vitalType': 'bloodPressure'},
+      ),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importedRecentRecordsProvider.overrideWith((ref) async => records),
+          selectedRecordDateProvider.overrideWith(
+            () => _FixedRecordDate(DateTime(2026, 6, 18)),
+          ),
+        ],
+        child: const TestForuiApp(
+          home: Scaffold(
+            body: SingleChildScrollView(child: WeightTrendSection()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('weight-trend-card')), findsOneWidget);
+    expect(find.text(l10n.recordWeightTrendLosing('0.7 kg')), findsOneWidget);
+  });
+
+  testWidgets('SleepSummarySection renders last night and week average', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
+    final records = [
+      _importedRecord(
+        id: 's0',
+        kind: DailyRecordKind.sleep,
+        occurredAt: '2026-06-18',
+        occurredTime: '06:30',
+        source: 'health_platform',
+        payload: const {
+          'startedAt': '2026-06-17T23:00:00',
+          'endedAt': '2026-06-18T06:30:00',
+        },
+      ),
+      _importedRecord(
+        id: 's1',
+        kind: DailyRecordKind.sleep,
+        occurredAt: '2026-06-17',
+        occurredTime: '06:00',
+        payload: const {
+          'startedAt': '2026-06-16T23:30:00',
+          'endedAt': '2026-06-17T06:00:00',
+        },
+      ),
+      // Records without a usable window are skipped, never synthesized.
+      _importedRecord(
+        id: 's2',
+        kind: DailyRecordKind.sleep,
+        occurredAt: '2026-06-16',
+        payload: const {'durationMinutes': 420},
+      ),
+      // Daytime naps are not part of the night average.
+      _importedRecord(
+        id: 'nap',
+        kind: DailyRecordKind.sleep,
+        occurredAt: '2026-06-18',
+        occurredTime: '14:00',
+        payload: const {
+          'sleepType': 'nap',
+          'startedAt': '2026-06-18T13:00:00',
+          'endedAt': '2026-06-18T14:00:00',
+        },
+      ),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importedRecentRecordsProvider.overrideWith((ref) async => records),
+          selectedRecordDateProvider.overrideWith(
+            () => _FixedRecordDate(DateTime(2026, 6, 18)),
+          ),
+        ],
+        child: const TestForuiApp(
+          home: Scaffold(
+            body: SingleChildScrollView(child: SleepSummarySection()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('sleep-summary-card')), findsOneWidget);
+    expect(
+      find.textContaining(l10n.recordSleepSummaryLastNightLabel),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(l10n.recordSleepSummaryDurationHoursMinutes(7, 30)),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.recordSleepSummaryAutoBadge), findsOneWidget);
+    expect(
+      find.textContaining(
+        l10n.recordSleepSummaryWeekAverage(
+          l10n.recordSleepSummaryDurationHours(7),
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
   test('imported widgets are gated by their official builtin plugin', () {
     const healthKitIds = [
       recordHeatmapId,
@@ -118,6 +293,8 @@ void main() {
       recordWeekBarsId,
       recordTrendBarId,
       recordSleepChartId,
+      recordWeightTrendId,
+      recordSleepSummaryId,
     ];
     const mealKitIds = [
       recordMealNutritionId,

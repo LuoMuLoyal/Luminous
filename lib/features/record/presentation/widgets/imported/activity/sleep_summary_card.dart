@@ -24,9 +24,10 @@
 // SOFTWARE.
 //
 // Adapted for Luminous: ConsumerWidget/provider/database coupling removed;
-// nights, today, auto-tracking state and callbacks are explicit props. The
-// bottom sheet and platform usage-access code were dropped, leaving pure
-// presentation. Stars/gradient design is unchanged.
+// nights, today, auto-tracking state, callbacks and localized label/duration
+// formatters are explicit props. The bottom sheet and platform usage-access
+// code were dropped, leaving pure presentation. Stars/gradient design is
+// unchanged.
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,6 +81,8 @@ class SleepSummaryCard extends StatelessWidget {
     this.lastNightLabel = 'Last night',
     this.emptyHint = 'Log last night to see your sleep over time',
     this.averageSuffix = 'average this week',
+    this.durationFormatter,
+    this.averageFormatter,
     this.autoTrackingLabel =
         'Tracks itself: lock your phone at bedtime, unlock it when you wake.',
     this.enableAutoTrackingLabel = 'Track sleep automatically',
@@ -113,6 +116,14 @@ class SleepSummaryCard extends StatelessWidget {
   final String lastNightLabel;
   final String emptyHint;
   final String averageSuffix;
+
+  /// Optional localized duration formatter; defaults to [formatSleepDuration].
+  final String Function(Duration duration)? durationFormatter;
+
+  /// Optional localized week-average line builder; when null the card joins
+  /// the formatted average with [averageSuffix].
+  final String Function(Duration average)? averageFormatter;
+
   final String autoTrackingLabel;
   final String enableAutoTrackingLabel;
 
@@ -143,6 +154,7 @@ class SleepSummaryCard extends StatelessWidget {
                 ) ~/
                 week.length,
           );
+    final formatDuration = durationFormatter ?? formatSleepDuration;
     const white = Color(0xFFFFFFFF);
     final soft = white.withValues(alpha: 0.72);
     final radius = BorderRadius.circular(20);
@@ -226,7 +238,7 @@ class SleepSummaryCard extends StatelessWidget {
                               Text(
                                 lastNight == null
                                     ? emptyTitle
-                                    : formatSleepDuration(lastNight.duration),
+                                    : formatDuration(lastNight.duration),
                                 style:
                                     (lastNight == null
                                             ? theme.textTheme.titleLarge
@@ -245,8 +257,8 @@ class SleepSummaryCard extends StatelessWidget {
                                         ' – '
                                         '${DateFormat('h:mm a').format(lastNight.wokeAt)}',
                                   if (average != null)
-                                    '${formatSleepDuration(average)} '
-                                        '$averageSuffix',
+                                    averageFormatter?.call(average) ??
+                                        '${formatDuration(average)} $averageSuffix',
                                   if (lastNight == null && average == null)
                                     emptyHint,
                                 ].join('\n'),

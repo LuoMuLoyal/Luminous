@@ -574,5 +574,65 @@
   "recordMealMacroEmpty": "暂无宏量营养数据",
   "recordMealNutrientTargetsTitle": "三大营养素",
   "recordSleepChartTitle": "睡眠分期",
-  "recordTrailPreviewTitle": "运动轨迹"
+  "recordTrailPreviewTitle": "运动轨迹",
+  "recordWeightTrendCollecting": "继续记录体重，一周后显示趋势",
+  "recordWeightTrendSteady": "基本稳定",
+  "recordWeightTrendLosing": "每周约下降 {amount}",
+  "@recordWeightTrendLosing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recordWeightTrendGaining": "每周约上升 {amount}",
+  "@recordWeightTrendGaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recordWeightTrendNote": "按最近一周的称重计算；每天的水分波动很正常，看趋势线即可",
+  "recordWeightTrendKg": "{value} kg",
+  "@recordWeightTrendKg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "recordSleepSummaryTitle": "睡眠",
+  "recordSleepSummaryEmptyTitle": "昨晚睡得怎么样？",
+  "recordSleepSummaryLogAction": "记录",
+  "recordSleepSummaryLastNightLabel": "昨晚",
+  "recordSleepSummaryEmptyHint": "记录昨晚睡眠，查看一周变化",
+  "recordSleepSummaryAutoBadge": "自动",
+  "recordSleepSummaryDurationHours": "{hours} 小时",
+  "@recordSleepSummaryDurationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "recordSleepSummaryDurationHoursMinutes": "{hours} 小时 {minutes} 分",
+  "@recordSleepSummaryDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "recordSleepSummaryWeekAverage": "{duration} 本周平均",
+  "@recordSleepSummaryWeekAverage": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  }
 }

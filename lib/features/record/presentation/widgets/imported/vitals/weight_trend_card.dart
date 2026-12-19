@@ -23,9 +23,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 //
-// Adapted for Luminous: ConsumerWidget/provider coupling removed; weigh-ins
-// and a weight formatter are explicit props. FITNS SectionCard replaced with
-// FCard, Material import switched to material_ui, and FITNS palette values
+// Adapted for Luminous: ConsumerWidget/provider coupling removed; weigh-ins,
+// labels and a weight formatter are explicit props. FITNS SectionCard replaced
+// with FCard, Material import switched to material_ui, and FITNS palette values
 // replaced with Luminous SemanticColor/Forui tokens. Painter math unchanged.
 import 'dart:math' as math;
 
@@ -47,6 +47,12 @@ class WeightTrendCard extends StatelessWidget {
     this.days = 90,
     this.formatWeight,
     this.movingAverageDays = 7,
+    this.collectingLabel = 'Keep weighing in — a trend shows after a week.',
+    this.steadyLabel = 'Holding steady',
+    this.weeklyHeadlineBuilder,
+    this.noteLabel =
+        'From the last 4 weeks of weigh-ins. Daily swings of water weight '
+        'are normal — watch the line, not the dots.',
   });
 
   /// Weigh-ins in any order (the card sorts newest first internally).
@@ -62,6 +68,19 @@ class WeightTrendCard extends StatelessWidget {
 
   /// Window used for the smoothed average line.
   final int movingAverageDays;
+
+  /// Headline shown while there is not enough data for a weekly slope.
+  final String collectingLabel;
+
+  /// Headline shown when the weekly change is under the steady threshold.
+  final String steadyLabel;
+
+  /// Builds the losing/gaining headline from the weekly change in grams and
+  /// whether weight is increasing. Defaults to English copy.
+  final String Function(int grams, bool gaining)? weeklyHeadlineBuilder;
+
+  /// Explanatory line under the headline.
+  final String noteLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -83,13 +102,15 @@ class WeightTrendCard extends StatelessWidget {
 
     final String headline;
     if (weekly == null) {
-      headline = 'Keep weighing in — a trend shows after a week.';
+      headline = collectingLabel;
     } else if (weekly.abs() < 50) {
-      headline = 'Holding steady';
+      headline = steadyLabel;
     } else {
+      final grams = weekly.abs().round();
       headline =
+          weeklyHeadlineBuilder?.call(grams, weekly > 0) ??
           '${weekly < 0 ? 'Losing' : 'Gaining'} about '
-          '${formatter(weekly.abs().round())} a week';
+              '${formatter(grams)} a week';
     }
     final trendIcon = weekly == null || weekly.abs() < 50
         ? Icons.trending_flat
@@ -122,8 +143,7 @@ class WeightTrendCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'From the last 4 weeks of weigh-ins. Daily swings of '
-                  'water weight are normal — watch the line, not the dots.',
+                  noteLabel,
                   style: typography.body.xs.copyWith(color: muted),
                 ),
               ),

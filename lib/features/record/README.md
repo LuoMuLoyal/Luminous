@@ -89,7 +89,7 @@ owner: frontend
 - 月份日历/趋势区块在仓库内仍是静态 mock(待后端 API);新类型先看 `defaultQuickActions`。
 
 - 开源导入组件包按领域拆为三个官方 builtin 插件，均默认关闭、独立挂闸：
-  - `luminous.health-kit`：日历热力图、指标进度图、饮水进度卡/周柱、饮水目标环、趋势折线/柱图与睡眠分期图；
+  - `luminous.health-kit`：日历热力图、指标进度图、饮水进度卡/周柱、饮水目标环、趋势折线/柱图、体重趋势、睡眠摘要卡与睡眠分期图；
   - `luminous.meal-kit`：餐食摘要、宏量营养环与三大营养素目标条；
   - `luminous.workout-kit`：肌群图、动作库与运动轨迹预览。
   vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health}/`；关闭的插件对应组件不注册、
@@ -97,4 +97,4 @@ owner: frontend
   截图页分别为 `plugins/health-kit`、`plugins/meal-kit`、`plugins/workout-kit`。
   另有已搬运但待后端数据的组件（餐单摘要卡等），等对应 Lucent 字段或接口就绪后再挂进 catalog。
 
-- 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期日历/症状与流量 chip，BSD-3）。其中 `water.week_bars` 与 `health.bar_chart` 已接现有数据；其余等 Lucent 化验/库存/周期等数据模型就绪后接入。
+- 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期日历/症状与流量 chip，BSD-3）。其中 `water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 已接现有记录数据（体重/睡眠只看选中日与前七日记录，缺窗或不足两条时跳过、不伪造数据）；其余等 Lucent 化验/库存/周期等数据模型就绪后接入。

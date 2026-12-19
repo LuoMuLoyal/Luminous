@@ -574,5 +574,65 @@
   "recordMealMacroEmpty": "No macro data",
   "recordMealNutrientTargetsTitle": "Macronutrient targets",
   "recordSleepChartTitle": "Sleep stages",
-  "recordTrailPreviewTitle": "Activity route"
+  "recordTrailPreviewTitle": "Activity route",
+  "recordWeightTrendCollecting": "Keep weighing in — a trend shows after a week.",
+  "recordWeightTrendSteady": "Holding steady",
+  "recordWeightTrendLosing": "Losing about {amount} a week",
+  "@recordWeightTrendLosing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recordWeightTrendGaining": "Gaining about {amount} a week",
+  "@recordWeightTrendGaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recordWeightTrendNote": "From the last week of weigh-ins. Daily swings of water weight are normal — watch the line, not the dots.",
+  "recordWeightTrendKg": "{value} kg",
+  "@recordWeightTrendKg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "recordSleepSummaryTitle": "Sleep",
+  "recordSleepSummaryEmptyTitle": "How did you sleep?",
+  "recordSleepSummaryLogAction": "Log",
+  "recordSleepSummaryLastNightLabel": "Last night",
+  "recordSleepSummaryEmptyHint": "Log last night to see your sleep over time",
+  "recordSleepSummaryAutoBadge": "Auto",
+  "recordSleepSummaryDurationHours": "{hours} h",
+  "@recordSleepSummaryDurationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "recordSleepSummaryDurationHoursMinutes": "{hours} h {minutes} min",
+  "@recordSleepSummaryDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "recordSleepSummaryWeekAverage": "{duration} average this week",
+  "@recordSleepSummaryWeekAverage": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  }
 }

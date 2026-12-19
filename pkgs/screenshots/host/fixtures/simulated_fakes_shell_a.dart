@@ -733,6 +733,67 @@ const DailyRecordItem _records0 = DailyRecordItem(
   updatedAt: SimulatedDailyRecordRepository._createdAt,
 );
 
+/// Multi-day imported-component fixture: two weigh-ins a week apart and seven
+/// consecutive sleep windows ending on [selectedDate]. Dates move with the
+/// selected day so the screenshot's "last night" is always the anchor day.
+List<DailyRecordItem> simulatedImportedRecentRecords(DateTime selectedDate) {
+  const createdAt = SimulatedDailyRecordRepository._createdAt;
+  final day = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+  String dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  final records = <DailyRecordItem>[];
+  for (final (offset, weight) in const [(7, 70.5), (0, 69.8)]) {
+    final date = DateTime(day.year, day.month, day.day - offset);
+    final text = weight.toStringAsFixed(1);
+    records.add(
+      DailyRecordItem(
+        id: 'sim_weight_$offset',
+        kind: DailyRecordKind.vital,
+        occurredAt: dateKey(date),
+        occurredTime: '07:30',
+        value: text,
+        unit: 'kg',
+        source: 'health_platform',
+        payload: <String, dynamic>{
+          'vitalType': 'weight',
+          'value': weight,
+          'unit': 'kg',
+        },
+        createdAt: createdAt,
+        updatedAt: createdAt,
+      ),
+    );
+  }
+
+  const sleepMinutes = <int>[450, 405, 420, 390, 480, 435, 410];
+  for (var offset = 0; offset < sleepMinutes.length; offset += 1) {
+    final wake = DateTime(day.year, day.month, day.day - offset, 6, 30);
+    final bed = wake.subtract(Duration(minutes: sleepMinutes[offset]));
+    records.add(
+      DailyRecordItem(
+        id: 'sim_sleep_$offset',
+        kind: DailyRecordKind.sleep,
+        occurredAt: dateKey(wake),
+        occurredTime: '06:30',
+        source: offset == 0 ? 'health_platform' : 'simulated',
+        payload: <String, dynamic>{
+          'startedAt': bed.toIso8601String(),
+          'endedAt': wake.toIso8601String(),
+          'durationMinutes': sleepMinutes[offset],
+          'sleepType': 'nightSleep',
+          'quality': 'good',
+        },
+        createdAt: createdAt,
+        updatedAt: createdAt,
+      ),
+    );
+  }
+  return records;
+}
+
 const DailyRecordItem _records1 = DailyRecordItem(
   id: 'dr_2026_06_18_bp',
   kind: DailyRecordKind.vital,

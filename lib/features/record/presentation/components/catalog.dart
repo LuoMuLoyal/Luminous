@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/activity/sleep_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/activity/week_bars_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_goal_ring_section.dart';
@@ -12,6 +13,7 @@ import 'package:luminous/features/record/presentation/widgets/imported/meal/hydr
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrition_card.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_map_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_library.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/workout_progress_section.dart';
@@ -59,6 +61,8 @@ const recordTrendBarId = ComponentId('health.bar_chart');
 const recordMealMacroId = ComponentId('meal.macro_breakdown');
 const recordNutrientTargetId = ComponentId('meal.nutrient_target_bars');
 const recordSleepChartId = ComponentId('health.sleep_chart');
+const recordWeightTrendId = ComponentId('vitals.weight_trend');
+const recordSleepSummaryId = ComponentId('sleep.summary_card');
 const recordTrailPreviewId = ComponentId('workout.route_preview');
 
 /// Surface definition: record 表面可以挂载哪些组件、默认显示什么。
@@ -88,6 +92,8 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordMealMacroId,
     recordNutrientTargetId,
     recordSleepChartId,
+    recordWeightTrendId,
+    recordSleepSummaryId,
     recordTrailPreviewId,
   ],
   defaultLayout: SurfaceLayout(
@@ -134,6 +140,8 @@ void registerRecordComponents(
     registry.registerDescriptor(const _WeekBarsComponent());
     registry.registerDescriptor(const _TrendBarComponent());
     registry.registerDescriptor(const _SleepChartComponent());
+    registry.registerDescriptor(const _WeightTrendComponent());
+    registry.registerDescriptor(const _SleepSummaryComponent());
   }
   if (registerMealKit) {
     registry.registerDescriptor(const _MealNutritionComponent());
@@ -445,6 +453,56 @@ class _SleepChartComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const HealthSleepChartSection();
+}
+
+class _WeightTrendComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _WeightTrendComponent();
+
+  @override
+  ComponentId get id => recordWeightTrendId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const WeightTrendSection();
+}
+
+class _SleepSummaryComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _SleepSummaryComponent();
+
+  @override
+  ComponentId get id => recordSleepSummaryId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const SleepSummarySection();
 }
 
 class _TrailPreviewComponent extends ComponentDescriptor<NoComponentConfig> {

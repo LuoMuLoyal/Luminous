@@ -102,8 +102,10 @@ import 'package:luminous/features/notification/data/repositories/lucent.dart'
     show notificationRepositoryProvider;
 import 'package:luminous/features/review/domain/entities/dashboard.dart'
     show ReviewDataKind;
+import 'package:luminous/features/record/presentation/providers/dashboard.dart'
+    show selectedRecordDateProvider;
 import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart'
-    show importedTrailProvider;
+    show importedRecentRecordsProvider, importedTrailProvider;
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/presentation/providers/nav_draft.dart';
 import 'package:luminous/features/review/presentation/providers/dashboard.dart'
@@ -625,6 +627,8 @@ const _healthKitRecordLayout = SurfaceLayout(
     ComponentPlacement(id: ComponentId('trend.measurement_progress')),
     ComponentPlacement(id: ComponentId('water.hydration_tile')),
     ComponentPlacement(id: ComponentId('health.goal_ring')),
+    ComponentPlacement(id: ComponentId('vitals.weight_trend')),
+    ComponentPlacement(id: ComponentId('sleep.summary_card')),
     ComponentPlacement(id: ComponentId('health.trend_chart')),
     ComponentPlacement(id: ComponentId('water.week_bars')),
     ComponentPlacement(id: ComponentId('health.bar_chart')),
@@ -840,6 +844,11 @@ Future<ProviderContainer> _pumpPage(
       pluginsRepositoryProvider.overrideWithValue(SimulatedPluginsRepository()),
       importedTrailProvider.overrideWith(
         (ref, recordId) async => simulatedTrailFor(recordId),
+      ),
+      importedRecentRecordsProvider.overrideWith(
+        (ref) async => simulatedImportedRecentRecords(
+          ref.watch(selectedRecordDateProvider),
+        ),
       ),
       packageInfoProvider.overrideWith(
         (ref) async => PackageInfo(
@@ -1219,7 +1228,8 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     group: 'plugins',
     page: 'health-kit',
     route: '/record',
-    note: '健康趋势组件（luminous.health-kit）：热力图 / 指标进度 / 饮水 / 目标环 / 趋势图 / 睡眠分期',
+    note:
+        '健康趋势组件（luminous.health-kit）：热力图 / 指标进度 / 饮水 / 目标环 / 体重趋势 / 睡眠摘要 / 趋势图 / 睡眠分期',
     recordLayout: _healthKitRecordLayout,
     longCapture: true,
     scrolledCapture: true,

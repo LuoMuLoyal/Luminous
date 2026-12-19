@@ -152,8 +152,8 @@ directory:
       zh-CN: 健康趋势组件包
       en-US: Health trends kit
     description:
-      zh-CN: 在记录页组件目录中提供健康热力图、指标进度、饮水组件、目标环、趋势图、柱状图与睡眠分期图。
-      en-US: Adds health heatmap, measurement progress, hydration widgets, goal ring, trend and bar charts, and sleep stages to Record.
+      zh-CN: 在记录页组件目录中提供健康热力图、指标进度、饮水组件、目标环、趋势图、柱状图、体重趋势、睡眠摘要与睡眠分期图。
+      en-US: Adds health heatmap, measurement progress, hydration widgets, goal ring, trend and bar charts, weight trend, sleep summary, and sleep stages to Record.
     publisher: luminous
     tier: official
     kind: builtin
