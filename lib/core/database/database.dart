@@ -11,6 +11,7 @@ import 'connection.dart'
     if (dart.library.io) 'connection_io.dart'
     if (dart.library.js_interop) 'connection_web.dart'
     as conn;
+import 'daos/extensions/health_extension_cache.dart';
 import 'daos/health/health_context.dart';
 import 'daos/medicine/current_medicine.dart';
 import 'daos/medicine/medicine_dose_log.dart';
@@ -25,6 +26,7 @@ import 'daos/review/review_dashboard.dart';
 import 'daos/review/today_suggestion.dart';
 import 'daos/settings/user_settings_cache.dart';
 import 'daos/sync/pending_sync.dart';
+import 'tables/extensions/health_extension_cache_entries.dart';
 import 'tables/health/health_context.dart';
 import 'tables/medicine/current_medicines.dart';
 import 'tables/medicine/medicine_dose_logs.dart';
@@ -53,6 +55,7 @@ part 'database.g.dart';
     PendingSyncItems,
     ReviewCacheEntries,
     ReviewDashboardCacheEntries,
+    HealthExtensionCacheEntries,
     NotificationPageCacheEntries,
     MineDashboardCacheEntries,
     MedicineWorkspaceCacheEntries,
@@ -69,6 +72,7 @@ part 'database.g.dart';
     PendingSyncDao,
     ReviewDao,
     ReviewDashboardDao,
+    HealthExtensionCacheDao,
     NotificationPageDao,
     MineDashboardDao,
     MedicineWorkspaceDao,

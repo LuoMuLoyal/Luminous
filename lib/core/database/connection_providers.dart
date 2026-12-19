@@ -1,3 +1,4 @@
+import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
 import 'package:luminous/core/database/daos/health/health_context.dart';
 import 'package:luminous/core/database/daos/medicine/current_medicine.dart';
 import 'package:luminous/core/database/daos/medicine/medicine_dose_log.dart';
@@ -99,4 +100,9 @@ ReviewDao reviewDao(Ref ref) {
 @Riverpod(keepAlive: true)
 ReviewDashboardDao reviewDashboardDao(Ref ref) {
   return ref.read(appDatabaseProvider).reviewDashboardDao;
+}
+
+@Riverpod(keepAlive: true)
+HealthExtensionCacheDao healthExtensionCacheDao(Ref ref) {
+  return ref.read(appDatabaseProvider).healthExtensionCacheDao;
 }
