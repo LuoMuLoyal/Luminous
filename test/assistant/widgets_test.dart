@@ -958,6 +958,7 @@ void main() {
       phase: 'production',
       assistantEnabled: true,
       assistantMemoryEnabled: false,
+      memoryAvailable: false,
       assistantContext: AssistantContextAccess(
         healthProfile: true,
         dailyRecords: true,
@@ -1018,14 +1019,15 @@ void main() {
         ),
       );
 
-      // 摘要区:AI 对话与 RAG 已启用,持久化记忆已关闭。
+      // 摘要区:AI 对话与 RAG 已启用,持久化记忆与记忆服务已关闭。
       expect(find.text('能力详情'), findsOneWidget);
       expect(find.text('能力摘要'), findsOneWidget);
       expect(find.text('启用 AI 对话'), findsOneWidget);
       expect(find.text('启用持久化记忆'), findsOneWidget);
+      expect(find.text('记忆服务'), findsOneWidget);
       expect(find.text('RAG 检索'), findsOneWidget);
       expect(find.text('已启用'), findsNWidgets(2));
-      expect(find.text('已关闭'), findsOneWidget);
+      expect(find.text('已关闭'), findsNWidgets(2));
 
       // 内置工具 + 连接器/技能分组（含管理入口，空列表也显示标题）。
       expect(find.text('内置工具'), findsOneWidget);

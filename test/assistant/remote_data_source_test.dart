@@ -52,6 +52,9 @@ void main() {
         'phase': 'foundation',
         'assistantEnabled': true,
         'assistantMemoryEnabled': true,
+        'memoryAvailable': false,
+        'memoryUnavailableReason': null,
+        'deploymentNotices': [],
         'assistantContext': {
           'healthProfile': true,
           'records': true,
@@ -82,6 +85,9 @@ void main() {
       );
       expect(result.assistantEnabled, isTrue);
       expect(result.assistantMemoryEnabled, isTrue);
+      expect(result.memoryAvailable, isFalse);
+      expect(result.memoryUnavailableReason, isNull);
+      expect(result.deploymentNotices, isEmpty);
     });
 
     test('getLatestConversation returns data', () async {
