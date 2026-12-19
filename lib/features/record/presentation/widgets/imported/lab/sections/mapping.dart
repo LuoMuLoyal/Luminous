@@ -16,11 +16,7 @@ String? _labFlagGlyph(LabResultFlag flag) => switch (flag) {
   LabResultFlag.normal || LabResultFlag.unknown => null,
 };
 
-String? _rangeText({
-  double? low,
-  double? high,
-  String? rangeText,
-}) {
+String? _rangeText({double? low, double? high, String? rangeText}) {
   final raw = rangeText?.trim();
   if (raw != null && raw.isNotEmpty) return raw;
   if (low != null && high != null) {
@@ -134,8 +130,8 @@ BiomarkerComparison? comparisonFromTrend(LabTrendSeries series) {
         status: switch (point.flag) {
           LabResultFlag.low => BiomarkerStatus.low,
           LabResultFlag.high => BiomarkerStatus.high,
-          LabResultFlag.normal || LabResultFlag.unknown =>
-            BiomarkerStatus.normal,
+          LabResultFlag.normal ||
+          LabResultFlag.unknown => BiomarkerStatus.normal,
         },
         deltaFromPrevious: point.delta,
         percentageChangeFromPrevious: point.deltaPct,
