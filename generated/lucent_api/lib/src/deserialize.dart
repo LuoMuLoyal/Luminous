@@ -541,6 +541,8 @@ import 'package:lucent_api/src/model/runner_pairing_code_response.dart';
 import 'package:lucent_api/src/model/save_channel_bot_request.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
 import 'package:lucent_api/src/model/save_plugin_install_request.dart';
+import 'package:lucent_api/src/model/save_trail_request.dart';
+import 'package:lucent_api/src/model/save_trail_request_points.dart';
 import 'package:lucent_api/src/model/send_admin_notifications_request.dart';
 import 'package:lucent_api/src/model/send_channel_message_request.dart';
 import 'package:lucent_api/src/model/send_channel_message_response.dart';
@@ -589,6 +591,10 @@ import 'package:lucent_api/src/model/today_suggestions_response_secondary_eviden
 import 'package:lucent_api/src/model/today_suggestions_response_secondary_observed_metric.dart';
 import 'package:lucent_api/src/model/today_suggestions_response_secondary_primary_action.dart';
 import 'package:lucent_api/src/model/today_suggestions_response_secondary_secondary_actions.dart';
+import 'package:lucent_api/src/model/trail_list_response.dart';
+import 'package:lucent_api/src/model/trail_list_response_items.dart';
+import 'package:lucent_api/src/model/trail_response.dart';
+import 'package:lucent_api/src/model/trail_response_points.dart';
 import 'package:lucent_api/src/model/unlink_identity_request.dart';
 import 'package:lucent_api/src/model/unread_count_response.dart';
 import 'package:lucent_api/src/model/update_account_request.dart';
@@ -2913,6 +2919,12 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'SavePluginInstallRequest':
       return SavePluginInstallRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'SaveTrailRequest':
+      return SaveTrailRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SaveTrailRequestPoints':
+      return SaveTrailRequestPoints.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'SendAdminNotificationsRequest':
       return SendAdminNotificationsRequest.fromJson(
             value as Map<String, dynamic>,
@@ -3106,6 +3118,18 @@ ReturnType deserialize<ReturnType, BaseType>(
       return TodaySuggestionsResponseSecondarySecondaryActions.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'TrailListResponse':
+      return TrailListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'TrailListResponseItems':
+      return TrailListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'TrailResponse':
+      return TrailResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'TrailResponsePoints':
+      return TrailResponsePoints.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'UnlinkIdentityRequest':
       return UnlinkIdentityRequest.fromJson(value as Map<String, dynamic>)

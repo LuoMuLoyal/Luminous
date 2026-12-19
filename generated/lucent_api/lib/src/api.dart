@@ -36,6 +36,7 @@ import 'package:lucent_api/src/api/runners_api.dart';
 import 'package:lucent_api/src/api/skills_api.dart';
 import 'package:lucent_api/src/api/today_analysis_api.dart';
 import 'package:lucent_api/src/api/today_suggestion_api.dart';
+import 'package:lucent_api/src/api/trails_api.dart';
 import 'package:lucent_api/src/api/user_health_context_api.dart';
 import 'package:lucent_api/src/api/user_models_api.dart';
 import 'package:lucent_api/src/api/user_settings_api.dart';
@@ -335,6 +336,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   TodaySuggestionApi getTodaySuggestionApi() {
     return TodaySuggestionApi(dio);
+  }
+
+  /// Get TrailsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  TrailsApi getTrailsApi() {
+    return TrailsApi(dio);
   }
 
   /// Get UserHealthContextApi instance, base route and serializer can be overridden by a given but be careful,
