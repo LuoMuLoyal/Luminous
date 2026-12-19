@@ -102,6 +102,8 @@ import 'package:luminous/features/notification/data/repositories/lucent.dart'
     show notificationRepositoryProvider;
 import 'package:luminous/features/review/domain/entities/dashboard.dart'
     show ReviewDataKind;
+import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart'
+    show importedTrailProvider;
 import 'package:luminous/features/review/presentation/providers/dashboard.dart'
     show reviewDashboardProvider;
 import 'package:luminous/features/review/presentation/providers/review.dart'
@@ -613,18 +615,38 @@ const _medicineWorkbenchLayout = SurfaceLayout(
   ],
 );
 
-/// 记录页插件组件展示布局：四个导入组件 + 日期条，供插件截图验证。
+/// 记录页健康趋势组件展示布局（`luminous.health-kit`）。
 const _healthKitRecordLayout = SurfaceLayout(
   placements: [
     ComponentPlacement(id: ComponentId('calendar.strip')),
     ComponentPlacement(id: ComponentId('calendar.heatmap')),
-    ComponentPlacement(id: ComponentId('meal.nutrition_card')),
-    ComponentPlacement(id: ComponentId('body.anatomy_map')),
-    ComponentPlacement(id: ComponentId('workout.exercise_library')),
     ComponentPlacement(id: ComponentId('trend.measurement_progress')),
     ComponentPlacement(id: ComponentId('water.hydration_tile')),
     ComponentPlacement(id: ComponentId('health.goal_ring')),
     ComponentPlacement(id: ComponentId('health.trend_chart')),
+    ComponentPlacement(id: ComponentId('water.week_bars')),
+    ComponentPlacement(id: ComponentId('health.bar_chart')),
+    ComponentPlacement(id: ComponentId('health.sleep_chart')),
+  ],
+);
+
+/// 记录页饮食营养组件展示布局（`luminous.meal-kit`）。
+const _mealKitRecordLayout = SurfaceLayout(
+  placements: [
+    ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('meal.nutrition_card')),
+    ComponentPlacement(id: ComponentId('meal.macro_breakdown')),
+    ComponentPlacement(id: ComponentId('meal.nutrient_target_bars')),
+  ],
+);
+
+/// 记录页运动组件展示布局（`luminous.workout-kit`）。
+const _workoutKitRecordLayout = SurfaceLayout(
+  placements: [
+    ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('body.anatomy_map')),
+    ComponentPlacement(id: ComponentId('workout.exercise_library')),
+    ComponentPlacement(id: ComponentId('workout.route_preview')),
   ],
 );
 
@@ -676,8 +698,8 @@ Future<ProviderContainer> _pumpPage(
   bool desktopChrome = false,
   // 打开实验开关并注入一份已生成的 surface 消息，用于截「生成式 UI」。
   bool generative = false,
-  // 插件组件展示：给 record 表面换上一份包含导入组件的布局。
-  bool pluginShowcase = false,
+  // 插件组件展示：给 record 表面换上一份包含该插件导入组件的布局。
+  SurfaceLayout? recordLayout,
 }) async {
   // ignore: invalid_use_of_visible_for_testing_member -- this file is a test-run generator.
   KvTestStore.install(seed: const <String, Object>{});
@@ -794,7 +816,7 @@ Future<ProviderContainer> _pumpPage(
         _SimulatedLayoutRepository({
           SurfaceId.medicine: _medicineWorkbenchLayout,
           if (generative) SurfaceId.today: _generativeTodayLayout,
-          if (pluginShowcase) SurfaceId.record: _healthKitRecordLayout,
+          if (recordLayout != null) SurfaceId.record: recordLayout,
         }),
       ),
       // 生成式 UI 由实验开关控制（默认 false）。关闭时 `generative.<surface>`
@@ -814,6 +836,9 @@ Future<ProviderContainer> _pumpPage(
       ),
       skillsRepositoryProvider.overrideWithValue(SimulatedSkillsRepository()),
       pluginsRepositoryProvider.overrideWithValue(SimulatedPluginsRepository()),
+      importedTrailProvider.overrideWith(
+        (ref, recordId) async => simulatedTrailFor(recordId),
+      ),
       packageInfoProvider.overrideWith(
         (ref) async => PackageInfo(
           appName: 'Luminous',
@@ -1149,7 +1174,7 @@ class _ExtraCapture {
     this.assistantConversation,
     this.prepare,
     this.signedOut = false,
-    this.pluginShowcase = false,
+    this.recordLayout,
     this.longCapture = false,
     this.scrolledCapture = false,
   });
@@ -1179,8 +1204,8 @@ class _ExtraCapture {
   /// form.
   final bool signedOut;
 
-  /// Installs the health-kit showcase layout on the Record surface.
-  final bool pluginShowcase;
+  /// Replaces the Record layout with a plugin showcase layout for capture.
+  final SurfaceLayout? recordLayout;
 
   /// Whether the extra also emits scroll frames / long screenshot.
   final bool longCapture;
@@ -1192,8 +1217,26 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     group: 'plugins',
     page: 'health-kit',
     route: '/record',
-    note: '导入组件：月历热力图 / 肌群图 / 动作库 / 餐食摘要（luminous.health-kit）',
-    pluginShowcase: true,
+    note: '健康趋势组件（luminous.health-kit）：热力图 / 指标进度 / 饮水 / 目标环 / 趋势图 / 睡眠分期',
+    recordLayout: _healthKitRecordLayout,
+    longCapture: true,
+    scrolledCapture: true,
+  ),
+  _ExtraCapture(
+    group: 'plugins',
+    page: 'meal-kit',
+    route: '/record',
+    note: '饮食营养组件（luminous.meal-kit）：餐食摘要 / 宏量营养 / 营养素目标',
+    recordLayout: _mealKitRecordLayout,
+    longCapture: true,
+    scrolledCapture: true,
+  ),
+  _ExtraCapture(
+    group: 'plugins',
+    page: 'workout-kit',
+    route: '/record',
+    note: '运动组件（luminous.workout-kit）：肌群图 / 动作库 / 运动轨迹',
+    recordLayout: _workoutKitRecordLayout,
     longCapture: true,
     scrolledCapture: true,
   ),
@@ -1700,7 +1743,7 @@ void main() {
     bool desktop = false,
     // 打开实验开关 + 注入一份已生成的 surface 消息，用于截生成式 UI。
     bool generative = false,
-    bool pluginShowcase = false,
+    SurfaceLayout? recordLayout,
 
     /// 本页要额外导出的区块；空表示只出整页帧。
     List<ComponentCapture> components = const <ComponentCapture>[],
@@ -1724,7 +1767,7 @@ void main() {
       signedIn: !signedOut,
       desktopChrome: desktop,
       generative: generative,
-      pluginShowcase: pluginShowcase,
+      recordLayout: recordLayout,
     );
 
     // Navigate by route rather than tapping through the UI: the catalog is
@@ -2071,7 +2114,7 @@ void main() {
         assistantConversation: extra.assistantConversation,
         prepareWithContainer: extra.prepare,
         signedOut: extra.signedOut,
-        pluginShowcase: extra.pluginShowcase,
+        recordLayout: extra.recordLayout,
         // extras 是「同一条路由的某个特定状态」：弹层/抽屉/候选面板本身不占
         // 整页，翻页帧只会是首屏的原样复制；整页长截图也会在同一路由上重复
         // 产出内容几乎相同的图（趋势的三个维度就是这样）。它们的价值只在

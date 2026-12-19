@@ -4,6 +4,7 @@
 // non-empty and every observed metric is `observed`, so the tab pages render
 // their populated state instead of an empty or signed-out placeholder.
 import 'package:clock/clock.dart';
+import 'package:lucent_api/lucent_api.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/record/domain/entities/candidates.dart';
@@ -493,6 +494,118 @@ class SimulatedDailyRecordRepository implements DailyRecordRepository {
       createdAt: _createdAt,
       updatedAt: _createdAt,
     ),
+    DailyRecordItem(
+      id: 'dr_2026_06_18_meal_analysed',
+      kind: DailyRecordKind.meal,
+      occurredAt: '2026-06-18T12:30:00+08:00',
+      occurredTime: '12:30',
+      title: '午餐',
+      source: 'manual',
+      payload: <String, dynamic>{
+        'mealAnalysis': <String, dynamic>{
+          'version': 2,
+          'analysisStatus': 'analyzed',
+          'analyzedAt': '2026-06-18T04:35:00.000Z',
+          'sourceRevision': 1,
+          'model': 'vision-model',
+          'promptVersion': 'meal-analysis.v2',
+          'locale': 'zh-CN',
+          'failureReason': null,
+          'calorieRange': <String, dynamic>{
+            'min': 500,
+            'max': 800,
+            'unit': 'kcal',
+            'bucket': 'medium',
+          },
+          'macros': <String, dynamic>{
+            'carbsG': 60.0,
+            'proteinG': 28.0,
+            'fatG': 18.0,
+            'fiberG': 4.0,
+          },
+          'dishes': <dynamic>[
+            <String, dynamic>{'name': '杂粮饭配清蒸鲈鱼', 'source': 'model'},
+          ],
+          'items': <dynamic>[
+            <String, dynamic>{
+              'rank': 0,
+              'kind': 'protein',
+              'polarity': 'good',
+              'headline': '优质蛋白',
+              'detail': '清蒸鲈鱼提供优质蛋白',
+            },
+          ],
+          'facets': <String, dynamic>{'protein': 'good'},
+        },
+      },
+      createdAt: _createdAt,
+      updatedAt: _createdAt,
+    ),
+    DailyRecordItem(
+      id: 'dr_2026_06_18_sleep',
+      kind: DailyRecordKind.sleep,
+      occurredAt: '2026-06-18T06:30:00+08:00',
+      occurredTime: '06:30',
+      source: 'health_platform',
+      payload: <String, dynamic>{
+        'durationMinutes': 450,
+        'sleepType': 'nightSleep',
+        'startedAt': '2026-06-17T23:00:00+08:00',
+        'endedAt': '2026-06-18T06:30:00+08:00',
+        'quality': 'good',
+        'sleepStages': <dynamic>[
+          <String, dynamic>{
+            'stage': 'awake',
+            'startAt': '2026-06-17T23:00:00+08:00',
+            'endAt': '2026-06-17T23:15:00+08:00',
+          },
+          <String, dynamic>{
+            'stage': 'light',
+            'startAt': '2026-06-17T23:15:00+08:00',
+            'endAt': '2026-06-18T01:30:00+08:00',
+          },
+          <String, dynamic>{
+            'stage': 'deep',
+            'startAt': '2026-06-18T01:30:00+08:00',
+            'endAt': '2026-06-18T03:30:00+08:00',
+          },
+          <String, dynamic>{
+            'stage': 'rem',
+            'startAt': '2026-06-18T03:30:00+08:00',
+            'endAt': '2026-06-18T04:30:00+08:00',
+          },
+          <String, dynamic>{
+            'stage': 'light',
+            'startAt': '2026-06-18T04:30:00+08:00',
+            'endAt': '2026-06-18T06:15:00+08:00',
+          },
+          <String, dynamic>{
+            'stage': 'awake',
+            'startAt': '2026-06-18T06:15:00+08:00',
+            'endAt': '2026-06-18T06:30:00+08:00',
+          },
+        ],
+      },
+      createdAt: _createdAt,
+      updatedAt: _createdAt,
+    ),
+    DailyRecordItem(
+      id: 'dr_2026_06_18_run',
+      kind: DailyRecordKind.activity,
+      occurredAt: '2026-06-18T18:00:00+08:00',
+      occurredTime: '18:00',
+      title: '傍晚跑步',
+      value: '5.2',
+      unit: 'km',
+      source: 'manual',
+      payload: <String, dynamic>{
+        'activityType': 'distance',
+        'value': 5.2,
+        'unit': 'km',
+      },
+      createdAt: _createdAt,
+      updatedAt: _createdAt,
+    ),
   ];
 
   @override
@@ -927,5 +1040,62 @@ class SimulatedReviewDashboardRepository implements ReviewDashboardRepository {
       ),
     ],
     digestEnabled: true,
+  );
+}
+
+/// Simulated GPS trail for the activity record fixture.
+TrailResponse simulatedTrailFor(String recordId) {
+  final points = <TrailResponsePoints>[
+    TrailResponsePoints(
+      lat: 31.2304,
+      lng: 121.4737,
+      timestamp: '2026-06-18T10:00:00.000Z',
+      altitudeM: 8.5,
+      speedMps: 2.6,
+    ),
+    TrailResponsePoints(
+      lat: 31.2312,
+      lng: 121.4751,
+      timestamp: '2026-06-18T10:05:00.000Z',
+      altitudeM: 8.8,
+      speedMps: 2.8,
+    ),
+    TrailResponsePoints(
+      lat: 31.2328,
+      lng: 121.4772,
+      timestamp: '2026-06-18T10:10:00.000Z',
+      altitudeM: 9.1,
+      speedMps: 3.0,
+    ),
+    TrailResponsePoints(
+      lat: 31.2344,
+      lng: 121.4760,
+      timestamp: '2026-06-18T10:15:00.000Z',
+      altitudeM: 9.4,
+      speedMps: 2.9,
+    ),
+    TrailResponsePoints(
+      lat: 31.2360,
+      lng: 121.4781,
+      timestamp: '2026-06-18T10:20:00.000Z',
+      altitudeM: 9.0,
+      speedMps: 2.7,
+    ),
+    TrailResponsePoints(
+      lat: 31.2375,
+      lng: 121.4802,
+      timestamp: '2026-06-18T10:25:00.000Z',
+      altitudeM: 8.6,
+      speedMps: 2.5,
+    ),
+  ];
+  return TrailResponse(
+    recordId: recordId,
+    points: points,
+    pointCount: points.length,
+    startedAt: '2026-06-18T10:00:00.000Z',
+    endedAt: '2026-06-18T10:25:00.000Z',
+    createdAt: '2026-06-18T10:30:00.000Z',
+    updatedAt: '2026-06-18T10:30:00.000Z',
   );
 }
