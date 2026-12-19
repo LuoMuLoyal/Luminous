@@ -111,4 +111,5 @@ abstract final class OfficialPluginIds {
   static const workoutKit = 'luminous.workout-kit';
   static const labsKit = 'luminous.labs-kit';
   static const medsKit = 'luminous.meds-kit';
+  static const cycleKit = 'luminous.cycle-kit';
 }

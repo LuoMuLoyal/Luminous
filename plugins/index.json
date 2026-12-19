@@ -269,6 +269,25 @@
       ]
     },
     {
+      "id": "luminous.cycle-kit",
+      "name": {
+        "zh-CN": "周期记录组件包",
+        "en-US": "Cycle tracking kit"
+      },
+      "publisher": "luminous",
+      "tier": "official",
+      "kind": "builtin",
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minAppVersion": "0.1.0",
+          "pluginApi": "^1",
+          "path": "plugins/luminous.cycle-kit/"
+        }
+      ]
+    },
+    {
       "id": "luminous.workout-kit",
       "name": {
         "zh-CN": "运动组件包",

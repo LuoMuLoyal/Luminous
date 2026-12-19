@@ -300,3 +300,4 @@ flutter:
     - plugins/luminous.workout-kit/
     - plugins/luminous.labs-kit/
     - plugins/luminous.meds-kit/
+    - plugins/luminous.cycle-kit/

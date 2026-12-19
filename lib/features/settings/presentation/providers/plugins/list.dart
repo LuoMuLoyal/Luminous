@@ -14,6 +14,7 @@ bool builtinPluginDefaultEnabled(String pluginId) {
     OfficialPluginIds.workoutKit => false,
     OfficialPluginIds.labsKit => false,
     OfficialPluginIds.medsKit => false,
+    OfficialPluginIds.cycleKit => false,
     _ => false,
   };
 }
