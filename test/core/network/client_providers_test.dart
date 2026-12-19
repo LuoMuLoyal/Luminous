@@ -10,7 +10,7 @@ import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/dio_client.dart';
 import 'package:luminous/core/network/client/interceptors/trace_interceptor.dart';
 import 'package:luminous/core/network/client/session_store.dart';
-import 'package:luminous/core/network/client/trace_context.dart';
+import 'package:luminous/core/network/client/trace/trace_context.dart';
 import 'package:luminous/core/network/config/env_keys.dart';
 import 'package:luminous/core/network/config/env_reader.dart';
 import '../../helpers/kv_test_store.dart';

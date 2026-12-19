@@ -10,7 +10,6 @@ import 'package:luminous/core/config/feature_flags.dart';
 import 'package:luminous/features/assistant/data/repositories/lucent.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
-import 'package:luminous/features/settings/data/local_model/assistant.dart';
 import 'package:luminous/features/settings/data/local_model/resolver.dart';
 import 'package:luminous/features/settings/data/local_model/store.dart';
 import 'package:luminous/features/settings/domain/local_model/catalog.dart';

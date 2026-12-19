@@ -13,6 +13,9 @@ import 'package:luminous/features/settings/domain/local_model/catalog.dart';
 import 'package:luminous/features/settings/domain/local_model/support.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+export 'package:luminous/features/settings/data/local_model/assistant.dart'
+    show LocalAssistant;
+
 part 'local_model_assistant.g.dart';
 
 /// Resolves catalogue entries to digest-bearing descriptors.

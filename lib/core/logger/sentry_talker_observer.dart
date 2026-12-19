@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:luminous/core/network/client/trace_context.dart';
+import 'package:luminous/core/network/client/trace/trace_context.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:talker_flutter/talker_flutter.dart';
