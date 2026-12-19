@@ -30,8 +30,9 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
 
+DateTime get createdAt => DateTime(2026, 6, 1);
+
 class _FakePlanRepository implements PlanRepository {
-  final DateTime createdAt = DateTime(2026, 6, 1);
   _FakePlanRepository(List<MealPlan> initialPlans) : plans = [...initialPlans];
 
   final List<MealPlan> plans;
@@ -115,7 +116,6 @@ class _FakePlanRepository implements PlanRepository {
 }
 
 class _FakeLabsRepository implements LabsRepository {
-  final DateTime createdAt = DateTime(2026, 6, 1);
   _FakeLabsRepository({
     required List<LabReportSummary> summaries,
     required this.report,
@@ -264,7 +264,6 @@ class _FakeLabsRepository implements LabsRepository {
 }
 
 class _FakeMedsRepository implements MedsRepository {
-  final DateTime createdAt = DateTime(2026, 6, 1);
   _FakeMedsRepository({
     required List<MedStockItem> stock,
     required this.taper,
@@ -357,7 +356,6 @@ class _FakeMedsRepository implements MedsRepository {
 }
 
 class _FakeCycleRepository implements CycleRepository {
-  final DateTime createdAt = DateTime(2026, 6, 1);
   _FakeCycleRepository(List<CycleEntry> initialEntries)
     : entries = [...initialEntries];
 
@@ -412,12 +410,12 @@ class _FakeCycleRepository implements CycleRepository {
     final current = entries[index];
     final next = CycleEntry(
       id: current.id,
-      date: input.date ?? current.date,
-      type: input.type ?? current.type,
-      flow: input.flow ?? current.flow,
-      symptoms: input.symptoms ?? current.symptoms,
-      predicted: input.predicted ?? current.predicted,
-      uncertain: input.uncertain ?? current.uncertain,
+      date: input.date,
+      type: input.type,
+      flow: input.flow,
+      symptoms: input.symptoms,
+      predicted: input.predicted,
+      uncertain: input.uncertain,
       createdAt: current.createdAt,
       updatedAt: DateTime(2026, 6, 2),
     );
@@ -924,7 +922,7 @@ void main() {
         stock: const [
           MedStockItem(medId: 'm1', name: '二甲双胍', stock: 12, total: 30),
         ],
-        taper: TaperData(medId: 'm1', phases: const []),
+        taper: const TaperData(medId: 'm1', phases: []),
         history: DoseHistoryData(
           month: DateTime(2026, 6),
           days: const [],
@@ -955,7 +953,7 @@ void main() {
     testWidgets('taper create and edit flows write through', (tester) async {
       final repo = _FakeMedsRepository(
         stock: const [MedStockItem(medId: 'm1', name: '二甲双胍')],
-        taper: TaperData(medId: 'm1', phases: const []),
+        taper: const TaperData(medId: 'm1', phases: []),
         history: DoseHistoryData(
           month: DateTime(2026, 6),
           days: const [],
