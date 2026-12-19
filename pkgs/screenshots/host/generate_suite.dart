@@ -621,6 +621,10 @@ const _healthKitRecordLayout = SurfaceLayout(
     ComponentPlacement(id: ComponentId('meal.nutrition_card')),
     ComponentPlacement(id: ComponentId('body.anatomy_map')),
     ComponentPlacement(id: ComponentId('workout.exercise_library')),
+    ComponentPlacement(id: ComponentId('trend.measurement_progress')),
+    ComponentPlacement(id: ComponentId('water.hydration_tile')),
+    ComponentPlacement(id: ComponentId('health.goal_ring')),
+    ComponentPlacement(id: ComponentId('health.trend_chart')),
   ],
 );
 
