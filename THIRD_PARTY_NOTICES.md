@@ -150,11 +150,16 @@ The following files are copied from MIT-licensed open-source Flutter apps and ad
 Luminous host components. Each vendored file keeps its attribution header; the upstream MIT
 notice and copyright line are reproduced here as required by the licence.
 
-| Source project | Upstream | Licence | Vendored into |
+| Source project | Upstream commit | Licence / copyright | Vendored into |
 | --- | --- | --- | --- |
-| DoseWise (`MalicKAbdullah/dosewise`, commit `cc9ac1e`) | `lib/src/features/stats/widgets/adherence_heatmap.dart` | MIT — Copyright (c) 2026 Abdullah Malik | `lib/features/record/presentation/widgets/imported/record_heatmap.dart` |
-| My-Workouts (`chathushkaimasara/My-Workouts`, commit `32ea39b`) | `lib/widgets/body_anatomy_map.dart`; `lib/data/exercise_database.dart`; `ExerciseInfo` from `lib/models/workout_models.dart` | MIT — Copyright (c) 2026 Chathushka Imasara | `lib/features/record/presentation/widgets/imported/body_anatomy_map.dart`, `exercise_database.dart` |
-| Mobile Nutrition (`vincentkims49/mobile-nutrition-app`, commit `601d7c3`) | `lib/model/{food-consumed,meal-consumed}.dart`; `lib/screen/categorydata/{mealconsumedtile,circle_progress}.dart` | MIT — Copyright (c) 2023 Vincent Kimanzi | `lib/features/record/presentation/widgets/imported/meal_nutrition_card.dart` |
+| DoseWise (`MalicKAbdullah/dosewise`) | `cc9ac1e` | MIT — Copyright (c) 2026 Abdullah Malik | `imported/calendar/record_heatmap.dart` |
+| My-Workouts (`chathushkaimasara/My-Workouts`) | `32ea39b` | MIT — Copyright (c) 2026 Chathushka Imasara | `imported/workout/{body_anatomy_map,exercise_database,workout_progress_chart,workout_route_preview}.dart` |
+| Mobile Nutrition (`vincentkims49/mobile-nutrition-app`) | `601d7c3` | MIT — Copyright (c) 2023 Vincent Kimanzi | `imported/meal/meal_nutrition_card.dart` |
+| Cal-AI (`ovishkh/Cal-AI`) | `76f3062` | MIT — Copyright (c) 2024 Ovi Shekh | `imported/meal/meal_macro_breakdown_card.dart` |
+| vitalyzer (`veysel-ozdemir/vitalyzer`) | `dbde3a5` | MIT — Copyright (c) 2025 Veysel Ozdemir | `imported/meal/meal_nutrient_target_bars.dart` |
+| Calories-Tracking (`qtuwn/Calories-Tracking`) | `2897c97` | MIT — Copyright (c) 2026 qtuwn | `imported/meal/{meal_plan_summary_card,meal_hydration_tile}.dart` |
+| HealthPi Move (`Protocentral/healthypi_move_flutter`) | `9871339` | MIT — Copyright (c) 2024-2026 ProtoCentral | `imported/health/{health_ring_gauge,health_sparkline,health_trend_charts}.dart` |
+| GenUI Personal Health Companion (`rebelappstudio/genui_personal_health_companion`) | `47786ae` | MIT — Copyright (c) 2026 Rebel App Studio | `imported/health/health_sleep_chart.dart` |
 
 MIT License permission notice (applies to the vendored files above):
 

@@ -558,5 +558,9 @@
   "recordExerciseLibrarySearch": "搜索动作",
   "recordExerciseLibraryEmpty": "没有匹配的动作",
   "recordMealNutritionTitle": "餐食记录",
-  "recordMealNutritionUnit": "餐"
+  "recordMealNutritionUnit": "餐",
+  "recordHydrationTitle": "今日饮水",
+  "recordHydrationGoal": "目标",
+  "recordHydrationAdd250": "+250 ml",
+  "recordHydrationAdd500": "+500 ml"
 }

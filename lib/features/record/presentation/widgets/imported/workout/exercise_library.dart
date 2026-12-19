@@ -1,6 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/exercise_database.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_database.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

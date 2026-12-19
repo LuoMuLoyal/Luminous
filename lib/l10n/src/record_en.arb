@@ -558,5 +558,9 @@
   "recordExerciseLibrarySearch": "Search exercises",
   "recordExerciseLibraryEmpty": "No matching exercises",
   "recordMealNutritionTitle": "Meals",
-  "recordMealNutritionUnit": "meals"
+  "recordMealNutritionUnit": "meals",
+  "recordHydrationTitle": "Hydration",
+  "recordHydrationGoal": "Goal",
+  "recordHydrationAdd250": "+250 ml",
+  "recordHydrationAdd500": "+500 ml"
 }

@@ -88,8 +88,9 @@ owner: frontend
   `data/providers/record_access.dart`);update 重放是 best-effort,勿假设幂等回放。
 - 月份日历/趋势区块在仓库内仍是静态 mock(待后端 API);新类型先看 `defaultQuickActions`。
 
-- 开源导入组件包（`luminous.health-kit`，默认关闭）：`calendar.heatmap`（DoseWise 月历热力图）、
-  `body.anatomy_map` / `workout.exercise_library`（My-Workouts 肌群图与动作库）、
-  `meal.nutrition_card`（Mobile Nutrition 餐食摘要/进度环）以 vendored MIT 源码放在
-  `presentation/widgets/imported/`；只在 record catalog 可选、不进默认布局，来源与完整 MIT
-  许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`。
+- 开源导入组件包（`luminous.health-kit`，默认关闭）：日历热力图、肌群图、动作库、餐食摘要、
+  指标进度图、饮水进度卡、饮水目标环与趋势图以 vendored MIT 源码放在
+  `presentation/widgets/imported/{calendar,workout,meal,health}/`；只在 record catalog 可选、
+  不进默认布局，来源与完整 MIT 许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`。
+  另有已搬运但待后端数据的组件（宏量营养环/三大营养素目标条/餐单摘要卡/路线预览/睡眠分期图），
+  等对应 Lucent 字段或接口就绪后再挂进 catalog。
