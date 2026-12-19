@@ -676,5 +676,51 @@
   "recordLabComparisonHigh": "偏高",
   "recordLabComparisonLow": "偏低",
   "recordVitalSystolic": "收缩压",
-  "recordVitalDiastolic": "舒张压"
+  "recordVitalDiastolic": "舒张压",
+  "recordBlisterEmptySlotSemantics": "空位，添加药品",
+  "recordBlisterFilledSemantics": "{filled}/{total} 格已填",
+  "@recordBlisterFilledSemantics": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordBlisterOverflow": "+{count}",
+  "@recordBlisterOverflow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordTaperTimelineFor": "减量计划 · {name}",
+  "@recordTaperTimelineFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordTaperCurrent": "当前阶段",
+  "recordTaperPast": "已完成阶段",
+  "recordTaperUpcoming": "待开始阶段",
+  "recordTaperOngoing": "持续",
+  "recordDoseHistoryTitle": "服药历史",
+  "recordDoseHistoryPreviousMonth": "上个月",
+  "recordDoseHistoryNextMonth": "下个月",
+  "recordDoseHistoryMon": "一",
+  "recordDoseHistoryTue": "二",
+  "recordDoseHistoryWed": "三",
+  "recordDoseHistoryThu": "四",
+  "recordDoseHistoryFri": "五",
+  "recordDoseHistorySat": "六",
+  "recordDoseHistorySun": "日",
+  "recordDoseHistoryTaken": "全部已服",
+  "recordDoseHistoryMissed": "漏服",
+  "recordDoseHistorySkipped": "已跳过",
+  "recordDoseHistoryUpcoming": "待服"
 }

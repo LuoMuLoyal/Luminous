@@ -676,5 +676,51 @@
   "recordLabComparisonHigh": "High",
   "recordLabComparisonLow": "Low",
   "recordVitalSystolic": "Systolic",
-  "recordVitalDiastolic": "Diastolic"
+  "recordVitalDiastolic": "Diastolic",
+  "recordBlisterEmptySlotSemantics": "Empty slot, add medication",
+  "recordBlisterFilledSemantics": "{filled} of {total} slots filled",
+  "@recordBlisterFilledSemantics": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordBlisterOverflow": "+{count}",
+  "@recordBlisterOverflow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordTaperTimelineFor": "Taper plan · {name}",
+  "@recordTaperTimelineFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordTaperCurrent": "Current phase",
+  "recordTaperPast": "Completed phase",
+  "recordTaperUpcoming": "Upcoming phase",
+  "recordTaperOngoing": "Ongoing",
+  "recordDoseHistoryTitle": "Dose history",
+  "recordDoseHistoryPreviousMonth": "Previous month",
+  "recordDoseHistoryNextMonth": "Next month",
+  "recordDoseHistoryMon": "Mon",
+  "recordDoseHistoryTue": "Tue",
+  "recordDoseHistoryWed": "Wed",
+  "recordDoseHistoryThu": "Thu",
+  "recordDoseHistoryFri": "Fri",
+  "recordDoseHistorySat": "Sat",
+  "recordDoseHistorySun": "Sun",
+  "recordDoseHistoryTaken": "All taken",
+  "recordDoseHistoryMissed": "Missed dose",
+  "recordDoseHistorySkipped": "Skipped dose",
+  "recordDoseHistoryUpcoming": "Upcoming"
 }
