@@ -10,6 +10,8 @@ bool builtinPluginDefaultEnabled(String pluginId) {
     OfficialPluginIds.ocr => true,
     OfficialPluginIds.safetyTip => false,
     OfficialPluginIds.healthKit => false,
+    OfficialPluginIds.mealKit => false,
+    OfficialPluginIds.workoutKit => false,
     _ => false,
   };
 }

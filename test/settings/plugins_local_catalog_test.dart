@@ -21,6 +21,8 @@ void main() {
       OfficialPluginIds.medicineFocusLayout,
       OfficialPluginIds.reviewEventLite,
       OfficialPluginIds.healthKit,
+      OfficialPluginIds.mealKit,
+      OfficialPluginIds.workoutKit,
     ]);
     expect(
       items
@@ -47,5 +49,15 @@ void main() {
           .defaultEnabled,
       isFalse,
     );
+    for (final id in [
+      OfficialPluginIds.healthKit,
+      OfficialPluginIds.mealKit,
+      OfficialPluginIds.workoutKit,
+    ]) {
+      final item = items.firstWhere((item) => item.id == id);
+      expect(item.defaultEnabled, isFalse, reason: '$id 默认关闭');
+      expect(item.kind, PluginKind.builtin, reason: '$id 是内建插件');
+      expect(item.permissions, isNotEmpty, reason: '$id 声明所需权限');
+    }
   });
 }
