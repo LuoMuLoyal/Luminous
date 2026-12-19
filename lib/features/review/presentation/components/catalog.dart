@@ -108,6 +108,15 @@ const reviewSurfaceDefinition = SurfaceDefinition(
     // 周期视角组件：可被用户选中编排，但不进默认布局（默认布局必须等于
     // 组件化前的事件优先页面）。它们不是 legacy 页面，只是默认不上屏。
     ...reviewPeriodComponentIds,
+    // 健康扩展组件：同样只进目录，由用户按需编排，不改变默认布局。
+    labTrendBandId,
+    labResultRowsId,
+    labDocumentRowId,
+    timelineDocumentsId,
+    labBiomarkerCardId,
+    labComparisonTableId,
+    vitalsTrendChartId,
+    doseHistoryCalendarId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [

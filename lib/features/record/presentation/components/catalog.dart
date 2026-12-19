@@ -39,6 +39,7 @@ import 'package:luminous/features/record/presentation/widgets/sections/dashboard
 import 'package:luminous/features/record/presentation/widgets/sections/detail/timeline_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/quick_entry/new_entry_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/quick_entry/quick_action_section.dart';
+import 'package:luminous/shared/domain/composition/ids.dart';
 
 /// `record` 表面的组件。
 ///
@@ -79,19 +80,19 @@ const recordSleepChartId = ComponentId('health.sleep_chart');
 const recordWeightTrendId = ComponentId('vitals.weight_trend');
 const recordSleepSummaryId = ComponentId('sleep.summary_card');
 const recordTrailPreviewId = ComponentId('workout.route_preview');
-const recordLabTrendId = ComponentId('lab.trend_band');
-const recordLabResultRowsId = ComponentId('lab.result_rows');
-const recordLabDocumentRowId = ComponentId('records.document_row');
-const recordLabTimelineId = ComponentId('timeline.documents');
-const recordLabBiomarkerId = ComponentId('lab.biomarker_card');
-const recordLabComparisonId = ComponentId('lab.comparison_table');
-const recordLabVitalTrendId = ComponentId('vitals.trend_chart');
-const recordBlisterStripId = ComponentId('drug.blister_strip');
-const recordTaperTimelineId = ComponentId('dose.taper_timeline');
-const recordDoseHistoryCalendarId = ComponentId('dose.history_calendar');
-const recordCycleCalendarId = ComponentId('cycle.calendar');
-const recordCycleSymptomChipsId = ComponentId('cycle.symptom_chips');
-const recordCycleFlowPickerId = ComponentId('cycle.flow_picker');
+const recordLabTrendId = labTrendBandId;
+const recordLabResultRowsId = labResultRowsId;
+const recordLabDocumentRowId = labDocumentRowId;
+const recordLabTimelineId = timelineDocumentsId;
+const recordLabBiomarkerId = labBiomarkerCardId;
+const recordLabComparisonId = labComparisonTableId;
+const recordLabVitalTrendId = vitalsTrendChartId;
+const recordBlisterStripId = drugBlisterStripId;
+const recordTaperTimelineId = doseTaperTimelineId;
+const recordDoseHistoryCalendarId = doseHistoryCalendarId;
+const recordCycleCalendarId = cycleCalendarId;
+const recordCycleSymptomChipsId = cycleSymptomChipsId;
+const recordCycleFlowPickerId = cycleFlowPickerId;
 
 /// Surface definition: record 表面可以挂载哪些组件、默认显示什么。
 ///

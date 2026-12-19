@@ -10,6 +10,7 @@ import 'package:luminous/features/medicine/presentation/widgets/sections/quick_o
 import 'package:luminous/features/medicine/presentation/widgets/sections/records.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/safety_engine.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/safety_tip.dart';
+import 'package:luminous/shared/domain/composition/ids.dart';
 
 /// `medicine` 表面的组件。
 ///
@@ -82,6 +83,10 @@ const medicineSurfaceDefinition = SurfaceDefinition(
     medicineSubstitutesId,
     medicineShortestRoutesId,
     medicineTargetDrugsId,
+    // 健康扩展组件：仅进目录，默认布局保持原主干四卡。
+    drugBlisterStripId,
+    doseTaperTimelineId,
+    doseHistoryCalendarId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [

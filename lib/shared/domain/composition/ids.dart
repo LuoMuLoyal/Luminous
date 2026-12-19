@@ -13,3 +13,22 @@ import 'package:luminous/shared/domain/composition/id.dart';
 
 /// 未登录预览横幅（全局登录提示，today 与 review 共用同一个组件）。
 const authPreviewBannerId = ComponentId('auth.preview_banner');
+
+/// 健康扩展组件：化验报告（record / review 共用）。
+const labTrendBandId = ComponentId('lab.trend_band');
+const labResultRowsId = ComponentId('lab.result_rows');
+const labDocumentRowId = ComponentId('records.document_row');
+const timelineDocumentsId = ComponentId('timeline.documents');
+const labBiomarkerCardId = ComponentId('lab.biomarker_card');
+const labComparisonTableId = ComponentId('lab.comparison_table');
+const vitalsTrendChartId = ComponentId('vitals.trend_chart');
+
+/// 健康扩展组件：用药库存 / 减量 / 剂量历史（record / medicine / today / review）。
+const drugBlisterStripId = ComponentId('drug.blister_strip');
+const doseTaperTimelineId = ComponentId('dose.taper_timeline');
+const doseHistoryCalendarId = ComponentId('dose.history_calendar');
+
+/// 健康扩展组件：周期事件。
+const cycleCalendarId = ComponentId('cycle.calendar');
+const cycleSymptomChipsId = ComponentId('cycle.symptom_chips');
+const cycleFlowPickerId = ComponentId('cycle.flow_picker');
