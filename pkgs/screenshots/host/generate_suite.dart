@@ -58,6 +58,14 @@ import 'package:luminous/app/composition/mine/mine.dart'
     show mineRepositoryProvider;
 import 'package:luminous/app/composition/notification/unread_count.dart'
     show notificationUnreadCountProvider;
+import 'package:luminous/app/composition/record/health_cycle.dart'
+    show cycleRepositoryProvider;
+import 'package:luminous/app/composition/record/health_labs.dart'
+    show labsRepositoryProvider;
+import 'package:luminous/app/composition/record/health_meds.dart'
+    show medsRepositoryProvider;
+import 'package:luminous/app/composition/record/health_plan.dart'
+    show planRepositoryProvider;
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/review/review.dart'
     show reviewDashboardRepositoryProvider;
@@ -149,6 +157,7 @@ import 'package:luminous_screenshots/luminous_screenshots.dart';
 import '../../../test/helpers/kv_test_store.dart';
 import 'fixtures/simulated_fakes_adverse_reaction.dart';
 import 'fixtures/simulated_fakes_assistant.dart';
+import 'fixtures/simulated_fakes_extensions.dart';
 import 'fixtures/simulated_fakes_graph.dart';
 import 'fixtures/simulated_fakes_health_event.dart';
 import 'fixtures/simulated_fakes_models.dart';
@@ -640,9 +649,44 @@ const _healthKitRecordLayout = SurfaceLayout(
 const _mealKitRecordLayout = SurfaceLayout(
   placements: [
     ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('meal.plan_summary')),
     ComponentPlacement(id: ComponentId('meal.nutrition_card')),
     ComponentPlacement(id: ComponentId('meal.macro_breakdown')),
     ComponentPlacement(id: ComponentId('meal.nutrient_target_bars')),
+  ],
+);
+
+/// 记录页化验报告组件展示布局（`luminous.labs-kit`）。
+const _labsKitRecordLayout = SurfaceLayout(
+  placements: [
+    ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('lab.trend_band')),
+    ComponentPlacement(id: ComponentId('lab.result_rows')),
+    ComponentPlacement(id: ComponentId('records.document_row')),
+    ComponentPlacement(id: ComponentId('lab.biomarker_card')),
+    ComponentPlacement(id: ComponentId('lab.comparison_table')),
+    ComponentPlacement(id: ComponentId('vitals.trend_chart')),
+    ComponentPlacement(id: ComponentId('timeline.documents')),
+  ],
+);
+
+/// 记录页用药扩展组件展示布局（`luminous.meds-kit`）。
+const _medsKitRecordLayout = SurfaceLayout(
+  placements: [
+    ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('drug.blister_strip')),
+    ComponentPlacement(id: ComponentId('dose.taper_timeline')),
+    ComponentPlacement(id: ComponentId('dose.history_calendar')),
+  ],
+);
+
+/// 记录页周期组件展示布局（`luminous.cycle-kit`）。
+const _cycleKitRecordLayout = SurfaceLayout(
+  placements: [
+    ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('cycle.calendar')),
+    ComponentPlacement(id: ComponentId('cycle.symptom_chips')),
+    ComponentPlacement(id: ComponentId('cycle.flow_picker')),
   ],
 );
 
@@ -849,6 +893,12 @@ Future<ProviderContainer> _pumpPage(
         (ref) async => simulatedImportedRecentRecords(
           ref.watch(selectedRecordDateProvider),
         ),
+      ),
+      planRepositoryProvider.overrideWithValue(const SimulatedPlanRepository()),
+      labsRepositoryProvider.overrideWithValue(const SimulatedLabsRepository()),
+      medsRepositoryProvider.overrideWithValue(const SimulatedMedsRepository()),
+      cycleRepositoryProvider.overrideWithValue(
+        const SimulatedCycleRepository(),
       ),
       packageInfoProvider.overrideWith(
         (ref) async => PackageInfo(
@@ -1238,8 +1288,37 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     group: 'plugins',
     page: 'meal-kit',
     route: '/record',
-    note: '饮食营养组件（luminous.meal-kit）：餐食摘要 / 宏量营养 / 营养素目标',
+    note:
+        '饮食营养组件（luminous.meal-kit）：餐单计划 / 餐食摘要 / 宏量营养 / 营养素目标',
     recordLayout: _mealKitRecordLayout,
+    longCapture: true,
+    scrolledCapture: true,
+  ),
+  _ExtraCapture(
+    group: 'plugins',
+    page: 'labs-kit',
+    route: '/record',
+    note:
+        '化验报告组件（luminous.labs-kit）：趋势带 / 结果行 / 文档行 / 指标卡 / 对比表 / 生命体征趋势 / 报告时间线',
+    recordLayout: _labsKitRecordLayout,
+    longCapture: true,
+    scrolledCapture: true,
+  ),
+  _ExtraCapture(
+    group: 'plugins',
+    page: 'meds-kit',
+    route: '/record',
+    note: '用药扩展组件（luminous.meds-kit）：泡罩板 / 减量时间线 / 剂量历史月历',
+    recordLayout: _medsKitRecordLayout,
+    longCapture: true,
+    scrolledCapture: true,
+  ),
+  _ExtraCapture(
+    group: 'plugins',
+    page: 'cycle-kit',
+    route: '/record',
+    note: '周期记录组件（luminous.cycle-kit）：周期日历 / 症状标签 / 流量选择器',
+    recordLayout: _cycleKitRecordLayout,
     longCapture: true,
     scrolledCapture: true,
   ),
