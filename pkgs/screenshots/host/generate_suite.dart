@@ -104,6 +104,8 @@ import 'package:luminous/features/review/domain/entities/dashboard.dart'
     show ReviewDataKind;
 import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart'
     show importedTrailProvider;
+import 'package:luminous/features/shell/domain/entities/nav_config.dart';
+import 'package:luminous/features/shell/presentation/providers/nav_draft.dart';
 import 'package:luminous/features/review/presentation/providers/dashboard.dart'
     show reviewDashboardProvider;
 import 'package:luminous/features/review/presentation/providers/review.dart'
@@ -1237,6 +1239,28 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     route: '/record',
     note: '运动组件（luminous.workout-kit）：肌群图 / 动作库 / 运动轨迹',
     recordLayout: _workoutKitRecordLayout,
+    longCapture: true,
+    scrolledCapture: true,
+  ),
+  _ExtraCapture(
+    group: 'settings',
+    page: 'nav-customizer',
+    route: '/customize/nav',
+    note: '底部导航编排：显示/隐藏两段列表、行内改名/换图标与外观设置',
+    longCapture: true,
+    scrolledCapture: true,
+  ),
+  _ExtraCapture(
+    group: 'settings',
+    page: 'nav-customizer-glass',
+    route: '/customize/nav',
+    note: '底部导航编排：玻璃拟态预设与高级参数',
+    prepare: (tester, container) async {
+      container
+          .read(navDraftProvider.notifier)
+          .setAppearance(const NavAppearance(glassEnabled: true));
+      await _settle(tester);
+    },
     longCapture: true,
     scrolledCapture: true,
   ),
