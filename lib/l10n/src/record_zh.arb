@@ -724,5 +724,6 @@
   "recordDoseHistorySkipped": "已跳过",
   "recordDoseHistoryUpcoming": "待服",
   "recordCycleSymptomsTitle": "症状",
-  "recordCycleFlowTitle": "经期流量"
+  "recordCycleFlowTitle": "经期流量",
+  "recordCycleSaveFailed": "周期记录保存失败"
 }

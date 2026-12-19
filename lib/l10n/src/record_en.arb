@@ -724,5 +724,6 @@
   "recordDoseHistorySkipped": "Skipped dose",
   "recordDoseHistoryUpcoming": "Upcoming",
   "recordCycleSymptomsTitle": "Symptoms",
-  "recordCycleFlowTitle": "Period flow"
+  "recordCycleFlowTitle": "Period flow",
+  "recordCycleSaveFailed": "Couldn't save cycle changes"
 }
