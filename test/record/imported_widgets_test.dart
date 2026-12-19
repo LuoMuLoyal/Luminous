@@ -300,16 +300,44 @@ void main() {
       recordMealNutritionId,
       recordMealMacroId,
       recordNutrientTargetId,
+      recordMealPlanSummaryId,
     ];
     const workoutKitIds = [
       recordBodyMapId,
       recordExerciseLibraryId,
       recordTrailPreviewId,
     ];
+    const labsKitIds = [
+      recordLabTrendId,
+      recordLabResultRowsId,
+      recordLabDocumentRowId,
+      recordLabTimelineId,
+      recordLabBiomarkerId,
+      recordLabComparisonId,
+      recordLabVitalTrendId,
+    ];
+    const medsKitIds = [
+      recordBlisterStripId,
+      recordTaperTimelineId,
+      recordDoseHistoryCalendarId,
+    ];
+    const cycleKitIds = [
+      recordCycleCalendarId,
+      recordCycleSymptomChipsId,
+      recordCycleFlowPickerId,
+    ];
+    final allPluginIds = [
+      ...healthKitIds,
+      ...mealKitIds,
+      ...workoutKitIds,
+      ...labsKitIds,
+      ...medsKitIds,
+      ...cycleKitIds,
+    ];
 
     final allEnabled = ComponentRegistry();
     registerRecordComponents(allEnabled);
-    for (final id in [...healthKitIds, ...mealKitIds, ...workoutKitIds]) {
+    for (final id in allPluginIds) {
       expect(allEnabled.contains(id), isTrue, reason: '${id.value} 应默认注册');
     }
 
@@ -319,8 +347,11 @@ void main() {
       registerHealthKit: false,
       registerMealKit: false,
       registerWorkoutKit: false,
+      registerLabsKit: false,
+      registerMedsKit: false,
+      registerCycleKit: false,
     );
-    for (final id in [...healthKitIds, ...mealKitIds, ...workoutKitIds]) {
+    for (final id in allPluginIds) {
       expect(allDisabled.contains(id), isFalse, reason: '${id.value} 不应注册');
     }
 
@@ -330,12 +361,21 @@ void main() {
       healthOnly,
       registerMealKit: false,
       registerWorkoutKit: false,
+      registerLabsKit: false,
+      registerMedsKit: false,
+      registerCycleKit: false,
     );
     expect(healthOnly.contains(recordTimelineId), isTrue);
     for (final id in healthKitIds) {
       expect(healthOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }
-    for (final id in [...mealKitIds, ...workoutKitIds]) {
+    for (final id in [
+      ...mealKitIds,
+      ...workoutKitIds,
+      ...labsKitIds,
+      ...medsKitIds,
+      ...cycleKitIds,
+    ]) {
       expect(healthOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
     }
 
@@ -344,11 +384,20 @@ void main() {
       mealOnly,
       registerHealthKit: false,
       registerWorkoutKit: false,
+      registerLabsKit: false,
+      registerMedsKit: false,
+      registerCycleKit: false,
     );
     for (final id in mealKitIds) {
       expect(mealOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }
-    for (final id in [...healthKitIds, ...workoutKitIds]) {
+    for (final id in [
+      ...healthKitIds,
+      ...workoutKitIds,
+      ...labsKitIds,
+      ...medsKitIds,
+      ...cycleKitIds,
+    ]) {
       expect(mealOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
     }
 
@@ -357,12 +406,87 @@ void main() {
       workoutOnly,
       registerHealthKit: false,
       registerMealKit: false,
+      registerLabsKit: false,
+      registerMedsKit: false,
+      registerCycleKit: false,
     );
     for (final id in workoutKitIds) {
       expect(workoutOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }
-    for (final id in [...healthKitIds, ...mealKitIds]) {
+    for (final id in [
+      ...healthKitIds,
+      ...mealKitIds,
+      ...labsKitIds,
+      ...medsKitIds,
+      ...cycleKitIds,
+    ]) {
       expect(workoutOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
+    }
+
+    final labsOnly = ComponentRegistry();
+    registerRecordComponents(
+      labsOnly,
+      registerHealthKit: false,
+      registerMealKit: false,
+      registerWorkoutKit: false,
+      registerMedsKit: false,
+      registerCycleKit: false,
+    );
+    for (final id in labsKitIds) {
+      expect(labsOnly.contains(id), isTrue, reason: '${id.value} 应注册');
+    }
+    for (final id in [
+      ...healthKitIds,
+      ...mealKitIds,
+      ...workoutKitIds,
+      ...medsKitIds,
+      ...cycleKitIds,
+    ]) {
+      expect(labsOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
+    }
+
+    final medsOnly = ComponentRegistry();
+    registerRecordComponents(
+      medsOnly,
+      registerHealthKit: false,
+      registerMealKit: false,
+      registerWorkoutKit: false,
+      registerLabsKit: false,
+      registerCycleKit: false,
+    );
+    for (final id in medsKitIds) {
+      expect(medsOnly.contains(id), isTrue, reason: '${id.value} 应注册');
+    }
+    for (final id in [
+      ...healthKitIds,
+      ...mealKitIds,
+      ...workoutKitIds,
+      ...labsKitIds,
+      ...cycleKitIds,
+    ]) {
+      expect(medsOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
+    }
+
+    final cycleOnly = ComponentRegistry();
+    registerRecordComponents(
+      cycleOnly,
+      registerHealthKit: false,
+      registerMealKit: false,
+      registerWorkoutKit: false,
+      registerLabsKit: false,
+      registerMedsKit: false,
+    );
+    for (final id in cycleKitIds) {
+      expect(cycleOnly.contains(id), isTrue, reason: '${id.value} 应注册');
+    }
+    for (final id in [
+      ...healthKitIds,
+      ...mealKitIds,
+      ...workoutKitIds,
+      ...labsKitIds,
+      ...medsKitIds,
+    ]) {
+      expect(cycleOnly.contains(id), isFalse, reason: '${id.value} 不应注册');
     }
   });
 }
