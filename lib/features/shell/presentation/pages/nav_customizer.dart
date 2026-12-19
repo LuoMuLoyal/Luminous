@@ -11,6 +11,7 @@ import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/icon_picker_sheet.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
@@ -698,11 +699,10 @@ class _NavRowTileState extends State<_NavRowTile> {
                   : Semantics(
                       button: true,
                       label: l10n.shellNavEditName,
-                      child: FTappable(
-                        key: ValueKey<String>('nav-name-${row.id.value}'),
-                        onPress: _startEditing,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 44),
+                      child: HitTarget(
+                        child: FTappable(
+                          key: ValueKey<String>('nav-name-${row.id.value}'),
+                          onPress: _startEditing,
                           child: Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: Padding(

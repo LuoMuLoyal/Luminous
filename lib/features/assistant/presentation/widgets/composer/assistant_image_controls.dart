@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_sending.dart';
@@ -232,9 +233,7 @@ class _ImageActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FTooltip(
       tipBuilder: (context, controller) => Text(label),
-      child: SizedBox(
-        width: 44,
-        height: 44,
+      child: HitTarget(
         child: FButton(
           variant: FButtonVariant.ghost,
           size: FButtonSizeVariant.sm,

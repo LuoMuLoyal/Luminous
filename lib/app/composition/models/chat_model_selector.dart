@@ -9,6 +9,7 @@ import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
 import 'package:luminous/features/models/application/use_cases/model_selection.dart';
 import 'package:luminous/features/models/domain/entities/models.dart';
@@ -54,58 +55,62 @@ class AssistantModelSelectorPill extends ConsumerWidget {
       button: true,
       expanded: expanded,
       label: l10n.modelsChatSelectorLabel(label),
-      child: GestureDetector(
-        key: const Key('assistant-model-pill'),
-        behavior: HitTestBehavior.opaque,
-        onTap: state == null ? null : onToggle,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-          decoration: BoxDecoration(
-            color: context.theme.colors.secondary,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: unavailable
-                  ? SemanticColor.warning.solid(context)
-                  : context.theme.colors.border,
+      child: HitTarget(
+        child: GestureDetector(
+          key: const Key('assistant-model-pill'),
+          behavior: HitTestBehavior.opaque,
+          onTap: state == null ? null : onToggle,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Spacing.md,
+              vertical: Spacing.xs,
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                unavailable
-                    ? SemanticIcons.statusWarning
-                    : SemanticIcons.assistantModel,
-                size: 12,
+            decoration: BoxDecoration(
+              color: context.theme.colors.secondary,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
                 color: unavailable
                     ? SemanticColor.warning.solid(context)
-                    : (expanded
-                          ? context.theme.colors.primary
-                          : SemanticColor.neutral.solid(context)),
+                    : context.theme.colors.border,
               ),
-              const SizedBox(width: Spacing.xs),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.theme.typography.body.xs.copyWith(
-                    color: unavailable
-                        ? SemanticColor.warning.solid(context)
-                        : SemanticColor.neutral.solid(context),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  unavailable
+                      ? SemanticIcons.statusWarning
+                      : SemanticIcons.assistantModel,
+                  size: 12,
+                  color: unavailable
+                      ? SemanticColor.warning.solid(context)
+                      : (expanded
+                            ? context.theme.colors.primary
+                            : SemanticColor.neutral.solid(context)),
+                ),
+                const SizedBox(width: Spacing.xs),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.theme.typography.body.xs.copyWith(
+                      color: unavailable
+                          ? SemanticColor.warning.solid(context)
+                          : SemanticColor.neutral.solid(context),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: Spacing.xs),
-              Icon(
-                SemanticIcons.assistantModelPicker,
-                size: 14,
-                color: unavailable
-                    ? SemanticColor.warning.solid(context)
-                    : SemanticColor.neutral.solid(context),
-              ),
-            ],
+                const SizedBox(width: Spacing.xs),
+                Icon(
+                  SemanticIcons.assistantModelPicker,
+                  size: 14,
+                  color: unavailable
+                      ? SemanticColor.warning.solid(context)
+                      : SemanticColor.neutral.solid(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),

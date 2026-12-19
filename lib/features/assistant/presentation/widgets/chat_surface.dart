@@ -15,6 +15,7 @@ import 'package:luminous/app/composition/models/chat_model_selector.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
@@ -419,9 +420,7 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
               return FTooltip(
                 tipBuilder: (context, controller) =>
                     Text(l10n.assistantSendAction),
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
+                child: HitTarget(
                   child: KeyedSubtree(
                     key: ValueKey(
                       enabled

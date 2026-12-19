@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_anatomy_map.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,8 +115,7 @@ class _SideButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+    return HitTarget(
       child: FButton(
         variant: selected ? FButtonVariant.primary : FButtonVariant.outline,
         onPress: onPress,
