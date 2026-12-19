@@ -219,14 +219,10 @@ void main() {
       expect(validateNavConfig(config, knownTabIds: allIds).isAccepted, isTrue);
     });
 
-    test('rejects hiding the home tab', () {
-      // today 同时是冷启动落点，藏起来会让首屏无处可去。
+    test('accepts hiding the today tab when enough tabs stay visible', () {
       final config = fullConfig(todayVisible: false);
 
-      expect(
-        validateNavConfig(config, knownTabIds: allIds).rejection,
-        NavRuleViolation.homeTabHidden,
-      );
+      expect(validateNavConfig(config, knownTabIds: allIds).isAccepted, isTrue);
     });
 
     test('accepts hiding any non-home tab down to the minimum', () {

@@ -103,7 +103,7 @@ void main() {
       notifier().move(TabId.mine, -1);
 
       final tabs = container.read(navDraftProvider)!.tabs!;
-      expect(tabs.map((t) => t.order), [0, 1, 2, 3, 4]);
+      expect(tabs.map((t) => t.order), [0, 1, 2, 3, 4, 5]);
     });
   });
 
@@ -158,17 +158,18 @@ void main() {
       expect(resolution.isAccepted, isTrue);
       expect(
         container.read(navDraftRowsProvider).where((r) => r.isVisible).length,
-        shellTabRegistry.length - 1,
+        4,
       );
     });
 
-    test('rejects hiding the home tab', () {
-      final before = container.read(navDraftProvider);
-
+    test('allows hiding today while keeping at least three visible tabs', () {
       final resolution = notifier().setVisible(TabId.today, false);
 
-      expect(resolution.rejection, NavRuleViolation.homeTabHidden);
-      expect(container.read(navDraftProvider), before);
+      expect(resolution.isAccepted, isTrue);
+      expect(
+        container.read(navDraftRowsProvider).where((r) => r.isVisible).length,
+        4,
+      );
     });
 
     test('rejects dropping below the visible minimum', () {
@@ -220,10 +221,10 @@ void main() {
 
       expect(resolution.isAccepted, isTrue);
       expect(container.read(navDraftProvider), isNull);
-      expect(
-        container.read(resolvedNavProvider).map((r) => r.id).toList(),
-        orderWithMedicineSecond(),
-      );
+      expect(container.read(resolvedNavProvider).map((r) => r.id).toList(), [
+        ...orderWithMedicineSecond(),
+        TabId.assistant,
+      ]);
     });
 
     test('an unedited draft commits to the default ordering', () {
@@ -235,6 +236,16 @@ void main() {
       expect(
         container.read(resolvedNavProvider).map((r) => r.id).toList(),
         shellTabDefaultOrder,
+      );
+      expect(
+        container.read(visibleNavProvider).map((r) => r.id).toList(),
+        const [
+          TabId.today,
+          TabId.record,
+          TabId.medicine,
+          TabId.review,
+          TabId.mine,
+        ],
       );
     });
 
@@ -248,7 +259,7 @@ void main() {
   });
 
   group('restoreDefaults', () {
-    test('clears a customised config', () async {
+    test('resets only the draft; saved config waits for commit', () async {
       container
           .read(navConfigProvider.notifier)
           .commit(
@@ -266,9 +277,119 @@ void main() {
       notifier().begin();
       await notifier().restoreDefaults();
 
-      expect(container.read(navConfigProvider).isDefault, isTrue);
-      expect(container.read(navDraftProvider), isNull);
+      expect(container.read(navConfigProvider).isDefault, isFalse);
+      expect(container.read(navDraftProvider), isNotNull);
+      expect(
+        container.read(navDraftRowsProvider).map((r) => r.id).toList(),
+        shellTabDefaultOrder,
+      );
+      expect(container.read(navDraftProvider)!.tabs!.last.isVisible, isFalse);
+      expect(container.read(navDraftProvider)!.appearance.isDefault, isTrue);
     });
+  });
+
+  group('assistant and cross-section moves', () {
+    setUp(() => notifier().begin());
+
+    test('assistant starts hidden by default', () {
+      final assistant = container
+          .read(navDraftRowsProvider)
+          .firstWhere((r) => r.id == TabId.assistant);
+      expect(assistant.isVisible, isFalse);
+      expect(
+        container
+            .read(navDraftProvider)!
+            .tabs!
+            .firstWhere((t) => t.tabId == TabId.assistant)
+            .isVisible,
+        isFalse,
+      );
+    });
+
+    test(
+      'moving assistant into a full visible section evicts the bottom tab',
+      () {
+        final resolution = notifier().moveTab(
+          TabId.assistant,
+          toVisible: true,
+          toIndex: 5,
+        );
+
+        expect(resolution.isAccepted, isTrue);
+        final tabs = container.read(navDraftProvider)!.tabs!;
+        final visible = tabs.where((t) => t.isVisible).toList()
+          ..sort((a, b) => a.order.compareTo(b.order));
+        final hidden = tabs.where((t) => !t.isVisible).toList()
+          ..sort((a, b) => a.order.compareTo(b.order));
+        expect(visible.map((t) => t.tabId), [
+          TabId.today,
+          TabId.record,
+          TabId.medicine,
+          TabId.review,
+          TabId.assistant,
+        ]);
+        expect(hidden.first.tabId, TabId.mine);
+      },
+    );
+
+    test('today can be moved to hidden while keeping the minimum visible', () {
+      final resolution = notifier().moveTab(
+        TabId.today,
+        toVisible: false,
+        toIndex: 0,
+      );
+
+      expect(resolution.isAccepted, isTrue);
+      final visible = container
+          .read(navDraftRowsProvider)
+          .where((r) => r.isVisible)
+          .map((r) => r.id)
+          .toList();
+      expect(visible, isNot(contains(TabId.today)));
+      expect(visible, hasLength(4));
+    });
+
+    test('rejects moving a visible tab to hidden below the minimum', () {
+      notifier().moveTab(TabId.review, toVisible: false, toIndex: 0);
+      notifier().moveTab(TabId.mine, toVisible: false, toIndex: 0);
+      final before = container.read(navDraftProvider);
+
+      final resolution = notifier().moveTab(
+        TabId.record,
+        toVisible: false,
+        toIndex: 0,
+      );
+
+      expect(resolution.rejection, NavRuleViolation.tooFewVisible);
+      expect(container.read(navDraftProvider), before);
+    });
+
+    test(
+      'appearance changes update the draft and reject out-of-range values',
+      () {
+        final ok = notifier().setAppearance(
+          const NavAppearance(
+            glassEnabled: true,
+            preset: NavGlassPreset.clear,
+            blurSigma: 14,
+            fillOpacity: 0.42,
+            borderOpacity: 0.18,
+          ),
+        );
+        expect(ok.isAccepted, isTrue);
+        expect(
+          container.read(navDraftProvider)!.appearance.glassEnabled,
+          isTrue,
+        );
+
+        final before = container.read(navDraftProvider);
+        final bad = notifier().setAppearance(
+          const NavAppearance(glassEnabled: true, blurSigma: 99),
+        );
+        expect(bad.rejection, NavRuleViolation.invalidAppearance);
+        expect(container.read(navDraftProvider), before);
+      },
+    );
   });
 }
 

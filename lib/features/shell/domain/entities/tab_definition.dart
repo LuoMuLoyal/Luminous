@@ -19,6 +19,8 @@ class TabDefinition {
     required this.id,
     required this.path,
     required this.branchIndex,
+    this.defaultVisible = true,
+    this.isSpecial = false,
   });
 
   /// 稳定身份。
@@ -37,6 +39,12 @@ class TabDefinition {
   /// 翻译成「branch 第 j 条」。这正是「留在 go_router 也能做配置」的关键——
   /// 顺序是数据显示层的事，不是路由结构的事。
   final int branchIndex;
+
+  /// 默认是否显示在导航中；assistant 是唯一默认隐藏的特殊 tab。
+  final bool defaultVisible;
+
+  /// 是否特殊可选 tab（目前仅 assistant）。二级页面不进注册表。
+  final bool isSpecial;
 
   @override
   bool operator ==(Object other) =>

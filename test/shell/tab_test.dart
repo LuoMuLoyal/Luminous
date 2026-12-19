@@ -13,15 +13,20 @@ void main() {
   });
 
   group('shellTabRegistry', () {
-    test('has the five tabs in branch order', () {
-      expect(shellTabRegistry, hasLength(5));
+    test('has five regular tabs plus the hidden assistant tab', () {
+      expect(shellTabRegistry, hasLength(6));
       expect(shellTabRegistry.map((t) => t.id), [
         TabId.today,
         TabId.record,
         TabId.medicine,
         TabId.review,
         TabId.mine,
+        TabId.assistant,
       ]);
+      expect(shellTabDefaultOrder.last, TabId.assistant);
+      final assistant = shellTabRegistry.last;
+      expect(assistant.defaultVisible, isFalse);
+      expect(assistant.isSpecial, isTrue);
     });
 
     test('branchIndex matches the position in the registry', () {
@@ -40,6 +45,7 @@ void main() {
       expect(shellTabRegistry[2].path, Routes.medicine);
       expect(shellTabRegistry[3].path, Routes.review);
       expect(shellTabRegistry[4].path, Routes.mine);
+      expect(shellTabRegistry[5].path, Routes.assistant);
     });
 
     test('tab ids are unique', () {

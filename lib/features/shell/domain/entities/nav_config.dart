@@ -24,6 +24,178 @@ extension type const TabId(String value) {
   static const medicine = TabId('medicine');
   static const review = TabId('review');
   static const mine = TabId('mine');
+
+  /// Special optional tab; the only non-regular tab that may enter the nav.
+  static const assistant = TabId('assistant');
+}
+
+/// Tabs hidden by default when a config has no explicit placement for them.
+const Set<TabId> defaultHiddenTabIds = <TabId>{TabId.assistant};
+
+/// Visual presets for the glassmorphism navigation bar.
+enum NavGlassPreset { frosted, clear, soft, custom }
+
+/// Resolved glass tuning for one preset.
+class NavGlassPresetSpec {
+  const NavGlassPresetSpec({
+    required this.blurSigma,
+    required this.fillOpacity,
+    required this.borderOpacity,
+  });
+
+  final double blurSigma;
+  final double fillOpacity;
+  final double borderOpacity;
+}
+
+/// Built-in glass presets. Kept in domain so UI and renderer share one table.
+const Map<NavGlassPreset, NavGlassPresetSpec> navGlassPresets = {
+  NavGlassPreset.frosted: NavGlassPresetSpec(
+    blurSigma: 24,
+    fillOpacity: 0.72,
+    borderOpacity: 0.14,
+  ),
+  NavGlassPreset.clear: NavGlassPresetSpec(
+    blurSigma: 14,
+    fillOpacity: 0.42,
+    borderOpacity: 0.18,
+  ),
+  NavGlassPreset.soft: NavGlassPresetSpec(
+    blurSigma: 30,
+    fillOpacity: 0.82,
+    borderOpacity: 0.10,
+  ),
+};
+
+const double navGlassBlurMin = 0;
+const double navGlassBlurMax = 40;
+const double navGlassFillMin = 0.20;
+const double navGlassFillMax = 0.95;
+const double navGlassBorderMin = 0;
+const double navGlassBorderMax = 0.40;
+
+/// Glassmorphism settings for the mobile bottom navigation bar.
+class NavAppearance {
+  const NavAppearance({
+    this.glassEnabled = false,
+    this.preset = NavGlassPreset.frosted,
+    this.blurSigma = 24,
+    this.fillOpacity = 0.72,
+    this.borderOpacity = 0.14,
+  });
+
+  static const defaults = NavAppearance();
+
+  final bool glassEnabled;
+  final NavGlassPreset preset;
+  final double blurSigma;
+  final double fillOpacity;
+  final double borderOpacity;
+
+  bool get isDefault => this == defaults;
+
+  bool get isValid =>
+      blurSigma.isFinite &&
+      blurSigma >= navGlassBlurMin &&
+      blurSigma <= navGlassBlurMax &&
+      fillOpacity.isFinite &&
+      fillOpacity >= navGlassFillMin &&
+      fillOpacity <= navGlassFillMax &&
+      borderOpacity.isFinite &&
+      borderOpacity >= navGlassBorderMin &&
+      borderOpacity <= navGlassBorderMax;
+
+  NavAppearance copyWith({
+    bool? glassEnabled,
+    NavGlassPreset? preset,
+    double? blurSigma,
+    double? fillOpacity,
+    double? borderOpacity,
+  }) {
+    return NavAppearance(
+      glassEnabled: glassEnabled ?? this.glassEnabled,
+      preset: preset ?? this.preset,
+      blurSigma: blurSigma ?? this.blurSigma,
+      fillOpacity: fillOpacity ?? this.fillOpacity,
+      borderOpacity: borderOpacity ?? this.borderOpacity,
+    );
+  }
+
+  NavAppearance applyPreset(NavGlassPreset next) {
+    if (next == NavGlassPreset.custom) {
+      return copyWith(preset: next);
+    }
+    final spec = navGlassPresets[next];
+    if (spec == null) return this;
+    return NavAppearance(
+      glassEnabled: glassEnabled,
+      preset: next,
+      blurSigma: spec.blurSigma,
+      fillOpacity: spec.fillOpacity,
+      borderOpacity: spec.borderOpacity,
+    );
+  }
+
+  /// Values changed by hand: mark preset as custom unless it still exactly
+  /// matches one of the built-in presets.
+  NavAppearance resolvePresetFromValues() {
+    for (final entry in navGlassPresets.entries) {
+      final spec = entry.value;
+      if (blurSigma == spec.blurSigma &&
+          fillOpacity == spec.fillOpacity &&
+          borderOpacity == spec.borderOpacity) {
+        return copyWith(preset: entry.key);
+      }
+    }
+    return copyWith(preset: NavGlassPreset.custom);
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'glassEnabled': glassEnabled,
+    'preset': preset.name,
+    'blurSigma': blurSigma,
+    'fillOpacity': fillOpacity,
+    'borderOpacity': borderOpacity,
+  };
+
+  static NavAppearance? fromJson(Object? raw) {
+    if (raw == null) return defaults;
+    if (raw is! Map) return null;
+    final enabled = raw['glassEnabled'];
+    if (enabled is! bool) return null;
+    final presetName = raw['preset'];
+    final preset = NavGlassPreset.values
+        .where((value) => value.name == presetName)
+        .firstOrNull;
+    if (preset == null) return null;
+    final blur = raw['blurSigma'];
+    final fill = raw['fillOpacity'];
+    final border = raw['borderOpacity'];
+    if (blur is! num || fill is! num || border is! num) return null;
+    final appearance = NavAppearance(
+      glassEnabled: enabled,
+      preset: preset,
+      blurSigma: blur.toDouble(),
+      fillOpacity: fill.toDouble(),
+      borderOpacity: border.toDouble(),
+    );
+    if (!appearance.isValid) return null;
+    return appearance;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NavAppearance &&
+          glassEnabled == other.glassEnabled &&
+          preset == other.preset &&
+          blurSigma == other.blurSigma &&
+          fillOpacity == other.fillOpacity &&
+          borderOpacity == other.borderOpacity;
+
+  @override
+  int get hashCode =>
+      Object.hash(glassEnabled, preset, blurSigma, fillOpacity, borderOpacity);
 }
 
 /// 单个 tab 的用户配置。
@@ -136,7 +308,11 @@ class TabPlacement {
 /// 是 4–6 天的纯 UI 成本，而它解决的诉求（「把用药挪到第三位」）用顺序就能满足。
 /// 等真有人抱怨分组，再连同编辑器一起加，不在数据模型里预留半成品字段。
 class NavConfig {
-  const NavConfig({this.schemaVersion = currentNavSchemaVersion, this.tabs});
+  const NavConfig({
+    this.schemaVersion = currentNavSchemaVersion,
+    this.tabs,
+    this.appearance = NavAppearance.defaults,
+  });
 
   final int schemaVersion;
 
@@ -146,10 +322,17 @@ class NavConfig {
   /// 「恢复默认」变成两套语义，不值得。
   final List<TabPlacement>? tabs;
 
-  bool get isDefault => tabs == null;
+  /// 导航栏外观；默认传统形态。
+  final NavAppearance appearance;
 
-  NavConfig copyWith({List<TabPlacement>? tabs}) {
-    return NavConfig(schemaVersion: currentNavSchemaVersion, tabs: tabs);
+  bool get isDefault => tabs == null && appearance.isDefault;
+
+  NavConfig copyWith({List<TabPlacement>? tabs, NavAppearance? appearance}) {
+    return NavConfig(
+      schemaVersion: currentNavSchemaVersion,
+      tabs: tabs,
+      appearance: appearance ?? this.appearance,
+    );
   }
 
   /// 恢复默认配置。
@@ -159,6 +342,7 @@ class NavConfig {
   Map<String, Object?> toJson() => <String, Object?>{
     'schemaVersion': schemaVersion,
     if (tabs != null) 'tabs': [for (final tab in tabs!) tab.toJson()],
+    if (!appearance.isDefault) 'appearance': appearance.toJson(),
   };
 
   /// 反序列化；**任何**结构问题都返回 null，由调用方整体回退默认。
@@ -170,8 +354,20 @@ class NavConfig {
     final schemaVersion = raw['schemaVersion'];
     if (schemaVersion != currentNavSchemaVersion) return null;
 
+    NavAppearance appearance = NavAppearance.defaults;
+    if (raw.containsKey('appearance')) {
+      final parsedAppearance = NavAppearance.fromJson(raw['appearance']);
+      if (parsedAppearance == null) return null;
+      appearance = parsedAppearance;
+    }
+
     final tabs = raw['tabs'];
-    if (tabs == null) return const NavConfig();
+    if (tabs == null) {
+      return NavConfig(
+        schemaVersion: currentNavSchemaVersion,
+        appearance: appearance,
+      );
+    }
 
     if (tabs is! List) return null;
 
@@ -185,7 +381,11 @@ class NavConfig {
       parsed.add(placement);
     }
 
-    return NavConfig(schemaVersion: currentNavSchemaVersion, tabs: parsed);
+    return NavConfig(
+      schemaVersion: currentNavSchemaVersion,
+      tabs: parsed,
+      appearance: appearance,
+    );
   }
 
   @override
@@ -193,6 +393,7 @@ class NavConfig {
     if (identical(this, other)) return true;
     if (other is! NavConfig) return false;
     if (schemaVersion != other.schemaVersion) return false;
+    if (appearance != other.appearance) return false;
     final a = tabs;
     final b = other.tabs;
     if (a == null || b == null) return a == b;
@@ -204,5 +405,9 @@ class NavConfig {
   }
 
   @override
-  int get hashCode => Object.hash(schemaVersion, tabs);
+  int get hashCode => Object.hash(
+    schemaVersion,
+    appearance,
+    tabs == null ? null : Object.hashAll(tabs!),
+  );
 }

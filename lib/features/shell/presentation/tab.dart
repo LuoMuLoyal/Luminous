@@ -19,6 +19,13 @@ const List<TabDefinition> shellTabRegistry = <TabDefinition>[
   TabDefinition(id: TabId.medicine, path: Routes.medicine, branchIndex: 2),
   TabDefinition(id: TabId.review, path: Routes.review, branchIndex: 3),
   TabDefinition(id: TabId.mine, path: Routes.mine, branchIndex: 4),
+  TabDefinition(
+    id: TabId.assistant,
+    path: Routes.assistant,
+    branchIndex: 5,
+    defaultVisible: false,
+    isSpecial: true,
+  ),
 ];
 
 /// 注册表的默认顺序（`completeNavConfig` 用它给新增 tab 定位）。
@@ -83,6 +90,12 @@ class ShellTabStyle {
       activeIcon: SemanticIcons.tabMine,
       testKey: 'shell-tab-mine',
       defaultLabel: (l10n) => l10n.tabMine,
+    ),
+    TabId.assistant: ShellTabStyle(
+      icon: SemanticIcons.assistantEntry,
+      activeIcon: SemanticIcons.assistantEntry,
+      testKey: 'shell-tab-assistant',
+      defaultLabel: (l10n) => l10n.tabAssistant,
     ),
   };
 }

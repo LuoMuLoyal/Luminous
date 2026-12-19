@@ -5,6 +5,7 @@
   "tabMedicine": "用药",
   "tabReview": "回顾",
   "tabMine": "我的",
+  "tabAssistant": "助手",
   "desktopSidebarSettings": "设置",
   "desktopSidebarHelp": "帮助",
   "desktopSidebarThemeToggle": "切换主题",
@@ -13,7 +14,7 @@
   "desktopSidebarGroupKnowledge": "知识",
   "desktopSidebarGroupAccount": "账户",
   "shellNavCustomizeTitle": "底部导航",
-  "shellNavCustomizeDescription": "选择显示哪些 tab，以及它们的顺序、名称和图标。",
+  "shellNavCustomizeDescription": "调整显示在导航栏的 tab、顺序、名称、图标与外观。",
   "shellNavRestoreDefaults": "恢复默认",
   "shellNavLabelFieldLabel": "tab 名称",
   "shellNavLabelHint": "留空则使用默认名称",
@@ -37,15 +38,63 @@
       }
     }
   },
-  "shellNavErrorHomeHidden": "首页 tab 不可隐藏",
   "shellNavSectionTabs": "tab",
   "shellNavMoveUp": "上移",
   "shellNavMoveDown": "下移",
   "shellNavResetConfirmTitle": "恢复默认导航？",
-  "shellNavResetConfirmMessage": "顺序、自定义名称和图标都会还原。",
+  "shellNavResetConfirmMessage": "顺序、名称、图标、显隐和外观都会还原，点「保存」后生效。",
   "shellNavResetConfirmAction": "恢复默认",
   "shellNavCancelAction": "取消",
   "shellNavDoneAction": "完成",
+  "shellNavSave": "保存",
+  "shellNavDiscardTitle": "放弃未保存的修改？",
+  "shellNavDiscardMessage": "导航栏的修改尚未保存。",
+  "shellNavDiscardConfirm": "放弃修改",
+  "shellNavContinueEditing": "继续编辑",
+  "shellNavVisibleSection": "显示在导航栏",
+  "shellNavHiddenSection": "隐藏",
+  "shellNavVisibleCount": "{count} / {max}",
+  "@shellNavVisibleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shellNavDragHandleLabel": "拖动排序",
+  "shellNavMoveToHidden": "移到隐藏",
+  "shellNavMoveToVisible": "显示在导航栏",
+  "shellNavShowInNav": "显示在导航栏",
+  "shellNavHideFromNav": "隐藏",
+  "shellNavChangeIcon": "更换图标",
+  "shellNavEditName": "修改名称",
+  "shellNavHiddenEmptyHint": "把 tab 移到这里即可隐藏。",
+  "shellNavAssistantTodayHint": "保存后，今日页右上角的助手入口会隐藏。",
+  "shellNavAssistantHiddenHint": "助手在隐藏区时，今日页右上角入口保持显示。",
+  "shellNavOverflowToast": "已把「{name}」移到隐藏区。",
+  "@shellNavOverflowToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shellNavGlassTitle": "玻璃拟态",
+  "shellNavAppearanceSection": "外观",
+  "shellNavGlassSubtitle": "启用半透明磨砂导航栏。",
+  "shellNavGlassPresets": "预设",
+  "shellNavGlassPresetFrosted": "标准",
+  "shellNavGlassPresetClear": "清透",
+  "shellNavGlassPresetSoft": "柔和",
+  "shellNavGlassPresetCustom": "自定义",
+  "shellNavGlassBlurLabel": "模糊强度",
+  "shellNavGlassBlurHint": "0 表示不模糊，仅保留半透明底色。",
+  "shellNavGlassFillLabel": "背景不透明度",
+  "shellNavGlassBorderLabel": "边框高光",
+  "shellNavResetSaveHint": "点「保存」后应用恢复的默认设置。",
   "shellNavTabCountSummary": "{visible} / {total} 个可见",
   "@shellNavTabCountSummary": {
     "placeholders": {

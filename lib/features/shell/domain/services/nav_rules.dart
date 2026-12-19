@@ -142,8 +142,8 @@ enum NavRuleViolation {
   /// 可见 tab 多于 [maxVisibleTabs]。
   tooManyVisible,
 
-  /// 首页 tab 不能隐藏（它同时是冷启动落点）。
-  homeTabHidden,
+  /// 导航栏外观参数非法。
+  invalidAppearance,
 
   /// 配置里出现的 tabId 不在注册表中。
   unknownTabId,
@@ -170,6 +170,10 @@ NavResolution validateNavConfig(
   required Set<TabId> knownTabIds,
   bool Function(String iconName)? isKnownIcon,
 }) {
+  if (!current.appearance.isValid) {
+    return NavResolution.reject(current, NavRuleViolation.invalidAppearance);
+  }
+
   final tabs = current.tabs;
   if (tabs == null) return NavResolution.accept(current);
 
@@ -199,12 +203,6 @@ NavResolution validateNavConfig(
     return NavResolution.reject(current, NavRuleViolation.tooManyVisible);
   }
 
-  // 冷启动落点是首页的路径，所以首页不能在配置里被隐藏。
-  final home = tabs.where((t) => t.tabId == TabId.today).firstOrNull;
-  if (home != null && !home.isVisible) {
-    return NavResolution.reject(current, NavRuleViolation.homeTabHidden);
-  }
-
   return NavResolution.accept(current);
 }
 
@@ -220,14 +218,19 @@ NavResolution validateNavConfig(
 /// 新 tab 插在它默认顺序所指示的位置附近，而不是一律甩到末尾。
 List<TabPlacement> completeNavConfig(
   NavConfig config,
-  List<TabId> defaultOrder,
-) {
+  List<TabId> defaultOrder, {
+  Set<TabId> defaultHidden = defaultHiddenTabIds,
+}) {
   final stored = config.tabs;
 
   if (stored == null) {
     return [
       for (var i = 0; i < defaultOrder.length; i++)
-        TabPlacement(tabId: defaultOrder[i], order: i),
+        TabPlacement(
+          tabId: defaultOrder[i],
+          order: i,
+          isVisible: !defaultHidden.contains(defaultOrder[i]),
+        ),
     ];
   }
 
@@ -255,7 +258,10 @@ List<TabPlacement> completeNavConfig(
         break;
       }
     }
-    ordered.insert(insertAt, TabPlacement(tabId: id, order: 0));
+    ordered.insert(
+      insertAt,
+      TabPlacement(tabId: id, order: 0, isVisible: !defaultHidden.contains(id)),
+    );
     seen.add(id);
   }
 

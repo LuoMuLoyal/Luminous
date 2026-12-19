@@ -5,6 +5,7 @@
   "tabMedicine": "Medicine",
   "tabReview": "Review",
   "tabMine": "Mine",
+  "tabAssistant": "Assistant",
   "desktopSidebarSettings": "Settings",
   "desktopSidebarHelp": "Help",
   "desktopSidebarThemeToggle": "Toggle theme",
@@ -13,7 +14,7 @@
   "desktopSidebarGroupKnowledge": "Knowledge",
   "desktopSidebarGroupAccount": "Account",
   "shellNavCustomizeTitle": "Bottom navigation",
-  "shellNavCustomizeDescription": "Choose which tabs to show, their order, names and icons.",
+  "shellNavCustomizeDescription": "Adjust which tabs appear, their order, names, icons and appearance.",
   "shellNavRestoreDefaults": "Restore defaults",
   "shellNavLabelFieldLabel": "Tab name",
   "shellNavLabelHint": "Leave blank to use the default name",
@@ -37,15 +38,63 @@
       }
     }
   },
-  "shellNavErrorHomeHidden": "The home tab cannot be hidden",
   "shellNavSectionTabs": "Tabs",
   "shellNavMoveUp": "Move up",
   "shellNavMoveDown": "Move down",
   "shellNavResetConfirmTitle": "Restore default navigation?",
-  "shellNavResetConfirmMessage": "Order, custom names and icons will all be reset.",
+  "shellNavResetConfirmMessage": "Order, names, icons, visibility and appearance will be reset. Changes apply after you tap Save.",
   "shellNavResetConfirmAction": "Restore defaults",
   "shellNavCancelAction": "Cancel",
   "shellNavDoneAction": "Done",
+  "shellNavSave": "Save",
+  "shellNavDiscardTitle": "Discard unsaved changes?",
+  "shellNavDiscardMessage": "Your navigation changes have not been saved.",
+  "shellNavDiscardConfirm": "Discard changes",
+  "shellNavContinueEditing": "Continue editing",
+  "shellNavVisibleSection": "Shown in navigation",
+  "shellNavHiddenSection": "Hidden",
+  "shellNavVisibleCount": "{count} / {max}",
+  "@shellNavVisibleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shellNavDragHandleLabel": "Drag to reorder",
+  "shellNavMoveToHidden": "Move to Hidden",
+  "shellNavMoveToVisible": "Show in navigation",
+  "shellNavShowInNav": "Show in navigation",
+  "shellNavHideFromNav": "Hide from navigation",
+  "shellNavChangeIcon": "Change icon",
+  "shellNavEditName": "Edit name",
+  "shellNavHiddenEmptyHint": "Move tabs here to hide them.",
+  "shellNavAssistantTodayHint": "After saving, the assistant shortcut in the top-right of Today will be hidden.",
+  "shellNavAssistantHiddenHint": "The assistant shortcut in Today stays visible while Assistant is hidden.",
+  "shellNavOverflowToast": "Moved \"{name}\" to Hidden.",
+  "@shellNavOverflowToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shellNavGlassTitle": "Glassmorphism",
+  "shellNavAppearanceSection": "Appearance",
+  "shellNavGlassSubtitle": "Use a translucent frosted navigation bar.",
+  "shellNavGlassPresets": "Preset",
+  "shellNavGlassPresetFrosted": "Standard",
+  "shellNavGlassPresetClear": "Clear",
+  "shellNavGlassPresetSoft": "Soft",
+  "shellNavGlassPresetCustom": "Custom",
+  "shellNavGlassBlurLabel": "Blur strength",
+  "shellNavGlassBlurHint": "0 disables blur and keeps a translucent fill.",
+  "shellNavGlassFillLabel": "Background opacity",
+  "shellNavGlassBorderLabel": "Border highlight",
+  "shellNavResetSaveHint": "Tap Save to apply the restored defaults.",
   "shellNavTabCountSummary": "{visible} of {total} visible",
   "@shellNavTabCountSummary": {
     "placeholders": {

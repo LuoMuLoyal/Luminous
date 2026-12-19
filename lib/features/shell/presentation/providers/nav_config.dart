@@ -77,3 +77,13 @@ final visibleNavProvider = Provider<List<ResolvedTab>>((ref) {
       if (tab.isVisible) tab,
   ];
 });
+
+/// 当前保存的导航栏外观。
+final navAppearanceProvider = Provider<NavAppearance>((ref) {
+  return ref.watch(navConfigProvider).appearance;
+});
+
+/// assistant 是否被放进可见导航（用于隐藏 Today 顶栏入口）。
+final assistantInVisibleNavProvider = Provider<bool>((ref) {
+  return ref.watch(visibleNavProvider).any((tab) => tab.id == TabId.assistant);
+});
