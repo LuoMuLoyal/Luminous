@@ -87,3 +87,9 @@ owner: frontend
 - create 走乐观写入 + pending-sync 队列(`daily_record` replay handler 注册于
   `data/providers/record_access.dart`);update 重放是 best-effort,勿假设幂等回放。
 - 月份日历/趋势区块在仓库内仍是静态 mock(待后端 API);新类型先看 `defaultQuickActions`。
+
+- 开源导入组件包（`luminous.health-kit`，默认关闭）：`calendar.heatmap`（DoseWise 月历热力图）、
+  `body.anatomy_map` / `workout.exercise_library`（My-Workouts 肌群图与动作库）、
+  `meal.nutrition_card`（Mobile Nutrition 餐食摘要/进度环）以 vendored MIT 源码放在
+  `presentation/widgets/imported/`；只在 record catalog 可选、不进默认布局，来源与完整 MIT
+  许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`。

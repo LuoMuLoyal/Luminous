@@ -106,4 +106,5 @@ abstract final class OfficialPluginIds {
   static const medicineGraph = 'luminous.medicine-graph';
   static const medicineFocusLayout = 'luminous.medicine-focus-layout';
   static const reviewEventLite = 'luminous.review-event-lite';
+  static const healthKit = 'luminous.health-kit';
 }

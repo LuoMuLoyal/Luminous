@@ -20,6 +20,7 @@ void main() {
       OfficialPluginIds.medicineGraph,
       OfficialPluginIds.medicineFocusLayout,
       OfficialPluginIds.reviewEventLite,
+      OfficialPluginIds.healthKit,
     ]);
     expect(
       items

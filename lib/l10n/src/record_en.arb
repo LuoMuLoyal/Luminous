@@ -547,5 +547,16 @@
   "recordMealAnalysisRetryingToast": "Analysis restarted",
   "@recordMealAnalysisRetryingToast": {
     "description": "Meal analysis retry feedback."
-  }
+  },
+  "recordHeatmapTitle": "Activity heatmap",
+  "recordHeatmapLess": "Less",
+  "recordHeatmapMore": "More",
+  "recordBodyMapTitle": "Muscle map",
+  "recordBodyMapFront": "Front",
+  "recordBodyMapBack": "Back",
+  "recordExerciseLibraryTitle": "Exercise library",
+  "recordExerciseLibrarySearch": "Search exercises",
+  "recordExerciseLibraryEmpty": "No matching exercises",
+  "recordMealNutritionTitle": "Meals",
+  "recordMealNutritionUnit": "meals"
 }

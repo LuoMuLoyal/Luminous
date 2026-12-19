@@ -547,5 +547,16 @@
   "recordMealAnalysisRetryingToast": "已重新提交分析",
   "@recordMealAnalysisRetryingToast": {
     "description": "Meal analysis retry feedback."
-  }
+  },
+  "recordHeatmapTitle": "记录热力图",
+  "recordHeatmapLess": "少",
+  "recordHeatmapMore": "多",
+  "recordBodyMapTitle": "肌群图",
+  "recordBodyMapFront": "正面",
+  "recordBodyMapBack": "背面",
+  "recordExerciseLibraryTitle": "动作库",
+  "recordExerciseLibrarySearch": "搜索动作",
+  "recordExerciseLibraryEmpty": "没有匹配的动作",
+  "recordMealNutritionTitle": "餐食记录",
+  "recordMealNutritionUnit": "餐"
 }

@@ -144,6 +144,35 @@ If you believe a package is listed with the wrong licence, or a dependency is mi
 an issue. Licence corrections are treated as documentation defects.
 ## 完整依赖与许可（生成）
 
+## Vendored source code (imported widgets)
+
+The following files are copied from MIT-licensed open-source Flutter apps and adapted into
+Luminous host components. Each vendored file keeps its attribution header; the upstream MIT
+notice and copyright line are reproduced here as required by the licence.
+
+| Source project | Upstream | Licence | Vendored into |
+| --- | --- | --- | --- |
+| DoseWise (`MalicKAbdullah/dosewise`, commit `cc9ac1e`) | `lib/src/features/stats/widgets/adherence_heatmap.dart` | MIT — Copyright (c) 2026 Abdullah Malik | `lib/features/record/presentation/widgets/imported/record_heatmap.dart` |
+| My-Workouts (`chathushkaimasara/My-Workouts`, commit `32ea39b`) | `lib/widgets/body_anatomy_map.dart`; `lib/data/exercise_database.dart`; `ExerciseInfo` from `lib/models/workout_models.dart` | MIT — Copyright (c) 2026 Chathushka Imasara | `lib/features/record/presentation/widgets/imported/body_anatomy_map.dart`, `exercise_database.dart` |
+| Mobile Nutrition (`vincentkims49/mobile-nutrition-app`, commit `601d7c3`) | `lib/model/{food-consumed,meal-consumed}.dart`; `lib/screen/categorydata/{mealconsumedtile,circle_progress}.dart` | MIT — Copyright (c) 2023 Vincent Kimanzi | `lib/features/record/presentation/widgets/imported/meal_nutrition_card.dart` |
+
+MIT License permission notice (applies to the vendored files above):
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+> and associated documentation files (the "Software"), to deal in the Software without
+> restriction, including without limitation the rights to use, copy, modify, merge, publish,
+> distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+> Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or
+> substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+> BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+> NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+> DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 <!-- gen:third-party:start -->
 
 本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。

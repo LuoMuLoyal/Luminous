@@ -9,6 +9,7 @@ bool builtinPluginDefaultEnabled(String pluginId) {
   return switch (pluginId) {
     OfficialPluginIds.ocr => true,
     OfficialPluginIds.safetyTip => false,
+    OfficialPluginIds.healthKit => false,
     _ => false,
   };
 }

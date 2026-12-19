@@ -294,3 +294,4 @@ flutter:
     - plugins/luminous.medicine-focus-layout/layouts/
     - plugins/luminous.review-event-lite/
     - plugins/luminous.review-event-lite/layouts/
+    - plugins/luminous.health-kit/

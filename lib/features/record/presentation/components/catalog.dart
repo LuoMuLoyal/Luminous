@@ -2,6 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/body_map_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/exercise_library.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/meal_nutrition_card.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/record_heatmap.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/calendar/section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/date_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/filter/panel_section.dart';
@@ -29,6 +33,13 @@ const recordCalendarId = ComponentId('calendar.month');
 const recordNewEntryId = ComponentId('quick_entry.panel');
 const recordFilterPanelId = ComponentId('filter.panel');
 
+/// Imported open-source widgets, gated by `luminous.health-kit`.
+/// They stay out of the default layout and appear as opt-in catalog choices.
+const recordHeatmapId = ComponentId('calendar.heatmap');
+const recordBodyMapId = ComponentId('body.anatomy_map');
+const recordExerciseLibraryId = ComponentId('workout.exercise_library');
+const recordMealNutritionId = ComponentId('meal.nutrition_card');
+
 /// Surface definition: record 表面可以挂载哪些组件、默认显示什么。
 ///
 /// 默认布局是「手机上的区块顺序」，桌面端在此基础上多出两个原本只存在于手写
@@ -43,6 +54,10 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordCalendarId,
     recordNewEntryId,
     recordFilterPanelId,
+    recordHeatmapId,
+    recordBodyMapId,
+    recordExerciseLibraryId,
+    recordMealNutritionId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [
@@ -61,7 +76,14 @@ const recordSurfaceDefinition = SurfaceDefinition(
 );
 
 /// 把 record 的每个组件注册进 [registry]。
-void registerRecordComponents(ComponentRegistry registry) {
+///
+/// [registerImportedKit] gates the four vendored open-source widgets
+/// (`luminous.health-kit`). When false the descriptors are omitted, so layouts
+/// still referencing them degrade as unknown ids.
+void registerRecordComponents(
+  ComponentRegistry registry, {
+  bool registerImportedKit = true,
+}) {
   registry.registerDescriptor(const _DateComponent());
   registry.registerDescriptor(const _QuickEntryComponent());
   registry.registerDescriptor(const _FilterComponent());
@@ -69,6 +91,112 @@ void registerRecordComponents(ComponentRegistry registry) {
   registry.registerDescriptor(const _CalendarComponent());
   registry.registerDescriptor(const _NewEntryComponent());
   registry.registerDescriptor(const _FilterPanelComponent());
+  if (registerImportedKit) {
+    registry.registerDescriptor(const _HeatmapComponent());
+    registry.registerDescriptor(const _BodyMapComponent());
+    registry.registerDescriptor(const _ExerciseLibraryComponent());
+    registry.registerDescriptor(const _MealNutritionComponent());
+  }
+}
+
+class _HeatmapComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _HeatmapComponent();
+
+  @override
+  ComponentId get id => recordHeatmapId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const RecordHeatmapSection();
+}
+
+class _BodyMapComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _BodyMapComponent();
+
+  @override
+  ComponentId get id => recordBodyMapId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const BodyMapSection();
+}
+
+class _ExerciseLibraryComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _ExerciseLibraryComponent();
+
+  @override
+  ComponentId get id => recordExerciseLibraryId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const ExerciseLibrarySection();
+}
+
+class _MealNutritionComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _MealNutritionComponent();
+
+  @override
+  ComponentId get id => recordMealNutritionId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const MealNutritionCardSection();
 }
 
 class _FilterPanelComponent extends ComponentDescriptor<NoComponentConfig> {

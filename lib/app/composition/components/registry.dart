@@ -47,10 +47,11 @@ ComponentRegistry buildComponentRegistry({
   bool registerGenerative = false,
   bool registerSafetyTip = true,
   bool registerMedicineGraph = true,
+  bool registerHealthKit = true,
 }) {
   final registry = ComponentRegistry();
   registerTodayComponents(registry);
-  registerRecordComponents(registry);
+  registerRecordComponents(registry, registerImportedKit: registerHealthKit);
   registerMedicineComponents(
     registry,
     registerSafetyTip: registerSafetyTip,
@@ -137,6 +138,9 @@ List<Override> compositionProviderOverrides() {
         ),
         registerMedicineGraph: ref.watch(
           pluginEnabledProvider(OfficialPluginIds.medicineGraph),
+        ),
+        registerHealthKit: ref.watch(
+          pluginEnabledProvider(OfficialPluginIds.healthKit),
         ),
       ),
     ),
