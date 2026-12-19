@@ -100,5 +100,9 @@ owner: frontend
   `drug.blister_strip` 可在 medicine/today；`dose.taper_timeline` 可在 medicine；`dose.history_calendar`
   可在 medicine/review）。来源与完整许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`、
   `plugins/meal-kit`、`plugins/workout-kit`、`plugins/labs-kit`、`plugins/meds-kit`、`plugins/cycle-kit`。
+  数据就绪的组件均提供创建/编辑（及对应删除）入口：餐单计划、化验报告与结果行、药品库存、
+  减量计划、周期事件；编辑走共享 `ImportedEditorScaffold`，提供显式关闭按钮、内联校验错误
+  （`Semantics` liveRegion）和 `ImportedTouchTarget` 44dp 最小命中区，长表单可滚动并随键盘避让。
+  可空字段更新仍走生成客户端，通过请求对象的 `toJson` 覆写显式发送 `null`，不手写传输层。
 
 - 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期日历/症状与流量 chip，BSD-3）。`water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 接现有记录数据；`meal.plan_summary` 读 `/api/v1/plans`、化验组件读 `/api/v1/labs` 与 `/api/v1/labs/trends`、用药组件读 `/api/v1/meds/*`、周期组件读 `/api/v1/cycle`。新增数据层统一走生成客户端 + `HealthExtensionCacheDao`（`extensions/health_extension_cache_entries.dart`）cache-first 缓存与后台刷新，写操作清理对应前缀；组件在有真实数据时渲染，缺失时隐藏，不伪造默认值。`cycle.symptom_chips` 与 `cycle.flow_picker` 的切换直接经 `/api/v1/cycle` 写回（无对应事件时当天新建），失败回滚并提示。
