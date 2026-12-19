@@ -165,28 +165,3 @@ Product Loop Program 的延后项如下。
   ⑤ drift_dev 的 `databases:` 选项（仅 CLI 迁移工具用，无独立库输出能力）。真要解开只能
   放宽「不得改生成物」并调整 drift 生成布局。
 - 新引入循环由 `scripts/arch/guard.dart` 直接拦截；修完一组后 `dart run arch_guard --update-baseline` 收窄冻结清单
-
-## 2026-11-27 端侧 LLM（`lib/features/settings` + `pkgs/llama_native`）
-
-模型来源（内置 catalog + HuggingFace tree/lfs SHA-256 解析）、内存探测、GBNF 生成器、
-原生库打包与 app 接线已完成，`flutter analyze` 与两侧测试都通过。
-**但仍没有一次真实推理**。剩余项：
-
-- **真机验证**：Desktop 上 crate 编译通过、DLL 已生成，但模型从未被加载过。
-  `contextLength`、`gpuLayers`、`threads` 的实际表现全部来自文档而非实测，
-  第一次加载很可能要调这组参数。
-
-## 2026-12-08 Release 流水线（产物只进 workflow artifacts，不是分发）
-
-- 现状：六条 `deploy-*.yml` 里只有 `deploy-web.yml` 真的对外发布（GitHub Pages）。
-  Windows / Android / Linux / HarmonyOS 的产物走 `actions/upload-artifact`（14 天过期、
-  需要登录才能下载），iOS 是无签名产物。站点侧因此没有可下载的直链：`install.sh` /
-  `install.ps1` 与 `releases/latest/download/<asset>` 指向的资产目前都不存在。
-- 目标：`v*` tag 触发的 release job，把各平台产物挂到 GitHub Release，资产名固定
-  （`luminous-desktop-<os>-<arch>.<ext>`、`luminous-android-<abi>.apk`），并上传
-  `SHA256SUMS`；站点侧已经按「固定资产名 + `releases/latest/download`」写好，产物到位
-  即可对上。
-- 依赖：上面「移动端产物缺口」里的 Android release 签名与 iOS 证书/描述文件必须先解决，
-  否则挂上去的 APK 装不了覆盖、IPA 装不上设备。
-- 另外两件分发前必须做的：macOS 的 dmg 需要 codesign + notarize（否则 Gatekeeper 拦），
-  Windows 更适合 MSIX（zip 会触发 SmartScreen）。
