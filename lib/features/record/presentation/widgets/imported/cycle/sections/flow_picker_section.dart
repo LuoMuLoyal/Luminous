@@ -55,11 +55,15 @@ class _CycleFlowPickerSectionState
         key: const Key('cycle-flow-picker'),
         selected: selected,
         title: l10n.recordCycleFlowTitle,
+        labelBuilder: (flow) => switch (flow) {
+          PeriodFlow.noFlow => l10n.recordCycleFlowNone,
+          PeriodFlow.light => l10n.recordCycleFlowLight,
+          PeriodFlow.medium => l10n.recordCycleFlowMedium,
+          PeriodFlow.heavy => l10n.recordCycleFlowHeavy,
+        },
         onChanged: _saving
             ? null
-            : (next) => unawaited(
-                _save(month, latestPeriod, selected, next),
-              ),
+            : (next) => unawaited(_save(month, latestPeriod, selected, next)),
       ),
     );
   }
@@ -79,14 +83,25 @@ class _CycleFlowPickerSectionState
     final result = existing == null
         ? repository.createCycle(
             CreateCycleInput(
-              date: DateTime(clock.now().year, clock.now().month, clock.now().day),
+              date: DateTime(
+                clock.now().year,
+                clock.now().month,
+                clock.now().day,
+              ),
               type: CycleEntryType.period,
               flow: flow,
             ),
           )
         : repository.updateCycle(
             existing.id,
-            UpdateCycleInput(flow: flow),
+            UpdateCycleInput(
+              date: existing.date,
+              type: existing.type,
+              flow: flow,
+              symptoms: existing.symptoms,
+              predicted: existing.predicted,
+              uncertain: existing.uncertain,
+            ),
           );
     final either = await result.run();
     if (!mounted) return;

@@ -178,6 +178,7 @@ class _SymptomChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -235,6 +236,7 @@ class CycleFlowPicker extends StatelessWidget {
     ],
     this.title = 'Select period flow level',
     this.showTitle = true,
+    this.labelBuilder,
   });
 
   final PeriodFlow selected;
@@ -242,6 +244,9 @@ class CycleFlowPicker extends StatelessWidget {
   final List<PeriodFlow> options;
   final String title;
   final bool showTitle;
+
+  /// Optional localised flow labels; defaults to the ported English titles.
+  final String Function(PeriodFlow flow)? labelBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -266,34 +271,37 @@ class CycleFlowPicker extends StatelessWidget {
         for (final flow in options)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Material(
-              color: colors.card,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-                side: BorderSide(color: colors.border),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                title: Text(
-                  flow.title,
-                  style: typography.body.sm.copyWith(
-                    color: colors.foreground,
-                    fontWeight: FontWeight.w600,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Material(
+                color: colors.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: BorderSide(color: colors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                  title: Text(
+                    labelBuilder?.call(flow) ?? flow.title,
+                    style: typography.body.sm.copyWith(
+                      color: colors.foreground,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
+                  trailing: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: selected == flow
+                        ? Icon(
+                            Icons.check_rounded,
+                            key: ValueKey<PeriodFlow>(flow),
+                            color: primary.solid(context),
+                            size: 24,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  onTap: onChanged == null ? null : () => onChanged!(flow),
                 ),
-                trailing: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: selected == flow
-                      ? Icon(
-                          Icons.check_rounded,
-                          key: ValueKey<PeriodFlow>(flow),
-                          color: primary.solid(context),
-                          size: 24,
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                onTap: onChanged == null ? null : () => onChanged!(flow),
               ),
             ),
           ),

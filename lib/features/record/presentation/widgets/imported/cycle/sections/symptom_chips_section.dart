@@ -90,14 +90,25 @@ class _CycleSymptomChipsSectionState
     final result = existing == null
         ? repository.createCycle(
             CreateCycleInput(
-              date: DateTime(clock.now().year, clock.now().month, clock.now().day),
+              date: DateTime(
+                clock.now().year,
+                clock.now().month,
+                clock.now().day,
+              ),
               type: CycleEntryType.symptoms,
               symptoms: next,
             ),
           )
         : repository.updateCycle(
             existing.id,
-            UpdateCycleInput(symptoms: next),
+            UpdateCycleInput(
+              date: existing.date,
+              type: existing.type,
+              flow: existing.flow,
+              symptoms: next,
+              predicted: existing.predicted,
+              uncertain: existing.uncertain,
+            ),
           );
     final either = await result.run();
     if (!mounted) return;
