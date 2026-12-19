@@ -4,13 +4,13 @@ description: 延后项与缺口跟踪；完成即删行。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-11-27T00:00:00Z"
+  at: "2026-12-19T00:00:00Z"
 x-luminous-owner: frontend
 ---
 
 # Luminous TODO
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 本文件记录仍缺失或被故意门控的工作。当前实现状态以代码与 `flutter test` 为准；规划以 `plans/` 为准。
 
@@ -190,13 +190,3 @@ Product Loop Program 的延后项如下。
   否则挂上去的 APK 装不了覆盖、IPA 装不上设备。
 - 另外两件分发前必须做的：macOS 的 dmg 需要 codesign + notarize（否则 Gatekeeper 拦），
   Windows 更适合 MSIX（zip 会触发 SmartScreen）。
-
-## 2026-12-18 情绪手动录入补结构化评分
-
-- **手动创建/编辑情绪页不写结构化评分**：快捷记录的情绪档位已写入
-  `payload.moodLevel` / `payload.moodLabel`，但手动表单（`dailyRecordFormRules` 的 mood
-  仅展示标题）保存的情绪记录没有评分。后端移除标题关键词猜分后，这类记录在
-  Review/分析中只能视为未知。
-  - 方案：手动页复用同一套五档情绪选择器并写入规范 payload（用户只选情绪、不手填数字），
-    编辑已有结构化情绪时回显档位；不要在后端读路径按标题关键词猜分。
-  - 旧纯标题记录的核对与一次性回填口径与 Lucent `docs/TODO.md` 同日条目对齐。
