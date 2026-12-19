@@ -14,6 +14,7 @@ import 'package:lucent_api/src/api/assistant_api.dart';
 import 'package:lucent_api/src/api/auth_api.dart';
 import 'package:lucent_api/src/api/channels_api.dart';
 import 'package:lucent_api/src/api/connectors_api.dart';
+import 'package:lucent_api/src/api/cycle_api.dart';
 import 'package:lucent_api/src/api/daily_records_api.dart';
 import 'package:lucent_api/src/api/data_export_api.dart';
 import 'package:lucent_api/src/api/data_portability_api.dart';
@@ -21,13 +22,16 @@ import 'package:lucent_api/src/api/environment_api.dart';
 import 'package:lucent_api/src/api/files_api.dart';
 import 'package:lucent_api/src/api/health_api.dart';
 import 'package:lucent_api/src/api/health_events_api.dart';
+import 'package:lucent_api/src/api/labs_api.dart';
 import 'package:lucent_api/src/api/layouts_api.dart';
 import 'package:lucent_api/src/api/legal_documents_api.dart';
 import 'package:lucent_api/src/api/medicine_dose_logs_api.dart';
 import 'package:lucent_api/src/api/medicine_reminders_api.dart';
 import 'package:lucent_api/src/api/medicines_api.dart';
+import 'package:lucent_api/src/api/meds_api.dart';
 import 'package:lucent_api/src/api/notification_preferences_api.dart';
 import 'package:lucent_api/src/api/notifications_api.dart';
+import 'package:lucent_api/src/api/plans_api.dart';
 import 'package:lucent_api/src/api/plugins_api.dart';
 import 'package:lucent_api/src/api/product_events_api.dart';
 import 'package:lucent_api/src/api/reminder_deliveries_api.dart';
@@ -206,6 +210,12 @@ class LucentApi {
     return ConnectorsApi(dio);
   }
 
+  /// Get CycleApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CycleApi getCycleApi() {
+    return CycleApi(dio);
+  }
+
   /// Get DailyRecordsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   DailyRecordsApi getDailyRecordsApi() {
@@ -248,6 +258,12 @@ class LucentApi {
     return HealthEventsApi(dio);
   }
 
+  /// Get LabsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  LabsApi getLabsApi() {
+    return LabsApi(dio);
+  }
+
   /// Get LayoutsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   LayoutsApi getLayoutsApi() {
@@ -278,6 +294,12 @@ class LucentApi {
     return MedicinesApi(dio);
   }
 
+  /// Get MedsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  MedsApi getMedsApi() {
+    return MedsApi(dio);
+  }
+
   /// Get NotificationPreferencesApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   NotificationPreferencesApi getNotificationPreferencesApi() {
@@ -288,6 +310,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   NotificationsApi getNotificationsApi() {
     return NotificationsApi(dio);
+  }
+
+  /// Get PlansApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  PlansApi getPlansApi() {
+    return PlansApi(dio);
   }
 
   /// Get PluginsApi instance, base route and serializer can be overridden by a given but be careful,

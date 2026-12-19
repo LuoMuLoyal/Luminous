@@ -204,6 +204,7 @@ import 'package:lucent_api/src/model/create_configured_model_request_thinking.da
 import 'package:lucent_api/src/model/create_configured_model_request_thinking_levels.dart';
 import 'package:lucent_api/src/model/create_connector_request.dart';
 import 'package:lucent_api/src/model/create_current_medicine_request.dart';
+import 'package:lucent_api/src/model/create_cycle_request.dart';
 import 'package:lucent_api/src/model/create_daily_record_request.dart';
 import 'package:lucent_api/src/model/create_daily_record_request_attachments.dart';
 import 'package:lucent_api/src/model/create_dose_log_request.dart';
@@ -211,6 +212,8 @@ import 'package:lucent_api/src/model/create_file_upload_response.dart';
 import 'package:lucent_api/src/model/create_google_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_health_event_request.dart';
 import 'package:lucent_api/src/model/create_image_upload_request.dart';
+import 'package:lucent_api/src/model/create_lab_request.dart';
+import 'package:lucent_api/src/model/create_lab_request_results.dart';
 import 'package:lucent_api/src/model/create_medicine_reminder_request.dart';
 import 'package:lucent_api/src/model/create_model_connection_request.dart';
 import 'package:lucent_api/src/model/create_model_connection_request_cloud_config.dart';
@@ -225,6 +228,7 @@ import 'package:lucent_api/src/model/create_model_provider_request_models_capabi
 import 'package:lucent_api/src/model/create_model_provider_request_models_thinking.dart';
 import 'package:lucent_api/src/model/create_model_provider_request_models_thinking_levels.dart';
 import 'package:lucent_api/src/model/create_notification_request.dart';
+import 'package:lucent_api/src/model/create_plan_request.dart';
 import 'package:lucent_api/src/model/create_qq_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_request_request.dart';
 import 'package:lucent_api/src/model/create_runner_pairing_code_request.dart';
@@ -232,6 +236,9 @@ import 'package:lucent_api/src/model/create_skill_request.dart';
 import 'package:lucent_api/src/model/create_upload_request.dart';
 import 'package:lucent_api/src/model/create_wechat_web_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_wechat_web_identity_link_authorize_url_request.dart';
+import 'package:lucent_api/src/model/cycle_list_response.dart';
+import 'package:lucent_api/src/model/cycle_list_response_items.dart';
+import 'package:lucent_api/src/model/cycle_response.dart';
 import 'package:lucent_api/src/model/daily_record_candidate_response.dart';
 import 'package:lucent_api/src/model/daily_record_candidate_response_items.dart';
 import 'package:lucent_api/src/model/daily_record_image_upload_response.dart';
@@ -248,6 +255,9 @@ import 'package:lucent_api/src/model/decide_runner_approval_request.dart';
 import 'package:lucent_api/src/model/decide_runner_approval_response.dart';
 import 'package:lucent_api/src/model/delete_account_request.dart';
 import 'package:lucent_api/src/model/discover_models_request.dart';
+import 'package:lucent_api/src/model/dose_history_response.dart';
+import 'package:lucent_api/src/model/dose_history_response_days.dart';
+import 'package:lucent_api/src/model/dose_history_response_totals.dart';
 import 'package:lucent_api/src/model/dose_log_list_response.dart';
 import 'package:lucent_api/src/model/dose_log_list_response_items.dart';
 import 'package:lucent_api/src/model/dose_log_response.dart';
@@ -334,6 +344,13 @@ import 'package:lucent_api/src/model/ingredient_reactions_response_reactions.dar
 import 'package:lucent_api/src/model/invoke_runner_request.dart';
 import 'package:lucent_api/src/model/invoke_runner_response.dart';
 import 'package:lucent_api/src/model/invoke_runner_response_error.dart';
+import 'package:lucent_api/src/model/lab_list_response.dart';
+import 'package:lucent_api/src/model/lab_list_response_items.dart';
+import 'package:lucent_api/src/model/lab_report_response.dart';
+import 'package:lucent_api/src/model/lab_report_response_results.dart';
+import 'package:lucent_api/src/model/lab_trend_response.dart';
+import 'package:lucent_api/src/model/lab_trend_response_series.dart';
+import 'package:lucent_api/src/model/lab_trend_response_series_points.dart';
 import 'package:lucent_api/src/model/layout_list_response.dart';
 import 'package:lucent_api/src/model/layout_list_response_surfaces_value.dart';
 import 'package:lucent_api/src/model/layout_response.dart';
@@ -455,6 +472,9 @@ import 'package:lucent_api/src/model/pair_runner_request.dart';
 import 'package:lucent_api/src/model/pair_runner_response.dart';
 import 'package:lucent_api/src/model/patch_request.dart';
 import 'package:lucent_api/src/model/patch_runner_request.dart';
+import 'package:lucent_api/src/model/plan_list_response.dart';
+import 'package:lucent_api/src/model/plan_list_response_items.dart';
+import 'package:lucent_api/src/model/plan_response.dart';
 import 'package:lucent_api/src/model/plugin_directory_response.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_blocked.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items.dart';
@@ -541,6 +561,9 @@ import 'package:lucent_api/src/model/runner_pairing_code_response.dart';
 import 'package:lucent_api/src/model/save_channel_bot_request.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
 import 'package:lucent_api/src/model/save_plugin_install_request.dart';
+import 'package:lucent_api/src/model/save_stock_request.dart';
+import 'package:lucent_api/src/model/save_taper_request.dart';
+import 'package:lucent_api/src/model/save_taper_request_phases.dart';
 import 'package:lucent_api/src/model/save_trail_request.dart';
 import 'package:lucent_api/src/model/save_trail_request_points.dart';
 import 'package:lucent_api/src/model/send_admin_notifications_request.dart';
@@ -562,6 +585,9 @@ import 'package:lucent_api/src/model/skill_list_response_items.dart';
 import 'package:lucent_api/src/model/skill_response.dart';
 import 'package:lucent_api/src/model/sse_problem_details_dto.dart';
 import 'package:lucent_api/src/model/start_connector_o_auth_request.dart';
+import 'package:lucent_api/src/model/stock_item.dart';
+import 'package:lucent_api/src/model/stock_list_response.dart';
+import 'package:lucent_api/src/model/stock_list_response_items.dart';
 import 'package:lucent_api/src/model/stream_messages_request.dart';
 import 'package:lucent_api/src/model/stream_messages_request_messages.dart';
 import 'package:lucent_api/src/model/submit_feedback_request.dart';
@@ -574,6 +600,8 @@ import 'package:lucent_api/src/model/suggestion_history_response.dart';
 import 'package:lucent_api/src/model/suggestion_history_response_items.dart';
 import 'package:lucent_api/src/model/symptom_catalog_response.dart';
 import 'package:lucent_api/src/model/symptom_catalog_response_items.dart';
+import 'package:lucent_api/src/model/taper_response.dart';
+import 'package:lucent_api/src/model/taper_response_phases.dart';
 import 'package:lucent_api/src/model/today_recommendation_item.dart';
 import 'package:lucent_api/src/model/today_suggestions_response.dart';
 import 'package:lucent_api/src/model/today_suggestions_response_observations.dart';
@@ -612,15 +640,19 @@ import 'package:lucent_api/src/model/update_configured_model_request_thinking.da
 import 'package:lucent_api/src/model/update_configured_model_request_thinking_levels.dart';
 import 'package:lucent_api/src/model/update_connector_request.dart';
 import 'package:lucent_api/src/model/update_current_medicine_request.dart';
+import 'package:lucent_api/src/model/update_cycle_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request_attachments.dart';
 import 'package:lucent_api/src/model/update_dose_log_request.dart';
+import 'package:lucent_api/src/model/update_lab_request.dart';
+import 'package:lucent_api/src/model/update_lab_request_results.dart';
 import 'package:lucent_api/src/model/update_medicine_reminder_request.dart';
 import 'package:lucent_api/src/model/update_model_connection_request.dart';
 import 'package:lucent_api/src/model/update_model_connection_request_cloud_config.dart';
 import 'package:lucent_api/src/model/update_model_connection_request_credential.dart';
 import 'package:lucent_api/src/model/update_model_provider_request.dart';
 import 'package:lucent_api/src/model/update_model_provider_request_config.dart';
+import 'package:lucent_api/src/model/update_plan_request.dart';
 import 'package:lucent_api/src/model/update_settings_request.dart';
 import 'package:lucent_api/src/model/update_settings_request_assistant_context.dart';
 import 'package:lucent_api/src/model/update_skill_request.dart';
@@ -1522,6 +1554,9 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'CreateCycleRequest':
+      return CreateCycleRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CreateDailyRecordRequest':
       return CreateDailyRecordRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1546,6 +1581,12 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CreateImageUploadRequest':
       return CreateImageUploadRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CreateLabRequest':
+      return CreateLabRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CreateLabRequestResults':
+      return CreateLabRequestResults.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CreateMedicineReminderRequest':
       return CreateMedicineReminderRequest.fromJson(
@@ -1613,6 +1654,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateNotificationRequest':
       return CreateNotificationRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CreatePlanRequest':
+      return CreatePlanRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CreateQqAuthorizeUrlRequest':
       return CreateQqAuthorizeUrlRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1639,6 +1683,15 @@ ReturnType deserialize<ReturnType, BaseType>(
       return CreateWechatWebIdentityLinkAuthorizeUrlRequest.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'CycleListResponse':
+      return CycleListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CycleListResponseItems':
+      return CycleListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CycleResponse':
+      return CycleResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'DailyRecordCandidateResponse':
       return DailyRecordCandidateResponse.fromJson(
@@ -1707,6 +1760,15 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'DiscoverModelsRequest':
       return DiscoverModelsRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DoseHistoryResponse':
+      return DoseHistoryResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DoseHistoryResponseDays':
+      return DoseHistoryResponseDays.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DoseHistoryResponseTotals':
+      return DoseHistoryResponseTotals.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'DoseLogListResponse':
       return DoseLogListResponse.fromJson(value as Map<String, dynamic>)
@@ -2056,6 +2118,29 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'InvokeRunnerResponseError':
       return InvokeRunnerResponseError.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LabListResponse':
+      return LabListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LabListResponseItems':
+      return LabListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LabReportResponse':
+      return LabReportResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LabReportResponseResults':
+      return LabReportResponseResults.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LabTrendResponse':
+      return LabTrendResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LabTrendResponseSeries':
+      return LabTrendResponseSeries.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LabTrendResponseSeriesPoints':
+      return LabTrendResponseSeriesPoints.fromJson(
+            value as Map<String, dynamic>,
+          )
           as ReturnType;
     case 'LayoutListResponse':
       return LayoutListResponse.fromJson(value as Map<String, dynamic>)
@@ -2571,6 +2656,14 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'PatchRunnerRequest':
       return PatchRunnerRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'PlanListResponse':
+      return PlanListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PlanListResponseItems':
+      return PlanListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PlanResponse':
+      return PlanResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PluginDirectoryResponse':
       return PluginDirectoryResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2919,6 +3012,15 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'SavePluginInstallRequest':
       return SavePluginInstallRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'SaveStockRequest':
+      return SaveStockRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SaveTaperRequest':
+      return SaveTaperRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SaveTaperRequestPhases':
+      return SaveTaperRequestPhases.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'SaveTrailRequest':
       return SaveTrailRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2990,6 +3092,14 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'StartConnectorOAuthRequest':
       return StartConnectorOAuthRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'StockItem':
+      return StockItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'StockListResponse':
+      return StockListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'StockListResponseItems':
+      return StockListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'StreamMessagesRequest':
       return StreamMessagesRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -3037,6 +3147,12 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'SymptomCatalogResponseItems':
       return SymptomCatalogResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'TaperResponse':
+      return TaperResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'TaperResponsePhases':
+      return TaperResponsePhases.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'TodayRecommendationItem':
       return TodayRecommendationItem.fromJson(value as Map<String, dynamic>)
@@ -3196,6 +3312,9 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'UpdateCycleRequest':
+      return UpdateCycleRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'UpdateDailyRecordRequest':
       return UpdateDailyRecordRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -3206,6 +3325,12 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'UpdateDoseLogRequest':
       return UpdateDoseLogRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UpdateLabRequest':
+      return UpdateLabRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UpdateLabRequestResults':
+      return UpdateLabRequestResults.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'UpdateMedicineReminderRequest':
       return UpdateMedicineReminderRequest.fromJson(
@@ -3234,6 +3359,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return UpdateModelProviderRequestConfig.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'UpdatePlanRequest':
+      return UpdatePlanRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'UpdateSettingsRequest':
       return UpdateSettingsRequest.fromJson(value as Map<String, dynamic>)
