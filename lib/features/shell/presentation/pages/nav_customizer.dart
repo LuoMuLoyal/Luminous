@@ -9,7 +9,6 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/design/tokens/lucide_icon_bridge.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/router/app_routes.dart';
-import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/icon_picker_sheet.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
@@ -98,8 +97,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
                 hiddenRows: hiddenRows,
               ),
               const SizedBox(height: Spacing.xl2),
-              SectionLabel(label: l10n.shellNavAppearanceSection),
-              SizedBox(height: context.titleContentGap),
+              _SectionHeader(title: l10n.shellNavAppearanceSection),
               _AppearanceSection(
                 appearance: draft.appearance,
                 onChanged: _changeAppearance,
@@ -362,6 +360,12 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
       lastItemTargetHeight: 12,
       lastListTargetSize: 0,
       listDivider: const SizedBox(height: Spacing.lg),
+      listInnerDecoration: BoxDecoration(
+        border: Border.all(color: SemanticColor.neutral.border(context)),
+        borderRadius: BorderRadius.circular(
+          context.theme.style.borderRadius.lg.topLeft.x,
+        ),
+      ),
       itemDragHandle: DragHandle(
         child: SizedBox(
           width: 48,
@@ -392,24 +396,12 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
             l10n.shellNavVisibleSection,
             l10n.shellNavVisibleCount(visibleRows.length, maxVisibleTabs),
           ),
-          decoration: BoxDecoration(
-            border: Border.all(color: SemanticColor.neutral.border(context)),
-            borderRadius: BorderRadius.circular(
-              context.theme.style.borderRadius.lg.topLeft.x,
-            ),
-          ),
           lastTarget: const SizedBox(height: 12),
         ),
         DragAndDropList(
           canDrag: false,
           children: [for (final row in hiddenRows) itemFor(row)],
           header: header(l10n.shellNavHiddenSection, '${hiddenRows.length}'),
-          decoration: BoxDecoration(
-            border: Border.all(color: SemanticColor.neutral.border(context)),
-            borderRadius: BorderRadius.circular(
-              context.theme.style.borderRadius.lg.topLeft.x,
-            ),
-          ),
           lastTarget: hiddenRows.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(Spacing.md),
@@ -471,31 +463,34 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.trailing});
+  const _SectionHeader({required this.title, this.trailing});
 
   final String title;
-  final String trailing;
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
+      padding: const EdgeInsets.fromLTRB(Spacing.sm, 0, Spacing.sm, Spacing.sm),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
-              style: context.theme.typography.body.sm.copyWith(
+              style: context.theme.typography.body.xs.copyWith(
+                color: SemanticColor.neutral.solid(context),
                 fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
               ),
             ),
           ),
-          Text(
-            trailing,
-            style: context.theme.typography.body.xs.copyWith(
-              color: SemanticColor.neutral.solid(context),
+          if (trailing != null)
+            Text(
+              trailing!,
+              style: context.theme.typography.body.xs.copyWith(
+                color: SemanticColor.neutral.solid(context),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -770,34 +765,19 @@ class _AppearanceSection extends StatelessWidget {
       String? hint,
     }) {
       return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: Spacing.sm,
-        ),
+        padding: const EdgeInsets.only(bottom: Spacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Text(
-                  valueText,
-                  style: theme.typography.body.sm.copyWith(
-                    color: SemanticColor.neutral.solid(context),
-                  ),
-                ),
-              ],
-            ),
+            _SectionHeader(title: label, trailing: valueText),
             if (hint != null)
               Padding(
-                padding: const EdgeInsets.only(top: Spacing.xs),
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.sm,
+                  0,
+                  Spacing.sm,
+                  Spacing.xs,
+                ),
                 child: Text(
                   hint,
                   style: theme.typography.body.xs.copyWith(
@@ -805,12 +785,19 @@ class _AppearanceSection extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: Spacing.sm),
-            FSlider(
-              key: key,
-              control: FSliderControl.liftedContinuous(
-                value: FSliderValue(max: value.clamp(0.0, 1.0)),
-                onChange: (next) => onChanged(next.max.clamp(0.0, 1.0)),
+            FCard(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.md,
+                  vertical: Spacing.sm,
+                ),
+                child: FSlider(
+                  key: key,
+                  control: FSliderControl.liftedContinuous(
+                    value: FSliderValue(max: value.clamp(0.0, 1.0)),
+                    onChange: (next) => onChanged(next.max.clamp(0.0, 1.0)),
+                  ),
+                ),
               ),
             ),
           ],
@@ -852,8 +839,7 @@ class _AppearanceSection extends StatelessWidget {
         ),
         if (appearance.glassEnabled) ...[
           const SizedBox(height: Spacing.lg),
-          SectionLabel(label: l10n.shellNavGlassPresets),
-          SizedBox(height: context.titleContentGap),
+          _SectionHeader(title: l10n.shellNavGlassPresets),
           FTileGroup(
             physics: const NeverScrollableScrollPhysics(),
             divider: FItemDivider.full,
@@ -887,65 +873,63 @@ class _AppearanceSection extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: Spacing.md),
-          FCard(
-            child: Column(
-              children: [
-                sliderTile(
-                  key: const Key('nav-glass-blur'),
-                  label: l10n.shellNavGlassBlurLabel,
-                  valueText: '${appearance.blurSigma.round()}',
-                  hint: l10n.shellNavGlassBlurHint,
-                  value: blurValue,
-                  onChanged: (value) {
-                    final next =
-                        navGlassBlurMin +
-                        value * (navGlassBlurMax - navGlassBlurMin);
-                    onChanged(
-                      appearance
-                          .copyWith(blurSigma: next.roundToDouble())
-                          .resolvePresetFromValues(),
-                    );
-                  },
-                ),
-                sliderTile(
-                  key: const Key('nav-glass-fill'),
-                  label: l10n.shellNavGlassFillLabel,
-                  valueText: '${(appearance.fillOpacity * 100).round()}%',
-                  value: fillValue,
-                  onChanged: (value) {
-                    final next =
-                        navGlassFillMin +
-                        value * (navGlassFillMax - navGlassFillMin);
-                    onChanged(
-                      appearance
-                          .copyWith(
-                            fillOpacity: (next * 100).roundToDouble() / 100,
-                          )
-                          .resolvePresetFromValues(),
-                    );
-                  },
-                ),
-                sliderTile(
-                  key: const Key('nav-glass-border'),
-                  label: l10n.shellNavGlassBorderLabel,
-                  valueText: '${(appearance.borderOpacity * 100).round()}%',
-                  value: borderValue,
-                  onChanged: (value) {
-                    final next =
-                        navGlassBorderMin +
-                        value * (navGlassBorderMax - navGlassBorderMin);
-                    onChanged(
-                      appearance
-                          .copyWith(
-                            borderOpacity: (next * 100).roundToDouble() / 100,
-                          )
-                          .resolvePresetFromValues(),
-                    );
-                  },
-                ),
-              ],
-            ),
+          const SizedBox(height: Spacing.sm),
+          Column(
+            children: [
+              sliderTile(
+                key: const Key('nav-glass-blur'),
+                label: l10n.shellNavGlassBlurLabel,
+                valueText: '${appearance.blurSigma.round()}',
+                hint: l10n.shellNavGlassBlurHint,
+                value: blurValue,
+                onChanged: (value) {
+                  final next =
+                      navGlassBlurMin +
+                      value * (navGlassBlurMax - navGlassBlurMin);
+                  onChanged(
+                    appearance
+                        .copyWith(blurSigma: next.roundToDouble())
+                        .resolvePresetFromValues(),
+                  );
+                },
+              ),
+              sliderTile(
+                key: const Key('nav-glass-fill'),
+                label: l10n.shellNavGlassFillLabel,
+                valueText: '${(appearance.fillOpacity * 100).round()}%',
+                value: fillValue,
+                onChanged: (value) {
+                  final next =
+                      navGlassFillMin +
+                      value * (navGlassFillMax - navGlassFillMin);
+                  onChanged(
+                    appearance
+                        .copyWith(
+                          fillOpacity: (next * 100).roundToDouble() / 100,
+                        )
+                        .resolvePresetFromValues(),
+                  );
+                },
+              ),
+              sliderTile(
+                key: const Key('nav-glass-border'),
+                label: l10n.shellNavGlassBorderLabel,
+                valueText: '${(appearance.borderOpacity * 100).round()}%',
+                value: borderValue,
+                onChanged: (value) {
+                  final next =
+                      navGlassBorderMin +
+                      value * (navGlassBorderMax - navGlassBorderMin);
+                  onChanged(
+                    appearance
+                        .copyWith(
+                          borderOpacity: (next * 100).roundToDouble() / 100,
+                        )
+                        .resolvePresetFromValues(),
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ],
