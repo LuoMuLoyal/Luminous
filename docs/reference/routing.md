@@ -29,7 +29,8 @@ StatefulShellRoute (preserves tab state)
 ├── ShellBranch 1: /record    → Record list
 ├── ShellBranch 2: /medicine  → Medicine workspace
 ├── ShellBranch 3: /review    → Review (回顾)
-└── ShellBranch 4: /mine      → Mine/profile
+├── ShellBranch 4: /mine      → Mine/profile
+└── ShellBranch 5: /assistant → Assistant (default hidden; optional special nav tab)
 ```
 
 `navigatorContainerBuilder` returns `ShellTabBranchContainer`
@@ -47,7 +48,9 @@ never play at all — go_router reuses a restored branch's Navigator instead of 
 [Motion Hierarchy](../explanation/motion-hierarchy.md) §5 for the full motion contract.
 
 All create/detail/edit sub-pages are **top-level full-screen routes** (outside the shell), which
-hides the bottom navigation bar and desktop sidebar. 全量路由清单由 `lib/app/router.g.dart` 与
+hides the bottom navigation bar and desktop sidebar. `/assistant` is the exception: it lives in a
+shell branch with the other tabs, is hidden by default, and can be added as a special bottom-nav
+item; when not shown in the nav, entering it hides shell chrome. 全量路由清单由 `lib/app/router.g.dart` 与
 生成索引承接，本文件不复述逐路由清单。
 
 ### File Structure

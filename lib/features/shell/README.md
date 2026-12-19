@@ -1,17 +1,17 @@
 ---
 id: luminous-feature-shell
 type: module-design
-title: 五 Tab 应用壳 shell
+title: 应用壳（导航与外观） shell
 parent: luminous-architecture
 status: active
 owner: frontend
 ---
 
-# lib/features/shell — 五 Tab 应用壳
+# lib/features/shell — 应用壳（五常规 tab + assistant 特例）
 
 `StatefulShellRoute` 的 chrome 层：移动端渲染 `FBottomNavigationBar`，桌面端渲染 `FSidebar`，并统一提供桌面 tab 页壳、右侧详情面板、懒构建组件与 tab 切换的交叉淡化容器。
 
-导航由数据驱动：注册表决定系统里有哪些 tab，用户配置决定显示哪些、顺序、名称和图标。渲染层只消费解析结果。
+导航由数据驱动：注册表决定系统里有哪些 tab（五个常规 tab + 默认隐藏的 assistant 特例），用户配置决定显示哪些、顺序、名称、图标、显隐与底部导航外观（传统 / 玻璃拟态）。渲染层只消费解析结果。
 
 ## 三分模型
 
@@ -24,9 +24,11 @@ owner: frontend
 ```
 
 **关键不变量:branch 结构与用户配置无关。** `lib/app/router.dart` 的
-`StatefulShellRoute` 固定 5 条 branches,`TabDefinition.branchIndex` 是编译期常量;
-配置只改变**渲染顺序**,经一层 `visibleIndex → branchIndex` 映射翻译回 go_router。
-这是"留在 go_router 也能做顺序可配"的根据——顺序是数据显示层的事,不是路由结构的事。
+`StatefulShellRoute` 固定 6 条 branches（五个常规 tab + assistant），`TabDefinition.branchIndex`
+是编译期常量，`defaultVisible` 标记默认隐藏项（assistant）。配置只改变**渲染顺序与显隐**，
+经一层 `visibleIndex → branchIndex` 映射翻译回 go_router。这是"留在 go_router 也能做顺序可配"
+的根据——顺序是数据显示层的事，不是路由结构的事。assistant 作为唯一特殊 tab 可放入底栏；
+其他二级页面不开放进注册表。
 
 ## 职责与边界
 - 管:`shellTabRegistry` / `TabDefinition` / `ShellTabStyle`(默认图标与 ARB 文案)、
@@ -48,7 +50,9 @@ owner: frontend
 - `presentation/tab.dart` — `shellTabRegistry` / `ShellTabStyle` / `ResolvedTab` /
   `resolveTabs` / `shellTabKey`
 - `presentation/providers/nav_config.dart` — `navConfigProvider` / `resolvedNavProvider`
-  / `visibleNavProvider`
+  / `visibleNavProvider` / `navAppearanceProvider` / `assistantInVisibleNavProvider`
+- `presentation/widgets/nav_bar_style.dart` — `resolveNavBarStyle`（Forui 底栏样式 +
+  `FBottomNavigationBarStyle.backgroundFilter` 玻璃预设解析，高对比回退不透明）
 - `presentation/providers/nav_draft.dart` — `navDraftProvider` / `navDraftRowsProvider`
   （编排页草稿）
 - `presentation/pages/nav_customizer.dart` — `NavCustomizerPage`（底部导航编排页）
@@ -66,8 +70,8 @@ owner: frontend
 - **底栏 index 是"可见列表里的位置",不是 branch 下标**。用户调整顺序后两者会分开,
   切换必须经 `ResolvedTab.branchIndex` 翻译。
 - **`ShellTabStyle.review.testKey` 固定为 `shell-tab-report`**(改名兼容)。
-- **可见 tab 数 3..5**:少于 3 导航失去意义,多于 5 超出 `NavigationBar` 视觉上限。
-- **首页 tab 不可隐藏**:它是冷启动落点。
+- **可见 tab 数 3..5**:少于 3 导航失去意义,多于 5 超出导航视觉上限；assistant 可见时计入这 5 个名额。
+- **所有 tab（含 today）都可隐藏**；当前 branch 被隐藏时底栏高亮首个可见项（既有降级行为）。
 - **非法编辑回退原配置**,不存半成品;`commit()` 返回 `NavResolution`,调用方读
   `rejection` 出提示即可。
 - **配置读不出来即回退默认**,但不清除原始值(留给以后能读懂它的版本)。
@@ -91,20 +95,35 @@ owner: frontend
   `presentation/providers/data_access.dart`(`--clean-layers` 的 `presentation_layer`
   是 error 级、无白名单)。
 
+## 外观与 assistant 特例
+- **外观配置**：`NavConfig.appearance`（`NavAppearance`：`glassEnabled` + `NavGlassPreset` +
+  `blurSigma/fillOpacity/borderOpacity`），默认传统外观且序列化时省略；`schemaVersion` 保持 1，
+  旧配置缺 `appearance` 时读默认，无需后端改动。
+- **玻璃模式**：预设 `frosted/clear/soft` 与自定义参数由 `nav_bar_style.dart` 转成 Forui
+  `FBottomNavigationBarStyle`：半透明 `decoration` + `ImageFilter.blur` (`backgroundFilter`)；
+  高对比（`MediaQuery.highContrastOf`）回退传统样式；`safeAreaBottom` 与圆角/留白由
+  `ShellPage` 外层处理。桌面侧栏本轮不套玻璃外观。
+- **assistant**：`TabId.assistant` 是唯一 `isSpecial` 且 `defaultVisible: false` 的注册表项；
+  `/assistant` 属于 shell 第 6 条 branch，保留 `?prompt=`。未显示在导航时从 Today 顶栏/通知等
+  入口 `go` 进入会隐藏移动端底栏/桌面侧栏（保持全屏观感）；放进导航后正常显示底栏并高亮。
+  `assistantInVisibleNavProvider` 为 true 时 `TodayTopBar` 不渲染 `today-assistant-entry`。
+- **拖拽依赖**：编排页使用 `drag_and_drop_lists`（BSD-3）实现两段列表跨区拖拽与右侧
+  `DragHandle`；若依赖不可用则降级为行内上移/下移按钮，不手写拖拽列表。
+
 ## 陷阱与决策
 - **编排入口**：`mine → settings → 常规 → 底部导航`（`settings-row-nav`），
   路由 `/customize/nav`。页面改的是**配置**，注册表不在页面上——所以没有
-  「添加 tab」入口，只有既有 tab 的重排 / 改名 / 换图标 / 显隐。
-- **编辑走草稿**（`navDraftProvider`）：进页面 `begin()` 以补全后的配置为起点，
-  改动只进内存，「取消」丢弃。不在改动时立即写 KV——否则两次写之间进程被杀，
-  用户回不到原样。
-- **非法编辑逐次拒绝**：`move`/`rename`/`setIcon`/`setVisible` 都返回 `NavResolution`，
-  被拒绝时草稿不变、`AppToast` 提示。用户拖出第 6 个可见 tab 时立刻知道，
-  而不是点完成才发现。
-- **用上移/下移按钮而不是拖拽**：只有 5 项，且改的是跨设备长期生效的顺序——
-  按钮点击可预期、可自动化。组件编排页（`features/customizer`）用拖拽是因为
-  那里有几十个组件、顺序是探索性的。首项的上移与末项的下移**置灰不隐藏**，
-  否则行宽随位置跳动；越界移动是无操作，不报错。
+  「添加 tab」入口，只有既有 tab（含 assistant 特例）的重排 / 改名 / 换图标 / 显隐。
+- **明确编辑态**：顶部「取消 / 保存」；进页面 `begin()` 以补全后的配置为起点，改动只进
+  `navDraftProvider` 草稿，「取消」有未保存改动时确认放弃；点「保存」才 `commit()` 写回
+  并同步远端。`restoreDefaults()` 只重置草稿，仍需保存。
+- **两段列表**：显示区最多 5 个、隐藏区默认 assistant；显示区满 5 时从隐藏区移入新项会
+  自动把原可见末尾 tab 移到隐藏区顶部并 Toast 告知。可见数低于 3 拒绝。`today` 可隐藏。
+- **行内交互**：左侧图标打开 `showAppIconPicker`；点名称进入行内编辑（12 grapheme 上限、
+  禁止零宽/bidi、清空恢复默认）；右侧 `grip-vertical` 把手拖拽（`DragAndDropLists`）；
+  每行带 `CustomSemanticsAction` 上移/下移/移入显示或隐藏，保证辅助技术可操作。
+- **非法编辑逐次拒绝**：`move`/`moveTab`/`rename`/`setIcon`/`setAppearance` 都返回
+  `NavResolution`，被拒绝时草稿不变、`AppToast` 提示。
 - **`ShellTab` 枚举已删除**,由 `TabId` + `shellTabRegistry` 取代。`enum` 把身份、顺序、
   分支索引三合一压在 `index` 上,三者任一变非常量就全塌。测试改用 `shellTabKey(TabId.x)`
   按**身份**查找,不按位置。

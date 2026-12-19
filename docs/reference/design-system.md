@@ -26,9 +26,9 @@ x-luminous-parent: /reference/architecture.md
 
 - `ShellPage` 直接使用 Forui shell 原语：
   - `FScaffold` 作为页面框架
-  - `FBottomNavigationBar` 作为移动端 tab bar
+  - `FBottomNavigationBar` 作为移动端 tab bar，支持传统与玻璃拟态外观（`NavConfig.appearance`；Forui `backgroundFilter` + 半透明 decoration；高对比回退传统样式）
   - `FSidebar` 作为桌面端 rail
-  - 保留现有 tab/routing 状态模型
+  - 保留现有 tab/routing 状态模型；assistant 是默认隐藏的特殊 tab，可加入底栏
 - shell 的 tab 图标、桌面设置/帮助动作、折叠开关、sidebar brand mark 均使用 Forui 自带的 Lucide 图标，替代 Material 图标。
 - 共享子页 chrome 也使用 Forui 原语：
   - 子页直接组合 `FScaffold` / `FHeader`
