@@ -299,3 +299,4 @@ flutter:
     - plugins/luminous.meal-kit/
     - plugins/luminous.workout-kit/
     - plugins/luminous.labs-kit/
+    - plugins/luminous.meds-kit/

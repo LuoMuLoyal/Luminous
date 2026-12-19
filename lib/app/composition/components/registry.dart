@@ -51,6 +51,7 @@ ComponentRegistry buildComponentRegistry({
   bool registerMealKit = true,
   bool registerWorkoutKit = true,
   bool registerLabsKit = true,
+  bool registerMedsKit = true,
 }) {
   final registry = ComponentRegistry();
   registerTodayComponents(registry);
@@ -60,6 +61,7 @@ ComponentRegistry buildComponentRegistry({
     registerMealKit: registerMealKit,
     registerWorkoutKit: registerWorkoutKit,
     registerLabsKit: registerLabsKit,
+    registerMedsKit: registerMedsKit,
   );
   registerMedicineComponents(
     registry,
@@ -159,6 +161,9 @@ List<Override> compositionProviderOverrides() {
         ),
         registerLabsKit: ref.watch(
           pluginEnabledProvider(OfficialPluginIds.labsKit),
+        ),
+        registerMedsKit: ref.watch(
+          pluginEnabledProvider(OfficialPluginIds.medsKit),
         ),
       ),
     ),

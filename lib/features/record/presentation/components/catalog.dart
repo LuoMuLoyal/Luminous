@@ -21,6 +21,9 @@ import 'package:luminous/features/record/presentation/widgets/imported/meal/meal
 import 'package:luminous/features/record/presentation/widgets/imported/meal/plan_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/blister_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/history_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/taper_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_map_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_library.dart';
@@ -80,6 +83,9 @@ const recordLabTimelineId = ComponentId('timeline.documents');
 const recordLabBiomarkerId = ComponentId('lab.biomarker_card');
 const recordLabComparisonId = ComponentId('lab.comparison_table');
 const recordLabVitalTrendId = ComponentId('vitals.trend_chart');
+const recordBlisterStripId = ComponentId('medicine.blister_strip');
+const recordTaperTimelineId = ComponentId('dose.taper_timeline');
+const recordDoseHistoryCalendarId = ComponentId('dose.history_calendar');
 
 /// Surface definition: record 表面可以挂载哪些组件、默认显示什么。
 ///
@@ -119,6 +125,9 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordLabBiomarkerId,
     recordLabComparisonId,
     recordLabVitalTrendId,
+    recordBlisterStripId,
+    recordTaperTimelineId,
+    recordDoseHistoryCalendarId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [
@@ -148,6 +157,7 @@ void registerRecordComponents(
   bool registerMealKit = true,
   bool registerWorkoutKit = true,
   bool registerLabsKit = true,
+  bool registerMedsKit = true,
 }) {
   registry.registerDescriptor(const _DateComponent());
   registry.registerDescriptor(const _QuickEntryComponent());
@@ -187,6 +197,11 @@ void registerRecordComponents(
     registry.registerDescriptor(const _LabBiomarkerComponent());
     registry.registerDescriptor(const _LabComparisonComponent());
     registry.registerDescriptor(const _LabVitalTrendComponent());
+  }
+  if (registerMedsKit) {
+    registry.registerDescriptor(const _BlisterStripComponent());
+    registry.registerDescriptor(const _TaperTimelineComponent());
+    registry.registerDescriptor(const _DoseHistoryCalendarComponent());
   }
 }
 
@@ -738,6 +753,82 @@ class _LabVitalTrendComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const LabVitalTrendSection();
+}
+
+class _BlisterStripComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _BlisterStripComponent();
+
+  @override
+  ComponentId get id => recordBlisterStripId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const BlisterStripSection();
+}
+
+class _TaperTimelineComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _TaperTimelineComponent();
+
+  @override
+  ComponentId get id => recordTaperTimelineId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const TaperTimelineSection();
+}
+
+class _DoseHistoryCalendarComponent
+    extends ComponentDescriptor<NoComponentConfig> {
+  const _DoseHistoryCalendarComponent();
+
+  @override
+  ComponentId get id => recordDoseHistoryCalendarId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const DoseHistoryCalendarSection();
 }
 
 class _TrailPreviewComponent extends ComponentDescriptor<NoComponentConfig> {

@@ -110,4 +110,5 @@ abstract final class OfficialPluginIds {
   static const mealKit = 'luminous.meal-kit';
   static const workoutKit = 'luminous.workout-kit';
   static const labsKit = 'luminous.labs-kit';
+  static const medsKit = 'luminous.meds-kit';
 }
