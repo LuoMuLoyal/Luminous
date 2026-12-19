@@ -173,8 +173,8 @@ directory:
       zh-CN: 饮食营养组件包
       en-US: Nutrition widgets kit
     description:
-      zh-CN: 在记录页组件目录中提供餐食摘要、宏量营养环与三大营养素目标条。
-      en-US: Adds meal nutrition summary, macro breakdown, and nutrient target bars to Record.
+      zh-CN: 在记录页组件目录中提供餐单计划摘要、餐食摘要、宏量营养环与三大营养素目标条。
+      en-US: Adds meal-plan summary, meal nutrition summary, macro breakdown, and nutrient target bars to Record.
     publisher: luminous
     tier: official
     kind: builtin
@@ -189,6 +189,69 @@ directory:
     permissions:
       - scope: record.read
         reason: 读取当日餐食记录展示营养摘要与宏量目标
+  - id: luminous.labs-kit
+    name:
+      zh-CN: 化验报告组件包
+      en-US: Lab reports kit
+    description:
+      zh-CN: 在记录页组件目录中提供化验趋势带、结果行、文档行、报告时间线、指标卡、生命体征趋势图与跨报告对比表。
+      en-US: Adds lab trends, result rows, document row, report timeline, biomarker cards, vital trend charts, and cross-report comparison tables to Record.
+    publisher: luminous
+    tier: official
+    kind: builtin
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.labs-kit/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: true
+    permissions:
+      - scope: record.read
+        reason: 读取化验报告与指标趋势展示组件
+  - id: luminous.meds-kit
+    name:
+      zh-CN: 用药扩展组件包
+      en-US: Medication widgets kit
+    description:
+      zh-CN: 在记录页组件目录中提供药品泡罩板、减量计划时间线与月度服药历史日历。
+      en-US: Adds a blister strip, taper timeline, and monthly dose history calendar to Record.
+    publisher: luminous
+    tier: official
+    kind: builtin
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.meds-kit/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: true
+    permissions:
+      - scope: record.read
+        reason: 读取用药库存、减量计划与剂量历史展示组件
+  - id: luminous.cycle-kit
+    name:
+      zh-CN: 周期记录组件包
+      en-US: Cycle tracking kit
+    description:
+      zh-CN: 在记录页组件目录中提供周期日历、症状标签与经期流量选择器。
+      en-US: Adds a cycle calendar, symptom chips, and period flow picker to Record.
+    publisher: luminous
+    tier: official
+    kind: builtin
+    version: "1.0.0"
+    minAppVersion: "0.1.0"
+    pluginApi: "^1"
+    path: plugins/luminous.cycle-kit/
+    removable: true
+    safetyCritical: false
+    defaultEnabled: false
+    enabled: true
+    permissions:
+      - scope: record.read
+        reason: 读取周期事件展示日历、症状标签与流量
   - id: luminous.workout-kit
     name:
       zh-CN: 运动组件包
