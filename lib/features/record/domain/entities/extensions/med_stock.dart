@@ -43,11 +43,7 @@ class TaperPhase {
 }
 
 class TaperData {
-  const TaperData({
-    required this.medId,
-    required this.phases,
-    this.startDate,
-  });
+  const TaperData({required this.medId, required this.phases, this.startDate});
 
   final String medId;
   final DateTime? startDate;

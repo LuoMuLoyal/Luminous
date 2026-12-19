@@ -4,17 +4,13 @@ import 'package:luminous/shared/domain/failure.dart';
 
 /// Remote data source for `/api/v1/plans`.
 ///
-/// Transport only: generated-client calls plus the empty-response guard; the
-/// repository boundary maps failures to `LucentFailure` Lefts.
+/// Transport only: generated-client calls plus the empty-response guard.
 class PlansRemoteDataSource {
   PlansRemoteDataSource({required this.api});
 
   final lucent.PlansApi api;
 
-  Future<lucent.PlanListResponse> listPlans({
-    bool? active,
-    int? limit,
-  }) async {
+  Future<lucent.PlanListResponse> listPlans({bool? active, int? limit}) async {
     final response = await api.listPlans(
       active: active?.toString(),
       limit: limit,
@@ -22,7 +18,9 @@ class PlansRemoteDataSource {
     return _requireData(response.data, operation: 'listPlans');
   }
 
-  Future<lucent.PlanResponse> createPlan(lucent.CreatePlanRequest request) async {
+  Future<lucent.PlanResponse> createPlan(
+    lucent.CreatePlanRequest request,
+  ) async {
     final response = await api.createPlan(createPlanRequest: request);
     return _requireData(response.data, operation: 'createPlan');
   }

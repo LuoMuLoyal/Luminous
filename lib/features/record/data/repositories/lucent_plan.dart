@@ -114,7 +114,7 @@ class LucentPlanRepository implements PlanRepository {
     return TaskEither.tryCatch(() async {
       final dto = await dataSource.updatePlan(
         id,
-        lucent.UpdatePlanRequest(
+        _FullUpdatePlanRequest(
           title: input.title,
           goal: input.goal,
           subtitle: input.subtitle,
@@ -192,4 +192,41 @@ class LucentPlanRepository implements PlanRepository {
     createdAt: parseDateTimeOrEpoch(dto.createdAt),
     updatedAt: parseDateTimeOrEpoch(dto.updatedAt),
   );
+}
+
+/// Generated request extension that keeps explicit nulls in the PATCH body so
+/// clearing optional fields actually clears them on the server.
+class _FullUpdatePlanRequest extends lucent.UpdatePlanRequest {
+  _FullUpdatePlanRequest({
+    required super.title,
+    super.goal,
+    super.subtitle,
+    required super.calories,
+    required super.days,
+    required super.mealsPerDay,
+    super.proteinG,
+    super.carbsG,
+    super.fatG,
+    super.tags,
+    super.difficulty,
+    required super.active,
+    required super.day,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'title': title,
+    'goal': goal,
+    'subtitle': subtitle,
+    'calories': calories,
+    'days': days,
+    'mealsPerDay': mealsPerDay,
+    'proteinG': proteinG,
+    'carbsG': carbsG,
+    'fatG': fatG,
+    'tags': tags,
+    'difficulty': difficulty,
+    'active': active,
+    'day': day,
+  };
 }

@@ -55,11 +55,7 @@ class LucentCycleRepository implements CycleRepository {
         }
       }
 
-      final dto = await dataSource.listCycle(
-        from: from,
-        to: to,
-        limit: limit,
-      );
+      final dto = await dataSource.listCycle(from: from, to: to, limit: limit);
       await cache.replace(key, jsonEncode(dto.toJson()));
       return _mapList(dto);
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
@@ -111,13 +107,12 @@ class LucentCycleRepository implements CycleRepository {
     UpdateCycleInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      final date = input.date;
       final dto = await dataSource.updateCycle(
         id,
-        lucent.UpdateCycleRequest(
-          date: date == null ? null : formatWireDateKey(date),
+        _FullUpdateCycleRequest(
+          date: formatWireDateKey(input.date),
           type: _toUpdateType(input.type),
-          flow: _toUpdateFlow(input.flow),
+          flow: input.flow == null ? null : _toUpdateFlow(input.flow!),
           symptoms: input.symptoms,
           predicted: input.predicted,
           uncertain: input.uncertain,
@@ -172,9 +167,8 @@ class LucentCycleRepository implements CycleRepository {
         CycleEntryType.fertile => lucent.CreateCycleRequestTypeEnum.fertile,
       };
 
-  lucent.UpdateCycleRequestTypeEnum? _toUpdateType(CycleEntryType? type) =>
+  lucent.UpdateCycleRequestTypeEnum _toUpdateType(CycleEntryType type) =>
       switch (type) {
-        null => null,
         CycleEntryType.period => lucent.UpdateCycleRequestTypeEnum.period,
         CycleEntryType.symptoms => lucent.UpdateCycleRequestTypeEnum.symptoms,
         CycleEntryType.intimacy => lucent.UpdateCycleRequestTypeEnum.intimacy,
@@ -190,9 +184,8 @@ class LucentCycleRepository implements CycleRepository {
         CycleFlow.heavy => lucent.CreateCycleRequestFlowEnum.heavy,
       };
 
-  lucent.UpdateCycleRequestFlowEnum? _toUpdateFlow(CycleFlow? flow) =>
+  lucent.UpdateCycleRequestFlowEnum? _toUpdateFlow(CycleFlow flow) =>
       switch (flow) {
-        null => null,
         CycleFlow.none => lucent.UpdateCycleRequestFlowEnum.none,
         CycleFlow.light => lucent.UpdateCycleRequestFlowEnum.light,
         CycleFlow.medium => lucent.UpdateCycleRequestFlowEnum.medium,
@@ -245,4 +238,27 @@ class LucentCycleRepository implements CycleRepository {
     createdAt: parseDateTimeOrEpoch(dto.createdAt),
     updatedAt: parseDateTimeOrEpoch(dto.updatedAt),
   );
+}
+
+/// Generated request extension that keeps explicit nulls (e.g. clearing
+/// `flow`) in the PATCH body while still using the generated client method.
+class _FullUpdateCycleRequest extends lucent.UpdateCycleRequest {
+  _FullUpdateCycleRequest({
+    required super.date,
+    required super.type,
+    super.flow,
+    required super.symptoms,
+    required super.predicted,
+    required super.uncertain,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'date': date,
+    'type': type?.value,
+    'flow': flow?.value,
+    'symptoms': symptoms,
+    'predicted': predicted,
+    'uncertain': uncertain,
+  };
 }

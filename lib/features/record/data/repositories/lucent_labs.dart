@@ -109,7 +109,18 @@ class LucentLabsRepository implements LabsRepository {
     UpdateLabInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.updateLab(id, _toUpdateRequest(input));
+      final dto = await dataSource.updateLab(
+        id,
+        _FullUpdateLabRequest(
+          title: input.title,
+          type: input.type,
+          lab: input.lab,
+          occurredAt: formatWireDateKey(input.occurredAt),
+          note: input.note,
+          source_: input.source,
+          results: input.results.map(_toUpdateResult).toList(growable: false),
+        ),
+      );
       await cache.removeByPrefix(_labsCachePrefix);
       return _mapReport(dto);
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
@@ -232,21 +243,6 @@ class LucentLabsRepository implements LabsRepository {
     );
   }
 
-  lucent.UpdateLabRequest _toUpdateRequest(UpdateLabInput input) {
-    final occurredAt = input.occurredAt;
-    return lucent.UpdateLabRequest(
-      title: input.title,
-      type: input.type,
-      lab: input.lab,
-      occurredAt: occurredAt == null
-          ? null
-          : formatWireDateKey(occurredAt),
-      note: input.note,
-      source_: input.source,
-      results: input.results?.map(_toUpdateResult).toList(growable: false),
-    );
-  }
-
   lucent.CreateLabRequestResults _toCreateResult(LabResultInput input) {
     return lucent.CreateLabRequestResults(
       name: input.name,
@@ -262,7 +258,7 @@ class LucentLabsRepository implements LabsRepository {
   }
 
   lucent.UpdateLabRequestResults _toUpdateResult(LabResultInput input) {
-    return lucent.UpdateLabRequestResults(
+    return _FullUpdateLabResultRequest(
       name: input.name,
       value: input.value,
       text: input.text,
@@ -281,8 +277,7 @@ class LucentLabsRepository implements LabsRepository {
         LabResultFlag.low => lucent.CreateLabRequestResultsFlagEnum.low,
         LabResultFlag.normal => lucent.CreateLabRequestResultsFlagEnum.normal,
         LabResultFlag.high => lucent.CreateLabRequestResultsFlagEnum.high,
-        LabResultFlag.unknown =>
-          lucent.CreateLabRequestResultsFlagEnum.unknown,
+        LabResultFlag.unknown => lucent.CreateLabRequestResultsFlagEnum.unknown,
       };
 
   lucent.UpdateLabRequestResultsFlagEnum? _toUpdateFlag(LabResultFlag? flag) =>
@@ -291,8 +286,7 @@ class LucentLabsRepository implements LabsRepository {
         LabResultFlag.low => lucent.UpdateLabRequestResultsFlagEnum.low,
         LabResultFlag.normal => lucent.UpdateLabRequestResultsFlagEnum.normal,
         LabResultFlag.high => lucent.UpdateLabRequestResultsFlagEnum.high,
-        LabResultFlag.unknown =>
-          lucent.UpdateLabRequestResultsFlagEnum.unknown,
+        LabResultFlag.unknown => lucent.UpdateLabRequestResultsFlagEnum.unknown,
       };
 
   LabResultFlag _fromResponseFlag(
@@ -302,8 +296,7 @@ class LucentLabsRepository implements LabsRepository {
       lucent.LabReportResponseResultsFlagEnum.low => LabResultFlag.low,
       lucent.LabReportResponseResultsFlagEnum.normal => LabResultFlag.normal,
       lucent.LabReportResponseResultsFlagEnum.high => LabResultFlag.high,
-      lucent.LabReportResponseResultsFlagEnum.unknown =>
-        LabResultFlag.unknown,
+      lucent.LabReportResponseResultsFlagEnum.unknown => LabResultFlag.unknown,
       lucent.LabReportResponseResultsFlagEnum.unknownDefaultOpenApi =>
         LabResultFlag.unknown,
     };
@@ -397,4 +390,61 @@ class LucentLabsRepository implements LabsRepository {
         .toList(growable: false),
     total: dto.total.toInt(),
   );
+}
+
+/// Generated request extension that sends explicit nulls so nullable report
+/// fields can be cleared by the PATCH endpoint.
+class _FullUpdateLabRequest extends lucent.UpdateLabRequest {
+  _FullUpdateLabRequest({
+    required super.title,
+    super.type,
+    super.lab,
+    required super.occurredAt,
+    super.note,
+    super.source_,
+    super.results,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'title': title,
+    'type': type,
+    'lab': lab,
+    'occurredAt': occurredAt,
+    'note': note,
+    'source': source_,
+    if (results != null)
+      'results': results!
+          .map((result) => result.toJson())
+          .toList(growable: false),
+  };
+}
+
+/// Generated request extension keeping explicit nulls on nullable result
+/// fields while omitting enum/position keys that do not accept null.
+class _FullUpdateLabResultRequest extends lucent.UpdateLabRequestResults {
+  _FullUpdateLabResultRequest({
+    required super.name,
+    super.value,
+    super.text,
+    super.unit,
+    super.low,
+    super.high,
+    super.rangeText,
+    super.flag,
+    super.position,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'name': name,
+    'value': value,
+    'text': text,
+    'unit': unit,
+    'low': low,
+    'high': high,
+    'rangeText': rangeText,
+    if (flag != null) 'flag': flag!.value,
+    if (position != null) 'position': position,
+  };
 }

@@ -54,20 +54,21 @@ class CreateCycleInput {
   final bool? uncertain;
 }
 
+/// Full replacement payload for `PATCH /cycle/:id`.
 class UpdateCycleInput {
   const UpdateCycleInput({
-    this.date,
-    this.type,
+    required this.date,
+    required this.type,
+    required this.symptoms,
+    required this.predicted,
+    required this.uncertain,
     this.flow,
-    this.symptoms,
-    this.predicted,
-    this.uncertain,
   });
 
-  final DateTime? date;
-  final CycleEntryType? type;
+  final DateTime date;
+  final CycleEntryType type;
   final CycleFlow? flow;
-  final List<String>? symptoms;
-  final bool? predicted;
-  final bool? uncertain;
+  final List<String> symptoms;
+  final bool predicted;
+  final bool uncertain;
 }

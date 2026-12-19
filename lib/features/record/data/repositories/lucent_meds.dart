@@ -150,7 +150,11 @@ class LucentMedsRepository implements MedsRepository {
           _refreshHistoryInBackground(month: month, key: key);
           return _mapHistory(dto);
         } catch (e, st) {
-          appLog.warning('Dose history cache parse failed, using network', e, st);
+          appLog.warning(
+            'Dose history cache parse failed, using network',
+            e,
+            st,
+          );
         }
       }
 

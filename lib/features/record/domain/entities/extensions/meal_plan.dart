@@ -78,35 +78,38 @@ class CreateMealPlanInput {
   final int? day;
 }
 
-/// Partial update for `PATCH /plans/:id`; null fields are omitted.
+/// Full replacement payload for `PATCH /plans/:id`.
+///
+/// Nullable fields are sent explicitly (including `null`) so clearing an
+/// optional field in the editor actually clears it.
 class UpdateMealPlanInput {
   const UpdateMealPlanInput({
-    this.title,
+    required this.title,
+    required this.calories,
+    required this.days,
+    required this.mealsPerDay,
+    required this.active,
+    required this.day,
     this.goal,
     this.subtitle,
-    this.calories,
-    this.days,
-    this.mealsPerDay,
     this.proteinG,
     this.carbsG,
     this.fatG,
-    this.tags,
+    this.tags = const <String>[],
     this.difficulty,
-    this.active,
-    this.day,
   });
 
-  final String? title;
+  final String title;
   final String? goal;
   final String? subtitle;
-  final int? calories;
-  final int? days;
-  final int? mealsPerDay;
+  final int calories;
+  final int days;
+  final int mealsPerDay;
   final int? proteinG;
   final int? carbsG;
   final int? fatG;
-  final List<String>? tags;
+  final List<String> tags;
   final String? difficulty;
-  final bool? active;
-  final int? day;
+  final bool active;
+  final int day;
 }

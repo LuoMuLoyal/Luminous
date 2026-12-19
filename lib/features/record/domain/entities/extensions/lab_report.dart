@@ -114,11 +114,7 @@ class LabTrendPoint {
 
 /// Trend series for one lab marker name.
 class LabTrendSeries {
-  const LabTrendSeries({
-    required this.name,
-    required this.points,
-    this.unit,
-  });
+  const LabTrendSeries({required this.name, required this.points, this.unit});
 
   final String name;
   final String? unit;
@@ -176,22 +172,26 @@ class CreateLabInput {
   final List<LabResultInput>? results;
 }
 
+/// Full replacement payload for `PATCH /labs/:id`.
+///
+/// Results replace the report's result list atomically; nullable report and
+/// result fields are sent explicitly so clearing them clears the stored value.
 class UpdateLabInput {
   const UpdateLabInput({
-    this.title,
+    required this.title,
+    required this.occurredAt,
+    required this.results,
+    required this.source,
     this.type,
     this.lab,
-    this.occurredAt,
     this.note,
-    this.source,
-    this.results,
   });
 
-  final String? title;
+  final String title;
   final String? type;
   final String? lab;
-  final DateTime? occurredAt;
+  final DateTime occurredAt;
   final String? note;
   final String? source;
-  final List<LabResultInput>? results;
+  final List<LabResultInput> results;
 }

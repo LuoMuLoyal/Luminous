@@ -4,6 +4,8 @@ import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Remote data source for `/api/v1/labs`.
+///
+/// Transport only: generated-client calls plus the empty-response guard.
 class LabsRemoteDataSource {
   LabsRemoteDataSource({required this.api});
 
