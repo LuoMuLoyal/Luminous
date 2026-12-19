@@ -47,6 +47,17 @@ design 层集中存放全部设计 token（颜色/间距/图标/动效/布局）
   标题、表头一律 w700；AI 样式里最末的 h6 退回 w400），不再出现 w500 / w600。
 - 历史：`RadiusTokens` / `TypographyToken` 已于 2026-08-30 退役，本层不再定义。
 
+## 紧凑视觉与 44pt 命中区
+
+- Forui 的 `touch` 参数只是尺寸基线（字段/按钮/列表项/日历等几何档位），不是命中区开关；
+  主题固定 `touch: false` 保持全应用紧凑几何。
+- HIG 44pt 命中区用 `lib/core/widgets/common/hit_target.dart` 的 `HitTarget` 在渲染层
+  扩展：布局尺寸与视觉不变，命中测试把边缘外的指针重定向到子控件。新交互控件、密排按钮
+  与 chip 应包一层 `HitTarget`，不要用 `touch: true` 或 `ConstrainedBox(minHeight: 44)`
+  把可见控件撑大。
+- 命中区扩展受祖先盒约束（超出父级布局边界的部分不参与命中）；当相邻控件间距小于扩展量时
+  热区按绘制顺序重叠，后绘制者优先。
+
 ## 标题与内容的间距
 
 - 全应用统一走 `context.titleContentGap`（`TitleContentGapTokens`）：值取自 Forui 主题
