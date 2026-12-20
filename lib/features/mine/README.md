@@ -27,6 +27,7 @@ owner: frontend
 - 编辑写成功后由 `DataChangeTopic.healthContext` 驱动 `mineDashboardProvider`(keepAlive)自动刷新,不手动重拉。
 - 同步失败队列的读取归同步失败页(`presentation/providers/sync_failures.dart`),横幅只消费 `syncFailedCountProvider` 决定是否展示;「全部重试」= 逐条 `resetForRetry` + `SyncWorker.flush()`,随后同时失效计数与队列两个 provider。
 - Mine 头像只是展示 + 导航入口(`account_hero.dart` 的 `mine-avatar-edit`):点击一律 `pushAuthRequiredRoute` 进 `/profile`,不得在 Mine 打开头像操作 Sheet 或复制选图/上传状态——头像的选图、裁剪、上传、移除只有 Profile 一处实现。
+- 档案完成度缺口按 6 项逐项展示(出生日期 / 身高 / 生理性别 / 体重 / 过敏史 / 当前用药),每个徽章可单独点击且主 CTA 跳到第一条缺失项的真实表单:身体字段经 `Routes.profileField(...)` 打开 `/profile?field=...`(`ProfilePage` 自动弹出对应单字段 sheet),过敏/用药跳 `/mine/allergy/new` / `/mine/medicine/new`;档案齐全时 CTA 才回落到 `/profile`(`account_hero.dart`)。
 
 ## 依赖禁区
 - 跨 feature 数据只经共享 provider seam:health_context 快照/写入输入、notification 未读数(`notification/data/providers/unread_count.dart`);不得 import 其他 feature 的 datasource/mapper/repository 实现层。

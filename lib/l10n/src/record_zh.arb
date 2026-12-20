@@ -67,6 +67,17 @@
   "recordSleepMinutesUnit": "分钟",
   "recordCreateFailedToast": "记录未保存",
   "recordCreateSavedToast": "记录已保存",
+  "recordHealthContextPromptBody": "还差 {count} 项健康信息（{item}等），补全后剂量与安全提醒更准确",
+  "@recordHealthContextPromptBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "recordNlpResetConfirmTitle": "清空草稿",
   "recordNlpResetConfirmBody": "确定清空已填内容？不可撤销",
   "recordNlpResetConfirmAction": "清空",

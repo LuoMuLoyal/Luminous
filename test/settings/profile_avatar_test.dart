@@ -125,6 +125,26 @@ void main() {
     expect(find.byKey(const Key('quantity-sheet-picker')), findsOneWidget);
   });
 
+  testWidgets('Profile field query opens the matching health edit sheet', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(() {
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetPhysicalSize();
+    });
+    final container = _container();
+
+    await tester.pumpWidget(
+      _app(container, initialLocation: '/profile?field=sexAtBirth'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('profile-sex-option-female')), findsOneWidget);
+    expect(find.byKey(const Key('profile-sex-option-male')), findsOneWidget);
+  });
+
   testWidgets('Failed health field save reports failure instead of success', (
     tester,
   ) async {
@@ -538,17 +558,22 @@ class _FailingWriteRepository implements HealthContextRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Widget _app(ProviderContainer container, {bool showToaster = false}) {
+Widget _app(
+  ProviderContainer container, {
+  bool showToaster = false,
+  String initialLocation = '/profile',
+}) {
   return UncontrolledProviderScope(
     container: container,
     child: TestForuiRouterApp(
       showToaster: showToaster,
       routerConfig: GoRouter(
-        initialLocation: '/profile',
+        initialLocation: initialLocation,
         routes: [
           GoRoute(
             path: '/profile',
-            builder: (context, state) => const ProfilePage(),
+            builder: (context, state) =>
+                ProfilePage(initialField: state.uri.queryParameters['field']),
           ),
         ],
       ),

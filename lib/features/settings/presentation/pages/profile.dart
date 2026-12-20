@@ -19,6 +19,7 @@ import 'package:luminous/core/widgets/common/avatar/avatar_viewer.dart';
 import 'package:luminous/core/widgets/common/control/desktop/tile_value.dart';
 import 'package:luminous/core/widgets/common/dialog/edit_sheet.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
@@ -42,7 +43,12 @@ const _maxAvatarBytes = 5 * 1024 * 1024;
 /// sheet;页面不再内联常驻输入框,也没有整体提交按钮。健康字段每行单独提交,
 /// 只发送被改动的那个字段,其余用 [healthContextNoChange] 保持服务端现值。
 class ProfilePage extends HookConsumerWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({super.key, this.initialField});
+
+  /// Opens the matching health-field edit sheet once the snapshot is ready.
+  /// Values match [Routes.profileField] tokens (`birthDate`, `sexAtBirth`,
+  /// `height`, `weight`).
+  final String? initialField;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -238,6 +244,7 @@ class ProfilePage extends HookConsumerWidget {
                 skipLoadingOnRefresh: true,
                 data: (ctx) => _HealthProfileCard(
                   profile: ctx.profile,
+                  initialField: initialField,
                   onChanged: () =>
                       unawaited(Toast.show(context, l10n.mineEditSavedToast)),
                 ),
@@ -267,11 +274,47 @@ class ProfilePage extends HookConsumerWidget {
 }
 
 /// 健康档案卡片:每行点击后弹出单字段编辑 sheet。
-class _HealthProfileCard extends ConsumerWidget {
-  const _HealthProfileCard({required this.profile, required this.onChanged});
+class _HealthProfileCard extends ConsumerStatefulWidget {
+  const _HealthProfileCard({
+    required this.profile,
+    required this.onChanged,
+    this.initialField,
+  });
 
   final HealthProfile profile;
   final VoidCallback onChanged;
+  final String? initialField;
+
+  @override
+  ConsumerState<_HealthProfileCard> createState() => _HealthProfileCardState();
+}
+
+class _HealthProfileCardState extends ConsumerState<_HealthProfileCard> {
+  bool _initialFieldOpened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_openInitialField());
+    });
+  }
+
+  Future<void> _openInitialField() async {
+    final field = widget.initialField;
+    if (field == null || _initialFieldOpened) return;
+    _initialFieldOpened = true;
+    switch (field) {
+      case 'birthDate':
+        await _editBirthDate(context, ref);
+      case 'sexAtBirth':
+        await _editSexAtBirth(context, ref);
+      case 'height':
+        await _editHeight(context, ref);
+      case 'weight':
+        await _editWeight(context, ref);
+    }
+  }
 
   /// 弹出单字段 sheet,确认后只提交该字段。
   Future<void> _submit({
@@ -293,7 +336,7 @@ class _HealthProfileCard extends ConsumerWidget {
       context,
       saved ? l10n.mineEditSavedToast : l10n.mineEditSaveFailedToast,
     );
-    if (saved) onChanged();
+    if (saved) widget.onChanged();
   }
 
   /// 弹出一个由 [slot] 承载当前值的 sheet,确认后把值交给 [buildInput]。
@@ -350,7 +393,7 @@ class _HealthProfileCard extends ConsumerWidget {
                 child: FCalendar.grid(
                   key: const Key('profile-birthdate-calendar'),
                   selectionControl: FDateSelectionControl.managedSingle(
-                    initial: _tryParseDate(profile.birthDate),
+                    initial: _tryParseDate(widget.profile.birthDate),
                     onChange: (value) {
                       if (value != null) Navigator.pop(sheetContext, value);
                     },
@@ -370,8 +413,100 @@ class _HealthProfileCard extends ConsumerWidget {
     );
   }
 
+  Future<void> _editSexAtBirth(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final current = HealthSexAtBirth.fromValue(widget.profile.sexAtBirth);
+    final picked = await showFSheet<HealthSexAtBirth>(
+      context: context,
+      side: FLayout.btt,
+      useSafeArea: true,
+      builder: (sheetContext) => SheetSurface(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.xl,
+            0,
+            Spacing.xl,
+            Spacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SheetDragHandle(),
+              Text(
+                l10n.mineEditFieldSexAtBirth,
+                textAlign: TextAlign.center,
+                style: sheetContext.theme.typography.body.lg.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: Spacing.lg),
+              for (final value in HealthSexAtBirth.values)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Spacing.sm),
+                  child: HitTarget(
+                    child: FButton(
+                      key: Key('profile-sex-option-${value.name}'),
+                      variant: value == current
+                          ? FButtonVariant.primary
+                          : FButtonVariant.outline,
+                      onPress: () => Navigator.pop(sheetContext, value),
+                      child: Text(_sexLabel(l10n, value)),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null || !context.mounted) return;
+    await _submit(
+      context: context,
+      ref: ref,
+      input: HealthProfileUpdateInput(sexAtBirth: picked),
+    );
+  }
+
+  Future<void> _editHeight(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final imperial = isImperialUnitSystem(widget.profile.unitSystem);
+    await _edit<double>(
+      context: context,
+      ref: ref,
+      title: l10n.profileFieldHeight,
+      slot: SheetValueSlot<double>(widget.profile.heightCm ?? 170),
+      body: (sheetContext, slot) => HeightPickerSheetBody(
+        slot: slot,
+        imperial: imperial,
+        suffixes: imperial
+            ? [l10n.profileUnitFt, l10n.profileUnitIn]
+            : [l10n.profileUnitCm],
+      ),
+      buildInput: (value) => HealthProfileUpdateInput(heightCm: value.round()),
+    );
+  }
+
+  Future<void> _editWeight(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final imperial = isImperialUnitSystem(widget.profile.unitSystem);
+    await _edit<double>(
+      context: context,
+      ref: ref,
+      title: l10n.profileFieldWeight,
+      slot: SheetValueSlot<double>(widget.profile.weightKg ?? 65),
+      body: (sheetContext, slot) => WeightPickerSheetBody(
+        slot: slot,
+        imperial: imperial,
+        suffixes: [imperial ? l10n.profileUnitLb : l10n.profileUnitKg],
+      ),
+      buildInput: (value) => HealthProfileUpdateInput(weightKg: value.round()),
+    );
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final profile = widget.profile;
     final l10n = AppLocalizations.of(context)!;
     final sex = HealthSexAtBirth.fromValue(profile.sexAtBirth);
     final unit = HealthUnitSystem.fromValue(profile.unitSystem);
@@ -426,50 +561,14 @@ class _HealthProfileCard extends ConsumerWidget {
           title: Text(l10n.profileFieldHeight),
           details: AppTileValue(_heightLabel(l10n, profile.heightCm, imperial)),
           suffix: const Icon(SemanticIcons.actionNext),
-          onPress: () {
-            unawaited(
-              _edit<double>(
-                context: context,
-                ref: ref,
-                title: l10n.profileFieldHeight,
-                slot: SheetValueSlot<double>(profile.heightCm ?? 170),
-                body: (sheetContext, slot) => HeightPickerSheetBody(
-                  slot: slot,
-                  imperial: imperial,
-                  suffixes: imperial
-                      ? [l10n.profileUnitFt, l10n.profileUnitIn]
-                      : [l10n.profileUnitCm],
-                ),
-                buildInput: (value) =>
-                    HealthProfileUpdateInput(heightCm: value.round()),
-              ),
-            );
-          },
+          onPress: () => unawaited(_editHeight(context, ref)),
         ),
         FTile(
           key: const Key('profile-weight-row'),
           title: Text(l10n.profileFieldWeight),
           details: AppTileValue(_weightLabel(l10n, profile.weightKg, imperial)),
           suffix: const Icon(SemanticIcons.actionNext),
-          onPress: () {
-            unawaited(
-              _edit<double>(
-                context: context,
-                ref: ref,
-                title: l10n.profileFieldWeight,
-                slot: SheetValueSlot<double>(profile.weightKg ?? 65),
-                body: (sheetContext, slot) => WeightPickerSheetBody(
-                  slot: slot,
-                  imperial: imperial,
-                  suffixes: [
-                    imperial ? l10n.profileUnitLb : l10n.profileUnitKg,
-                  ],
-                ),
-                buildInput: (value) =>
-                    HealthProfileUpdateInput(weightKg: value.round()),
-              ),
-            );
-          },
+          onPress: () => unawaited(_editWeight(context, ref)),
         ),
         FSelectMenuTile<HealthActivityLevel>(
           key: const Key('profile-activity-level-row'),

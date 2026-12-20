@@ -6,18 +6,22 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
+import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/services/sleep_entry.dart';
@@ -348,6 +352,11 @@ class RecordCreatePage extends HookConsumerWidget {
     }
 
     final session = ref.watch(authSessionProvider);
+    final missingHealthGaps = session.canAccessProtectedData
+        ? _missingHealthGaps(
+            ref.watch(healthContextSnapshotProvider).asData?.value,
+          )
+        : const <_HealthPromptGap>[];
     final Widget content;
 
     if (!session.canAccessProtectedData) {
@@ -391,6 +400,25 @@ class RecordCreatePage extends HookConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (missingHealthGaps.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.lg,
+                    Spacing.md,
+                    Spacing.lg,
+                    0,
+                  ),
+                  child: _HealthContextPromptCard(
+                    gap: missingHealthGaps.first,
+                    missingCount: missingHealthGaps.length,
+                    onAction: () => unawaited(
+                      pushAuthRequiredRoute(
+                        context,
+                        _healthPromptRoute(missingHealthGaps.first),
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.all(Spacing.lg),
                 child: RecordCreateForm(
@@ -532,5 +560,126 @@ class RecordCreatePage extends HookConsumerWidget {
     if (name.endsWith('.webp')) return 'image/webp';
     if (name.endsWith('.gif')) return 'image/gif';
     return null;
+  }
+}
+
+enum _HealthPromptGap {
+  birthDate,
+  height,
+  sexAtBirth,
+  weight,
+  allergy,
+  medicine,
+}
+
+List<_HealthPromptGap> _missingHealthGaps(HealthContextSnapshot? snapshot) {
+  if (snapshot == null) return const <_HealthPromptGap>[];
+  final profile = snapshot.profile;
+  final summary = snapshot.summary;
+  return <_HealthPromptGap>[
+    if (profile.birthDate?.isNotEmpty != true) _HealthPromptGap.birthDate,
+    if (profile.heightCm == null) _HealthPromptGap.height,
+    if (profile.sexAtBirth == null) _HealthPromptGap.sexAtBirth,
+    if (profile.weightKg == null) _HealthPromptGap.weight,
+    if (summary.activeAllergyCount == 0) _HealthPromptGap.allergy,
+    if (summary.currentMedicineCount == 0) _HealthPromptGap.medicine,
+  ];
+}
+
+String _healthPromptRoute(_HealthPromptGap gap) {
+  return switch (gap) {
+    _HealthPromptGap.birthDate => Routes.profileField('birthDate'),
+    _HealthPromptGap.height => Routes.profileField('height'),
+    _HealthPromptGap.sexAtBirth => Routes.profileField('sexAtBirth'),
+    _HealthPromptGap.weight => Routes.profileField('weight'),
+    _HealthPromptGap.allergy => Routes.mineAllergyNew,
+    _HealthPromptGap.medicine => Routes.mineMedicineNew,
+  };
+}
+
+String _healthPromptLabel(AppLocalizations l10n, _HealthPromptGap gap) {
+  return switch (gap) {
+    _HealthPromptGap.birthDate => l10n.mineCompletenessGapBirthDate,
+    _HealthPromptGap.height => l10n.mineCompletenessGapHeight,
+    _HealthPromptGap.sexAtBirth => l10n.mineCompletenessGapSexAtBirth,
+    _HealthPromptGap.weight => l10n.mineCompletenessGapWeight,
+    _HealthPromptGap.allergy => l10n.mineCompletenessGapAllergy,
+    _HealthPromptGap.medicine => l10n.mineCompletenessGapMedicine,
+  };
+}
+
+class _HealthContextPromptCard extends StatelessWidget {
+  const _HealthContextPromptCard({
+    required this.gap,
+    required this.missingCount,
+    required this.onAction,
+  });
+
+  final _HealthPromptGap gap;
+  final int missingCount;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final typography = context.theme.typography;
+    return FCard(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  SemanticIcons.profileArchiveBasic,
+                  size: IconSizeTokens.lg,
+                  color: SemanticColor.primary.solid(context),
+                ),
+                const SizedBox(width: Spacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.mineCompletenessGapTitle,
+                        style: typography.body.md.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.xs),
+                      Text(
+                        l10n.recordHealthContextPromptBody(
+                          missingCount,
+                          _healthPromptLabel(l10n, gap),
+                        ),
+                        style: typography.body.sm.copyWith(
+                          color: SemanticColor.neutral.solid(context),
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Spacing.sm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: HitTarget(
+                child: FButton(
+                  key: const Key('record-health-prompt-action'),
+                  variant: FButtonVariant.outline,
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: onAction,
+                  child: Text(l10n.mineCompletenessGapAction),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

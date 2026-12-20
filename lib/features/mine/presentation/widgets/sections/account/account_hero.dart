@@ -7,6 +7,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/avatar/avatar_action_view.dart';
+import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/mine/domain/entities/dashboard.dart';
 import 'package:luminous/features/mine/presentation/providers/surface.dart';
@@ -171,28 +172,25 @@ class _AccountHeroCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (gaps.isNotEmpty) ...[
+            if (!isPreview && gaps.isNotEmpty) ...[
               const SizedBox(height: Spacing.md),
               Wrap(
                 spacing: Spacing.sm,
                 runSpacing: Spacing.sm,
                 children: [
-                  for (final gap in gaps.take(2))
-                    FBadge(
-                      variant: FBadgeVariant.secondary,
-                      child: Text(
-                        _gapLabel(l10n, gap),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  if (gapCount > 2)
-                    FBadge(
-                      variant: FBadgeVariant.secondary,
-                      child: Text(
-                        l10n.mineReadinessGapMore(gapCount - 2),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                  for (final gap in gaps)
+                    HitTarget(
+                      child: FTappable(
+                        key: Key('mine-readiness-gap-${gap.name}'),
+                        onPress: () => _openRoute(context, _gapRoute(gap)),
+                        child: FBadge(
+                          variant: FBadgeVariant.secondary,
+                          child: Text(
+                            _gapLabel(l10n, gap),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -230,7 +228,7 @@ class _AccountHeroCard extends StatelessWidget {
     AppLocalizations l10n,
     bool isPreview,
     bool isIncomplete,
-    Set<_ReadinessGapType> gaps,
+    List<_ReadinessGapType> gaps,
   ) {
     if (isPreview) {
       return l10n.mineReadinessPreviewDescription;
@@ -242,7 +240,8 @@ class _AccountHeroCard extends StatelessWidget {
     // If only one gap, show its specific description
     if (gaps.length == 1) {
       return switch (gaps.first) {
-        _ReadinessGapType.basicInfo => l10n.mineReadinessGapDescBasicInfo,
+        _ReadinessGapType.birthDate => l10n.mineReadinessGapDescBirthDate,
+        _ReadinessGapType.height => l10n.mineReadinessGapDescHeight,
         _ReadinessGapType.sexAtBirth => l10n.mineReadinessGapDescSexAtBirth,
         _ReadinessGapType.weight => l10n.mineReadinessGapDescWeight,
         _ReadinessGapType.allergy => l10n.mineReadinessGapDescAllergy,
@@ -267,14 +266,20 @@ class _AccountHeroCard extends StatelessWidget {
   void _handlePrimaryAction(
     BuildContext context,
     bool isPreview,
-    Set<_ReadinessGapType> gaps,
+    List<_ReadinessGapType> gaps,
   ) {
     if (isPreview) {
       unawaited(context.push(loginRouteForCurrentLocation(context)));
       return;
     }
-    // 统一导航到ProfilePage
-    unawaited(pushAuthRequiredRoute(context, Routes.profile));
+    // Land on the first missing item's actual form; when the profile is
+    // complete, open the profile page itself.
+    final route = gaps.isEmpty ? Routes.profile : _gapRoute(gaps.first);
+    _openRoute(context, route);
+  }
+
+  void _openRoute(BuildContext context, String route) {
+    unawaited(pushAuthRequiredRoute(context, route));
   }
 }
 
@@ -363,12 +368,20 @@ class _StateBadge extends StatelessWidget {
   }
 }
 
-enum _ReadinessGapType { basicInfo, sexAtBirth, weight, allergy, medicine }
+enum _ReadinessGapType {
+  birthDate,
+  height,
+  sexAtBirth,
+  weight,
+  allergy,
+  medicine,
+}
 
-/// gap 文案选择：与入口统一导航到 /profile 无关，纯由类型驱动。
+/// Gap copy is driven purely by type; each gap also owns its destination form.
 String _gapLabel(AppLocalizations l10n, _ReadinessGapType type) {
   return switch (type) {
-    _ReadinessGapType.basicInfo => l10n.mineCompletenessGapBasicInfo,
+    _ReadinessGapType.birthDate => l10n.mineCompletenessGapBirthDate,
+    _ReadinessGapType.height => l10n.mineCompletenessGapHeight,
     _ReadinessGapType.sexAtBirth => l10n.mineCompletenessGapSexAtBirth,
     _ReadinessGapType.weight => l10n.mineCompletenessGapWeight,
     _ReadinessGapType.allergy => l10n.mineCompletenessGapAllergy,
@@ -376,12 +389,24 @@ String _gapLabel(AppLocalizations l10n, _ReadinessGapType type) {
   };
 }
 
-Set<_ReadinessGapType> _deriveGaps(MineProfileSnapshot profile) {
-  return <_ReadinessGapType>{
-    if (!profile.basicInfoCompleted) _ReadinessGapType.basicInfo,
+String _gapRoute(_ReadinessGapType type) {
+  return switch (type) {
+    _ReadinessGapType.birthDate => Routes.profileField('birthDate'),
+    _ReadinessGapType.height => Routes.profileField('height'),
+    _ReadinessGapType.sexAtBirth => Routes.profileField('sexAtBirth'),
+    _ReadinessGapType.weight => Routes.profileField('weight'),
+    _ReadinessGapType.allergy => Routes.mineAllergyNew,
+    _ReadinessGapType.medicine => Routes.mineMedicineNew,
+  };
+}
+
+List<_ReadinessGapType> _deriveGaps(MineProfileSnapshot profile) {
+  return <_ReadinessGapType>[
+    if (profile.age == null) _ReadinessGapType.birthDate,
+    if (profile.heightCm == null) _ReadinessGapType.height,
     if (profile.sexAtBirth == null) _ReadinessGapType.sexAtBirth,
     if (profile.weightKg == null) _ReadinessGapType.weight,
     if (profile.allergyCount == 0) _ReadinessGapType.allergy,
     if (profile.currentMedicineCount == 0) _ReadinessGapType.medicine,
-  };
+  ];
 }

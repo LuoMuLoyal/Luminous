@@ -872,11 +872,79 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('mine-account-header')),
-        matching: find.text(l10n.mineCompletenessGapBasicInfo),
+        matching: find.text(l10n.mineCompletenessGapHeight),
       ),
       findsOneWidget,
     );
+    expect(
+      find.byKey(const Key('mine-readiness-gap-sexAtBirth')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('mine-readiness-gap-weight')), findsOneWidget);
   });
+
+  testWidgets(
+    'Mine readiness CTA and gap badges open the matching field form',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionTestOverrides(),
+          mineDashboardDaoProvider.overrideWithValue(_FakeMineDashboardDao()),
+          authSessionProvider.overrideWith(
+            () => _EmailSignedInAuthSessionNotifier(),
+          ),
+          healthContextSnapshotProvider.overrideWith(
+            (ref) => Future.value(_mockSnapshot),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(path: '/', builder: (context, state) => const MinePage()),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => Scaffold(
+              body: Text('profile:${state.uri.queryParameters['field']}'),
+            ),
+          ),
+          GoRoute(
+            path: '/mine/allergy/new',
+            builder: (context, state) =>
+                const Scaffold(body: Text('allergy-new')),
+          ),
+          GoRoute(
+            path: '/mine/medicine/new',
+            builder: (context, state) =>
+                const Scaffold(body: Text('medicine-new')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestForuiRouterApp(routerConfig: router),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // CTA lands on the first missing item's actual form (height).
+      await tester.tap(find.byKey(const Key('mine-readiness-action')));
+      await tester.pumpAndSettle();
+      expect(find.text('profile:height'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+
+      // Each gap badge is independently tappable and deep-links to its form.
+      await tester.tap(find.byKey(const Key('mine-readiness-gap-sexAtBirth')));
+      await tester.pumpAndSettle();
+      expect(find.text('profile:sexAtBirth'), findsOneWidget);
+    },
+  );
 
   testWidgets('Mine completeness notice hidden when profile complete', (
     tester,

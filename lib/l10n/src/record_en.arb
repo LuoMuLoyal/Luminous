@@ -67,6 +67,17 @@
   "recordSleepMinutesUnit": "min",
   "recordCreateFailedToast": "Record not saved",
   "recordCreateSavedToast": "Record saved.",
+  "recordHealthContextPromptBody": "{count} health items are still missing ({item}, etc.). Complete them for more accurate dosing and safety alerts.",
+  "@recordHealthContextPromptBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "recordNlpResetConfirmTitle": "Clear draft",
   "recordNlpResetConfirmBody": "Clear all drafted content? This can't be undone.",
   "recordNlpResetConfirmAction": "Clear",

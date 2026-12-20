@@ -399,10 +399,16 @@ class SettingsDataStorageRoute extends GoRouteData
 
 @TypedGoRoute<ProfileRoute>(path: '/profile')
 class ProfileRoute extends GoRouteData with $ProfileRoute {
-  const ProfileRoute();
+  const ProfileRoute({this.field});
+
+  /// Optional health field whose edit form opens automatically.
+  final String? field;
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const ProfilePage());
+    return slidePage(
+      key: state.pageKey,
+      child: ProfilePage(initialField: field),
+    );
   }
 }

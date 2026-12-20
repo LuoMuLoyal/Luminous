@@ -65,6 +65,10 @@ class Routes {
 
   static const profile = '/profile';
 
+  /// Opens the profile page with a specific health field's edit form.
+  static String profileField(String field) =>
+      Uri(path: profile, queryParameters: {'field': field}).toString();
+
   static const recordCreate = '/record/create';
   static const recordQuickEntrySettings = '/record/quick-entry-settings';
   static const recordQuickEntryReorder = '/record/quick-entry-settings/reorder';

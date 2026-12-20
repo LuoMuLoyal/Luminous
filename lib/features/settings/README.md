@@ -40,7 +40,7 @@ owner: frontend
   省略 scheme 的 `host:port` 会被补成 `http://host:port` 后落盘,非法值只在 sheet 内报错、
   不写偏好——写进去会让 Dio 的 `BaseOptions` 抛 `FormatException` 并拖垮 provider 图。
 - 数据导出页(`presentation/pages/storage/data_export.dart`)含两块独立卡片:就诊报告 PDF 请求与原始健康数据 JSON 导出。后者经 `raw_data_export.dart` 调 `GET /user/portability` 生成 JSON 临时文件,用系统分享保存;卡片写明文件含敏感健康信息,导出进行中禁用按钮并显示进度,失败显示本地化 toast。按 Apple HIG,可复用的系统分享 sheet 承担结果出口,不额外叠加成功 alert。
-- 个人信息页(`presentation/pages/profile.dart`)是「左标签 / 右当前值 / 点击进编辑」的分组列表:页面不内联常驻输入框、也没有整体保存按钮;每个健康字段由单字段 sheet 独立提交,只发送被改动的那一个(其余保持 `healthContextNoChange`)。
+- 个人信息页(`presentation/pages/profile.dart`)是「左标签 / 右当前值 / 点击进编辑」的分组列表:页面不内联常驻输入框、也没有整体保存按钮;每个健康字段由单字段 sheet 独立提交,只发送被改动的那一个(其余保持 `healthContextNoChange`)。`/profile?field=birthDate|height|sexAtBirth|weight` 在快照就绪后自动打开对应字段 sheet(供完成度缺口/记录页补全提示深链),字段 token 与 `Routes.profileField` 对应,无 token 时不改变现有行为。
 - 身高/体重滚轮(`widgets/shared/quantity_sheet.dart`)的取值可能被 clamp 到滚轮边界(旧数据越界,如 260cm 超过 250 上限)。clamp 命中时必须把边界值**同步写回** `slot`,否则用户不动滚轮直接确认会把越界值原样回写。反向约束同样重要:只在真正越界时回写——滚轮按整数取值,无条件回写会让每次打开 sheet 都轻微改写用户当前值(60kg 会变成 132lb 折回的 59.87kg)。`imperial` 在 sheet 打开后视为不可变(late final `_indexes`),要支持切换需走 `didUpdateWidget`。
 - 头像与昵称只在个人信息页可改;账号管理页(`/account`)与账号安全中心只跳转过来,不复制概要卡片或第二份编辑入口。
 - 本目录刻意无厚 domain:业务规则限于表单校验与偏好持久化,datasource 直接映射生成 DTO(profile_remote.dart 头注);本地偏好键统一走 PrefKeys。
