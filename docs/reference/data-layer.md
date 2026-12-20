@@ -5,7 +5,7 @@ description: 网络栈、错误映射与本地持久化。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-10-29T00:00:00Z"
+  at: "2026-12-20T00:00:00Z"
 x-luminous-id: luminous-data-layer
 x-luminous-owner: frontend
 x-luminous-parent: /reference/architecture.md
@@ -224,6 +224,10 @@ Repositories for `daily-records`, `health-context`, and `dose-logs` follow a cac
   the network, and backfill the cache.
 - **Write**: optimistic local copy first, then remote confirm; on failure, enqueue to
   `pending_sync_queue` for replay via `SyncWorker` (connectivity listener + exponential backoff).
+  Health-extension writes (`plan` / `labs` / `meds` / `cycle`) have no optimistic local copy:
+  transient failures enqueue the original HTTP request (entity types `health_plan` /
+  `health_lab` / `health_med` / `health_cycle`) and surface a Left, while semantic rejections
+  return directly without queuing; replay resends the request and clears the owning cache prefix.
 - **Failure details**: `PendingSyncDao.fetchPermanentlyFailed()` exposes the diagnostic fields kept
   in the queue (`entityType`, `entityId`, `operation`, retry counts, `lastError`, and
   `lastErrorDetails`) for the Mine sync-failure dialog. `lastErrorDetails` is a JSON-encoded
