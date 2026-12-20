@@ -20,6 +20,7 @@ void main() {
       OfficialPluginIds.medicineGraph,
       OfficialPluginIds.medicineFocusLayout,
       OfficialPluginIds.reviewEventLite,
+      OfficialPluginIds.recordQuickLayout,
       OfficialPluginIds.healthKit,
       OfficialPluginIds.mealKit,
       OfficialPluginIds.labsKit,
@@ -52,6 +53,13 @@ void main() {
           .defaultEnabled,
       isFalse,
     );
+    final recordQuickLayout = items.firstWhere(
+      (item) => item.id == OfficialPluginIds.recordQuickLayout,
+    );
+    expect(recordQuickLayout.kind, PluginKind.declarative);
+    expect(recordQuickLayout.defaultEnabled, isFalse);
+    expect(recordQuickLayout.permissions.single.scope, 'layout.write');
+    expect(recordQuickLayout.permissions.single.resources, ['record']);
     for (final id in [
       OfficialPluginIds.healthKit,
       OfficialPluginIds.mealKit,

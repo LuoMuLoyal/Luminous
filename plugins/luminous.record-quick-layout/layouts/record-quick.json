@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "placements": [
+    { "id": "calendar.strip", "size": "compact" },
+    { "id": "quick_entry.daily", "size": "compact" },
+    { "id": "timeline.daily", "size": "compact" }
+  ]
+}

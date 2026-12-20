@@ -93,6 +93,10 @@ owner: frontend
   失败不触碰本地缓存。
 - 记录创建页在已登录且健康档案缺核心字段时展示补全提示卡,点击直达对应字段表单或
   过敏/用药新建页(与 `mine` 的档案缺口目标一致)。
+- 声明式布局插件 `luminous.record-quick-layout` 通过 `contributes.layoutTemplates`
+  把 record 表面换成快记模板(`calendar.strip` → `quick_entry.daily` →
+  `timeline.daily`);启用后由设置页写 `SurfaceLayout`,关闭不回写用户布局,模板
+  资产随 `plugins/luminous.record-quick-layout/layouts/record-quick.json` 下发。
 - 月份日历/趋势区块在仓库内仍是静态 mock(待后端 API);新类型先看 `defaultQuickActions`。
 
 - 开源导入组件包按领域拆为六个官方 builtin 插件，均默认关闭、独立挂闸：

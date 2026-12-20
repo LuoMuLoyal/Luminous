@@ -295,6 +295,8 @@ flutter:
     - plugins/luminous.medicine-focus-layout/layouts/
     - plugins/luminous.review-event-lite/
     - plugins/luminous.review-event-lite/layouts/
+    - plugins/luminous.record-quick-layout/
+    - plugins/luminous.record-quick-layout/layouts/
     - plugins/luminous.health-kit/
     - plugins/luminous.meal-kit/
     - plugins/luminous.workout-kit/
