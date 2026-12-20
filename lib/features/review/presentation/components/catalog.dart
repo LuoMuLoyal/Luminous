@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
@@ -5,8 +6,10 @@ import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
+import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/domain/entities/review.dart';
+import 'package:luminous/features/review/domain/services/dose_adherence.dart';
 import 'package:luminous/features/review/presentation/components/period.dart';
 import 'package:luminous/features/review/presentation/providers/dashboard.dart';
 import 'package:luminous/features/review/presentation/providers/data_access.dart';
@@ -18,6 +21,7 @@ import 'package:luminous/features/review/presentation/widgets/sections/event/dig
 import 'package:luminous/features/review/presentation/widgets/sections/event/what_happened.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/history/history.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/history/period_switch.dart';
+import 'package:luminous/features/review/presentation/widgets/sections/overview/adherence/dose_adherence.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/overview/completed_actions.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/overview/coverage_strip.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/overview/event_header.dart';
@@ -73,6 +77,9 @@ const reviewMultiTrendId = ComponentId('trend.multi');
 /// 进 available 但**不进默认布局**：默认布局要保持与组件化前逐字节一致（A1 的
 /// 验收口径），新增可选组件只在编排页里出现。
 const reviewMetricGridId = ComponentId('metric.grid');
+
+/// 用药依从：近 7 天与本月打卡率，按需从目录编排进布局。
+const reviewAdherenceId = ComponentId('dose.adherence');
 const reviewHistoryId = ComponentId('history.review');
 const reviewDigestSummaryId = ComponentId('digest.event');
 const reviewPreviewOverviewId = ComponentId('preview.overview');
@@ -117,6 +124,7 @@ const reviewSurfaceDefinition = SurfaceDefinition(
     labComparisonTableId,
     vitalsTrendChartId,
     doseHistoryCalendarId,
+    reviewAdherenceId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [
@@ -174,7 +182,10 @@ const reviewSurfaceDefinition = SurfaceDefinition(
 );
 
 /// Registers every `review` component into [registry].
-void registerReviewComponents(ComponentRegistry registry) {
+void registerReviewComponents(
+  ComponentRegistry registry, {
+  bool registerAdherence = true,
+}) {
   registry.registerDescriptor(const _PeriodSwitchComponent());
   registry.registerDescriptor(const _CoverageStripComponent());
   registry.registerDescriptor(const _NoteworthyComponent());
@@ -192,6 +203,9 @@ void registerReviewComponents(ComponentRegistry registry) {
   registry.registerDescriptor(const _PreviewOverviewComponent());
   registry.registerDescriptor(const _NoEventExplanationComponent());
   registry.registerDescriptor(const _StaleBannerComponent());
+  if (registerAdherence) {
+    registry.registerDescriptor(const _AdherenceComponent());
+  }
   registerReviewPeriodComponents(registry);
 }
 
@@ -254,6 +268,72 @@ class _PeriodSwitchComponent extends ComponentDescriptor<NoComponentConfig> {
           .read(reviewDashboardSelectedQueryProvider.notifier)
           .setRange(range),
     );
+  }
+}
+
+class _AdherenceComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _AdherenceComponent();
+
+  @override
+  ComponentId get id => reviewAdherenceId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) {
+    final now = clock.now();
+    final currentMonth = DateTime(now.year, now.month);
+    final current = ref
+        .watch(importedDoseHistoryProvider(currentMonth))
+        .asData
+        ?.value;
+    if (current == null) return null;
+    final previousMonth = DateTime(now.year, now.month - 1);
+    final previousAsync = ref.watch(importedDoseHistoryProvider(previousMonth));
+    if (now.day <= 6 && previousAsync.isLoading && !previousAsync.hasValue) {
+      return null;
+    }
+    final previous = previousAsync.asData?.value;
+    final summary = summarizeDoseAdherence(
+      currentMonthDays: current.days
+          .map(
+            (day) => DoseAdherenceDay(
+              date: day.date,
+              taken: day.taken,
+              skipped: day.skipped,
+              missed: day.missed,
+            ),
+          )
+          .toList(growable: false),
+      previousMonthDays: previous == null
+          ? const []
+          : previous.days
+                .map(
+                  (day) => DoseAdherenceDay(
+                    date: day.date,
+                    taken: day.taken,
+                    skipped: day.skipped,
+                    missed: day.missed,
+                  ),
+                )
+                .toList(growable: false),
+      now: now,
+    );
+    if (summary == null) return null;
+    return DoseAdherenceSection(summary: summary);
   }
 }
 

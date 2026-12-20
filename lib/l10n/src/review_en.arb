@@ -74,6 +74,24 @@
   "reviewTrendSectionTitle": "Health trends",
   "reviewMetricGridTitle": "Metrics at a glance",
   "reviewCoverageTitle": "Coverage overview",
+  "reviewAdherenceTitle": "Medication adherence",
+  "reviewAdherenceHint": "Based on due doses",
+  "reviewAdherenceWeek": "Last 7 days",
+  "reviewAdherenceMonth": "This month",
+  "reviewAdherenceCounts": "Taken {taken} · Skipped {skipped} · Missed {missed}",
+  "@reviewAdherenceCounts": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
   "reviewRangeLast7Days": "Last 7 days",
   "reviewRangeLast30Days": "Last 30 days",
   "reviewPeriodWeek": "Week",

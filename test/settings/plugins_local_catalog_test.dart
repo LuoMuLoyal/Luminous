@@ -21,6 +21,7 @@ void main() {
       OfficialPluginIds.medicineGraph,
       OfficialPluginIds.medicineFocusLayout,
       OfficialPluginIds.reviewEventLite,
+      OfficialPluginIds.adherence,
       OfficialPluginIds.recordQuickLayout,
       OfficialPluginIds.healthKit,
       OfficialPluginIds.mealKit,

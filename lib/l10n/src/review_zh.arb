@@ -74,6 +74,24 @@
   "reviewTrendSectionTitle": "健康趋势",
   "reviewMetricGridTitle": "指标一览",
   "reviewCoverageTitle": "覆盖率概览",
+  "reviewAdherenceTitle": "用药依从",
+  "reviewAdherenceHint": "按已到期剂次统计",
+  "reviewAdherenceWeek": "近 7 天",
+  "reviewAdherenceMonth": "本月",
+  "reviewAdherenceCounts": "已服 {taken} · 跳过 {skipped} · 漏服 {missed}",
+  "@reviewAdherenceCounts": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
   "reviewRangeLast7Days": "近 7 天",
   "reviewRangeLast30Days": "近 30 天",
   "reviewPeriodWeek": "周",

@@ -294,6 +294,7 @@ flutter:
     - plugins/luminous.lifestyle-rules/rules/
     - plugins/luminous.health-ping-tool/
     - plugins/luminous.medicine-graph/
+    - plugins/luminous.adherence/
     - plugins/luminous.medicine-focus-layout/
     - plugins/luminous.medicine-focus-layout/layouts/
     - plugins/luminous.review-event-lite/
