@@ -856,5 +856,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recordCyclePhaseDayLabel": "周期日",
+  "recordCyclePhaseDayValue": "第 {day} 天",
+  "@recordCyclePhaseDayValue": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhaseCycleLength": "周期 {days} 天",
+  "@recordCyclePhaseCycleLength": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhasePhaseLabel": "当前阶段",
+  "recordCyclePhaseMenstruation": "经期",
+  "recordCyclePhaseFollicular": "卵泡期",
+  "recordCyclePhaseOvulation": "排卵期",
+  "recordCyclePhaseLuteal": "黄体期",
+  "recordCyclePhasePeriodLength": "经期约 {days} 天",
+  "@recordCyclePhasePeriodLength": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhaseNextPeriodLabel": "下次经期",
+  "recordCyclePhaseToday": "今天",
+  "recordCyclePhaseInDays": "{days} 天后",
+  "@recordCyclePhaseInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhaseFertileLabel": "易孕期"
 }

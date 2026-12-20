@@ -33,3 +33,4 @@ const drugStockCardId = ComponentId('drug.stock_card');
 const cycleCalendarId = ComponentId('cycle.calendar');
 const cycleSymptomChipsId = ComponentId('cycle.symptom_chips');
 const cycleFlowPickerId = ComponentId('cycle.flow_picker');
+const cyclePhaseCardsId = ComponentId('cycle.phase_cards');

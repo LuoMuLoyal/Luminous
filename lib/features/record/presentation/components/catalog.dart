@@ -7,6 +7,7 @@ import 'package:luminous/features/record/presentation/widgets/imported/activity/
 import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/calendar_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/flow_picker_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/phase_cards_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/symptom_chips_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_goal_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_sleep_chart_section.dart';
@@ -95,6 +96,7 @@ const recordDoseHistoryCalendarId = doseHistoryCalendarId;
 const recordCycleCalendarId = cycleCalendarId;
 const recordCycleSymptomChipsId = cycleSymptomChipsId;
 const recordCycleFlowPickerId = cycleFlowPickerId;
+const recordCyclePhaseCardsId = cyclePhaseCardsId;
 
 /// Surface definition: record 表面可以挂载哪些组件、默认显示什么。
 ///
@@ -141,6 +143,7 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordCycleCalendarId,
     recordCycleSymptomChipsId,
     recordCycleFlowPickerId,
+    recordCyclePhaseCardsId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [
@@ -222,6 +225,7 @@ void registerRecordComponents(
     registry.registerDescriptor(const _CycleCalendarComponent());
     registry.registerDescriptor(const _CycleSymptomChipsComponent());
     registry.registerDescriptor(const _CycleFlowPickerComponent());
+    registry.registerDescriptor(const _CyclePhaseCardsComponent());
   }
 }
 
@@ -950,6 +954,31 @@ class _CycleFlowPickerComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const CycleFlowPickerSection();
+}
+
+class _CyclePhaseCardsComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _CyclePhaseCardsComponent();
+
+  @override
+  ComponentId get id => recordCyclePhaseCardsId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const CyclePhaseCardsSection();
 }
 
 class _TrailPreviewComponent extends ComponentDescriptor<NoComponentConfig> {

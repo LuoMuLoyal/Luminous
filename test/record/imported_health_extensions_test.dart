@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:luminous/features/record/domain/repositories/plan.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/calendar_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/flow_picker_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/phase_cards_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/symptom_chips_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/biomarker_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/comparison_section.dart';
@@ -797,6 +799,98 @@ void main() {
       await tester.pumpAndSettle();
       expect(editable.updatedId, 'c1');
       expect(editable.updatedInput?.flow, CycleFlow.light);
+    });
+
+    testWidgets('phase cards render forecast from actual period events', (
+      tester,
+    ) async {
+      final forecastRepo = _FakeCycleRepository([
+        for (var day = 2; day <= 6; day++)
+          CycleEntry(
+            id: 'phase-period-$day',
+            date: DateTime(2026, 6, day),
+            type: CycleEntryType.period,
+            flow: CycleFlow.medium,
+            symptoms: const [],
+            predicted: false,
+            uncertain: false,
+            createdAt: createdAt,
+            updatedAt: createdAt,
+          ),
+      ]);
+      await withClock(Clock.fixed(DateTime(2026, 6, 13, 10)), () async {
+        await tester.pumpWidget(
+          _host(const CyclePhaseCardsSection(), [
+            cycleRepositoryProvider.overrideWithValue(forecastRepo),
+          ]),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('cycle-phase-cards')), findsOneWidget);
+        expect(find.text('周期日'), findsOneWidget);
+        expect(find.text('第 12 天'), findsOneWidget);
+        expect(find.text('周期 28 天'), findsOneWidget);
+        expect(find.text('当前阶段'), findsOneWidget);
+        expect(find.text('排卵期'), findsOneWidget);
+        expect(find.text('下次经期'), findsOneWidget);
+        expect(find.text('17 天后'), findsOneWidget);
+        expect(find.text('易孕期'), findsOneWidget);
+        expect(find.text('今天'), findsOneWidget);
+      });
+    });
+
+    testWidgets('phase cards hide without actual period data', (tester) async {
+      final emptyRepo = _FakeCycleRepository([]);
+      await withClock(Clock.fixed(DateTime(2026, 6, 13, 10)), () async {
+        await tester.pumpWidget(
+          _host(const CyclePhaseCardsSection(), [
+            cycleRepositoryProvider.overrideWithValue(emptyRepo),
+          ]),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('cycle-phase-cards')), findsNothing);
+      });
+    });
+
+    testWidgets('phase cards survive narrow width, dark theme and large text', (
+      tester,
+    ) async {
+      final forecastRepo = _FakeCycleRepository([
+        for (var day = 2; day <= 6; day++)
+          CycleEntry(
+            id: 'phase-period-$day',
+            date: DateTime(2026, 6, day),
+            type: CycleEntryType.period,
+            flow: CycleFlow.medium,
+            symptoms: const [],
+            predicted: false,
+            uncertain: false,
+            createdAt: createdAt,
+            updatedAt: createdAt,
+          ),
+      ]);
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await withClock(Clock.fixed(DateTime(2026, 6, 13, 10)), () async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              cycleRepositoryProvider.overrideWithValue(forecastRepo),
+            ],
+            child: const TestForuiApp(
+              themeMode: ThemeMode.dark,
+              textScale: 1.3,
+              home: Scaffold(
+                body: SingleChildScrollView(child: CyclePhaseCardsSection()),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('cycle-phase-cards')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
     });
 
     testWidgets('calendar mounts with cycle event data', (tester) async {

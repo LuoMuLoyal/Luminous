@@ -856,5 +856,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recordCyclePhaseDayLabel": "Cycle day",
+  "recordCyclePhaseDayValue": "Day {day}",
+  "@recordCyclePhaseDayValue": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhaseCycleLength": "Cycle {days} days",
+  "@recordCyclePhaseCycleLength": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhasePhaseLabel": "Current phase",
+  "recordCyclePhaseMenstruation": "Period",
+  "recordCyclePhaseFollicular": "Follicular",
+  "recordCyclePhaseOvulation": "Ovulation",
+  "recordCyclePhaseLuteal": "Luteal",
+  "recordCyclePhasePeriodLength": "Period about {days} days",
+  "@recordCyclePhasePeriodLength": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhaseNextPeriodLabel": "Next period",
+  "recordCyclePhaseToday": "Today",
+  "recordCyclePhaseInDays": "In {days} days",
+  "@recordCyclePhaseInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCyclePhaseFertileLabel": "Fertile window"
 }

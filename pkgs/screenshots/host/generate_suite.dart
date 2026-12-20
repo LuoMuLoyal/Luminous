@@ -685,6 +685,7 @@ const _medsKitRecordLayout = SurfaceLayout(
 const _cycleKitRecordLayout = SurfaceLayout(
   placements: [
     ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('cycle.phase_cards')),
     ComponentPlacement(id: ComponentId('cycle.calendar')),
     ComponentPlacement(id: ComponentId('cycle.symptom_chips')),
     ComponentPlacement(id: ComponentId('cycle.flow_picker')),
@@ -1317,7 +1318,7 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     group: 'plugins',
     page: 'cycle-kit',
     route: '/record',
-    note: '周期记录组件（luminous.cycle-kit）：周期日历 / 症状标签 / 流量选择器',
+    note: '周期记录组件（luminous.cycle-kit）：周期阶段卡 / 周期日历 / 症状标签 / 流量选择器',
     recordLayout: _cycleKitRecordLayout,
     longCapture: true,
     scrolledCapture: true,
