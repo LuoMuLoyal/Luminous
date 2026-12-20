@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/app/composition/health_context/health_context.dart';
+import 'package:luminous/app/composition/record/health_cycle.dart';
+import 'package:luminous/app/composition/record/health_labs.dart';
+import 'package:luminous/app/composition/record/health_meds.dart';
+import 'package:luminous/app/composition/record/health_plan.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/database/sync/handlers.dart';
@@ -18,6 +22,7 @@ const List<SyncHandlerRegistrar> appSyncHandlerRegistrars = [
   _HealthContextSyncRegistrar(),
   _MedicineDoseLogSyncRegistrar(),
   _ProductEventSyncRegistrar(),
+  _HealthExtensionSyncRegistrar(),
 ];
 
 class _RecordSyncRegistrar implements SyncHandlerRegistrar {
@@ -65,5 +70,23 @@ class _ProductEventSyncRegistrar implements SyncHandlerRegistrar {
   @override
   void register(ProviderContainer container) {
     container.read(productEventServiceProvider);
+  }
+}
+
+/// Registers the health-extension replay handlers (`plan` / `labs` / `meds` /
+/// `cycle`). Reading each repository provider installs its handler on the
+/// shared [SyncWorker].
+class _HealthExtensionSyncRegistrar implements SyncHandlerRegistrar {
+  const _HealthExtensionSyncRegistrar();
+
+  @override
+  String get name => 'health_extensions';
+
+  @override
+  void register(ProviderContainer container) {
+    container.read(planRepositoryProvider);
+    container.read(labsRepositoryProvider);
+    container.read(medsRepositoryProvider);
+    container.read(cycleRepositoryProvider);
   }
 }
