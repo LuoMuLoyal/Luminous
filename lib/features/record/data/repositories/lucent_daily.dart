@@ -12,6 +12,7 @@ import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/features/record/data/datasources/record.dart';
+import 'package:luminous/features/record/data/sync/daily_record_sync.dart';
 import 'package:luminous/features/record/domain/entities/candidates.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
@@ -209,9 +210,11 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
     DailyRecordCreateInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      // Build a local optimistic item
+      // Build a local optimistic item, preserving attachment metadata so the
+      // offline row matches what the user just saved.
       final now = DateTime.now();
       final tempId = 'local_${now.millisecondsSinceEpoch}';
+      final nowIso = now.toIso8601String();
       final optimisticItem = DailyRecordItem(
         id: tempId,
         kind: input.kind,
@@ -223,8 +226,25 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
         note: input.note,
         source: 'local',
         payload: input.payload,
-        createdAt: now.toIso8601String(),
-        updatedAt: now.toIso8601String(),
+        attachments: [
+          for (var index = 0; index < input.attachments.length; index++)
+            DailyRecordAttachment(
+              id: '${tempId}_attachment_$index',
+              kind: DailyRecordAttachmentKind.image,
+              objectKey: input.attachments[index].objectKey,
+              bucket: input.attachments[index].bucket,
+              provider: input.attachments[index].provider,
+              fileName: input.attachments[index].fileName,
+              contentType: input.attachments[index].contentType,
+              sizeBytes: input.attachments[index].sizeBytes,
+              width: input.attachments[index].width,
+              height: input.attachments[index].height,
+              publicUrl: input.attachments[index].publicUrl,
+              createdAt: nowIso,
+            ),
+        ],
+        createdAt: nowIso,
+        updatedAt: nowIso,
       );
 
       // Insert optimistic copy into cache
@@ -244,12 +264,7 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
       } on DioException catch (e) {
         // Network failed — enqueue pending sync (best-effort) then Left. The
         // optimistic copy stays in the cache for offline display.
-        await _enqueueWriteFailure(
-          e,
-          operation: 'create',
-          entityId: tempId,
-          payload: jsonEncode(optimisticItem.toJson()),
-        );
+        await _enqueueWriteFailure(e, operation: 'create', entityId: tempId);
         rethrow;
       }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
@@ -294,7 +309,6 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
     DioException e, {
     required String operation,
     required String entityId,
-    String? payload,
   }) async {
     appLog.warning(
       'DailyRecord.$operation: network failed, queuing for sync: $e',
@@ -303,12 +317,28 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
     final psq = pendingSyncDao;
     if (psq == null) return;
 
+    // Capture the exact failed request built by the data source (method,
+    // path, body including attachments). A request that cannot be replayed
+    // completely never enters the queue; the original network failure still
+    // surfaces to the caller.
+    final String payload;
+    try {
+      payload = encodeDailyRecordRequest(e.requestOptions);
+    } catch (error, stackTrace) {
+      appLog.error(
+        'DailyRecord.$operation request is incomplete; refusing to queue a '
+        'partial replay: $error',
+        stackTrace,
+      );
+      return;
+    }
+
     try {
       await psq.enqueue(
-        entityType: 'daily_record',
+        entityType: dailyRecordSyncEntityType,
         entityId: entityId,
         operation: operation,
-        payload: payload ?? '{"id": "$entityId"}',
+        payload: payload,
       );
       // Trigger a flush attempt (will be a no-op if still offline)
       unawaited(syncWorker?.flush());

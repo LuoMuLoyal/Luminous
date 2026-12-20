@@ -117,14 +117,24 @@ class DailyRecordDao extends DatabaseAccessor<AppDatabase>
     await (delete(dailyRecordCacheEntries)..where((t) => t.id.equals(id))).go();
   }
 
-  /// Updates a cached record's data (e.g. after an edit).
+  /// Updates a cached record's data (e.g. after an edit) and marks it synced.
   Future<void> updateData(String id, String jsonItem) async {
+    final map = jsonDecode(jsonItem) as Map<String, dynamic>;
+    final occurredAt = map['occurredAt'];
+    final recordDate = occurredAt is String && occurredAt.length >= 10
+        ? occurredAt.substring(0, 10)
+        : null;
     await (update(
       dailyRecordCacheEntries,
     )..where((t) => t.id.equals(id))).write(
       DailyRecordCacheEntriesCompanion(
         data: Value(jsonItem),
+        kind: Value(map['kind'] as String?),
+        recordDate: recordDate == null
+            ? const Value.absent()
+            : Value(recordDate),
         cachedAt: Value(DateTime.now()),
+        syncStatus: const Value('synced'),
       ),
     );
   }

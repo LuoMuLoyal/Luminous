@@ -263,6 +263,67 @@ void main() {
     );
 
     test(
+      'queues the complete create input including attachment metadata',
+      () async {
+        when(
+          () => dao.insertOptimistic(any(), any()),
+        ).thenAnswer((_) async => 'local_temp');
+        when(
+          () => pendingSyncDao.enqueue(
+            entityType: any(named: 'entityType'),
+            entityId: any(named: 'entityId'),
+            operation: any(named: 'operation'),
+            payload: any(named: 'payload'),
+          ),
+        ).thenAnswer((_) async => 'pending-id');
+        dataSource.createShouldFail = true;
+
+        const input = DailyRecordCreateInput(
+          kind: DailyRecordKind.meal,
+          occurredAt: '2026-07-12',
+          title: '午饭',
+          note: '少辣',
+          attachments: <DailyRecordAttachmentInput>[
+            DailyRecordAttachmentInput(
+              objectKey: 'uploads/photo.jpg',
+              fileName: 'photo.jpg',
+              contentType: 'image/jpeg',
+              publicUrl: 'https://cdn.example/photo.jpg',
+            ),
+          ],
+        );
+
+        await expectTaskLeft(repository.create(input));
+
+        final payload =
+            verify(
+                  () => pendingSyncDao.enqueue(
+                    entityType: 'daily_record',
+                    entityId: any(named: 'entityId'),
+                    operation: 'create',
+                    payload: captureAny(named: 'payload'),
+                  ),
+                ).captured.single
+                as String;
+        final decoded = jsonDecode(payload) as Map<String, dynamic>;
+        expect(decoded['method'], 'POST');
+        expect(decoded['path'], '/api/v1/daily-records');
+        final body = decoded['body'] as Map<String, dynamic>;
+        expect(body['title'], '午饭');
+        expect(body['note'], '少辣');
+        expect(body['attachments'], <dynamic>[
+          <String, dynamic>{
+            'kind': 'image',
+            'objectKey': 'uploads/photo.jpg',
+            'fileName': 'photo.jpg',
+            'contentType': 'image/jpeg',
+            'publicUrl': 'https://cdn.example/photo.jpg',
+          },
+        ]);
+      },
+    );
+
+    test(
       'does not enqueue when pendingSyncDao is null and still returns Left',
       () async {
         repository = LucentDailyRecordRepository(
@@ -360,6 +421,61 @@ void main() {
           ),
         ).called(1);
         expect(syncWorker.flushCalled, isTrue);
+      },
+    );
+
+    test(
+      'queues the original partial update input instead of only an id',
+      () async {
+        when(
+          () => pendingSyncDao.enqueue(
+            entityType: any(named: 'entityType'),
+            entityId: any(named: 'entityId'),
+            operation: any(named: 'operation'),
+            payload: any(named: 'payload'),
+          ),
+        ).thenAnswer((_) async => 'pending-id');
+        dataSource.updateShouldFail = true;
+
+        await expectTaskLeft(repository.update('item-1', _dummyUpdateInput));
+
+        final payload =
+            verify(
+                  () => pendingSyncDao.enqueue(
+                    entityType: 'daily_record',
+                    entityId: 'item-1',
+                    operation: 'update',
+                    payload: captureAny(named: 'payload'),
+                  ),
+                ).captured.single
+                as String;
+        final decoded = jsonDecode(payload) as Map<String, dynamic>;
+        expect(decoded['method'], 'PATCH');
+        expect(decoded['path'], '/api/v1/daily-records/item-1');
+        expect(decoded['body'], <String, dynamic>{'title': 'Updated title'});
+      },
+    );
+
+    test(
+      'refuses to queue an update whose payload cannot be fully encoded',
+      () async {
+        dataSource.updateShouldFail = true;
+        final input = DailyRecordUpdateInput(
+          payload: <String, dynamic>{'timestamp': DateTime(2026, 7, 12)},
+        );
+
+        final failure = await expectTaskLeft(
+          repository.update('item-1', input),
+        );
+        expect(failure.kind, LucentFailureKind.network);
+        verifyNever(
+          () => pendingSyncDao.enqueue(
+            entityType: any(named: 'entityType'),
+            entityId: any(named: 'entityId'),
+            operation: any(named: 'operation'),
+            payload: any(named: 'payload'),
+          ),
+        );
       },
     );
   });
@@ -498,8 +614,33 @@ class _FakeDailyRecordRemoteDataSource extends DailyRecordRemoteDataSource {
   @override
   Future<DailyRecordItem> create(DailyRecordCreateInput input) async {
     if (createShouldFail) {
+      final body = <String, dynamic>{
+        'kind': input.kind.name,
+        'occurredAt': input.occurredAt,
+        if (input.title != null) 'title': input.title,
+        if (input.note != null) 'note': input.note,
+        if (input.attachments.isNotEmpty)
+          'attachments': input.attachments
+              .map(
+                (attachment) => <String, dynamic>{
+                  'kind': 'image',
+                  'objectKey': attachment.objectKey,
+                  if (attachment.fileName != null)
+                    'fileName': attachment.fileName,
+                  if (attachment.contentType != null)
+                    'contentType': attachment.contentType,
+                  if (attachment.publicUrl != null)
+                    'publicUrl': attachment.publicUrl,
+                },
+              )
+              .toList(),
+      };
       throw DioException(
-        requestOptions: RequestOptions(path: '/daily-records'),
+        requestOptions: RequestOptions(
+          method: 'POST',
+          path: '/api/v1/daily-records',
+          data: body,
+        ),
         type: DioExceptionType.connectionError,
       );
     }
@@ -512,8 +653,19 @@ class _FakeDailyRecordRemoteDataSource extends DailyRecordRemoteDataSource {
     DailyRecordUpdateInput input,
   ) async {
     if (updateShouldFail) {
+      final body = <String, dynamic>{};
+      if (!identical(input.title, dailyRecordNoChange)) {
+        body['title'] = input.title;
+      }
+      if (!identical(input.payload, dailyRecordNoChange)) {
+        body['payload'] = input.payload;
+      }
       throw DioException(
-        requestOptions: RequestOptions(path: '/daily-records/$id'),
+        requestOptions: RequestOptions(
+          method: 'PATCH',
+          path: '/api/v1/daily-records/$id',
+          data: body,
+        ),
         type: DioExceptionType.connectionError,
       );
     }
@@ -524,7 +676,10 @@ class _FakeDailyRecordRemoteDataSource extends DailyRecordRemoteDataSource {
   Future<void> delete(String id) async {
     if (deleteShouldFail) {
       throw DioException(
-        requestOptions: RequestOptions(path: '/daily-records/$id'),
+        requestOptions: RequestOptions(
+          method: 'DELETE',
+          path: '/api/v1/daily-records/$id',
+        ),
         type: DioExceptionType.connectionError,
       );
     }

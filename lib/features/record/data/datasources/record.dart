@@ -152,8 +152,7 @@ class DailyRecordRemoteDataSource {
           .toList();
     }
 
-    final response = await _write('POST', LucentApiPaths.dailyRecords, payload);
-    return _toItem(response);
+    return _write('POST', LucentApiPaths.dailyRecords, payload);
   }
 
   Future<DailyRecordItem> update(
@@ -198,12 +197,7 @@ class DailyRecordRemoteDataSource {
           .toList(),
     );
 
-    final response = await _write(
-      'PATCH',
-      LucentApiPaths.dailyRecord(id),
-      payload,
-    );
-    return _toItem(response);
+    return _write('PATCH', LucentApiPaths.dailyRecord(id), payload);
   }
 
   Future<void> delete(String id) async {
@@ -228,7 +222,23 @@ class DailyRecordRemoteDataSource {
     }
   }
 
-  Future<lucent.DailyRecordListResponseItems> _write(
+  /// Maps a raw create/update/get JSON body into the domain entity.
+  ///
+  /// Create/update resolve to the same record resource shape as the list
+  /// item; the generated list-item DTO is the canonical record shape. Public
+  /// so offline replay decodes the replayed response through the same mapping.
+  DailyRecordItem parseItemResponse(Object? data) {
+    final body = coerceToStringMap(data);
+    if (body == null) {
+      throw LucentFailure.network(
+        message: 'Daily record response is empty.',
+        networkErrorCode: NetworkErrorCode.emptyResponse,
+      );
+    }
+    return _toItem(lucent.DailyRecordListResponseItems.fromJson(body));
+  }
+
+  Future<DailyRecordItem> _write(
     String method,
     String path,
     Map<String, dynamic>? payload,
@@ -238,19 +248,7 @@ class DailyRecordRemoteDataSource {
       data: payload,
       options: Options(method: method, contentType: Headers.jsonContentType),
     );
-
-    final body = coerceToStringMap(response.data);
-    if (body == null) {
-      throw LucentFailure.network(
-        message: 'Daily record response is empty.',
-        networkErrorCode: NetworkErrorCode.emptyResponse,
-      );
-    }
-
-    // Create/update resolve to the same record resource shape as the list
-    // item; the list-item DTO is the canonical record shape used to map into
-    // the domain entity.
-    return lucent.DailyRecordListResponseItems.fromJson(body);
+    return parseItemResponse(response.data);
   }
 
   /// Extracts a non-null generated-client payload, throwing

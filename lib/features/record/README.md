@@ -85,7 +85,14 @@ owner: frontend
 
 - `LucentRecordRepository` 把 timeline/summary 失败降级为空是有意产品行为,勿改成 Left。
 - create 走乐观写入 + pending-sync 队列(`daily_record` replay handler 注册于
-  `data/providers/record_access.dart`);update 重放是 best-effort,勿假设幂等回放。
+  `data/providers/record_access.dart`,实现在 `data/sync/daily_record_sync.dart`)。
+  入队前从 `DioException.requestOptions` 捕获 data source 已构造好的完整 HTTP 请求
+  (method / path / body,body 含附件元数据),重放时经同一 Dio 原样发送;create/update
+  用生成的响应 DTO 解析后回写本地缓存,delete 仅在远端 204 后删本地行。请求缺失
+  method/path 或写请求缺 body、无法 JSON 序列化时拒绝入队,保留原始网络失败;重放
+  失败不触碰本地缓存。
+- 记录创建页在已登录且健康档案缺核心字段时展示补全提示卡,点击直达对应字段表单或
+  过敏/用药新建页(与 `mine` 的档案缺口目标一致)。
 - 月份日历/趋势区块在仓库内仍是静态 mock(待后端 API);新类型先看 `defaultQuickActions`。
 
 - 开源导入组件包按领域拆为六个官方 builtin 插件，均默认关闭、独立挂闸：
