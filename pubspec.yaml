@@ -284,6 +284,9 @@ flutter:
     - plugins/luminous.medication-skill/
     # Flutter directory assets include only that folder's files, not nested dirs.
     - plugins/luminous.medication-skill/skills/medication-safety-coach/
+    - plugins/luminous.dose-skills/
+    - plugins/luminous.dose-skills/skills/refill-coach/
+    - plugins/luminous.dose-skills/skills/adherence-coach/
     - plugins/luminous.notes-connector/
     - plugins/luminous.today-focus-layout/
     - plugins/luminous.today-focus-layout/layouts/

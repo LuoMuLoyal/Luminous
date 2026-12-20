@@ -99,6 +99,7 @@ abstract final class OfficialPluginIds {
   static const safetyTip = 'luminous.safety-tip';
   static const ocr = 'luminous.ocr';
   static const medicationSkill = 'luminous.medication-skill';
+  static const doseSkills = 'luminous.dose-skills';
   static const notesConnector = 'luminous.notes-connector';
   static const todayFocusLayout = 'luminous.today-focus-layout';
   static const lifestyleRules = 'luminous.lifestyle-rules';

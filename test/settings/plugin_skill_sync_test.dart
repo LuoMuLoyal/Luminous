@@ -97,6 +97,59 @@ void main() {
     );
   });
 
+  test('loadPluginSkillContributions loads both dose care skills', () async {
+    final contributions = await loadPluginSkillContributions(
+      pluginId: OfficialPluginIds.doseSkills,
+      pluginRootPath: 'plugins/luminous.dose-skills/',
+    );
+    expect(contributions.map((item) => item.draft.slug).toList(), <String>[
+      'refill-coach',
+      'adherence-coach',
+    ]);
+    expect(contributions.first.draft.body, contains('Refill coach'));
+    expect(contributions.last.draft.body, contains('Adherence coach'));
+  });
+
+  test('dose care skills install together and disable together', () async {
+    const doseDirectory = PluginDirectoryItem(
+      id: OfficialPluginIds.doseSkills,
+      name: {'en-US': 'Dose care skills'},
+      description: null,
+      publisher: 'luminous',
+      tier: PluginTier.official,
+      kind: PluginKind.declarative,
+      version: '1.0.0',
+      minAppVersion: '0.1.0',
+      pluginApi: '^1',
+      path: 'plugins/luminous.dose-skills/',
+      permissions: [],
+      removable: true,
+      safetyCritical: false,
+      defaultEnabled: false,
+    );
+    final skills = _FakeSkillsRepository();
+
+    await syncPluginSkillContributions(
+      directory: doseDirectory,
+      enabled: true,
+      skills: skills,
+    );
+    expect(skills.created, hasLength(2));
+    expect(skills.installed.map((skill) => skill.slug).toList(), <String>[
+      'refill-coach',
+      'adherence-coach',
+    ]);
+    expect(skills.installed.every((skill) => skill.enabled), isTrue);
+
+    await syncPluginSkillContributions(
+      directory: doseDirectory,
+      enabled: false,
+      skills: skills,
+    );
+    expect(skills.installed.every((skill) => !skill.enabled), isTrue);
+    expect(skills.updates, hasLength(2));
+  });
+
   test(
     'syncPluginSkillContributions installs on enable and disables on off',
     () async {
