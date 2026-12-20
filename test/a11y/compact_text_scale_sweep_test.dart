@@ -538,6 +538,9 @@ Future<void> _pumpRecordCreate(WidgetTester tester, double scale) {
         dailyRecordRepositoryProvider.overrideWithValue(
           _FakeDailyRecordRepository(),
         ),
+        healthContextSnapshotProvider.overrideWith(
+          (ref) async => testHealthSnapshot(),
+        ),
       ],
       child: TestForuiRouterApp(
         textScale: scale,
