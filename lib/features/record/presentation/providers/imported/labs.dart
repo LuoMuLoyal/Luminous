@@ -7,7 +7,10 @@ part 'labs.g.dart';
 /// Recent lab reports for the timeline component.
 @riverpod
 Future<List<LabReportSummary>> importedLabReports(Ref ref) async {
-  final result = await ref.watch(labsRepositoryProvider).listLabs(limit: 20).run();
+  final result = await ref
+      .watch(labsRepositoryProvider)
+      .listLabs(limit: 20)
+      .run();
   return result.fold((failure) => throw failure, (data) => data.items);
 }
 

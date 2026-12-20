@@ -10,8 +10,7 @@ part 'health_extension_cache.g.dart';
 /// The value is the serialized generated DTO so cache hits keep the exact
 /// wire shape and can be decoded by the same mapper as a network response.
 @DriftAccessor(tables: [HealthExtensionCacheEntries])
-class HealthExtensionCacheDao
-    extends DatabaseAccessor<AppDatabase>
+class HealthExtensionCacheDao extends DatabaseAccessor<AppDatabase>
     with _$HealthExtensionCacheDaoMixin {
   HealthExtensionCacheDao(super.db);
 
@@ -33,9 +32,9 @@ class HealthExtensionCacheDao
   }
 
   Future<void> removeByPrefix(String prefix) async {
-    await (delete(healthExtensionCacheEntries)
-          ..where((t) => t.id.like('$prefix%')))
-        .go();
+    await (delete(
+      healthExtensionCacheEntries,
+    )..where((t) => t.id.like('$prefix%'))).go();
   }
 
   Future<void> clear() async {
