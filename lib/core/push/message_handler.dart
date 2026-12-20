@@ -156,31 +156,29 @@ final RegExp _reminderDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 final RegExp _reminderTimePattern = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
 
 /// Builds the dose-confirmation route for a local reminder tap.
-///
-/// Accepts both the current payload (with `action: medicine_reminder`) and
-/// legacy payloads that carried only `reminderId`/`date`/`time`.
 String? _reminderDoseRoute(Map<String, dynamic> payload, int? notificationId) {
-  final action = payload['action'];
-  if (action != null && action != PushAction.medicineReminder) {
+  if (payload['action'] != PushAction.medicineReminder) {
     return null;
   }
   final reminderId = payload['reminderId'];
   final date = payload['date'];
   final time = payload['time'];
+  final medicineId = payload['currentMedicineId'];
   if (reminderId is! String ||
       reminderId.isEmpty ||
       date is! String ||
       !_reminderDatePattern.hasMatch(date) ||
       time is! String ||
-      !_reminderTimePattern.hasMatch(time)) {
+      !_reminderTimePattern.hasMatch(time) ||
+      medicineId is! String ||
+      medicineId.trim().isEmpty) {
     return null;
   }
-  final medicineId = payload['currentMedicineId'];
   return MedicineRoutes.doseConfirm(
     reminderId: reminderId,
     date: date,
     time: time,
-    currentMedicineId: medicineId is String ? medicineId : null,
+    currentMedicineId: medicineId,
     notificationId: notificationId,
   );
 }

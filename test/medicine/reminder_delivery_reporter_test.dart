@@ -20,7 +20,8 @@ void main() {
   });
 
   const payload =
-      '{"reminderId":"reminder-1","date":"2026-06-10","time":"21:30"}';
+      '{"action":"medicine_reminder","reminderId":"reminder-1",'
+      '"date":"2026-06-10","time":"21:30","currentMedicineId":"med-1"}';
 
   group('MedicineReminderDeliveryReporter', () {
     late _FakeGateway gateway;
@@ -121,7 +122,10 @@ void main() {
           const ActiveNotification(id: 11, payload: 'ignored'),
           const ActiveNotification(
             id: 12,
-            payload: '{"reminderId":"r2","date":"2026-06-11","time":"08:00"}',
+            payload:
+                '{"action":"medicine_reminder","reminderId":"r2",'
+                '"date":"2026-06-11","time":"08:00",'
+                '"currentMedicineId":"med-2"}',
           ),
         ];
 
@@ -193,7 +197,10 @@ void main() {
           notificationResponseType:
               NotificationResponseType.selectedNotification,
           id: 21,
-          payload: '{"reminderId":"r3","date":"2026-06-12","time":"07:30"}',
+          payload:
+              '{"action":"medicine_reminder","reminderId":"r3",'
+              '"date":"2026-06-12","time":"07:30",'
+              '"currentMedicineId":"med-3"}',
         ),
       );
       await pumpEventQueue();

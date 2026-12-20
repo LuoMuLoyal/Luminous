@@ -362,49 +362,5 @@ void main() {
       ).called(1);
       expect(gateway.cancelledIds, <int>[7]);
     });
-
-    test(
-      'legacy reminder payloads without action still open confirmation',
-      () async {
-        final gateway = _FakeLocalNotificationGateway();
-        final router = _MockGoRouter();
-
-        final container = ProviderContainer(
-          overrides: [
-            localNotificationGatewayProvider.overrideWithValue(gateway),
-            pushNavigateProvider.overrideWithValue(router.go),
-            todayBriefingAnalysisControllerProvider.overrideWith(
-              _FakeTodayBriefingNotifier.new,
-            ),
-          ],
-        );
-        addTearDown(container.dispose);
-
-        container.read(localNotificationRouterProvider);
-        await Future.delayed(Duration.zero);
-
-        gateway.emitTap(
-          const NotificationResponse(
-            notificationResponseType:
-                NotificationResponseType.selectedNotification,
-            id: 8,
-            payload:
-                '{"reminderId":"rem-2","date":"2026-06-11","time":"08:00"}',
-          ),
-        );
-        await pumpEventQueue();
-
-        verify(
-          () => router.go(
-            MedicineRoutes.doseConfirm(
-              reminderId: 'rem-2',
-              date: '2026-06-11',
-              time: '08:00',
-              notificationId: 8,
-            ),
-          ),
-        ).called(1);
-      },
-    );
   });
 }

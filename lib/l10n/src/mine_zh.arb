@@ -62,14 +62,12 @@
   "mineArchiveCompleted": "已完善",
   "mineArchiveNeedsFill": "待补充",
   "mineCompletenessGapTitle": "完善健康档案",
-  "mineCompletenessGapBasicInfo": "基础信息",
   "mineCompletenessGapBirthDate": "出生日期",
   "mineCompletenessGapHeight": "身高",
   "mineCompletenessGapSexAtBirth": "生理性别",
   "mineCompletenessGapWeight": "体重",
   "mineCompletenessGapAllergy": "过敏史",
   "mineCompletenessGapMedicine": "当前用药",
-  "mineReadinessGapDescBasicInfo": "出生日期与身高是剂量计算的基础",
   "mineReadinessGapDescBirthDate": "出生日期用于计算年龄与用药参考",
   "mineReadinessGapDescHeight": "身高是剂量计算的基础",
   "mineReadinessGapDescSexAtBirth": "生理性别影响药物选择与安全剂量",
@@ -342,14 +340,6 @@
   "mineEditFieldStrengthTextHint": "如 500mg、10ml",
   "mineEditFieldDoseTextHint": "如 1片、5ml",
   "mineEditFieldRouteHint": "如 口服、外用、吸入",
-  "mineReadinessGapMore": "还有 {count} 项",
-  "@mineReadinessGapMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "mineNotificationInboxLoadingSummary": "加载中…",
   "mineEditRecordNotFoundTitle": "记录不存在",
   "mineEditRecordNotFoundDescription": "这条记录可能已被删除",

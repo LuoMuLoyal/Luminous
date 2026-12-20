@@ -3,32 +3,22 @@ import 'package:luminous/features/medicine/domain/services/reminder_notification
 
 void main() {
   group('ReminderNotificationPayload.encode', () {
-    test('produces a JSON string with action, reminderId, date and time', () {
-      const payload = ReminderNotificationPayload(
-        reminderId: 'reminder-1',
-        date: '2026-06-10',
-        time: '21:30',
-      );
+    test(
+      'produces a JSON string with action, reminder and medicine identifiers',
+      () {
+        const payload = ReminderNotificationPayload(
+          reminderId: 'reminder-1',
+          date: '2026-06-10',
+          time: '21:30',
+          currentMedicineId: 'med-1',
+        );
 
-      expect(
-        payload.encode(),
-        '{"action":"medicine_reminder","reminderId":"reminder-1","date":"2026-06-10","time":"21:30"}',
-      );
-    });
-
-    test('includes currentMedicineId when present', () {
-      const payload = ReminderNotificationPayload(
-        reminderId: 'reminder-1',
-        date: '2026-06-10',
-        time: '21:30',
-        currentMedicineId: 'med-1',
-      );
-
-      expect(
-        payload.encode(),
-        '{"action":"medicine_reminder","reminderId":"reminder-1","date":"2026-06-10","time":"21:30","currentMedicineId":"med-1"}',
-      );
-    });
+        expect(
+          payload.encode(),
+          '{"action":"medicine_reminder","reminderId":"reminder-1","date":"2026-06-10","time":"21:30","currentMedicineId":"med-1"}',
+        );
+      },
+    );
   });
 
   group('ReminderNotificationPayload.tryParse', () {
@@ -37,6 +27,7 @@ void main() {
         reminderId: 'reminder-1',
         date: '2026-06-10',
         time: '21:30',
+        currentMedicineId: 'med-1',
       );
 
       final parsed = ReminderNotificationPayload.tryParse(payload.encode());
@@ -45,34 +36,31 @@ void main() {
       expect(parsed!.reminderId, 'reminder-1');
       expect(parsed.date, '2026-06-10');
       expect(parsed.time, '21:30');
-      expect(parsed.currentMedicineId, isNull);
+      expect(parsed.currentMedicineId, 'med-1');
     });
 
-    test('round-trips currentMedicineId', () {
-      const payload = ReminderNotificationPayload(
-        reminderId: 'reminder-1',
-        date: '2026-06-10',
-        time: '21:30',
-        currentMedicineId: 'med-1',
-      );
-
-      final parsed = ReminderNotificationPayload.tryParse(payload.encode());
-      expect(parsed, isNotNull);
-      expect(parsed!.currentMedicineId, 'med-1');
-    });
-
-    test('accepts legacy payloads without action', () {
-      final parsed = ReminderNotificationPayload.tryParse(
-        '{"reminderId":"r","date":"2026-06-10","time":"21:30"}',
-      );
-      expect(parsed, isNotNull);
-      expect(parsed!.reminderId, 'r');
-    });
-
-    test('rejects a foreign action token', () {
+    test('rejects missing action, wrong action, and missing medicine', () {
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"action":"ai_today_summary","reminderId":"r","date":"2026-06-10","time":"21:30"}',
+          '{"reminderId":"r","date":"2026-06-10","time":"21:30","currentMedicineId":"med-1"}',
+        ),
+        isNull,
+      );
+      expect(
+        ReminderNotificationPayload.tryParse(
+          '{"action":"ai_today_summary","reminderId":"r","date":"2026-06-10","time":"21:30","currentMedicineId":"med-1"}',
+        ),
+        isNull,
+      );
+      expect(
+        ReminderNotificationPayload.tryParse(
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"21:30"}',
+        ),
+        isNull,
+      );
+      expect(
+        ReminderNotificationPayload.tryParse(
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"21:30","currentMedicineId":"  "}',
         ),
         isNull,
       );
@@ -111,13 +99,13 @@ void main() {
     test('returns null when fields have non-string types', () {
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":123,"date":"2026-06-10","time":"21:30"}',
+          '{"action":"medicine_reminder","reminderId":123,"date":"2026-06-10","time":"21:30","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":null,"time":"21:30"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":null,"time":"21:30","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
@@ -126,19 +114,19 @@ void main() {
     test('returns null for non-conforming date or time values', () {
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026/06/10","time":"21:30"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026/06/10","time":"21:30","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"9:30"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"9:30","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"21:30:00"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"21:30:00","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
@@ -147,25 +135,25 @@ void main() {
     test('returns null for out-of-range times', () {
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"24:00"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"24:00","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"25:30"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"25:30","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"21:60"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"21:60","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"21:5"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"21:5","currentMedicineId":"med-1"}',
         ),
         isNull,
       );
@@ -174,19 +162,19 @@ void main() {
     test('accepts boundary times', () {
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"00:00"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"00:00","currentMedicineId":"med-1"}',
         ),
         isNotNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"23:59"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"23:59","currentMedicineId":"med-1"}',
         ),
         isNotNull,
       );
       expect(
         ReminderNotificationPayload.tryParse(
-          '{"reminderId":"r","date":"2026-06-10","time":"09:05"}',
+          '{"action":"medicine_reminder","reminderId":"r","date":"2026-06-10","time":"09:05","currentMedicineId":"med-1"}',
         ),
         isNotNull,
       );

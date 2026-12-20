@@ -50,7 +50,7 @@ class MedicineDoseConfirmRoute extends GoRouteData
         reminderId: query['reminderId'] ?? '',
         date: query['date'] ?? '',
         time: query['time'] ?? '',
-        currentMedicineId: query['currentMedicineId'],
+        currentMedicineId: query['currentMedicineId'] ?? '',
         notificationId: int.tryParse(query['notificationId'] ?? ''),
       ),
     );

@@ -121,7 +121,11 @@ class MedicineReminderNotificationPlanner {
       );
 
       for (final reminder in reminders) {
-        if (!reminder.isActive || !reminder.matchesDate(date)) {
+        final medicineId = reminder.currentMedicineId?.trim();
+        if (!reminder.isActive ||
+            !reminder.matchesDate(date) ||
+            medicineId == null ||
+            medicineId.isEmpty) {
           continue;
         }
 
@@ -174,7 +178,7 @@ class MedicineReminderNotificationPlanner {
                   reminder.scheduledHour,
                   reminder.scheduledMinute,
                 ),
-                currentMedicineId: reminder.currentMedicineId,
+                currentMedicineId: medicineId,
               ).encode(),
             ),
           );

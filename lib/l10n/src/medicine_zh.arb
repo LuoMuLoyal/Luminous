@@ -240,7 +240,6 @@
   "medicineDoseConfirmTitle": "确认本次用药",
   "medicineDoseConfirmTimeLabel": "计划时间",
   "medicineDoseActionSnooze": "稍后提醒",
-  "medicineDoseConfirmMissingMedicine": "没有找到这次提醒对应的药品",
   "medicineDoseSnoozedToast": "15 分钟后再次提醒",
   "medicineDoseSnoozeFailedToast": "未能设置稍后提醒",
   "medicineReminderSnoozeNotificationBody": "稍后提醒：请按时服药",

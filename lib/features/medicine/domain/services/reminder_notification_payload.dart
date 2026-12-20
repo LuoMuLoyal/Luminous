@@ -16,11 +16,11 @@ class ReminderNotificationPayload {
     required this.reminderId,
     required this.date,
     required this.time,
-    this.currentMedicineId,
+    required this.currentMedicineId,
   });
 
   /// Action token shared with the local-notification router so a reminder tap
-  /// opens the dose confirmation surface instead of being ignored.
+  /// opens the dose confirmation surface.
   static const String action = 'medicine_reminder';
 
   /// The reminder entity id (stable across reschedules).
@@ -32,23 +32,19 @@ class ReminderNotificationPayload {
   /// The logical scheduled time in `HH:mm` form.
   final String time;
 
-  /// The medicine this reminder belongs to, when known; lets the confirmation
-  /// surface resolve and mark the dose without an extra lookup.
-  final String? currentMedicineId;
+  /// The medicine this reminder belongs to; lets the confirmation surface
+  /// mark the dose without an extra lookup.
+  final String currentMedicineId;
 
   /// Serializes the payload to the JSON string stored as the notification
   /// payload.
-  String encode() {
-    final medicineId = currentMedicineId?.trim();
-    return jsonEncode(<String, Object?>{
-      'action': action,
-      'reminderId': reminderId,
-      'date': date,
-      'time': time,
-      if (medicineId != null && medicineId.isNotEmpty)
-        'currentMedicineId': medicineId,
-    });
-  }
+  String encode() => jsonEncode(<String, Object?>{
+    'action': action,
+    'reminderId': reminderId,
+    'date': date,
+    'time': time,
+    'currentMedicineId': currentMedicineId,
+  });
 
   /// Parses a notification payload string, returning `null` when the value is
   /// not a valid reminder payload (empty, malformed JSON, missing fields, or
@@ -67,9 +63,7 @@ class ReminderNotificationPayload {
       return null;
     }
     final action = decoded['action'];
-    // Legacy payloads (scheduled before the action token existed) carried only
-    // reminderId/date/time and remain parseable.
-    if (action != null && action != ReminderNotificationPayload.action) {
+    if (action != ReminderNotificationPayload.action) {
       return null;
     }
     final reminderId = decoded['reminderId'];
@@ -82,17 +76,15 @@ class ReminderNotificationPayload {
         !_datePattern.hasMatch(date) ||
         time is! String ||
         !_timePattern.hasMatch(time) ||
-        (currentMedicineId != null && currentMedicineId is! String)) {
+        currentMedicineId is! String ||
+        currentMedicineId.trim().isEmpty) {
       return null;
     }
-    final medicineId = (currentMedicineId as String?)?.trim();
     return ReminderNotificationPayload(
       reminderId: reminderId,
       date: date,
       time: time,
-      currentMedicineId: medicineId == null || medicineId.isEmpty
-          ? null
-          : medicineId,
+      currentMedicineId: currentMedicineId.trim(),
     );
   }
 

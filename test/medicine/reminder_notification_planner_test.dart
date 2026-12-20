@@ -106,6 +106,19 @@ void main() {
 
       expect(
         planner.plan(
+          reminders: <MedicineReminderItem>[
+            _reminder(id: 'unlinked', currentMedicineId: null),
+          ],
+          remindersEnabled: true,
+          sound: MedicineReminderSoundPreference.defaultTone,
+          texts: texts,
+          now: now,
+        ),
+        isEmpty,
+      );
+
+      expect(
+        planner.plan(
           reminders: <MedicineReminderItem>[_reminder(id: 'active')],
           remindersEnabled: false,
           sound: MedicineReminderSoundPreference.defaultTone,
@@ -423,6 +436,7 @@ String? _payloadReminderId(PlannedNotification item) =>
 
 MedicineReminderItem _reminder({
   required String id,
+  String? currentMedicineId = 'med-1',
   int hour = 10,
   int minute = 0,
   List<int>? daysOfWeek,
@@ -434,7 +448,7 @@ MedicineReminderItem _reminder({
 }) {
   return MedicineReminderItem(
     id: id,
-    currentMedicineId: 'med-1',
+    currentMedicineId: currentMedicineId,
     label: label,
     scheduledHour: hour,
     scheduledMinute: minute,

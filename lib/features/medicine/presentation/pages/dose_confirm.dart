@@ -18,7 +18,6 @@ import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/medicine/domain/services/reminder_notification_payload.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
-import 'package:luminous/features/medicine/presentation/providers/workspace.dart';
 import 'package:luminous/features/medicine/presentation/widgets/shared/workspace_parts.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,14 +35,14 @@ class MedicineDoseConfirmPage extends ConsumerStatefulWidget {
     required this.reminderId,
     required this.date,
     required this.time,
-    this.currentMedicineId,
+    required this.currentMedicineId,
     this.notificationId,
   });
 
   final String reminderId;
   final String date;
   final String time;
-  final String? currentMedicineId;
+  final String currentMedicineId;
   final int? notificationId;
 
   @override
@@ -55,29 +54,11 @@ class _MedicineDoseConfirmPageState
     extends ConsumerState<MedicineDoseConfirmPage> {
   bool _submitting = false;
 
-  String? _resolveMedicineId() {
-    final provided = widget.currentMedicineId?.trim();
-    if (provided != null && provided.isNotEmpty) return provided;
-    // Legacy notification payloads had no medicine id; resolve it from the
-    // cached medicine workspace by matching the reminder slot.
-    final workspace = ref.watch(medicineWorkspaceProvider).asData?.value;
-    if (workspace == null) return null;
-    for (final item in workspace.plan.items) {
-      final medicineId = item.currentMedicineId;
-      if (medicineId != null &&
-          item.slots.any((slot) => slot.reminderId == widget.reminderId)) {
-        return medicineId;
-      }
-    }
-    return null;
-  }
-
-  CurrentMedicineItem? _resolveMedicine(String? medicineId) {
-    if (medicineId == null) return null;
+  CurrentMedicineItem? _resolveMedicine() {
     final snapshot = ref.watch(healthContextSnapshotProvider).asData?.value;
     if (snapshot == null) return null;
     for (final item in snapshot.currentMedicines) {
-      if (item.id == medicineId) return item;
+      if (item.id == widget.currentMedicineId) return item;
     }
     return null;
   }
@@ -101,21 +82,13 @@ class _MedicineDoseConfirmPageState
       }
       return;
     }
-    final medicineId = _resolveMedicineId();
     final l10n = AppLocalizations.of(context)!;
-    if (medicineId == null) {
-      if (mounted) {
-        unawaited(Toast.show(context, l10n.medicineDoseConfirmMissingMedicine));
-      }
-      return;
-    }
-
     setState(() => _submitting = true);
     try {
       final result = await ref
           .read(doseLogRepositoryProvider)
           .mark(
-            currentMedicineId: medicineId,
+            currentMedicineId: widget.currentMedicineId,
             reminderId: widget.reminderId,
             scheduledTime: widget.time,
             status: action.name,
@@ -157,7 +130,7 @@ class _MedicineDoseConfirmPageState
           reminderId: widget.reminderId,
           date: widget.date,
           time: widget.time,
-          currentMedicineId: _resolveMedicineId(),
+          currentMedicineId: widget.currentMedicineId,
         ).encode(),
       );
       if (!mounted) return;
@@ -189,8 +162,7 @@ class _MedicineDoseConfirmPageState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final medicineId = _resolveMedicineId();
-    final medicine = _resolveMedicine(medicineId);
+    final medicine = _resolveMedicine();
     final medicineName = medicine?.displayName.trim();
     final dosage = [medicine?.strengthText, medicine?.doseText]
         .whereType<String>()
@@ -247,15 +219,6 @@ class _MedicineDoseConfirmPageState
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          if (medicineId == null) ...[
-                            const SizedBox(height: Spacing.md),
-                            Text(
-                              l10n.medicineDoseConfirmMissingMedicine,
-                              style: typography.body.sm.copyWith(
-                                color: SemanticColor.warning.solid(context),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ),

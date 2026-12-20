@@ -40,7 +40,7 @@ abstract final class MedicineRoutes {
     required String reminderId,
     required String date,
     required String time,
-    String? currentMedicineId,
+    required String currentMedicineId,
     int? notificationId,
   }) {
     final query = Uri(
@@ -48,8 +48,7 @@ abstract final class MedicineRoutes {
         'reminderId': reminderId,
         'date': date,
         'time': time,
-        if (currentMedicineId != null && currentMedicineId.trim().isNotEmpty)
-          'currentMedicineId': currentMedicineId.trim(),
+        'currentMedicineId': currentMedicineId.trim(),
         if (notificationId != null) 'notificationId': '$notificationId',
       },
     ).query;

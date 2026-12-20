@@ -55,18 +55,20 @@ void main() {
       });
     });
 
-    test('omits optional identifiers when absent', () {
+    test('omits the optional notification id when absent', () {
       final location = MedicineRoutes.doseConfirm(
         reminderId: 'r',
         date: '2026-06-10',
         time: '21:30',
+        currentMedicineId: 'med-1',
       );
       final uri = Uri.parse(location);
       expect(uri.path, const MedicineDoseConfirmRoute().location);
-      expect(uri.queryParameters.keys.toSet(), <String>{
-        'reminderId',
-        'date',
-        'time',
+      expect(uri.queryParameters, <String, String>{
+        'reminderId': 'r',
+        'date': '2026-06-10',
+        'time': '21:30',
+        'currentMedicineId': 'med-1',
       });
     });
   });

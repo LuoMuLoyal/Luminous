@@ -233,7 +233,6 @@
   "medicineDoseConfirmTitle": "Confirm this dose",
   "medicineDoseConfirmTimeLabel": "Scheduled time",
   "medicineDoseActionSnooze": "Remind me later",
-  "medicineDoseConfirmMissingMedicine": "Couldn't find the medicine for this reminder",
   "medicineDoseSnoozedToast": "We'll remind you again in 15 minutes.",
   "medicineDoseSnoozeFailedToast": "Couldn't schedule the follow-up reminder.",
   "medicineReminderSnoozeNotificationBody": "Snoozed: it's time to take your medicine.",

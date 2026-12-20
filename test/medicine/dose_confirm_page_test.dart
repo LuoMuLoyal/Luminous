@@ -4,15 +4,12 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
-import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/router/medicine/routes.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
-import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/domain/repositories/dose_log.dart';
 import 'package:luminous/features/medicine/presentation/pages/dose_confirm.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
-import 'package:luminous/features/medicine/presentation/providers/workspace.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -164,7 +161,7 @@ GoRouter _router({
   String reminderId = 'rem-1',
   String date = '2026-06-10',
   String time = '21:30',
-  String? currentMedicineId = 'med-1',
+  String currentMedicineId = 'med-1',
   int? notificationId = 5,
 }) {
   return GoRouter(
@@ -198,7 +195,7 @@ GoRouter _router({
             reminderId: query['reminderId'] ?? '',
             date: query['date'] ?? '',
             time: query['time'] ?? '',
-            currentMedicineId: query['currentMedicineId'],
+            currentMedicineId: query['currentMedicineId'] ?? '',
             notificationId: int.tryParse(query['notificationId'] ?? ''),
           );
         },
@@ -207,45 +204,11 @@ GoRouter _router({
   );
 }
 
-MedicineWorkspace _workspaceForReminder() {
-  return const MedicineWorkspace(
-    hero: MedicineHero(
-      metricDosesToday: '1',
-      metricAdherence: '--',
-      metricNextDose: '--',
-    ),
-    quickActions: <MedicineQuickAction>[],
-    plan: MedicinePlanSurface(
-      items: [
-        MedicinePlanItem(
-          color: SemanticColor.primary,
-          nameKey: MedicineCopy.genericName,
-          dosageKey: MedicineCopy.genericDosage,
-          scheduleKey: MedicineCopy.genericSchedule,
-          slots: [
-            MedicineDoseSlot(
-              reminderId: 'rem-1',
-              scheduledTime: '21:30',
-              rawTime: '21:30',
-              statusKey: MedicineCopy.doseStatusPending,
-              status: MedicineDoseStatus.pending,
-            ),
-          ],
-          stateKey: MedicineCopy.doseStatusPending,
-          stateColor: SemanticColor.primary,
-          currentMedicineId: 'med-1',
-        ),
-      ],
-    ),
-  );
-}
-
 Future<void> _pumpPage(
   WidgetTester tester, {
   required _FakeDoseLogRepository repository,
   required _FakeGateway gateway,
   GoRouter? router,
-  MedicineWorkspace? workspace,
 }) async {
   KvTestStore.install(seed: const <String, Object>{});
   addTearDown(KvTestStore.reset);
@@ -257,9 +220,6 @@ Future<void> _pumpPage(
         localNotificationGatewayProvider.overrideWithValue(gateway),
         healthContextSnapshotProvider.overrideWith(
           (ref) async => testHealthSnapshot(currentMedicines: [_medicine]),
-        ),
-        medicineWorkspaceProvider.overrideWith(
-          (ref) async => workspace ?? MedicineWorkspace.signedOut(),
         ),
       ],
       child: TestForuiRouterApp(
@@ -335,50 +295,6 @@ void main() {
     expect(scheduled.payload, contains('"reminderId":"rem-1"'));
     expect(scheduled.payload, contains('"currentMedicineId":"med-1"'));
     expect(find.byKey(const Key('open-confirm')), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
-  });
-
-  testWidgets('legacy payload resolves medicine from the cached workspace', (
-    tester,
-  ) async {
-    final repository = _FakeDoseLogRepository();
-    final gateway = _FakeGateway();
-    await _pumpPage(
-      tester,
-      repository: repository,
-      gateway: gateway,
-      router: _router(currentMedicineId: null),
-      workspace: _workspaceForReminder(),
-    );
-
-    // No currentMedicineId in the route: the page resolves it from the cached
-    // medicine workspace by the reminder slot and still completes the mark.
-    expect(find.text('没有找到这次提醒对应的药品'), findsNothing);
-    await tester.tap(find.byKey(const Key('dose-confirm-taken')));
-    await tester.pumpAndSettle();
-
-    expect(repository.marks, hasLength(1));
-    expect(repository.marks.single.medicineId, 'med-1');
-    await tester.pump(const Duration(seconds: 2));
-  });
-
-  testWidgets('missing medicine reports an explicit message instead of mark', (
-    tester,
-  ) async {
-    final repository = _FakeDoseLogRepository();
-    final gateway = _FakeGateway();
-    await _pumpPage(
-      tester,
-      repository: repository,
-      gateway: gateway,
-      router: _router(currentMedicineId: null),
-    );
-
-    expect(find.text('没有找到这次提醒对应的药品'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('dose-confirm-taken')));
-    await tester.pumpAndSettle();
-
-    expect(repository.marks, isEmpty);
     await tester.pump(const Duration(seconds: 2));
   });
 

@@ -62,14 +62,12 @@
   "mineArchiveCompleted": "Complete",
   "mineArchiveNeedsFill": "Needs info",
   "mineCompletenessGapTitle": "Complete your health profile",
-  "mineCompletenessGapBasicInfo": "Basic info",
   "mineCompletenessGapBirthDate": "Birth date",
   "mineCompletenessGapHeight": "Height",
   "mineCompletenessGapSexAtBirth": "Sex at birth",
   "mineCompletenessGapWeight": "Weight",
   "mineCompletenessGapAllergy": "Allergies",
   "mineCompletenessGapMedicine": "Current meds",
-  "mineReadinessGapDescBasicInfo": "Birth date and height are needed for dosage calculations",
   "mineReadinessGapDescBirthDate": "Birth date is used for age and dosing context",
   "mineReadinessGapDescHeight": "Height is needed for dosage calculations",
   "mineReadinessGapDescSexAtBirth": "Sex at birth affects drug selection and safe dosing",
@@ -342,14 +340,6 @@
   "mineEditFieldStrengthTextHint": "e.g. 500mg, 10ml",
   "mineEditFieldDoseTextHint": "e.g. 1 tablet, 5ml",
   "mineEditFieldRouteHint": "e.g. oral, topical, inhaled",
-  "mineReadinessGapMore": "{count} more",
-  "@mineReadinessGapMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "mineNotificationInboxLoadingSummary": "Loading…",
   "mineEditRecordNotFoundTitle": "Record not found",
   "mineEditRecordNotFoundDescription": "This record may have been deleted.",
