@@ -828,5 +828,33 @@
   "recordCycleAddEventAction": "Add event",
   "recordCycleNoEventsHint": "No cycle events on this day",
   "recordCycleEditorCreateTitle": "New cycle event",
-  "recordCycleEditorEditTitle": "Edit cycle event"
+  "recordCycleEditorEditTitle": "Edit cycle event",
+  "recordMedicineCardStock": "Stock {count}",
+  "@recordMedicineCardStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMedicineCardStockBoth": "Stock {stock} / {total}",
+  "@recordMedicineCardStockBoth": {
+    "placeholders": {
+      "stock": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMedicineCardStockUnset": "Stock not set",
+  "recordMedicineCardRefill": "Refill {date}",
+  "@recordMedicineCardRefill": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

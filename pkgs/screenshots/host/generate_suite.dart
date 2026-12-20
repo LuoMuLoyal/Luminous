@@ -674,6 +674,7 @@ const _labsKitRecordLayout = SurfaceLayout(
 const _medsKitRecordLayout = SurfaceLayout(
   placements: [
     ComponentPlacement(id: ComponentId('calendar.strip')),
+    ComponentPlacement(id: ComponentId('drug.stock_card')),
     ComponentPlacement(id: ComponentId('drug.blister_strip')),
     ComponentPlacement(id: ComponentId('dose.taper_timeline')),
     ComponentPlacement(id: ComponentId('dose.history_calendar')),
@@ -1288,8 +1289,7 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     group: 'plugins',
     page: 'meal-kit',
     route: '/record',
-    note:
-        '饮食营养组件（luminous.meal-kit）：餐单计划 / 餐食摘要 / 宏量营养 / 营养素目标',
+    note: '饮食营养组件（luminous.meal-kit）：餐单计划 / 餐食摘要 / 宏量营养 / 营养素目标',
     recordLayout: _mealKitRecordLayout,
     longCapture: true,
     scrolledCapture: true,
@@ -1308,7 +1308,7 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     group: 'plugins',
     page: 'meds-kit',
     route: '/record',
-    note: '用药扩展组件（luminous.meds-kit）：泡罩板 / 减量时间线 / 剂量历史月历',
+    note: '用药扩展组件（luminous.meds-kit）：药品库存卡 / 泡罩板 / 减量时间线 / 剂量历史月历',
     recordLayout: _medsKitRecordLayout,
     longCapture: true,
     scrolledCapture: true,

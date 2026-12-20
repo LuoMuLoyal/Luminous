@@ -828,5 +828,33 @@
   "recordCycleAddEventAction": "记录事件",
   "recordCycleNoEventsHint": "这一天还没有周期事件",
   "recordCycleEditorCreateTitle": "记录周期事件",
-  "recordCycleEditorEditTitle": "编辑周期事件"
+  "recordCycleEditorEditTitle": "编辑周期事件",
+  "recordMedicineCardStock": "余量 {count}",
+  "@recordMedicineCardStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMedicineCardStockBoth": "余量 {stock} / {total}",
+  "@recordMedicineCardStockBoth": {
+    "placeholders": {
+      "stock": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMedicineCardStockUnset": "余量未设置",
+  "recordMedicineCardRefill": "补货 {date}",
+  "@recordMedicineCardRefill": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

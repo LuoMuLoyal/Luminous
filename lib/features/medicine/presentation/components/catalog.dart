@@ -85,6 +85,7 @@ const medicineSurfaceDefinition = SurfaceDefinition(
     medicineTargetDrugsId,
     // 健康扩展组件：仅进目录，默认布局保持原主干四卡。
     drugBlisterStripId,
+    drugStockCardId,
     doseTaperTimelineId,
     doseHistoryCalendarId,
   ],

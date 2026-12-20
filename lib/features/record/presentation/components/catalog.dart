@@ -26,6 +26,7 @@ import 'package:luminous/features/record/presentation/widgets/imported/meal/sect
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/blister_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/history_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/medicine_card_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/taper_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_map_section.dart';
@@ -88,6 +89,7 @@ const recordLabBiomarkerId = labBiomarkerCardId;
 const recordLabComparisonId = labComparisonTableId;
 const recordLabVitalTrendId = vitalsTrendChartId;
 const recordBlisterStripId = drugBlisterStripId;
+const recordDrugStockCardId = drugStockCardId;
 const recordTaperTimelineId = doseTaperTimelineId;
 const recordDoseHistoryCalendarId = doseHistoryCalendarId;
 const recordCycleCalendarId = cycleCalendarId;
@@ -133,6 +135,7 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordLabComparisonId,
     recordLabVitalTrendId,
     recordBlisterStripId,
+    recordDrugStockCardId,
     recordTaperTimelineId,
     recordDoseHistoryCalendarId,
     recordCycleCalendarId,
@@ -211,6 +214,7 @@ void registerRecordComponents(
   }
   if (registerMedsKit) {
     registry.registerDescriptor(const _BlisterStripComponent());
+    registry.registerDescriptor(const _MedicineCardComponent());
     registry.registerDescriptor(const _TaperTimelineComponent());
     registry.registerDescriptor(const _DoseHistoryCalendarComponent());
   }
@@ -794,6 +798,31 @@ class _BlisterStripComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const BlisterStripSection();
+}
+
+class _MedicineCardComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _MedicineCardComponent();
+
+  @override
+  ComponentId get id => recordDrugStockCardId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const MedicineCardSection();
 }
 
 class _TaperTimelineComponent extends ComponentDescriptor<NoComponentConfig> {

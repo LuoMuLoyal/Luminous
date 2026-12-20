@@ -23,6 +23,7 @@ import 'package:luminous/features/record/presentation/widgets/imported/lab/secti
 import 'package:luminous/features/record/presentation/widgets/imported/meal/plan_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/blister_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/history_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/medicine_card_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/taper_section.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
@@ -630,6 +631,67 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(find.byKey(const Key('medicine-blister-strip')), findsOneWidget);
+    });
+
+    testWidgets('medicine card renders stock rows and opens stock editor', (
+      tester,
+    ) async {
+      final cardRepo = _FakeMedsRepository(
+        stock: [
+          MedStockItem(
+            medId: 'm1',
+            name: '二甲双胍',
+            strength: '0.5 g',
+            stock: 12,
+            total: 30,
+            refillAt: DateTime(2026, 6, 20),
+          ),
+          const MedStockItem(medId: 'm2', name: '氨氯地平'),
+        ],
+        taper: const TaperData(medId: 'm1', phases: []),
+        history: history,
+      );
+      await tester.pumpWidget(
+        _host(const MedicineCardSection(), [
+          medsRepositoryProvider.overrideWithValue(cardRepo),
+        ]),
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byKey(const Key('medicine-card-m1')), findsOneWidget);
+      expect(find.byKey(const Key('medicine-card-m2')), findsOneWidget);
+      expect(find.text('二甲双胍'), findsOneWidget);
+      expect(find.text('余量 12 / 30'), findsOneWidget);
+      expect(find.text('余量未设置'), findsOneWidget);
+      expect(find.textContaining('补货'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('medicine-card-m1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('stock-field-stock')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('stock-field-stock')), '9');
+      await tester.ensureVisible(find.byKey(const Key('stock-editor-save')));
+      await tester.tap(find.byKey(const Key('stock-editor-save')));
+      await tester.pumpAndSettle();
+      expect(cardRepo.savedStockId, 'm1');
+      expect(cardRepo.savedStockInput?.stock, 9);
+    });
+
+    testWidgets('medicine card hides when there is no stock data', (
+      tester,
+    ) async {
+      final emptyRepo = _FakeMedsRepository(
+        stock: const [],
+        taper: const TaperData(medId: 'm1', phases: []),
+        history: history,
+      );
+      await tester.pumpWidget(
+        _host(const MedicineCardSection(), [
+          medsRepositoryProvider.overrideWithValue(emptyRepo),
+        ]),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(Card), findsNothing);
+      expect(find.byKey(const Key('medicine-card-m1')), findsNothing);
     });
 
     testWidgets('taper timeline renders configured phases', (tester) async {

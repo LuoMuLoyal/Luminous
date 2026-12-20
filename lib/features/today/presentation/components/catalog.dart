@@ -52,6 +52,7 @@ const todaySurfaceDefinition = SurfaceDefinition(
     todayQuickActionsId,
     // 健康扩展组件：用药库存可从今日页按需挂载，不改变默认布局。
     drugBlisterStripId,
+    drugStockCardId,
   ],
   defaultLayout: SurfaceLayout(
     placements: [

@@ -27,6 +27,7 @@ const vitalsTrendChartId = ComponentId('vitals.trend_chart');
 const drugBlisterStripId = ComponentId('drug.blister_strip');
 const doseTaperTimelineId = ComponentId('dose.taper_timeline');
 const doseHistoryCalendarId = ComponentId('dose.history_calendar');
+const drugStockCardId = ComponentId('drug.stock_card');
 
 /// 健康扩展组件：周期事件。
 const cycleCalendarId = ComponentId('cycle.calendar');
