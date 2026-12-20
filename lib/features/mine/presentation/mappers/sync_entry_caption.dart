@@ -38,6 +38,10 @@ String _entityLabel(
     'health_allergy' => l10n.mineSyncFailedEntityHealthAllergy,
     'health_condition' => l10n.mineSyncFailedEntityHealthCondition,
     'health_context' => l10n.mineSyncFailedEntityHealthContext,
+    'health_plan' => l10n.mineSyncFailedEntityHealthPlan,
+    'health_lab' => l10n.mineSyncFailedEntityHealthLab,
+    'health_med' => l10n.mineSyncFailedEntityHealthMed,
+    'health_cycle' => l10n.mineSyncFailedEntityHealthCycle,
     'user_profile' => l10n.mineSyncFailedEntityUserProfile,
     _ => l10n.mineSyncFailedEntityOther,
   };
