@@ -1,27 +1,38 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/core/database/cache_constants.dart';
 import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
+import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/labs_remote.dart';
+import 'package:luminous/features/record/data/sync/health_extension_sync.dart';
 import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/domain/repositories/labs.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
-const _labsCachePrefix = 'labs:';
-
 /// Cache-first implementation of [LabsRepository].
+///
+/// Transient write failures are queued in `pending_sync_queue` for replay.
 class LucentLabsRepository implements LabsRepository {
-  LucentLabsRepository({required this.dataSource, required this.cache});
+  LucentLabsRepository({
+    required this.dataSource,
+    required this.cache,
+    this.pendingSyncDao,
+    this.syncWorker,
+  });
 
   final LabsRemoteDataSource dataSource;
   final HealthExtensionCacheDao cache;
+  final PendingSyncDao? pendingSyncDao;
+  final SyncWorker? syncWorker;
 
   DateTime? _lastListRefresh;
   DateTime? _lastTrendRefresh;
@@ -75,9 +86,14 @@ class LucentLabsRepository implements LabsRepository {
   @override
   TaskEither<LucentFailure, LabReport> createLab(CreateLabInput input) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.createLab(_toCreateRequest(input));
-      await cache.removeByPrefix(_labsCachePrefix);
-      return _mapReport(dto);
+      try {
+        final dto = await dataSource.createLab(_toCreateRequest(input));
+        await cache.removeByPrefix(HealthExtensionSync.labCachePrefix);
+        return _mapReport(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'create');
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -109,29 +125,54 @@ class LucentLabsRepository implements LabsRepository {
     UpdateLabInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.updateLab(
-        id,
-        _FullUpdateLabRequest(
-          title: input.title,
-          type: input.type,
-          lab: input.lab,
-          occurredAt: formatWireDateKey(input.occurredAt),
-          note: input.note,
-          source_: input.source,
-          results: input.results.map(_toUpdateResult).toList(growable: false),
-        ),
-      );
-      await cache.removeByPrefix(_labsCachePrefix);
-      return _mapReport(dto);
+      try {
+        final dto = await dataSource.updateLab(
+          id,
+          _FullUpdateLabRequest(
+            title: input.title,
+            type: input.type,
+            lab: input.lab,
+            occurredAt: formatWireDateKey(input.occurredAt),
+            note: input.note,
+            source_: input.source,
+            results: input.results.map(_toUpdateResult).toList(growable: false),
+          ),
+        );
+        await cache.removeByPrefix(HealthExtensionSync.labCachePrefix);
+        return _mapReport(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'update', entityId: id);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override
   TaskEither<LucentFailure, void> deleteLab(String id) {
     return TaskEither.tryCatch(() async {
-      await dataSource.deleteLab(id);
-      await cache.removeByPrefix(_labsCachePrefix);
+      try {
+        await dataSource.deleteLab(id);
+        await cache.removeByPrefix(HealthExtensionSync.labCachePrefix);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'delete', entityId: id);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  Future<void> _enqueueWriteFailure(
+    DioException error, {
+    required String operation,
+    String? entityId,
+  }) {
+    return enqueueHealthExtensionWriteFailure(
+      pendingSyncDao: pendingSyncDao,
+      syncWorker: syncWorker,
+      entityType: HealthExtensionSync.labEntityType,
+      operation: operation,
+      entityId: entityId,
+      error: error,
+    );
   }
 
   @override

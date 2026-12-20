@@ -1,30 +1,40 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/core/database/cache_constants.dart';
 import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
+import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/plans_remote.dart';
+import 'package:luminous/features/record/data/sync/health_extension_sync.dart';
 import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
 import 'package:luminous/features/record/domain/repositories/plan.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
-const _planCachePrefix = 'plans:';
-
 /// Cache-first implementation of [PlanRepository].
 ///
 /// List/item hits return immediately and trigger a throttled background
-/// refresh; writes invalidate the whole `plans:` cache prefix.
+/// refresh; writes invalidate the whole `plans:` cache prefix. Transient
+/// write failures are queued in `pending_sync_queue` for replay.
 class LucentPlanRepository implements PlanRepository {
-  LucentPlanRepository({required this.dataSource, required this.cache});
+  LucentPlanRepository({
+    required this.dataSource,
+    required this.cache,
+    this.pendingSyncDao,
+    this.syncWorker,
+  });
 
   final PlansRemoteDataSource dataSource;
   final HealthExtensionCacheDao cache;
+  final PendingSyncDao? pendingSyncDao;
+  final SyncWorker? syncWorker;
 
   DateTime? _lastListRefresh;
 
@@ -62,25 +72,30 @@ class LucentPlanRepository implements PlanRepository {
   @override
   TaskEither<LucentFailure, MealPlan> createPlan(CreateMealPlanInput input) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.createPlan(
-        lucent.CreatePlanRequest(
-          title: input.title,
-          goal: input.goal,
-          subtitle: input.subtitle,
-          calories: input.calories,
-          days: input.days,
-          mealsPerDay: input.mealsPerDay,
-          proteinG: input.proteinG,
-          carbsG: input.carbsG,
-          fatG: input.fatG,
-          tags: input.tags,
-          difficulty: input.difficulty,
-          active: input.active,
-          day: input.day,
-        ),
-      );
-      await cache.removeByPrefix(_planCachePrefix);
-      return _mapItem(dto);
+      try {
+        final dto = await dataSource.createPlan(
+          lucent.CreatePlanRequest(
+            title: input.title,
+            goal: input.goal,
+            subtitle: input.subtitle,
+            calories: input.calories,
+            days: input.days,
+            mealsPerDay: input.mealsPerDay,
+            proteinG: input.proteinG,
+            carbsG: input.carbsG,
+            fatG: input.fatG,
+            tags: input.tags,
+            difficulty: input.difficulty,
+            active: input.active,
+            day: input.day,
+          ),
+        );
+        await cache.removeByPrefix(HealthExtensionSync.planCachePrefix);
+        return _mapItem(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'create');
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -112,35 +127,60 @@ class LucentPlanRepository implements PlanRepository {
     UpdateMealPlanInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.updatePlan(
-        id,
-        _FullUpdatePlanRequest(
-          title: input.title,
-          goal: input.goal,
-          subtitle: input.subtitle,
-          calories: input.calories,
-          days: input.days,
-          mealsPerDay: input.mealsPerDay,
-          proteinG: input.proteinG,
-          carbsG: input.carbsG,
-          fatG: input.fatG,
-          tags: input.tags,
-          difficulty: input.difficulty,
-          active: input.active,
-          day: input.day,
-        ),
-      );
-      await cache.removeByPrefix(_planCachePrefix);
-      return _mapItem(dto);
+      try {
+        final dto = await dataSource.updatePlan(
+          id,
+          _FullUpdatePlanRequest(
+            title: input.title,
+            goal: input.goal,
+            subtitle: input.subtitle,
+            calories: input.calories,
+            days: input.days,
+            mealsPerDay: input.mealsPerDay,
+            proteinG: input.proteinG,
+            carbsG: input.carbsG,
+            fatG: input.fatG,
+            tags: input.tags,
+            difficulty: input.difficulty,
+            active: input.active,
+            day: input.day,
+          ),
+        );
+        await cache.removeByPrefix(HealthExtensionSync.planCachePrefix);
+        return _mapItem(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'update', entityId: id);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override
   TaskEither<LucentFailure, void> deletePlan(String id) {
     return TaskEither.tryCatch(() async {
-      await dataSource.deletePlan(id);
-      await cache.removeByPrefix(_planCachePrefix);
+      try {
+        await dataSource.deletePlan(id);
+        await cache.removeByPrefix(HealthExtensionSync.planCachePrefix);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'delete', entityId: id);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  Future<void> _enqueueWriteFailure(
+    DioException error, {
+    required String operation,
+    String? entityId,
+  }) {
+    return enqueueHealthExtensionWriteFailure(
+      pendingSyncDao: pendingSyncDao,
+      syncWorker: syncWorker,
+      entityType: HealthExtensionSync.planEntityType,
+      operation: operation,
+      entityId: entityId,
+      error: error,
+    );
   }
 
   void _refreshListInBackground({

@@ -1,27 +1,38 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/core/database/cache_constants.dart';
 import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
+import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/meds_remote.dart';
+import 'package:luminous/features/record/data/sync/health_extension_sync.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/domain/repositories/meds.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
-const _medsCachePrefix = 'meds:';
-
 /// Cache-first implementation of [MedsRepository].
+///
+/// Transient write failures are queued in `pending_sync_queue` for replay.
 class LucentMedsRepository implements MedsRepository {
-  LucentMedsRepository({required this.dataSource, required this.cache});
+  LucentMedsRepository({
+    required this.dataSource,
+    required this.cache,
+    this.pendingSyncDao,
+    this.syncWorker,
+  });
 
   final MedsRemoteDataSource dataSource;
   final HealthExtensionCacheDao cache;
+  final PendingSyncDao? pendingSyncDao;
+  final SyncWorker? syncWorker;
 
   DateTime? _lastStockRefresh;
   DateTime? _lastHistoryRefresh;
@@ -59,25 +70,39 @@ class LucentMedsRepository implements MedsRepository {
     SaveStockInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      final refillAt = input.refillAt;
-      final dto = await dataSource.saveStock(
-        medId,
-        lucent.SaveStockRequest(
-          stock: input.stock,
-          total: input.total,
-          refillAt: refillAt == null ? null : formatWireDateKey(refillAt),
-        ),
-      );
-      await cache.removeByPrefix(_medsCachePrefix);
-      return _mapStockItem(dto);
+      try {
+        final refillAt = input.refillAt;
+        final dto = await dataSource.saveStock(
+          medId,
+          lucent.SaveStockRequest(
+            stock: input.stock,
+            total: input.total,
+            refillAt: refillAt == null ? null : formatWireDateKey(refillAt),
+          ),
+        );
+        await cache.removeByPrefix(HealthExtensionSync.medCachePrefix);
+        return _mapStockItem(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'save_stock', entityId: medId);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override
   TaskEither<LucentFailure, void> deleteStock(String medId) {
     return TaskEither.tryCatch(() async {
-      await dataSource.deleteStock(medId);
-      await cache.removeByPrefix(_medsCachePrefix);
+      try {
+        await dataSource.deleteStock(medId);
+        await cache.removeByPrefix(HealthExtensionSync.medCachePrefix);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(
+          e,
+          operation: 'delete_stock',
+          entityId: medId,
+        );
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -109,32 +134,61 @@ class LucentMedsRepository implements MedsRepository {
     SaveTaperInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.saveTaper(
-        medId,
-        lucent.SaveTaperRequest(
-          startDate: formatWireDateKey(input.startDate),
-          phases: input.phases
-              .map(
-                (p) => lucent.SaveTaperRequestPhases(
-                  dose: p.dose,
-                  unit: p.unit,
-                  days: p.days,
-                ),
-              )
-              .toList(growable: false),
-        ),
-      );
-      await cache.removeByPrefix(_medsCachePrefix);
-      return _mapTaper(dto);
+      try {
+        final dto = await dataSource.saveTaper(
+          medId,
+          lucent.SaveTaperRequest(
+            startDate: formatWireDateKey(input.startDate),
+            phases: input.phases
+                .map(
+                  (p) => lucent.SaveTaperRequestPhases(
+                    dose: p.dose,
+                    unit: p.unit,
+                    days: p.days,
+                  ),
+                )
+                .toList(growable: false),
+          ),
+        );
+        await cache.removeByPrefix(HealthExtensionSync.medCachePrefix);
+        return _mapTaper(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'save_taper', entityId: medId);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override
   TaskEither<LucentFailure, void> deleteTaper(String medId) {
     return TaskEither.tryCatch(() async {
-      await dataSource.deleteTaper(medId);
-      await cache.removeByPrefix(_medsCachePrefix);
+      try {
+        await dataSource.deleteTaper(medId);
+        await cache.removeByPrefix(HealthExtensionSync.medCachePrefix);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(
+          e,
+          operation: 'delete_taper',
+          entityId: medId,
+        );
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  Future<void> _enqueueWriteFailure(
+    DioException error, {
+    required String operation,
+    String? entityId,
+  }) {
+    return enqueueHealthExtensionWriteFailure(
+      pendingSyncDao: pendingSyncDao,
+      syncWorker: syncWorker,
+      entityType: HealthExtensionSync.medEntityType,
+      operation: operation,
+      entityId: entityId,
+      error: error,
+    );
   }
 
   @override

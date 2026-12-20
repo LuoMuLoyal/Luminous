@@ -1,27 +1,38 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/core/database/cache_constants.dart';
 import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
+import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/data/datasources/cycle_remote.dart';
+import 'package:luminous/features/record/data/sync/health_extension_sync.dart';
 import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
 import 'package:luminous/features/record/domain/repositories/cycle.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
-const _cycleCachePrefix = 'cycle:';
-
 /// Cache-first implementation of [CycleRepository].
+///
+/// Transient write failures are queued in `pending_sync_queue` for replay.
 class LucentCycleRepository implements CycleRepository {
-  LucentCycleRepository({required this.dataSource, required this.cache});
+  LucentCycleRepository({
+    required this.dataSource,
+    required this.cache,
+    this.pendingSyncDao,
+    this.syncWorker,
+  });
 
   final CycleRemoteDataSource dataSource;
   final HealthExtensionCacheDao cache;
+  final PendingSyncDao? pendingSyncDao;
+  final SyncWorker? syncWorker;
 
   DateTime? _lastListRefresh;
 
@@ -64,18 +75,23 @@ class LucentCycleRepository implements CycleRepository {
   @override
   TaskEither<LucentFailure, CycleEntry> createCycle(CreateCycleInput input) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.createCycle(
-        lucent.CreateCycleRequest(
-          date: formatWireDateKey(input.date),
-          type: _toCreateType(input.type),
-          flow: _toCreateFlow(input.flow),
-          symptoms: input.symptoms,
-          predicted: input.predicted,
-          uncertain: input.uncertain,
-        ),
-      );
-      await cache.removeByPrefix(_cycleCachePrefix);
-      return _mapEntry(dto);
+      try {
+        final dto = await dataSource.createCycle(
+          lucent.CreateCycleRequest(
+            date: formatWireDateKey(input.date),
+            type: _toCreateType(input.type),
+            flow: _toCreateFlow(input.flow),
+            symptoms: input.symptoms,
+            predicted: input.predicted,
+            uncertain: input.uncertain,
+          ),
+        );
+        await cache.removeByPrefix(HealthExtensionSync.cycleCachePrefix);
+        return _mapEntry(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'create');
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -107,28 +123,53 @@ class LucentCycleRepository implements CycleRepository {
     UpdateCycleInput input,
   ) {
     return TaskEither.tryCatch(() async {
-      final dto = await dataSource.updateCycle(
-        id,
-        _FullUpdateCycleRequest(
-          date: formatWireDateKey(input.date),
-          type: _toUpdateType(input.type),
-          flow: input.flow == null ? null : _toUpdateFlow(input.flow!),
-          symptoms: input.symptoms,
-          predicted: input.predicted,
-          uncertain: input.uncertain,
-        ),
-      );
-      await cache.removeByPrefix(_cycleCachePrefix);
-      return _mapEntry(dto);
+      try {
+        final dto = await dataSource.updateCycle(
+          id,
+          _FullUpdateCycleRequest(
+            date: formatWireDateKey(input.date),
+            type: _toUpdateType(input.type),
+            flow: input.flow == null ? null : _toUpdateFlow(input.flow!),
+            symptoms: input.symptoms,
+            predicted: input.predicted,
+            uncertain: input.uncertain,
+          ),
+        );
+        await cache.removeByPrefix(HealthExtensionSync.cycleCachePrefix);
+        return _mapEntry(dto);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'update', entityId: id);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override
   TaskEither<LucentFailure, void> deleteCycle(String id) {
     return TaskEither.tryCatch(() async {
-      await dataSource.deleteCycle(id);
-      await cache.removeByPrefix(_cycleCachePrefix);
+      try {
+        await dataSource.deleteCycle(id);
+        await cache.removeByPrefix(HealthExtensionSync.cycleCachePrefix);
+      } on DioException catch (e) {
+        await _enqueueWriteFailure(e, operation: 'delete', entityId: id);
+        rethrow;
+      }
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  Future<void> _enqueueWriteFailure(
+    DioException error, {
+    required String operation,
+    String? entityId,
+  }) {
+    return enqueueHealthExtensionWriteFailure(
+      pendingSyncDao: pendingSyncDao,
+      syncWorker: syncWorker,
+      entityType: HealthExtensionSync.cycleEntityType,
+      operation: operation,
+      entityId: entityId,
+      error: error,
+    );
   }
 
   void _refreshListInBackground({
