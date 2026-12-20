@@ -3,7 +3,7 @@ import 'package:luminous/features/medicine/domain/services/reminder_notification
 
 void main() {
   group('ReminderNotificationPayload.encode', () {
-    test('produces a JSON string with reminderId, date and time', () {
+    test('produces a JSON string with action, reminderId, date and time', () {
       const payload = ReminderNotificationPayload(
         reminderId: 'reminder-1',
         date: '2026-06-10',
@@ -12,7 +12,21 @@ void main() {
 
       expect(
         payload.encode(),
-        '{"reminderId":"reminder-1","date":"2026-06-10","time":"21:30"}',
+        '{"action":"medicine_reminder","reminderId":"reminder-1","date":"2026-06-10","time":"21:30"}',
+      );
+    });
+
+    test('includes currentMedicineId when present', () {
+      const payload = ReminderNotificationPayload(
+        reminderId: 'reminder-1',
+        date: '2026-06-10',
+        time: '21:30',
+        currentMedicineId: 'med-1',
+      );
+
+      expect(
+        payload.encode(),
+        '{"action":"medicine_reminder","reminderId":"reminder-1","date":"2026-06-10","time":"21:30","currentMedicineId":"med-1"}',
       );
     });
   });
@@ -31,6 +45,37 @@ void main() {
       expect(parsed!.reminderId, 'reminder-1');
       expect(parsed.date, '2026-06-10');
       expect(parsed.time, '21:30');
+      expect(parsed.currentMedicineId, isNull);
+    });
+
+    test('round-trips currentMedicineId', () {
+      const payload = ReminderNotificationPayload(
+        reminderId: 'reminder-1',
+        date: '2026-06-10',
+        time: '21:30',
+        currentMedicineId: 'med-1',
+      );
+
+      final parsed = ReminderNotificationPayload.tryParse(payload.encode());
+      expect(parsed, isNotNull);
+      expect(parsed!.currentMedicineId, 'med-1');
+    });
+
+    test('accepts legacy payloads without action', () {
+      final parsed = ReminderNotificationPayload.tryParse(
+        '{"reminderId":"r","date":"2026-06-10","time":"21:30"}',
+      );
+      expect(parsed, isNotNull);
+      expect(parsed!.reminderId, 'r');
+    });
+
+    test('rejects a foreign action token', () {
+      expect(
+        ReminderNotificationPayload.tryParse(
+          '{"action":"ai_today_summary","reminderId":"r","date":"2026-06-10","time":"21:30"}',
+        ),
+        isNull,
+      );
     });
 
     test('returns null for null or empty input', () {

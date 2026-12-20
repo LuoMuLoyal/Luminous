@@ -65,6 +65,7 @@ const List<String> _routeTemplates = <String>[
   '/medicine/search',
   '/medicine/detail/:source/:id',
   '/medicine/risk-check',
+  '/medicine/dose-confirm',
   '/medicine/reminders/new',
   '/medicine/reminders/:medicineId',
   '/medicine/reminders/:medicineId/edit',

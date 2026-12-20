@@ -34,4 +34,40 @@ void main() {
       });
     }
   });
+
+  group('MedicineRoutes.doseConfirm targets MedicineDoseConfirmRoute', () {
+    test('encodes identifiers and action context safely', () {
+      final location = MedicineRoutes.doseConfirm(
+        reminderId: 'rem & 1',
+        date: '2026-06-10',
+        time: '21:30',
+        currentMedicineId: 'med?1',
+        notificationId: 42,
+      );
+      final uri = Uri.parse(location);
+      expect(uri.path, const MedicineDoseConfirmRoute().location);
+      expect(uri.queryParameters, <String, String>{
+        'reminderId': 'rem & 1',
+        'date': '2026-06-10',
+        'time': '21:30',
+        'currentMedicineId': 'med?1',
+        'notificationId': '42',
+      });
+    });
+
+    test('omits optional identifiers when absent', () {
+      final location = MedicineRoutes.doseConfirm(
+        reminderId: 'r',
+        date: '2026-06-10',
+        time: '21:30',
+      );
+      final uri = Uri.parse(location);
+      expect(uri.path, const MedicineDoseConfirmRoute().location);
+      expect(uri.queryParameters.keys.toSet(), <String>{
+        'reminderId',
+        'date',
+        'time',
+      });
+    });
+  });
 }

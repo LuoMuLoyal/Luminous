@@ -7,6 +7,7 @@ import 'package:luminous/core/push/event_handlers.dart';
 import 'package:luminous/core/push/jpush_gateway.dart';
 import 'package:luminous/core/router/action_route_mapper.dart';
 import 'package:luminous/core/router/app_routes.dart';
+import 'package:luminous/core/router/medicine/routes.dart';
 
 export 'package:luminous/core/push/event_handlers.dart';
 
@@ -133,8 +134,53 @@ final localNotificationRouterProvider = Provider<void>((ref) {
       ref.read(pushNavigateProvider)(
         routeForPushEvent(<String, dynamic>{'extras': decoded}),
       );
+      return;
+    }
+
+    final notificationId = response.id;
+    final reminderRoute = _reminderDoseRoute(decoded, notificationId);
+    if (reminderRoute != null) {
+      // Tapping a reminder dismisses it from the tray and lands directly on
+      // the dose confirmation surface (no tab root in between).
+      if (notificationId != null) {
+        unawaited(gateway.cancel(notificationId));
+      }
+      ref.read(pushNavigateProvider)(reminderRoute);
     }
   });
 
   ref.onDispose(subscription.cancel);
 });
+
+final RegExp _reminderDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+final RegExp _reminderTimePattern = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+
+/// Builds the dose-confirmation route for a local reminder tap.
+///
+/// Accepts both the current payload (with `action: medicine_reminder`) and
+/// legacy payloads that carried only `reminderId`/`date`/`time`.
+String? _reminderDoseRoute(Map<String, dynamic> payload, int? notificationId) {
+  final action = payload['action'];
+  if (action != null && action != PushAction.medicineReminder) {
+    return null;
+  }
+  final reminderId = payload['reminderId'];
+  final date = payload['date'];
+  final time = payload['time'];
+  if (reminderId is! String ||
+      reminderId.isEmpty ||
+      date is! String ||
+      !_reminderDatePattern.hasMatch(date) ||
+      time is! String ||
+      !_reminderTimePattern.hasMatch(time)) {
+    return null;
+  }
+  final medicineId = payload['currentMedicineId'];
+  return MedicineRoutes.doseConfirm(
+    reminderId: reminderId,
+    date: date,
+    time: time,
+    currentMedicineId: medicineId is String ? medicineId : null,
+    notificationId: notificationId,
+  );
+}

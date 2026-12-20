@@ -27,6 +27,8 @@ owner: frontend
 - 路由:tab `Routes.medicine`;`presentation/routes.dart` 定义 `MedicineSearchRoute`
   (`/medicine/search`,挂 search 的 `SearchPage`)、`MedicineDetailRoute`
   (`/medicine/detail/:source/:id`)、`MedicineRiskCheckRoute`、
+  `MedicineDoseConfirmRoute`(`/medicine/dose-confirm`,查询参
+  `reminderId/date/time/currentMedicineId/notificationId`,供本地提醒点击直达)、
   `MedicineRemindersNewRoute`、`MedicineReminderDetailRoute`/`EditRoute`
   (`/medicine/reminders/:medicineId[/edit]`)。
 - 导出:`domain/repositories/{dose_log,reminder,risk_check}.dart` 及同名 entities、
@@ -63,6 +65,14 @@ owner: frontend
 - 本地提醒 resync 全量替换:先 cancel SharedPreferences 旧通知 id 再重排;通知 id 由
   `reminderId@时刻` FNV-1a 稳定派生(31-bit 正数);投递回执按 `reminderId|date|time`
   服务端幂等 + 会话内去重(`presentation/providers/reminder_delivery_reporter.dart`)。
+- 本地提醒 payload 带 `action: medicine_reminder`、`reminderId/date/time` 与可选的
+  `currentMedicineId`(旧 payload 仍可解析)。`core/push/message_handler.dart` 收到提醒点击
+  后取消该通知并直达 `/medicine/dose-confirm`(不经 tab 根页);确认页
+  `pages/dose_confirm.dart` 用 `DoseLogRepository.mark` 与药箱同一路径写 taken/skipped,
+  成功后取消通知并返回;「稍后提醒」取消当前通知并重排 15 分钟后的同一提醒,不写打卡。
+  旧 payload 缺 `currentMedicineId` 时从缓存工作区按 reminder slot 反查,查不到显式提示
+  而不写不完整打卡。测试锚点:`test/core/push/message_handler_test.dart`、
+  `test/medicine/dose_confirm_page_test.dart`、`reminder_notification_payload_test.dart`。
 - 风险预检在途防重:运行中按钮禁用(`pages/risk_check.dart` 的
   `_isRunningStatic/_isRunningLlm`);`runPrecheck` 无副作用不落记录。
 - 风险检查的失败**立即**进 `AsyncValue.error`,不吃 riverpod 默认的退避重试:

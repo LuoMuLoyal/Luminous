@@ -174,6 +174,7 @@ class MedicineReminderNotificationPlanner {
                   reminder.scheduledHour,
                   reminder.scheduledMinute,
                 ),
+                currentMedicineId: reminder.currentMedicineId,
               ).encode(),
             ),
           );

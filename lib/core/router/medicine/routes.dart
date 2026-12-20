@@ -34,4 +34,25 @@ abstract final class MedicineRoutes {
 
   /// `/medicine/risk-check`。
   static const String riskCheck = '/medicine/risk-check';
+
+  /// `/medicine/dose-confirm` with the tapped reminder's identifiers.
+  static String doseConfirm({
+    required String reminderId,
+    required String date,
+    required String time,
+    String? currentMedicineId,
+    int? notificationId,
+  }) {
+    final query = Uri(
+      queryParameters: <String, String>{
+        'reminderId': reminderId,
+        'date': date,
+        'time': time,
+        if (currentMedicineId != null && currentMedicineId.trim().isNotEmpty)
+          'currentMedicineId': currentMedicineId.trim(),
+        if (notificationId != null) 'notificationId': '$notificationId',
+      },
+    ).query;
+    return '/medicine/dose-confirm?$query';
+  }
 }

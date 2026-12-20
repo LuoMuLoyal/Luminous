@@ -11,6 +11,7 @@ import 'package:luminous/app/router.dart';
 import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/push/jpush_gateway.dart';
 import 'package:luminous/core/push/message_handler.dart';
+import 'package:luminous/core/router/medicine/routes.dart';
 import 'package:luminous/features/today/domain/entities/briefing.dart';
 import 'package:luminous/features/today/presentation/providers/briefing.dart';
 import 'package:mocktail/mocktail.dart';
@@ -43,12 +44,18 @@ class _FakeJPush extends JPushFlutterInterface {
 
 class _FakeLocalNotificationGateway extends LocalNotificationGateway {
   final _controller = StreamController<NotificationResponse>.broadcast();
+  final List<int> cancelledIds = <int>[];
 
   @override
   Stream<NotificationResponse> get tapEvents => _controller.stream;
 
   @override
   Future<bool> ensureInitialized() async => true;
+
+  @override
+  Future<void> cancel(int id) async {
+    cancelledIds.add(id);
+  }
 
   void emitTap(NotificationResponse response) => _controller.add(response);
 }
@@ -278,7 +285,7 @@ void main() {
       },
     );
 
-    test('ignores local taps without ai_today_summary action', () async {
+    test('ignores malformed medicine reminder taps', () async {
       final gateway = _FakeLocalNotificationGateway();
       final router = _MockGoRouter();
 
@@ -307,6 +314,97 @@ void main() {
       await pumpEventQueue();
 
       verifyNever(() => router.go(any()));
+      expect(gateway.cancelledIds, isEmpty);
     });
+
+    test('routes a medicine reminder tap to the dose confirmation surface and '
+        'dismisses the notification', () async {
+      final gateway = _FakeLocalNotificationGateway();
+      final router = _MockGoRouter();
+
+      final container = ProviderContainer(
+        overrides: [
+          localNotificationGatewayProvider.overrideWithValue(gateway),
+          pushNavigateProvider.overrideWithValue(router.go),
+          todayBriefingAnalysisControllerProvider.overrideWith(
+            _FakeTodayBriefingNotifier.new,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.read(localNotificationRouterProvider);
+      await Future.delayed(Duration.zero);
+
+      gateway.emitTap(
+        const NotificationResponse(
+          notificationResponseType:
+              NotificationResponseType.selectedNotification,
+          id: 7,
+          payload:
+              '{"action":"medicine_reminder","reminderId":"rem-1",'
+              '"date":"2026-06-10","time":"21:30",'
+              '"currentMedicineId":"med-1"}',
+        ),
+      );
+      await pumpEventQueue();
+
+      verify(
+        () => router.go(
+          MedicineRoutes.doseConfirm(
+            reminderId: 'rem-1',
+            date: '2026-06-10',
+            time: '21:30',
+            currentMedicineId: 'med-1',
+            notificationId: 7,
+          ),
+        ),
+      ).called(1);
+      expect(gateway.cancelledIds, <int>[7]);
+    });
+
+    test(
+      'legacy reminder payloads without action still open confirmation',
+      () async {
+        final gateway = _FakeLocalNotificationGateway();
+        final router = _MockGoRouter();
+
+        final container = ProviderContainer(
+          overrides: [
+            localNotificationGatewayProvider.overrideWithValue(gateway),
+            pushNavigateProvider.overrideWithValue(router.go),
+            todayBriefingAnalysisControllerProvider.overrideWith(
+              _FakeTodayBriefingNotifier.new,
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        container.read(localNotificationRouterProvider);
+        await Future.delayed(Duration.zero);
+
+        gateway.emitTap(
+          const NotificationResponse(
+            notificationResponseType:
+                NotificationResponseType.selectedNotification,
+            id: 8,
+            payload:
+                '{"reminderId":"rem-2","date":"2026-06-11","time":"08:00"}',
+          ),
+        );
+        await pumpEventQueue();
+
+        verify(
+          () => router.go(
+            MedicineRoutes.doseConfirm(
+              reminderId: 'rem-2',
+              date: '2026-06-11',
+              time: '08:00',
+              notificationId: 8,
+            ),
+          ),
+        ).called(1);
+      },
+    );
   });
 }
