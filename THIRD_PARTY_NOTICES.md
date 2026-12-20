@@ -162,8 +162,21 @@ Luminous host components. Each vendored file keeps its attribution header; the u
 | FITNS (`Parthmagdum/FITNS`) | `fed7119` | MIT — Copyright (c) 2026 Parth Magdum | `imported/activity/{week_bars,step_bars,sleep_summary_card}.dart`, `imported/vitals/{weight_trend_card,weight_insights}.dart` |
 | health_tracker_reports (`mandarnilange/health_tracker_reports`) | `146409e` | MIT — Copyright (c) 2025 Mandar Nilange | `imported/lab/{biomarker_card,comparison_table}.dart`, `imported/vitals/vital_trend_chart.dart` |
 | Cura (`Tarun-032/Cura`) — Apache-2.0 NOTICE preserved in vendored files | `b417455` | Apache-2.0 — Copyright 2026 Tarun-032 | `imported/lab/{cura_trend_chart,cura_result_rows,cura_document_row,cura_timeline}.dart` |
-| medication-tracker (`DevMostafaHegazy/medication-tracker`) | `9e8c23d` | MIT — Copyright (c) 2026 Mostafa Hegazy | `imported/medicine/{blister_strip,taper_timeline,dose_history_calendar}.dart` + `medicine/{blister,taper,history,common}/` |
-| awesome-period-tracker (`photosunthesis/awesome-period-tracker`) | `25a8692` | BSD-3-Clause — Copyright (c) 2025 Sun Adriann Envidiado | `imported/cycle/{cycle_calendar,cycle_chips}.dart` + `cycle/models/` |
+| medication-tracker (`DevMostafaHegazy/medication-tracker`) | `9e8c23d` | MIT — Copyright (c) 2026 Mostafa Hegazy | `imported/medicine/{blister_strip,medicine_card,taper_timeline,dose_history_calendar}.dart` + `medicine/{blister,taper,history,common}/` |
+| awesome-period-tracker (`photosunthesis/awesome-period-tracker`) | `25a8692` | BSD-3-Clause — Copyright (c) 2025 Sun Adriann Envidiado | `imported/cycle/{cycle_calendar,cycle_chips,cycle_phase_cards}.dart` + `cycle/models/`, `lib/features/record/domain/cycle/cycle_phase.dart` |
+
+### Ported / adapted pure logic
+
+The following files are adapted from MIT-licensed open-source projects into pure Dart/TypeScript
+logic helpers. Each file keeps its source path, commit, copyright and licence header; the same
+MIT permission notice below applies.
+
+| Source project | Upstream commit | Licence / copyright | Adapted into |
+| --- | --- | --- | --- |
+| My-Workouts (`chathushkaimasara/My-Workouts`) | `32ea39b` | MIT — Copyright (c) 2026 Chathushka Imasara | `lib/features/health_data/domain/health/session_metrics.dart`, `lib/features/workout/domain/{entities/workout,strength/one_rep_max,schedule/weekly_schedule,attendance/gym_attendance}.dart` |
+| Open Wearables (`the-momentum/open-wearables`) | `8211379` | MIT — Copyright (c) 2025 Momentum | `lib/features/health_data/domain/sleep/{sleep_stages_analysis,sleep_naps}.dart`, `lib/features/health_data/domain/health/summaries.dart`, Lucent `apps/monolith/src/common/helpers/metrics/health-units.ts` |
+| PulseFit (`TheodorAbel/PulseFit-Fitness-App`) | `3b4282f` | MIT — Copyright (c) 2026 Abel Tewodros | `lib/features/workout/domain/sessions/workout_analytics.dart` |
+| Caloris (`ahkurdev/Calories`) | `847682b` | MIT — Copyright (c) 2026 Ahmad Kurniawan | `lib/features/record/domain/nutrition/weekly_statistics.dart` |
 
 MIT License permission notice (applies to the vendored files above):
 

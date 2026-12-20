@@ -22,6 +22,10 @@ owner: frontend
 - `bmi_calculator.dart`：`BmiCalculator` + `BmiCategory`（WHO 18.5 / 25 / 30）。
 - `macro_utils.dart`：`MacroUtils` 百分比归一化、校验与按比例换算克数。
 - `goal_calculator.dart`：`GoalCalculator`。
+- `weekly_statistics.dart`：从 ahkurdev/Calories（Caloris，MIT，commit `847682b`，
+  Copyright (c) 2026 Ahmad Kurniawan）移植的 `HealthStatisticsCalculator` 日/周统计规则：
+  周均只按有记录的天数求平均（缺测日不补 0）、计日天数、活跃天数、体重按时间首尾变化、
+  高频食物前五名（计数降序、同数按名称升序），以及面向摘要的 `toAiJson()`。
 
 ## 公式与常量
 
@@ -53,7 +57,9 @@ owner: frontend
 
 ## 许可声明
 
-本目录为 MIT 许可作品的改编：Copyright (c) 2026 qtuwn。Permission is hereby
+本目录包含两份 MIT 许可作品的改编：Copyright (c) 2026 qtuwn（Calories-Tracking，
+`goal_calculator.dart` / `goal_models.dart` / `macro_utils.dart` / `bmi_calculator.dart`）与
+Copyright (c) 2026 Ahmad Kurniawan（Caloris，`weekly_statistics.dart`）。Permission is hereby
 granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without
 restriction, including without limitation the rights to use, copy, modify, merge,

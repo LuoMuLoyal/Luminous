@@ -4,13 +4,13 @@ description: 延后项与缺口跟踪；完成即删行。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-12-19T00:00:00Z"
+  at: "2026-12-20T00:00:00Z"
 x-luminous-owner: frontend
 ---
 
 # Luminous TODO
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 本文件记录仍缺失或被故意门控的工作。当前实现状态以代码与 `flutter test` 为准；规划以 `plans/` 为准。
 
@@ -165,3 +165,12 @@ Product Loop Program 的延后项如下。
   ⑤ drift_dev 的 `databases:` 选项（仅 CLI 迁移工具用，无独立库输出能力）。真要解开只能
   放宽「不得改生成物」并调整 drift 生成布局。
 - 新引入循环由 `scripts/arch/guard.dart` 直接拦截；修完一组后 `dart run arch_guard --update-baseline` 收窄冻结清单
+
+## 2026-12-20 健康搬运计划的可选组件（未立项）
+
+健康组件与后端逻辑搬运计划（实施完毕，计划文件已删）未纳入本批的可选组件与数据
+模型，待产品按优先级决定后再搬运：
+
+- WaterPulse `water.drop_gauge`、mhabit `habit.progress_ring`、`day_arc.dart` / notice
+  内容卡、`trend_indicator.dart` / `vital_input_field.dart` 两个小 primitive；
+- mhabit 式轻量习惯打卡模型需要 Lucent 表/接口与 Luminous 同步，未立项。

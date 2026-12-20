@@ -44,6 +44,18 @@ owner: frontend
 - 测试锚点:`test/health_data/health_sync_repository_test.dart`(注入 fake datasource,
   不启真机)、`health_sync_providers_test.dart`、`mapper_test.dart`。
 
+## 纯领域规则
+
+- `domain/health/session_metrics.dart`：从 My-Workouts（MIT）移植的健康会话聚合纯逻辑 —
+  区间样本时间加权重叠、24 点心率降采样、重叠运动区间合并算 active minutes、步数/热量
+  阈值兜底、watch run / workout 提取；`HealthSessionMetrics.toActivityPayloads()` 投影为
+  Lucent record 活动 payload（`exerciseTime` / `steps` / `distance`）。
+- `domain/sleep/sleep_stages_analysis.dart`、`sleep_naps.dart` 与
+  `domain/health/summaries.dart`：从 Open Wearables（MIT）移植的睡眠分期裁剪、显著觉醒、
+  小睡分类（15 分钟–3 小时、06:00–20:00、主睡眠间隔与无时区 4 小时后备）、睡眠/活动日
+  汇总与心率区间阈值纯规则（`max HR = 220 - age`，默认 190、下限 100）。
+- 均为纯 Dart、零 Flutter/Riverpod 依赖；一般健康管理估算，不是医疗建议。
+
 ## 依赖禁区
 
 - 跨 feature 只依赖 domain 接口/实体;不 import 其他 feature 的 presentation。

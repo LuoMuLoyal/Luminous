@@ -93,12 +93,14 @@ owner: frontend
   - `luminous.meal-kit`：餐单计划摘要、餐食摘要、宏量营养环与三大营养素目标条；
   - `luminous.workout-kit`：肌群图、动作库与运动轨迹预览；
   - `luminous.labs-kit`：化验趋势带、结果行、文档行、报告时间线、指标卡、生命体征趋势图与跨报告对比表；
-  - `luminous.meds-kit`：药品泡罩板、减量计划时间线与月度服药历史日历；
-  - `luminous.cycle-kit`：周期日历、症状标签与经期流量选择器。
+  - `luminous.meds-kit`：药品库存卡（`drug.stock_card`，点按打开库存编辑器）、药品泡罩板、减量计划时间线与月度服药历史日历；
+  - `luminous.cycle-kit`：周期阶段卡、周期日历、症状标签与经期流量选择器。
   vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health,lab,medicine,cycle}/`；关闭的插件对应组件不注册、
   不进默认布局，启用后可在对应 surface 的组件目录中可选挂载（record 全部；labs 组件可在 review；
-  `drug.blister_strip` 可在 medicine/today；`dose.taper_timeline` 可在 medicine；`dose.history_calendar`
-  可在 medicine/review）。来源与完整许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`、
+  `drug.blister_strip` / `drug.stock_card` 可在 medicine/today；`dose.taper_timeline` 可在 medicine；
+  `dose.history_calendar` 可在 medicine/review）。`cycle.phase_cards` 由 `domain/cycle/cycle_phase.dart`
+  从实际周期事件本地推导周期日/阶段/下次经期/易孕期（不调用上游 RapidAPI/Gemini 预测，无实际经期事件时隐藏），
+  与 `drug.stock_card` 都以紧凑视觉 + `HitTarget` 44dp 命中区呈现。来源与完整许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`、
   `plugins/meal-kit`、`plugins/workout-kit`、`plugins/labs-kit`、`plugins/meds-kit`、`plugins/cycle-kit`。
   数据就绪的组件均提供创建/编辑（及对应删除）入口：餐单计划、化验报告与结果行、药品库存、
   减量计划、周期事件；编辑走共享 `ImportedEditorScaffold`，提供显式关闭按钮、内联校验错误
@@ -107,4 +109,4 @@ owner: frontend
   对话框动作按钮、情绪档位与周期 chip）同样经 `HitTarget` 获得 44dp 命中区。
   可空字段更新仍走生成客户端，通过请求对象的 `toJson` 覆写显式发送 `null`，不手写传输层。
 
-- 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期日历/症状与流量 chip，BSD-3）。`water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 接现有记录数据；`meal.plan_summary` 读 `/api/v1/plans`、化验组件读 `/api/v1/labs` 与 `/api/v1/labs/trends`、用药组件读 `/api/v1/meds/*`、周期组件读 `/api/v1/cycle`。新增数据层统一走生成客户端 + `HealthExtensionCacheDao`（`extensions/health_extension_cache_entries.dart`）cache-first 缓存与后台刷新，写操作成功时清理对应前缀；瞬时写失败（断连/超时或 408/429/5xx，且非服务端声明的不可重试）把原始 HTTP 请求序列化进 `pending_sync_queue`（`health_plan` / `health_lab` / `health_med` / `health_cycle`），由 `SyncWorker` 重放后清理对应缓存前缀，语义拒绝（4xx 校验、不存在等）不入队直接返回失败。入队与重放逻辑集中在 `data/sync/health_extension_sync.dart`，后台 isolate 经 `appSyncHandlerRegistrars` 同样注册；Mine 同步失败列表为四类条目展示本地化实体名。组件在有真实数据时渲染，缺失时隐藏，不伪造默认值。`cycle.symptom_chips` 与 `cycle.flow_picker` 的切换直接经 `/api/v1/cycle` 写回（无对应事件时当天新建），失败回滚并提示。
+- 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（药品库存卡/泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期阶段卡/周期日历/症状与流量 chip，BSD-3）。`water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 接现有记录数据；`meal.plan_summary` 读 `/api/v1/plans`、化验组件读 `/api/v1/labs` 与 `/api/v1/labs/trends`、用药组件读 `/api/v1/meds/*`、周期组件读 `/api/v1/cycle`。新增数据层统一走生成客户端 + `HealthExtensionCacheDao`（`extensions/health_extension_cache_entries.dart`）cache-first 缓存与后台刷新，写操作成功时清理对应前缀；瞬时写失败（断连/超时或 408/429/5xx，且非服务端声明的不可重试）把原始 HTTP 请求序列化进 `pending_sync_queue`（`health_plan` / `health_lab` / `health_med` / `health_cycle`），由 `SyncWorker` 重放后清理对应缓存前缀，语义拒绝（4xx 校验、不存在等）不入队直接返回失败。入队与重放逻辑集中在 `data/sync/health_extension_sync.dart`，后台 isolate 经 `appSyncHandlerRegistrars` 同样注册；Mine 同步失败列表为四类条目展示本地化实体名。组件在有真实数据时渲染，缺失时隐藏，不伪造默认值。`cycle.symptom_chips` 与 `cycle.flow_picker` 的切换直接经 `/api/v1/cycle` 写回（无对应事件时当天新建），失败回滚并提示。
