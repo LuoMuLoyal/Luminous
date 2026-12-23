@@ -88,8 +88,7 @@ class OAuthButtonRow extends StatefulWidget {
   final VoidCallback onAppleSignIn;
 
   /// Hides the WeChat entry (button + callback input) while keeping the
-  /// underlying flow available. Used to gate WeChat sign-in until the
-  /// app has the required enterprise qualification.
+  /// underlying flow available.
   final bool showWechat;
 
   @override

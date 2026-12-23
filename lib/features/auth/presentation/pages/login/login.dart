@@ -328,11 +328,10 @@ class LoginPage extends HookConsumerWidget {
                     ],
                   ),
                 ),
-                // ArkWeb 壳的 local origin 没有第三方 OAuth 回调白名单；
-                // 鸿蒙版 v1 仅使用邮箱/验证码登录，隐藏不可用的第三方入口。
+                // ArkWeb 壳 v1 仅使用邮箱/验证码登录，不显示第三方 OAuth 入口。
                 if (!isOhosShellRuntime)
                   OAuthButtonRow(
-                    // WeChat 入口暂隐藏（保留底层流程，待具备企业资质后再开放）。
+                    // WeChat 入口隐藏（保留底层流程）。
                     showWechat: false,
                     wechatCallbackController: wechatCallbackController,
                     isStartingWechat: oauthState.isStartingWechat,
