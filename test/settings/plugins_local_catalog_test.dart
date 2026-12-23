@@ -23,6 +23,7 @@ void main() {
       OfficialPluginIds.reviewEventLite,
       OfficialPluginIds.adherence,
       OfficialPluginIds.recordQuickLayout,
+      OfficialPluginIds.foodDrugCare,
       OfficialPluginIds.healthKit,
       OfficialPluginIds.mealKit,
       OfficialPluginIds.labsKit,
@@ -62,6 +63,15 @@ void main() {
     expect(recordQuickLayout.defaultEnabled, isFalse);
     expect(recordQuickLayout.permissions.single.scope, 'layout.write');
     expect(recordQuickLayout.permissions.single.resources, ['record']);
+    final foodDrugCare = items.firstWhere(
+      (item) => item.id == OfficialPluginIds.foodDrugCare,
+    );
+    expect(foodDrugCare.kind, PluginKind.server);
+    expect(foodDrugCare.defaultEnabled, isFalse);
+    expect(
+      foodDrugCare.permissions.map((permission) => permission.scope).toList(),
+      ['assistant.tools', 'assistant.skills'],
+    );
     for (final id in [
       OfficialPluginIds.healthKit,
       OfficialPluginIds.mealKit,

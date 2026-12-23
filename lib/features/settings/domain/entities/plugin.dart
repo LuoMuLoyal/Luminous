@@ -109,6 +109,7 @@ abstract final class OfficialPluginIds {
   static const reviewEventLite = 'luminous.review-event-lite';
   static const recordQuickLayout = 'luminous.record-quick-layout';
   static const adherence = 'luminous.adherence';
+  static const foodDrugCare = 'luminous.food-drug-care';
   static const healthKit = 'luminous.health-kit';
   static const mealKit = 'luminous.meal-kit';
   static const workoutKit = 'luminous.workout-kit';

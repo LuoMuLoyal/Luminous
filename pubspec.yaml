@@ -301,6 +301,8 @@ flutter:
     - plugins/luminous.review-event-lite/layouts/
     - plugins/luminous.record-quick-layout/
     - plugins/luminous.record-quick-layout/layouts/
+    - plugins/luminous.food-drug-care/
+    - plugins/luminous.food-drug-care/skills/food-drug-coach/
     - plugins/luminous.health-kit/
     - plugins/luminous.meal-kit/
     - plugins/luminous.workout-kit/

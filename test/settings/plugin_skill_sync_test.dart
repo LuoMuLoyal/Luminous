@@ -110,6 +110,16 @@ void main() {
     expect(contributions.last.draft.body, contains('Adherence coach'));
   });
 
+  test('loadPluginSkillContributions loads food-drug care skill', () async {
+    final contributions = await loadPluginSkillContributions(
+      pluginId: OfficialPluginIds.foodDrugCare,
+      pluginRootPath: 'plugins/luminous.food-drug-care/',
+    );
+    expect(contributions, hasLength(1));
+    expect(contributions.single.draft.slug, 'food-drug-coach');
+    expect(contributions.single.draft.body, contains('Food–drug coach'));
+  });
+
   test('dose care skills install together and disable together', () async {
     const doseDirectory = PluginDirectoryItem(
       id: OfficialPluginIds.doseSkills,
