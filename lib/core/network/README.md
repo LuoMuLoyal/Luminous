@@ -39,6 +39,12 @@ owner: frontend
 - 错误映射只解析 RFC 9457 Problem Details(`application/problem+json`),旧 success
   envelope 不再解析(test/core/network/problem_details_test.dart、
   target_error_contract_test.dart)。
+- GraphQL 客户端位于 `graphql/`：`gateway.dart` 是薄传输（`POST /api/v1/graphql`），把
+  GraphQL `errors[].extensions` 映射到同一 `LucentFailure` 词汇；`schema.g.dart` 由
+  `scripts/contract/generate_graphql.dart` 从 Lucent 导出的 `schema.graphql` 生成，禁手改。
+  插件桥（`features/settings/data/datasources/plugins_remote.dart`）通过该网关读取目录/安装
+  并提交安装状态；REST 生成客户端继续保留。
+
 - 本层**不持有用户文案**:任何失败只携带 `NetworkErrorCode` / Problem Details 字段,
   文案在展示点经 `NetworkErrorL10n.map` 由 `NetworkErrorCode` 现算,
   传输诊断为英文开发者串(`LucentErrorMapper._networkDiagnostic` 仅有
