@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
@@ -26,7 +27,7 @@ class RunnerDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final runnerAsync = ref.watch(runnerByIdProvider(id));
 
     return PageScaffold(
@@ -308,7 +309,7 @@ Future<void> _patchRunner(
   RunnerMemoryMode? memoryMode,
   RunnerWorkspacePack? workspacePack,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     await unwrapFailure(
       ref
@@ -358,7 +359,7 @@ Future<void> _confirmUnpair(
   WidgetRef ref,
   RunnerDevice runner,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final confirmed = await showDangerConfirmationDialog(
     context: context,
     title: l10n.settingsRunnersUnpairConfirmTitle,

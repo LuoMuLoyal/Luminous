@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/features/today/domain/entities/briefing.dart';
@@ -461,10 +462,7 @@ void openRoute(BuildContext context, String route) {
   if (uri == null || configuration.findMatch(uri).isError) {
     appTalker.error('openRoute: unknown client route "$route"');
     unawaited(
-      Toast.show(
-        context,
-        AppLocalizations.of(context)!.todaySuggestionOpenUnavailableToast,
-      ),
+      Toast.show(context, context.l10n.todaySuggestionOpenUnavailableToast),
     );
     return;
   }

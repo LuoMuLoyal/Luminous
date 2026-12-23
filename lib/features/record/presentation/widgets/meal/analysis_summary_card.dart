@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/utils/meal_analysis_view_data.dart';
 import 'package:luminous/features/record/presentation/widgets/meal/analysis_status_badge.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -31,7 +32,7 @@ class MealAnalysisSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return FCard(
@@ -152,7 +153,7 @@ class _CalorieRangeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     // 档位只作配色语义:低/中用中性,高用提醒色。未知档位回落到中性。
     final color = switch (range.bucket) {

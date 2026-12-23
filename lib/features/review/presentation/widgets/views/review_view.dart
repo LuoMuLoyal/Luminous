@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/providers/dashboard.dart';
 import 'package:luminous/features/review/presentation/providers/review.dart';
 import 'package:luminous/features/review/presentation/providers/surface.dart';
 import 'package:luminous/features/review/presentation/widgets/views/skeleton_view.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 洞察优先的回顾首屏（移动端约束布局）。
@@ -32,7 +32,7 @@ class ReviewView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final currentAsync = ref.watch(reviewCurrentProvider);
     final cached = ref.watch(reviewLastCurrentProvider);
 

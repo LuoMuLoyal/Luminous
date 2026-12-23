@@ -5,6 +5,7 @@ import 'package:luminous/app/composition/support/resources.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/network/config/env_keys.dart';
 import 'package:luminous/core/network/config/env_reader.dart';
 import 'package:luminous/core/providers/session/sensitive_action_password.dart';
@@ -105,11 +106,10 @@ class AccountManageSection extends ConsumerWidget {
             FTile(
               key: const Key('account-nickname-row'),
               title: Text(l10n.profileNicknameLabel),
-              details: AppTileValue(
-                user.nickname?.trim().isNotEmpty == true
-                    ? user.nickname!.trim()
-                    : l10n.authAccountManageUsernameNotSet,
-              ),
+              details: AppTileValue(switch (user.nickname?.trim()) {
+                final nickname? when nickname.isNotEmpty => nickname,
+                _ => l10n.authAccountManageUsernameNotSet,
+              }),
               suffix: const Icon(SemanticIcons.actionNext),
               onPress: onEditProfile,
             ),
@@ -287,12 +287,13 @@ class AccountManageSection extends ConsumerWidget {
         isSendingCode: accountState.isSendingCode,
         cooldownSeconds: accountState.lastCooldownSeconds,
         onSendCode: () async {
-          if (user.email == null || user.email!.trim().isEmpty) {
+          final email = user.email?.trim() ?? '';
+          if (email.isEmpty) {
             await Toast.show(context, l10n.authDeleteAccountEmailRequiredHint);
             return;
           }
           await accountNotifier.sendVerificationCode(
-            email: user.email!,
+            email: email,
             scene: AuthVerificationScene.deleteAccount,
           );
         },
@@ -338,7 +339,7 @@ class SupportLinksSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // Prefer backend supportEmail; fall back to compile-time env.
     final appInfo = ref.watch(appInfoProvider).asData?.value;

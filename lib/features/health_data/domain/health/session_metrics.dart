@@ -165,20 +165,23 @@ class HealthSessionMetrics {
     return payloads;
   }
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-    if (avgHeartRate != null) 'avgHeartRate': avgHeartRate,
-    if (minHeartRate != null) 'minHeartRate': minHeartRate,
-    if (maxHeartRate != null) 'maxHeartRate': maxHeartRate,
-    if (heartRateSamples.isNotEmpty) 'heartRateSamples': heartRateSamples,
-    if (activeCalories != null) 'activeCalories': activeCalories,
-    if (totalCalories != null) 'totalCalories': totalCalories,
-    if (activeMinutes != null) 'activeMinutes': activeMinutes,
-    if (steps != null) 'steps': steps,
-    if (distanceMeters != null) 'distanceMeters': distanceMeters,
-    if (sourceName != null) 'sourceName': sourceName,
-    if (activityType != null) 'activityType': activityType,
-    if (syncedAt != null) 'syncedAt': syncedAt!.toIso8601String(),
-  };
+  Map<String, dynamic> toJson() {
+    final synced = syncedAt;
+    return <String, dynamic>{
+      if (avgHeartRate != null) 'avgHeartRate': avgHeartRate,
+      if (minHeartRate != null) 'minHeartRate': minHeartRate,
+      if (maxHeartRate != null) 'maxHeartRate': maxHeartRate,
+      if (heartRateSamples.isNotEmpty) 'heartRateSamples': heartRateSamples,
+      if (activeCalories != null) 'activeCalories': activeCalories,
+      if (totalCalories != null) 'totalCalories': totalCalories,
+      if (activeMinutes != null) 'activeMinutes': activeMinutes,
+      if (steps != null) 'steps': steps,
+      if (distanceMeters != null) 'distanceMeters': distanceMeters,
+      if (sourceName != null) 'sourceName': sourceName,
+      if (activityType != null) 'activityType': activityType,
+      if (synced != null) 'syncedAt': synced.toIso8601String(),
+    };
+  }
 }
 
 /// Lightweight immutable range helper.

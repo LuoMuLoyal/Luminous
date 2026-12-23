@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -23,7 +24,7 @@ class TodayObservationSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final dashboard = ref.watch(todaySurfaceDashboardProvider).dataOrNull;
     if (dashboard == null) return const SizedBox.shrink();
     final suggestionAsync = ref.watch(todaySuggestionProvider);
@@ -129,14 +130,16 @@ class _ObservationTileState extends ConsumerState<_ObservationTile> {
   bool _isSubmitting = false;
   bool _submitted = false;
 
-  bool get _canSuppress =>
-      widget.item.suggestionId != null &&
-      widget.item.feedbackOptions != null &&
-      widget.item.feedbackOptions!.contains(TodaySuggestionFeedback.suppress);
+  bool get _canSuppress {
+    final feedbackOptions = widget.item.feedbackOptions;
+    return widget.item.suggestionId != null &&
+        feedbackOptions != null &&
+        feedbackOptions.contains(TodaySuggestionFeedback.suppress);
+  }
 
   Future<void> _suppress() async {
     final suggestionId = widget.item.suggestionId!;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     setState(() => _isSubmitting = true);
     try {
       await ref
@@ -158,7 +161,7 @@ class _ObservationTileState extends ConsumerState<_ObservationTile> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return FTappable(
@@ -348,7 +351,7 @@ class _ObservationErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return Padding(
       padding: const EdgeInsets.all(Spacing.lg),

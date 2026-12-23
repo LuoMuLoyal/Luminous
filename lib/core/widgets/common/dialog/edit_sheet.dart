@@ -1,7 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens a bottom sheet that edits a single field and resolves what the user
@@ -23,7 +23,7 @@ Future<bool> showAppEditSheet({
   String? cancelLabel,
   bool isSaving = false,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final result = await showFSheet<bool>(
     context: context,
     side: FLayout.btt,
@@ -222,7 +222,7 @@ class _TextEditSheetState extends State<_TextEditSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SheetSurface(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(

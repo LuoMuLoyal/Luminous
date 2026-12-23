@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/medicine/design/copy.dart';
 import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
@@ -10,7 +11,7 @@ Future<bool?> showMedicineAddPrecheckDialog(
   BuildContext context, {
   required MedicineRiskCheckResult result,
 }) {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
 
   return showFDialog<bool>(
     context: context,
@@ -194,7 +195,7 @@ class _PrecheckFindingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final colors = context.theme.colors;
     final color = medicineRiskSeverityColor(finding.severity);
@@ -289,7 +290,7 @@ class _PrecheckCoverageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
     final typography = context.theme.typography;
 

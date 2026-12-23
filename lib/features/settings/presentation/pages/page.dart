@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
@@ -20,7 +21,6 @@ import 'package:luminous/features/settings/presentation/widgets/navigation_tile.
 import 'package:luminous/features/settings/presentation/widgets/privacy_section.dart';
 import 'package:luminous/features/settings/presentation/widgets/quick_entry_section.dart';
 import 'package:luminous/features/settings/presentation/widgets/sign_out_tile.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _kGroupSpacing = 20.0;
@@ -30,7 +30,7 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final session = ref.watch(authSessionProvider);
     final signedIn = session.canAccessProtectedData;
     final width = MediaQuery.sizeOf(context).width;

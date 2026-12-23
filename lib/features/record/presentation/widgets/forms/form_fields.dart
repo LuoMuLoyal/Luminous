@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
@@ -50,7 +51,7 @@ class DailyRecordFormFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final rules = dailyRecordFormRules(kind);
 
     return Column(
@@ -297,7 +298,7 @@ class MoodStructuredFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final choices = recordFastEntryChoicesFor(DailyRecordKind.mood, l10n);
     final typography = context.theme.typography;
 

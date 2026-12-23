@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_ring_gauge.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `health.goal_ring` component.
@@ -34,7 +34,7 @@ class HealthGoalRingSection extends ConsumerWidget {
     final progress = targetMl <= 0
         ? 0.0
         : (amountMl / targetMl).clamp(0.0, 1.0);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final theme = context.theme;
     final accent = SemanticColor.primary.solid(context);
 

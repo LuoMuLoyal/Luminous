@@ -14,6 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/app/composition/models/chat_model_selector.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -118,7 +119,7 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
   }
 
   Future<void> _pasteClipboardImage() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       final picked = await ref.read(assistantClipboardImageReaderProvider)();
       if (picked == null || !mounted) return;
@@ -141,10 +142,7 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
         await addAssistantImageFile(context, ref, file);
       } catch (error) {
         if (!mounted) return;
-        await Toast.show(
-          context,
-          AppLocalizations.of(context)!.assistantImagePickFailedToast,
-        );
+        await Toast.show(context, context.l10n.assistantImagePickFailedToast);
       }
     }
   }
@@ -154,7 +152,7 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
     Widget child, {
     required bool imageEnabled,
   }) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -253,7 +251,7 @@ class _AssistantChatSurfaceState extends ConsumerState<AssistantChatSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final capabilities = widget.capabilities;
 
     final messages = ref.watch(

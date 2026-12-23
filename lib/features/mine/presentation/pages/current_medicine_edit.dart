@@ -9,6 +9,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/forms/validators.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -18,7 +19,6 @@ import 'package:luminous/features/mine/presentation/providers/health_edit_forms.
 import 'package:luminous/features/mine/presentation/utils/current_medicine_handlers.dart';
 import 'package:luminous/features/mine/presentation/widgets/current_medicine_form.dart';
 import 'package:luminous/features/mine/presentation/widgets/shared/edit_form_loading.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CurrentMedicineEditPage extends HookConsumerWidget {
@@ -28,7 +28,7 @@ class CurrentMedicineEditPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isNew = medicineId == null;
     final isEdit = !isNew;
 
@@ -78,7 +78,7 @@ class CurrentMedicineEditPage extends HookConsumerWidget {
     void onSave() {
       final displayNameError = RequiredInput.validate(
         displayNameController.text,
-        AppLocalizations.of(context)!.mineEditFieldDisplayNameRequired,
+        context.l10n.mineEditFieldDisplayNameRequired,
       );
       if (displayNameError != null) {
         unawaited(Toast.show(context, displayNameError));

@@ -72,7 +72,8 @@ Either<LucentFailure, Event> buildReminderCalendarEvent({
   // Only set the recurrence end when the reminder group actually has one:
   // passing a null endDate keeps the series open-ended.
   final seriesEnd = _parseDateOnly(first.endDate);
-  final recurrence = first.daysOfWeek == null || first.daysOfWeek!.isEmpty
+  final daysOfWeek = first.daysOfWeek;
+  final recurrence = daysOfWeek == null || daysOfWeek.isEmpty
       ? null
       : Recurrence(
           frequency: Frequency.weekly,

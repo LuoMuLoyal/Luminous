@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/assistant/presentation/widgets/shared/engine_option.dart';
 import 'package:luminous/features/settings/domain/entities/user_settings.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
@@ -47,7 +48,7 @@ class AssistantEnginePill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final settings = ref.watch(userSettingsControllerProvider).value;
     final mode =
         settings?.assistantAgentMode ?? AssistantAgentMode.followOperator;
@@ -119,7 +120,7 @@ class AssistantEngineOptions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final settings = ref.watch(userSettingsControllerProvider).value;
     final selected =
         settings?.assistantAgentMode ?? AssistantAgentMode.followOperator;
@@ -150,7 +151,7 @@ class AssistantEngineOptions extends ConsumerWidget {
     WidgetRef ref,
     AssistantAgentMode mode,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       await ref
           .read(userSettingsControllerProvider.notifier)

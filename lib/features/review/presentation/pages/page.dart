@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/instrumentation.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
@@ -25,7 +26,6 @@ import 'package:luminous/features/review/presentation/widgets/sheets/share_manag
 import 'package:luminous/features/review/presentation/widgets/views/review_view.dart';
 import 'package:luminous/features/shell/presentation/deferred_content.dart';
 import 'package:luminous/features/shell/presentation/desktop_tab_shell.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 第五 Tab 的 Review 页：以纵向洞察为主单位的洞察优先回顾首屏。
@@ -73,7 +73,7 @@ class ReviewPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= Breakpoints.desktop;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final header = _ReviewTopBar(
       onMore: () => unawaited(
@@ -225,7 +225,7 @@ class _ReviewTopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final range = ref.watch(reviewSurfaceRangeProvider);
     final assistantPrompt = switch (range) {
       ReviewDashboardRange.last7Days => l10n.reviewAssistantPromptLast7Days,

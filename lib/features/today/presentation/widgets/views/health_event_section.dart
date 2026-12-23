@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/core/utils/local_date.dart';
@@ -21,7 +22,7 @@ class HealthEventSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final event = ref.watch(activeHealthEventProvider);
 
     return TodaySection(

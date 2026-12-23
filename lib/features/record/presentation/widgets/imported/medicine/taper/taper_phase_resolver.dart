@@ -43,8 +43,9 @@ class DatedPhase {
   final DateTime? endExclusive;
 
   DateTime? get lastDay {
-    if (endExclusive == null) return null;
-    return endExclusive!.subtract(const Duration(days: 1));
+    final end = endExclusive;
+    if (end == null) return null;
+    return end.subtract(const Duration(days: 1));
   }
 
   bool includes(DateTime day) {

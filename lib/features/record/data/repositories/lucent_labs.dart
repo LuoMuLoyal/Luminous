@@ -477,15 +477,18 @@ class _FullUpdateLabResultRequest extends lucent.UpdateLabRequestResults {
   });
 
   @override
-  Map<String, dynamic> toJson() => <String, dynamic>{
-    'name': name,
-    'value': value,
-    'text': text,
-    'unit': unit,
-    'low': low,
-    'high': high,
-    'rangeText': rangeText,
-    if (flag != null) 'flag': flag!.value,
-    if (position != null) 'position': position,
-  };
+  Map<String, dynamic> toJson() {
+    final flagValue = flag;
+    return <String, dynamic>{
+      'name': name,
+      'value': value,
+      'text': text,
+      'unit': unit,
+      'low': low,
+      'high': high,
+      'rangeText': rangeText,
+      if (flagValue != null) 'flag': flagValue.value,
+      if (position != null) 'position': position,
+    };
+  }
 }

@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/features/review/presentation/widgets/shared/components.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Share flow step shown inside the dialog after tapping [Share summary].
@@ -41,7 +41,7 @@ class ClinicSummaryShareConfirmPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +122,7 @@ class ClinicSummaryShareCreatedPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
     final typography = context.theme.typography;
 
@@ -196,7 +196,7 @@ class ClinicSummaryShareRevokedPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     return Column(
       mainAxisSize: MainAxisSize.min,

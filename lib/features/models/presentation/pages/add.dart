@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
@@ -98,7 +99,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
   }
 
   void _saveCurrent() {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     if (_mode == 0) {
       final template = _template;
       if (template != null) unawaited(_saveBuiltIn(template));
@@ -176,7 +177,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return PageScaffold(
       title: l10n.modelsAddTitle,
       actions: [
@@ -471,7 +472,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
   }
 
   Future<void> _saveBuiltIn(ModelCatalogTemplate template) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final draft = ModelProviderDraft(
       templateKey: template.summary.key,
       displayName: _builtInName.text.trim(),
@@ -740,7 +741,7 @@ class _ModelsAddPageState extends ConsumerState<ModelsAddPage> {
   }
 
   Future<void> _saveDraft(ModelProviderDraft draft) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final validation = validateProviderDraft(draft);
     if (validation != null) {
       setState(() => _formError = validationErrorLabel(l10n, validation));

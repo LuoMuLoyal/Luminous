@@ -3,13 +3,13 @@ import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the create/edit sheet for a lab report. Returns true when saved or
@@ -35,17 +35,11 @@ class _LabEditorValue {
 class _LabResultDraft {
   _LabResultDraft(LabResult? initial)
     : name = TextEditingController(text: initial?.name ?? ''),
-      value = TextEditingController(
-        text: initial?.value == null ? '' : _formatNumber(initial!.value!),
-      ),
+      value = TextEditingController(text: _initialNumber(initial?.value)),
       text = TextEditingController(text: initial?.text ?? ''),
       unit = TextEditingController(text: initial?.unit ?? ''),
-      low = TextEditingController(
-        text: initial?.low == null ? '' : _formatNumber(initial!.low!),
-      ),
-      high = TextEditingController(
-        text: initial?.high == null ? '' : _formatNumber(initial!.high!),
-      ),
+      low = TextEditingController(text: _initialNumber(initial?.low)),
+      high = TextEditingController(text: _initialNumber(initial?.high)),
       rangeText = TextEditingController(text: initial?.rangeText ?? '');
 
   final TextEditingController name;
@@ -61,6 +55,9 @@ class _LabResultDraft {
       controller.dispose();
     }
   }
+
+  static String _initialNumber(double? value) =>
+      value == null ? '' : _formatNumber(value);
 
   static String _formatNumber(double value) {
     return value == value.roundToDouble()
@@ -158,7 +155,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final title = _title.text.trim();
     if (title.isEmpty) {
       return _showError(l10n.recordEditorRequiredField);
@@ -251,7 +248,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
   Future<void> _delete() async {
     final initial = widget.initial;
     if (initial == null) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showImportedDeleteDialog(
       context,
       title: l10n.recordEditorDeleteConfirmTitle,
@@ -288,7 +285,7 @@ class _LabReportEditorState extends ConsumerState<_LabReportEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final editing = widget.initial != null;
     final dateText = DateFormat('yyyy-MM-dd').format(_occurredAt);
     return ImportedEditorScaffold(
@@ -411,7 +408,7 @@ class _ResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return FCard(
       child: Padding(
         padding: const EdgeInsets.all(Spacing.md),
@@ -549,7 +546,7 @@ class LabReportAddCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return FCard(
       child: Padding(
         padding: const EdgeInsets.all(Spacing.lg),

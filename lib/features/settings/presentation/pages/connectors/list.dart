@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
@@ -29,7 +30,7 @@ class ConnectorsSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final asyncList = ref.watch(connectorsListProvider);
 
     return PageScaffold(
@@ -153,7 +154,7 @@ class ConnectorsSettingsPage extends ConsumerWidget {
 }
 
 Future<void> _showCatalogSheet(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   await showFSheet<void>(
     context: context,
     side: FLayout.btt,
@@ -255,7 +256,7 @@ Future<void> _installCatalogItem(
   ConnectorCatalogItem item, {
   required bool popSheet,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   String? token;
   if (item.authMode == ConnectorAuthMode.token) {
     token = await _promptToken(context);
@@ -286,7 +287,7 @@ Future<void> _installCatalogItem(
 }
 
 Future<String?> _promptToken(BuildContext context) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final controller = TextEditingController();
   try {
     return await showFDialog<String>(
@@ -334,7 +335,7 @@ Future<String?> _promptToken(BuildContext context) async {
 }
 
 Future<void> _showImportDialog(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final controller = TextEditingController();
   try {
     final submitted = await showFDialog<bool>(
@@ -471,7 +472,7 @@ Future<void> _pickMcpServersFile(
 }
 
 Future<void> _showAddRemoteDialog(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final nameController = TextEditingController();
   final slugController = TextEditingController();
   final urlController = TextEditingController();

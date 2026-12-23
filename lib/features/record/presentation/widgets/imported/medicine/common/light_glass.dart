@@ -81,10 +81,11 @@ class LightGlass extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     const primary = SemanticColor.primary;
     final base = fill ?? (selected ? primary.muted(context) : colors.card);
-    final resolved = tint == null
+    final tintColor = tint;
+    final resolved = tintColor == null
         ? base
         : Color.alphaBlend(
-            tint!.withValues(
+            tintColor.withValues(
               alpha: brightness == Brightness.dark
                   ? tintStrength
                   : tintStrength + 0.06,

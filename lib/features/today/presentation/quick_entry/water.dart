@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
@@ -9,7 +10,6 @@ import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/quick_entry.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Executes a one-tap water quick-entry from the Today quick-actions surface.
@@ -58,17 +58,14 @@ Future<void> executeTodayWaterQuickEntry(
         .read(talkerProvider)
         .error('executeTodayWaterQuickEntry: failed: $e', st);
     if (!context.mounted) return;
-    await Toast.show(
-      context,
-      AppLocalizations.of(context)!.recordCreateFailedToast,
-    );
+    await Toast.show(context, context.l10n.recordCreateFailedToast);
     return;
   }
 
   final action = undoAction;
   if (!context.mounted || action == null) return;
 
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   await Toast.showWithAction(
     context,
     l10n.recordQuickSavedToast,
@@ -112,9 +109,6 @@ Future<void> _undo(
         .read(talkerProvider)
         .error('executeTodayWaterQuickEntry: undo failed: $e', st);
     if (!context.mounted) return;
-    await Toast.show(
-      context,
-      AppLocalizations.of(context)!.recordQuickUndoFailedToast,
-    );
+    await Toast.show(context, context.l10n.recordQuickUndoFailedToast);
   }
 }

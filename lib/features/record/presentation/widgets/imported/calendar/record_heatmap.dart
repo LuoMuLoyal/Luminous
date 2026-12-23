@@ -7,6 +7,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
@@ -123,7 +124,7 @@ class RecordHeatmapSection extends ConsumerWidget {
         child: RecordHeatmap(
           days: dashboard.monthDays,
           month: dashboard.selectedDate,
-          l10n: AppLocalizations.of(context)!,
+          l10n: context.l10n,
           onDayTap: (date) =>
               ref.read(selectedRecordDateProvider.notifier).setDate(date),
         ),

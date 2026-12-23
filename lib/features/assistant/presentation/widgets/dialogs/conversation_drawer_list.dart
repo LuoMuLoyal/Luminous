@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/ui_formatters.dart';
@@ -75,7 +76,7 @@ class AssistantConversationDrawerList extends StatelessWidget {
         description: state.recentConversationError!,
         icon: SemanticIcons.actionTimeSlot,
         tone: StateTone.warning,
-        actionLabel: AppLocalizations.of(context)!.todayRetryAction,
+        actionLabel: context.l10n.todayRetryAction,
         onAction: onRetry,
       );
     }
@@ -168,7 +169,7 @@ class _ConversationDayGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final hasMenu = onRename != null || onDelete != null;
 
     // Built through `FTileGroup.builder` rather than `FTileGroup(children:)`
@@ -205,7 +206,7 @@ class _ConversationDayGroup extends StatelessWidget {
   /// drawer's [onRename] / [onDelete] callbacks. Untitled conversations show a
   /// "tap to name" title that reuses the rename path.
   FTile _buildTile(BuildContext context, AssistantConversationSummary item) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isCurrent = item.id == currentConversationId;
     final isUntitled = _isUntitled(item);
     final typography = context.theme.typography;

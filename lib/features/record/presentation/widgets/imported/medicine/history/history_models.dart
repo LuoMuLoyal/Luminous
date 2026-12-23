@@ -95,8 +95,9 @@ class DoseEntry {
   bool get isHandled => log != null;
 
   DoseState get state {
-    if (log != null) {
-      return log!.status == DoseStatus.taken
+    final logValue = log;
+    if (logValue != null) {
+      return logValue.status == DoseStatus.taken
           ? DoseState.taken
           : DoseState.skipped;
     }

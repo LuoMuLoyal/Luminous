@@ -37,6 +37,7 @@ final class ProblemDetails {
   final String? traceId;
 
   Map<String, dynamic> toJson() {
+    final retry = retryAfter;
     return <String, dynamic>{
       'type': type,
       'title': title,
@@ -44,7 +45,7 @@ final class ProblemDetails {
       'code': code,
       if (errors != null) 'errors': errors,
       if (retryable != null) 'retryable': retryable,
-      if (retryAfter != null) 'retryAfter': retryAfter!.inSeconds,
+      if (retry != null) 'retryAfter': retry.inSeconds,
       if (traceId != null) 'traceId': traceId,
     };
   }
@@ -122,7 +123,8 @@ final class SseProblemDetails {
 
   factory SseProblemDetails.fromJson(Map<String, dynamic> json) {
     final problem = ProblemDetails.fromJson(json);
-    if (problem.detail == null || problem.detail!.trim().isEmpty) {
+    final detail = problem.detail;
+    if (detail == null || detail.trim().isEmpty) {
       throw const FormatException(
         'SSE Problem Details field "detail" must be a non-empty string',
       );

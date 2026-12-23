@@ -348,8 +348,7 @@ class LucentAssistantModelsRepository implements AssistantModelsRepository {
             lucent.DiscoverModelsRequest.fromJson(<String, dynamic>{
               'baseUrl': draft.baseUrl,
               'protocol': draft.protocol,
-              if (draft.apiKey != null && draft.apiKey!.isNotEmpty)
-                'apiKey': draft.apiKey,
+              if (draft.apiKey?.isNotEmpty ?? false) 'apiKey': draft.apiKey,
               if (draft.cursor != null) 'cursor': draft.cursor,
             }),
       );
@@ -412,15 +411,14 @@ class LucentAssistantModelsRepository implements AssistantModelsRepository {
   }
 
   Map<String, dynamic> _connectionJson(ModelConnectionDraft draft) {
+    final apiKey = draft.apiKey;
     return <String, dynamic>{
-      if (draft.displayName != null && draft.displayName!.isNotEmpty)
+      if (draft.displayName?.isNotEmpty ?? false)
         'displayName': draft.displayName,
       'authMethod': draft.authMethod,
       if (draft.cloudConfig.isNotEmpty) 'cloudConfig': draft.cloudConfig,
-      if (draft.authMethod == 'api_key' &&
-          draft.apiKey != null &&
-          draft.apiKey!.isNotEmpty)
-        'credential': <String, dynamic>{'apiKey': draft.apiKey},
+      if (draft.authMethod == 'api_key' && apiKey != null && apiKey.isNotEmpty)
+        'credential': <String, dynamic>{'apiKey': apiKey},
     };
   }
 

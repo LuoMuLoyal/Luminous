@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/blister_strip.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/editors/stock_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/taper/accent_palette.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `drug.blister_strip` component.
@@ -24,7 +24,7 @@ class BlisterStripSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stock = ref.watch(importedMedStockProvider).asData?.value;
     if (stock == null) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     if (stock.items.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: Spacing.md),

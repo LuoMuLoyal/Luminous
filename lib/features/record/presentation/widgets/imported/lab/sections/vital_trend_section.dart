@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/vitals/vital_trend_chart.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `vitals.trend_chart` component.
@@ -19,7 +19,7 @@ class LabVitalTrendSection extends ConsumerWidget {
     if (trends == null || trends.series.isEmpty) {
       return const SizedBox.shrink();
     }
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     for (final series in trends.series) {
       if (!series.name.toLowerCase().contains('blood pressure') &&
           !series.name.toLowerCase().contains('heart') &&

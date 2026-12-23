@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -13,7 +14,7 @@ Future<int?> showWaterCustomAmountDialog(
   BuildContext context, {
   required int initialMl,
 }) {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   return showAppDialog<int>(
     context: context,
     maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,

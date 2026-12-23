@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/auth/session_provider.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/l10n/app_localizations.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 
 /// A non-blocking banner shown at the top of the shell when the session
 /// restore has timed out. It signals "network recovery in progress" so
@@ -24,7 +24,7 @@ class ConnectivityBanner extends ConsumerWidget {
     final typography = context.theme.typography;
     if (!session.isTimeout) return const SizedBox.shrink();
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final warningPalette = context.theme.colors.semantic.warning;
 
     return ColoredBox(

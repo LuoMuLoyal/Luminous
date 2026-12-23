@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
@@ -29,7 +30,6 @@ import 'package:luminous/features/record/presentation/widgets/views/dashboard_vi
 import 'package:luminous/features/record/presentation/widgets/views/skeleton_view.dart';
 import 'package:luminous/features/shell/presentation/deferred_content.dart';
 import 'package:luminous/features/shell/presentation/desktop_tab_shell.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RecordPage extends ConsumerStatefulWidget {
@@ -47,7 +47,7 @@ class _RecordPageState extends ConsumerState<RecordPage> {
     } catch (e, st) {
       ref.read(talkerProvider).error('RecordPage._refreshAll failed: $e', st);
       if (!context.mounted) return;
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       await Toast.show(context, l10n.recordRefreshErrorToast);
     }
   }
@@ -109,7 +109,7 @@ class _RecordPageState extends ConsumerState<RecordPage> {
     // 与区块同一个状态机：页面负责骨架/错误这层分流，区块只读 dataOrNull。
     final pageState = ref.watch(recordSurfaceStateProvider);
     final selectedDate = ref.watch(selectedRecordDateProvider);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final size = MediaQuery.sizeOf(context);
     final width = size.width;
     final height = size.height;

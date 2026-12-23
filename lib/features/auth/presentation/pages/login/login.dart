@@ -6,6 +6,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/forms/validators.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/back_button.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
@@ -18,7 +19,6 @@ import 'package:luminous/features/auth/presentation/widgets/shared/auth_scroll_b
 import 'package:luminous/features/auth/presentation/widgets/shared/branding.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/oauth_panels.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/verification_code_field.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginPage extends HookConsumerWidget {
@@ -55,7 +55,7 @@ class LoginPage extends HookConsumerWidget {
     final notifier = ref.read(loginFormProvider.notifier);
     final oauthState = ref.watch(oauthLoginProvider);
     final oauthController = ref.read(oauthLoginProvider.notifier);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     // Handle OAuth callbacks on first build (deep-link from browser redirect)

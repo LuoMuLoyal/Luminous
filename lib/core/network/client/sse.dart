@@ -60,12 +60,12 @@ class LucentSseClient {
   }
 
   bool _isReconnectable(DioException error) {
+    final statusCode = error.response?.statusCode;
     return error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.sendTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.connectionError ||
-        (error.response?.statusCode != null &&
-            error.response!.statusCode! >= 500);
+        (statusCode != null && statusCode >= 500);
   }
 
   Stream<LucentSseEvent> _postAndDecode(

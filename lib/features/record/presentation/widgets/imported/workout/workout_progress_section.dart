@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/workout_progress_chart.dart';
 import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `trend.measurement_progress` component.
@@ -23,7 +23,7 @@ class WorkoutProgressSection extends ConsumerWidget {
     final trend = dashboard.trends.first;
     if (trend.points.isEmpty) return const SizedBox.shrink();
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final theme = context.theme;
     final selected = dashboard.selectedDate;
     final records = <MeasurementRecord>[

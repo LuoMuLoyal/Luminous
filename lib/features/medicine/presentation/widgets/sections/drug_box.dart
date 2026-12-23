@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
@@ -33,7 +34,7 @@ class DrugBoxSection extends ConsumerWidget {
     final workspace = ref.watch(medicineSurfaceStateProvider).dataOrNull;
     if (workspace == null) return const SizedBox.shrink();
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final items = workspace.plan.items
         .where((item) => item.currentMedicineId != null)
         .toList(growable: false);

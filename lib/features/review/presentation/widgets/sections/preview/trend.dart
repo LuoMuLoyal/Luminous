@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/utils/review_formatters.dart';
 import 'package:luminous/features/review/presentation/widgets/shared/section_models.dart';
@@ -120,7 +121,7 @@ class _TrendTabs extends StatelessWidget {
               index: selectedIndex < 0 ? 0 : selectedIndex,
               onChange: (index) {
                 if (index >= 0 && index < trends.length) {
-                  onKindChanged!.call(trends[index].kind);
+                  onKindChanged?.call(trends[index].kind);
                 }
               },
             )
@@ -551,7 +552,7 @@ class _TrendPresenceStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final muted = SemanticColor.neutral.solid(context);
     final points = geometry.points;

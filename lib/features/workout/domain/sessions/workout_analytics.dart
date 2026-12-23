@@ -214,7 +214,10 @@ double averageSessionDurationMinutes(Iterable<WorkoutSession> sessions) {
   if (completed.isEmpty) return 0;
   var totalMinutes = 0;
   for (final session in completed) {
-    totalMinutes += session.duration!.inMinutes;
+    final duration = session.duration;
+    if (duration != null) {
+      totalMinutes += duration.inMinutes;
+    }
   }
   return totalMinutes / completed.length;
 }

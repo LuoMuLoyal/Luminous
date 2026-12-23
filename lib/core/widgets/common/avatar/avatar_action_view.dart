@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/avatar/avatar_view.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Avatar display with the edit-corner affordance.
@@ -37,7 +37,7 @@ class AvatarActionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final url = avatarUrl?.trim();
     final hasAvatar = bytes != null || (url != null && url.isNotEmpty);
 

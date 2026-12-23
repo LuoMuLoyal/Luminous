@@ -1,10 +1,10 @@
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/verification_code_field.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 密码修改部分 - 用于设置或修改账号密码
@@ -33,7 +33,7 @@ class PasswordSectionState extends State<PasswordSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return _SectionColumn(
       title: l10n.authPasswordSectionTitle,
       children: [
@@ -128,7 +128,7 @@ class DeleteAccountSectionState extends State<DeleteAccountSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // OAuth-only user with no verified email — cannot delete from here.
     if (!widget.user.hasPassword && !widget.user.emailVerified) {

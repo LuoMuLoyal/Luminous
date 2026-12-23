@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/quick_entry/core/quick_entry_providers.dart';
 import 'package:luminous/features/record/presentation/quick_entry/sheets/actions/change_record_date.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Moves a record to another day: updates the repository, refreshes the
@@ -17,7 +17,7 @@ Future<void> changeRecordDate({
   required String recordId,
   required DateTime newDate,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final outcome = await ChangeRecordDateUseCase(
     repository: ref.read(quickEntryDailyRecordWriterProvider),
     emitDataChange: ref.read(emitQuickEntryDataChangeProvider),

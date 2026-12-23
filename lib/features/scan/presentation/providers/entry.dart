@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
@@ -19,7 +20,6 @@ import 'package:luminous/features/settings/domain/entities/plugin.dart'
     show OfficialPluginIds;
 import 'package:luminous/features/settings/presentation/providers/plugins/list.dart'
     show pluginEnabledProvider;
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows a bottom sheet for medicine box recognition method selection,
@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// When the `luminous.ocr` plugin is disabled, skips the OCR tile and goes
 /// straight to the AI recognition path.
 Future<void> showMedicineBoxScanSheet(BuildContext context) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final container = ProviderScope.containerOf(context);
   final ocrEnabled = container.read(
     pluginEnabledProvider(OfficialPluginIds.ocr),
@@ -78,7 +78,7 @@ Future<void> _startPhotoScan(
   BuildContext context,
   MedicineScanMethod method,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
 
   // Auth gate: the AI recognition path (compress → COS presigned upload →
   // POST /api/v1/medicines/recognize) requires login, unlike the public OCR

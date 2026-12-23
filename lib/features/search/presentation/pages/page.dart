@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/search/domain/entities/entities.dart';
 import 'package:luminous/features/search/presentation/providers/add_to_box.dart';
 import 'package:luminous/features/search/presentation/providers/medicine_search.dart';
 import 'package:luminous/features/search/presentation/widgets/views/content.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchPage extends ConsumerWidget {
@@ -14,7 +14,7 @@ class SearchPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final searchState = ref.watch(medicineSearchNotifierProvider);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // Build a set of already-added medicine keys (source:sourceRefId) so the
     // search result tiles can show an "already added" state.

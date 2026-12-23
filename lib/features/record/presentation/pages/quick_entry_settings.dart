@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/pill_chip.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
@@ -18,7 +19,6 @@ import 'package:luminous/features/record/presentation/utils/quick_entry_settings
 import 'package:luminous/features/record/presentation/widgets/dialogs/water_custom_amount_dialog.dart';
 import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
 import 'package:luminous/features/record/presentation/widgets/shared/dashboard_tokens.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class QuickEntrySettingsPage extends ConsumerWidget {
@@ -26,7 +26,7 @@ class QuickEntrySettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final prefs =
         ref.watch(quickEntryPreferencesProvider).asData?.value ??
         const QuickEntryPreferences();

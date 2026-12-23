@@ -153,14 +153,15 @@ class _BodyAnatomyMapState extends State<BodyAnatomyMap>
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      child!,
-                      if (_rippleNormPoint != null && t > 0.0 && t < 1.0)
+                      ?child,
+                      if (_rippleNormPoint case final ripple?
+                          when t > 0.0 && t < 1.0)
                         IgnorePointer(
                           child: CustomPaint(
                             painter: _MuscleTapRipplePainter(
                               center: Offset(
-                                dx + _rippleNormPoint!.dx * scale,
-                                dy + _rippleNormPoint!.dy * scale,
+                                dx + ripple.dx * scale,
+                                dy + ripple.dy * scale,
                               ),
                               progress: t,
                               color: activeColor,

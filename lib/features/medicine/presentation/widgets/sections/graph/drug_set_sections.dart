@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/medicine/domain/entities/graph_view_mode.dart';
 import 'package:luminous/features/medicine/domain/entities/relations.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
@@ -44,7 +45,7 @@ class MechanismPathsSection extends ConsumerWidget {
         return modes[componentId] ?? const ListMode();
       }),
     );
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || !drugSet.hasPair) {
       return GraphCard(
@@ -139,7 +140,7 @@ class SharedTargetsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || !drugSet.hasPair) {
       return GraphCard(
@@ -199,7 +200,7 @@ class _SharedTargetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final muted = SemanticColor.neutral.solid(context);
 
@@ -259,7 +260,7 @@ class CascadePathsSection extends ConsumerWidget {
       }),
     );
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || drugSet.drugbankIds.isEmpty) {
       return GraphCard(
@@ -362,7 +363,7 @@ class _CascadeChain extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final muted = SemanticColor.neutral.solid(context);
 
@@ -418,7 +419,7 @@ class EnzymeDuelsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || !drugSet.hasPair) {
       return GraphCard(
@@ -474,7 +475,7 @@ class _EnzymeDuelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.sm),
@@ -522,7 +523,7 @@ class MedicationOverviewSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final async = ref.watch(medicationOverviewProvider);
     final overview = async.asData?.value;
 

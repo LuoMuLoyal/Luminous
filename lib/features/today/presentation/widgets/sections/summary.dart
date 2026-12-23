@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
@@ -60,7 +61,7 @@ class _TodaySummarySectionState extends ConsumerState<TodaySummarySection>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final dashboard = ref.watch(todaySurfaceDashboardProvider).dataOrNull;
     if (dashboard == null) return const SizedBox.shrink();
     final typography = context.theme.typography;
@@ -248,23 +249,23 @@ class _TodaySummarySectionState extends ConsumerState<TodaySummarySection>
                   ],
                 ),
               ),
-              if (showNotice)
-                _AnalysisMaterializationNotice(
-                  status: briefingState!.materializationStatus!,
-                  computedAt: briefingState.computedAt,
-                  l10n: l10n,
-                  onRetry:
-                      briefingState.materializationStatus ==
-                          TodayBriefingMaterializationStatus.failed
-                      ? () => _handleSummaryAction(
-                          context,
-                          ref,
-                          digestEnabled,
-                          briefingState,
-                          l10n,
-                        )
-                      : null,
-                ),
+              if (showNotice && briefingState != null) ...[
+                if (briefingState.materializationStatus case final status?)
+                  _AnalysisMaterializationNotice(
+                    status: status,
+                    computedAt: briefingState.computedAt,
+                    l10n: l10n,
+                    onRetry: status == TodayBriefingMaterializationStatus.failed
+                        ? () => _handleSummaryAction(
+                            context,
+                            ref,
+                            digestEnabled,
+                            briefingState,
+                            l10n,
+                          )
+                        : null,
+                  ),
+              ],
             ],
           ),
         ),

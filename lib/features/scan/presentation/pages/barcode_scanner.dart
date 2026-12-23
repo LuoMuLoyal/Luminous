@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/router/medicine/routes.dart';
@@ -18,7 +19,6 @@ import 'package:luminous/features/scan/presentation/providers/data_access.dart';
 import 'package:luminous/features/scan/presentation/widgets/scan_corner_painter.dart';
 import 'package:luminous/features/scan/presentation/widgets/scan_result_sheet.dart';
 import 'package:luminous/features/search/presentation/providers/add_to_box.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -140,9 +140,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
       );
 
       if (items.isEmpty) {
-        _handleRecognitionFailure(
-          AppLocalizations.of(context)!.scanBarcodeNotFoundToast,
-        );
+        _handleRecognitionFailure(context.l10n.scanBarcodeNotFoundToast);
         return;
       }
 
@@ -157,9 +155,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
           .read(talkerProvider)
           .error('BarcodeScannerPage._handleDetect: failed: $e');
       if (mounted) {
-        _handleRecognitionFailure(
-          AppLocalizations.of(context)!.scanRecognitionFailedToast,
-        );
+        _handleRecognitionFailure(context.l10n.scanRecognitionFailedToast);
       }
     }
   }
@@ -196,7 +192,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
   }
 
   void _showCandidatePicker(List<ScanSearchResult> items) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     unawaited(
@@ -296,7 +292,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
   /// After a successful add the DataChangeBus snapshot refresh flips the
   /// sheet to the added state without reopening (F-3 P2-1).
   void _showScanResultSheet(ScanSearchResult item) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     unawaited(
       showFSheet(
@@ -345,7 +341,7 @@ class _BarcodeScannerPageState extends ConsumerState<BarcodeScannerPage>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
 
     if (_permissionDenied) {

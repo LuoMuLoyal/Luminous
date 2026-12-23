@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
@@ -16,7 +17,6 @@ import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/form_fields.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RecordFastEntryDialog extends ConsumerStatefulWidget {
@@ -45,7 +45,7 @@ class _RecordFastEntryDialogState extends ConsumerState<RecordFastEntryDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typeLabel = dailyRecordKindLabel(l10n, widget.kind);
     final choices = recordFastEntryChoicesFor(widget.kind, l10n);
 
@@ -146,7 +146,7 @@ class _RecordFastEntryDialogState extends ConsumerState<RecordFastEntryDialog> {
           .emit(DataChangeTopic.dailyRecords);
 
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       if (_offersImmediateUndo(widget.kind)) {
         unawaited(
           Toast.showWithAction(
@@ -172,12 +172,7 @@ class _RecordFastEntryDialogState extends ConsumerState<RecordFastEntryDialog> {
           .read(talkerProvider)
           .error('RecordFastEntryDialog._saveChoice: failed: $e');
       if (!mounted) return;
-      unawaited(
-        Toast.show(
-          context,
-          AppLocalizations.of(context)!.recordCreateFailedToast,
-        ),
-      );
+      unawaited(Toast.show(context, context.l10n.recordCreateFailedToast));
       setState(() => _saving = false);
     }
   }
@@ -204,12 +199,7 @@ class _RecordFastEntryDialogState extends ConsumerState<RecordFastEntryDialog> {
           .read(talkerProvider)
           .error('RecordFastEntryDialog._undoCreatedRecord: failed: $e');
       if (!mounted) return;
-      unawaited(
-        Toast.show(
-          context,
-          AppLocalizations.of(context)!.recordQuickUndoFailedToast,
-        ),
-      );
+      unawaited(Toast.show(context, context.l10n.recordQuickUndoFailedToast));
     }
   }
 }

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/mine/domain/entities/dashboard.dart';
 import 'package:luminous/features/mine/presentation/providers/surface.dart';
 import 'package:luminous/features/mine/presentation/widgets/sections/archive/archive_row.dart';
 import 'package:luminous/features/mine/presentation/widgets/sections/archive/archive_sections.dart';
 import 'package:luminous/features/mine/presentation/widgets/shared/shared.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Mine「健康档案」区块入口：负责区块编排（标题 + 空态/条目列表），
@@ -35,7 +35,7 @@ class _ArchiveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final meta = buildArchiveProfileMeta(l10n, dashboard.profile);
 
     return Column(

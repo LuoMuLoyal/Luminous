@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_macro_breakdown_card.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `meal.macro_breakdown` component.
@@ -24,7 +24,7 @@ class MealMacroBreakdownSection extends ConsumerWidget {
       final analysis = parseMealAnalysisViewData(record.payload);
       final macros = analysis?.macros;
       if (analysis == null || macros == null || macros.isEmpty) continue;
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       final slices = <MealMacroSlice>[
         if (macros.carbsG != null)
           MealMacroSlice(

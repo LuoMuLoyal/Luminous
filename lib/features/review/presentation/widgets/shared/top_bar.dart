@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/widgets/dialogs/range_picker_dialog.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -41,7 +42,7 @@ class ReviewTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return FHeader.nested(
       title: Text(l10n.tabReview),
@@ -73,7 +74,7 @@ class ReviewRangeMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return FPopoverMenu(
       menuAnchor: Alignment.topRight,
@@ -151,7 +152,7 @@ class ReviewActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return Row(
       children: [
@@ -210,7 +211,7 @@ class ReviewPeriodPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return FButton(
       onPress: onTap,
       variant: FButtonVariant.outline,

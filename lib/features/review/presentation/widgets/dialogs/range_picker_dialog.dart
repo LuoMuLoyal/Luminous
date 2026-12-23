@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
@@ -17,7 +18,7 @@ Future<ReviewDashboardQuery?> showReviewCalendarPicker(
   required ReviewDashboardQuery selectedQuery,
 }) {
   final isDesktop = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   return isDesktop
       ? _showCalendarDialog(context, l10n, selectedQuery)
       : _showCalendarBottomSheet(context, l10n, selectedQuery);
@@ -27,7 +28,7 @@ Future<ReviewDashboardQuery?> showReviewRangePickerDialog(
   BuildContext context, {
   required ReviewDashboardQuery selectedQuery,
 }) {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final isDesktop = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
 
   // On mobile use a bottom sheet to avoid dialog-in-dialog; on desktop keep

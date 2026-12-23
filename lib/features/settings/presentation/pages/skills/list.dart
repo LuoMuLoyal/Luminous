@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
@@ -21,7 +22,6 @@ import 'package:luminous/features/settings/presentation/providers/data_access.da
 import 'package:luminous/features/settings/presentation/providers/skills/list.dart';
 import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Installed assistant skills: disk-first import (DSH/harness roots) + manual.
@@ -30,7 +30,7 @@ class SkillsSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final asyncList = ref.watch(skillsListProvider);
 
     return PageScaffold(
@@ -151,7 +151,7 @@ class SkillsSettingsPage extends ConsumerWidget {
 }
 
 Future<void> _showLocalSkillsSheet(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   if (kIsWeb) {
     await Toast.show(context, l10n.settingsSkillsImportFolderUnsupportedToast);
     return;
@@ -233,7 +233,7 @@ Future<void> _showLocalSkillsSheet(BuildContext context, WidgetRef ref) async {
 }
 
 Future<void> _importSkillFolder(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   if (kIsWeb) {
     await Toast.show(context, l10n.settingsSkillsImportFolderUnsupportedToast);
     return;
@@ -260,7 +260,7 @@ Future<void> _installParsedSkill(
   WidgetRef ref,
   Future<SkillPackageParseResult> Function() load,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     final parsed = await load();
     await unwrapFailure(
@@ -286,7 +286,7 @@ Future<void> _installParsedSkill(
 }
 
 Future<void> _showInstallDialog(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final slug = TextEditingController();
   final name = TextEditingController();
   final description = TextEditingController();

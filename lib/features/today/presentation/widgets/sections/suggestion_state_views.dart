@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/today/domain/entities/suggestion.dart';
 import 'package:luminous/features/today/presentation/widgets/shared/card_style.dart';
@@ -212,13 +213,16 @@ class SuggestionMaterializationNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final computedAtValue = computedAt;
     final message = switch (status) {
       TodaySuggestionMaterializationStatus.pending =>
         l10n.todaySuggestionLoadingHint,
       TodaySuggestionMaterializationStatus.stale =>
-        computedAt != null
+        computedAtValue != null
             ? l10n.todayUpdatedAt(
-                DateFormat.Hm(l10n.localeName).format(computedAt!.toLocal()),
+                DateFormat.Hm(
+                  l10n.localeName,
+                ).format(computedAtValue.toLocal()),
               )
             : l10n.todaySuggestionLoadingHint,
       TodaySuggestionMaterializationStatus.failed =>
@@ -275,7 +279,7 @@ class SecondarySuggestionErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return TodaySection(
       title: l10n.todaySecondarySuggestionSectionTitle,
@@ -328,7 +332,7 @@ class SecondarySuggestionSkeleton extends StatelessWidget {
     final borderRadius = context.theme.style.borderRadius;
 
     return TodaySection(
-      title: AppLocalizations.of(context)!.todaySecondarySuggestionSectionTitle,
+      title: context.l10n.todaySecondarySuggestionSectionTitle,
       child: SkeletonShimmer(
         child: Column(
           children: [

@@ -1,10 +1,10 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/utils/icons.dart';
 import 'package:luminous/features/review/presentation/widgets/shared/section_models.dart'
     show reviewMetricTitle;
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 指标网格：每个维度一张小卡，按可用宽度铺成 2 / 3 列。
@@ -36,7 +36,7 @@ class ReviewMetricGridSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     if (metrics.isEmpty) return const SizedBox.shrink();
 
@@ -90,7 +90,7 @@ class _MetricGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final observed = metric.observedMetric;
 

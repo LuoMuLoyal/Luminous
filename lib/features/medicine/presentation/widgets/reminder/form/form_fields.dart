@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/features/medicine/presentation/providers/reminder/reminders.dart';
 import 'package:luminous/features/medicine/presentation/utils/reminder_format.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FrequencySegments extends StatelessWidget {
@@ -18,7 +18,7 @@ class FrequencySegments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return FSelectGroup<ReminderFrequency>(
       control: FMultiValueControl.lifted(
@@ -61,7 +61,7 @@ class WeekdayPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final labels = <int, String>{
       1: l10n.recordWeekdayMon,
       2: l10n.recordWeekdayTue,
@@ -106,7 +106,7 @@ class TimePickerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final canRemove = times.length > 1;
 
     return Column(

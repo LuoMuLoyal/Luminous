@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/avatar/avatar_view.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows an avatar in a focused, pannable surface without changing account data.
@@ -64,7 +64,7 @@ class AvatarViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Semantics(
       label: l10n.profileAvatarViewerLabel,
       child: Stack(

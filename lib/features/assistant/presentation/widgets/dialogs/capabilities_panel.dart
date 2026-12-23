@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/ui_formatters.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// F-10 能力详情面板入口:桌面用对话框、移动端用底部 sheet(与 report 特征
@@ -55,7 +55,7 @@ class AssistantCapabilitiesPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final tools = capabilities.tools;
     final externalServers = capabilities.externalServers;
     final skills = capabilities.skills;
@@ -256,7 +256,7 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final value = enabled
         ? l10n.assistantCapabilitiesEnabledValue
         : l10n.assistantCapabilitiesDisabledValue;
@@ -292,7 +292,7 @@ class _ToolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final name = localizeToolName(tool.id, context);
     final status = assistantToolStatusText(l10n, tool);
     final typography = context.theme.typography;
@@ -363,7 +363,7 @@ class _ConnectorBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final status = assistantExternalServerStatusText(l10n, server.status);
     final ready = server.isReady;
@@ -463,7 +463,7 @@ class _ExternalToolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final status = assistantExternalServerToolStatusText(
       l10n,
@@ -537,7 +537,7 @@ class _SkillRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final status = skill.enabled
         ? l10n.assistantCapabilitiesEnabledValue

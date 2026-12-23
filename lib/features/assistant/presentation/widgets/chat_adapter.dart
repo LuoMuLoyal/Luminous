@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/message_id.dart';
@@ -181,7 +182,7 @@ class AssistantChatAdapter {
               actions: [
                 _ChatAction(
                   icon: SemanticIcons.actionRefresh,
-                  tooltip: AppLocalizations.of(context)!.assistantResendAction,
+                  tooltip: context.l10n.assistantResendAction,
                   onPressed: () => onResend!(message.text),
                 ),
               ],
@@ -202,9 +203,7 @@ class AssistantChatAdapter {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ReplacedBadge(
-            label: AppLocalizations.of(context)!.assistantReplacedLabel,
-          ),
+          _ReplacedBadge(label: context.l10n.assistantReplacedLabel),
           const SizedBox(height: Spacing.sm),
           Opacity(
             key: const Key('assistant-replaced-muted'),
@@ -235,10 +234,7 @@ class AssistantChatAdapter {
   Future<void> _copy(BuildContext context, String content) async {
     await Clipboard.setData(ClipboardData(text: content));
     if (context.mounted) {
-      await Toast.show(
-        context,
-        AppLocalizations.of(context)!.assistantCopySuccess,
-      );
+      await Toast.show(context, context.l10n.assistantCopySuccess);
     }
   }
 
@@ -263,7 +259,7 @@ class AssistantChatAdapter {
   }
 
   Future<void> _confirmAndOpen(BuildContext context, Uri uri) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showAppDialog<bool>(
       context: context,
       maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,
@@ -339,7 +335,7 @@ class _AssistantMessageChrome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final canonicalId = messageIdFor(message);
     final proposals = message.proposedActions
         .where((proposal) => proposal.isVisible)

@@ -10,6 +10,7 @@ import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/forms/validators.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
@@ -27,7 +28,6 @@ import 'package:luminous/features/medicine/presentation/widgets/reminder/detail/
 import 'package:luminous/features/medicine/presentation/widgets/reminder/form/form_body.dart';
 import 'package:luminous/features/medicine/presentation/widgets/reminder/form/medicine_selector.dart';
 import 'package:luminous/features/medicine/presentation/widgets/reminder/form/time_selector.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MedicineReminderEditPage extends HookConsumerWidget {
@@ -42,7 +42,7 @@ class MedicineReminderEditPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final session = ref.watch(authSessionProvider);
     final formState = ref.watch(medicineReminderFormProvider);
     final soundPreference =

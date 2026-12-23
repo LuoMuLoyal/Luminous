@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/contract/api_paths.dart';
 import 'package:luminous/core/providers/instrumentation/instrumentation.dart';
@@ -100,7 +101,7 @@ class _ClinicSummaryPreviewContentState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final async = ref.watch(clinicSummaryPreviewProvider(_selectedFields));
 
     // visit_summary_previewed 在服务端响应边界记录：AsyncData → success，
@@ -200,7 +201,7 @@ class _ClinicSummaryPreviewContentState
   // ── PDF download ────────────────────────────────────────────────────────
 
   Future<void> _downloadPdf() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final dio = ref.read(lucentDioClientProvider).dio;
 
     setState(() => _isPdfDownloading = true);
@@ -260,7 +261,7 @@ class _ClinicSummaryPreviewContentState
   }
 
   Future<void> _createShare() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final notifier = ref.read(clinicShareInFlightProvider.notifier);
     notifier.set(true);
     setState(() => _isCreatingShare = true);
@@ -306,7 +307,7 @@ class _ClinicSummaryPreviewContentState
   }
 
   Future<void> _copyLink() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final url = _shareResponse?.shareUrl ?? '';
     if (url.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: url));
@@ -316,7 +317,7 @@ class _ClinicSummaryPreviewContentState
   }
 
   Future<void> _revokeShare() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final shareId = _shareResponse?.shareId;
     if (shareId == null || shareId.isEmpty) {
       if (mounted) {

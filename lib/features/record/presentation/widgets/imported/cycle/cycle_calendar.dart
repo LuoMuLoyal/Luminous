@@ -211,9 +211,9 @@ class CycleCalendar extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: event == null
+          color: event == null || eventColor == null
               ? Colors.transparent
-              : eventColor!.withValues(alpha: event.isPrediction ? 0.35 : 1.0),
+              : eventColor.withValues(alpha: event.isPrediction ? 0.35 : 1.0),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,

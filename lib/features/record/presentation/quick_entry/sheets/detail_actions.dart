@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
@@ -39,7 +40,7 @@ Future<void> deleteRecord({
   required String recordId,
   required int popCount,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final confirmed = await _showDeleteConfirmDialog(context, l10n);
   if (confirmed != true) return;
 
@@ -121,7 +122,7 @@ Future<void> retryMealAnalysis({
   required BuildContext context,
   required DailyRecordItem record,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final outcome = await RetryMealAnalysisUseCase(
     repository: ref.read(quickEntryDailyRecordWriterProvider),
     emitDataChange: ref.read(emitQuickEntryDataChangeProvider),

@@ -3,11 +3,11 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/presentation/providers/oss_licenses.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Open-source license list for the app's **pub** dependencies.
@@ -22,7 +22,7 @@ class OssLicensesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     // 排序只做一次：ListView.builder 每帧都会重建条目，排序放 build 里会重复。
     final packages = _sortedPackages;
 
@@ -67,7 +67,7 @@ class OssLicenseDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final package = _packageByName(name);
     final license = package?.license?.trim();
     final homepage = package?.homepage ?? package?.repository;
@@ -94,10 +94,10 @@ class OssLicenseDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (package?.version != null)
+              if (package?.version case final version?)
                 _DetailRow(
                   label: l10n.settingsAboutLicenseVersionLabel,
-                  value: package!.version!,
+                  value: version,
                 ),
               if (homepage != null && homepage.isNotEmpty) ...[
                 const SizedBox(height: Spacing.md),

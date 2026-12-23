@@ -270,25 +270,26 @@ class LucentAssistantRepository
             ),
           )
           .toList(growable: false),
-      model: dto.model == null
-          ? null
-          : AssistantEffectiveModel(
-              source: dto.model!.source_.value,
-              providerName: dto.model!.providerName,
-              modelId: dto.model!.modelId,
-              modelName: dto.model!.modelName,
-              reasoningEffort: dto.model!.reasoningEffort,
-              availableEfforts: dto.model!.availableEfforts,
-              defaultEffort: dto.model!.defaultEffort,
-              inputModalities: dto.model!.capabilities.input
-                  .map((value) => value.value)
-                  .toList(growable: false),
-              toolUse: dto.model!.capabilities.toolUse,
-              structuredOutput: dto.model!.capabilities.structuredOutput.value,
-              configVersion: dto.model!.configVersion,
-              usable: dto.model!.usable,
-              unavailableReason: dto.model!.unavailableReason,
-            ),
+      model: switch (dto.model) {
+        null => null,
+        final model => AssistantEffectiveModel(
+          source: model.source_.value,
+          providerName: model.providerName,
+          modelId: model.modelId,
+          modelName: model.modelName,
+          reasoningEffort: model.reasoningEffort,
+          availableEfforts: model.availableEfforts,
+          defaultEffort: model.defaultEffort,
+          inputModalities: model.capabilities.input
+              .map((value) => value.value)
+              .toList(growable: false),
+          toolUse: model.capabilities.toolUse,
+          structuredOutput: model.capabilities.structuredOutput.value,
+          configVersion: model.configVersion,
+          usable: model.usable,
+          unavailableReason: model.unavailableReason,
+        ),
+      },
       inputModalities: dto.inputModalities
           .map((value) => value.value)
           .toList(growable: false),
@@ -425,14 +426,15 @@ class LucentAssistantRepository
             ),
           )
           .toList(growable: false),
-      generatedBy: dto.generatedBy == null
-          ? null
-          : AssistantGeneratedBy(
-              providerName: dto.generatedBy!.providerName,
-              modelId: dto.generatedBy!.modelId,
-              modelName: dto.generatedBy!.modelName,
-              reasoningEffort: dto.generatedBy!.reasoningEffort,
-            ),
+      generatedBy: switch (dto.generatedBy) {
+        null => null,
+        final generatedBy => AssistantGeneratedBy(
+          providerName: generatedBy.providerName,
+          modelId: generatedBy.modelId,
+          modelName: generatedBy.modelName,
+          reasoningEffort: generatedBy.reasoningEffort,
+        ),
+      },
       // Persisted conversations predate the SSE toolDetails field and never
       // carry it; history messages have no source strip details.
       toolDetails: const <AssistantToolDetail>[],

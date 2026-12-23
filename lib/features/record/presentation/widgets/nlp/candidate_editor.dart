@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/services/sleep_entry.dart';
@@ -29,7 +30,7 @@ class RecordNlpCandidateEditor extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final kind = item.kind;
 
     final titleController = useTextEditingController(text: item.title ?? '');
@@ -227,7 +228,7 @@ class _WaterUnitField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final normalizedUnit = normalizedWaterUnit(value);
 
     return FSelect<String>.rich(
@@ -278,7 +279,7 @@ class _SleepCandidateFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final payload = Map<String, dynamic>.from(
       item.payload ?? const <String, dynamic>{},
     );

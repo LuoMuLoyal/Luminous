@@ -1,9 +1,9 @@
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/features/notification/domain/entities/notification.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotificationListItemWidget extends StatefulWidget {
@@ -38,7 +38,7 @@ class _NotificationListItemWidgetState
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isDesktop = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
 
     // Toggle action color/icon: unread -> mark as read (info);

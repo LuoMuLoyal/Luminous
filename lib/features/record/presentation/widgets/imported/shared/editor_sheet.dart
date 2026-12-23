@@ -2,10 +2,10 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Presents a modal bottom sheet for one of the imported health-extension
@@ -57,7 +57,7 @@ class ImportedEditorScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SheetSurface(
       child: DraggableScrollableSheet(
         expand: false,

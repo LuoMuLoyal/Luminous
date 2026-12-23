@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/medicine/routes.dart';
 import 'package:luminous/core/widgets/common/photo_viewer.dart';
@@ -114,7 +115,7 @@ class _MedicineRecognizeDialogState
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final top = _topResult;
     final sorted = _sortedResults;
 
@@ -143,10 +144,7 @@ class _MedicineRecognizeDialogState
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppLocalizations.of(context)!.scanResultTitle,
-          style: dialogStyle.titleTextStyle,
-        ),
+        Text(context.l10n.scanResultTitle, style: dialogStyle.titleTextStyle),
         const SizedBox(height: Spacing.sm),
         ConstrainedBox(
           constraints: BoxConstraints(
@@ -163,16 +161,12 @@ class _MedicineRecognizeDialogState
                 children: [
                   Semantics(
                     button: true,
-                    label: AppLocalizations.of(
-                      context,
-                    )!.commonImagePreviewLabel,
+                    label: context.l10n.commonImagePreviewLabel,
                     child: GestureDetector(
                       onTap: () => showFilePhotoViewer(
                         context,
                         filePath: widget.imagePath,
-                        semanticLabel: AppLocalizations.of(
-                          context,
-                        )!.commonImagePreviewLabel,
+                        semanticLabel: context.l10n.commonImagePreviewLabel,
                       ),
                       child: ClipRRect(
                         borderRadius: borderRadius.xs,
@@ -201,7 +195,7 @@ class _MedicineRecognizeDialogState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context)!.scanResultTitle,
+                          context.l10n.scanResultTitle,
                           style: typography.body.md,
                         ),
                         Text(
@@ -254,10 +248,7 @@ class _MedicineRecognizeDialogState
                   ),
                 ),
               ] else ...[
-                Text(
-                  AppLocalizations.of(context)!.scanNoResultTitle,
-                  style: typography.body.md,
-                ),
+                Text(context.l10n.scanNoResultTitle, style: typography.body.md),
               ],
 
               const SizedBox(height: Spacing.lg),
@@ -351,12 +342,12 @@ class _MedicineRecognizeDialogState
             FButton(
               variant: FButtonVariant.ghost,
               onPress: widget.onClose ?? () => Navigator.of(context).pop(),
-              child: Text(AppLocalizations.of(context)!.scanCloseAction),
+              child: Text(context.l10n.scanCloseAction),
             ),
             FButton(
               variant: FButtonVariant.outline,
               onPress: widget.onRetake,
-              child: Text(AppLocalizations.of(context)!.scanRetakeAction),
+              child: Text(context.l10n.scanRetakeAction),
             ),
             if (alreadyAdded)
               FButton(

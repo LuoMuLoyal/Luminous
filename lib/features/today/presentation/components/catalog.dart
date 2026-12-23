@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/feedback/page_state.dart';
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
@@ -12,7 +13,6 @@ import 'package:luminous/features/today/presentation/widgets/sections/suggestion
 import 'package:luminous/features/today/presentation/widgets/sections/summary.dart';
 import 'package:luminous/features/today/presentation/widgets/shared/view_models.dart';
 import 'package:luminous/features/today/presentation/widgets/views/health_event_section.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/composition/ids.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -117,7 +117,7 @@ class _PreviewBannerComponent extends ComponentDescriptor<NoComponentConfig> {
     NoComponentConfig config,
   ) {
     if (!ref.watch(todaySurfacePreviewProvider)) return null;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SignInHintBanner(
       message: l10n.todayPreviewBannerMessage,
       onSignIn: () => requestSignIn(context),
@@ -148,7 +148,7 @@ class _GreetingComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final dashboard = ref.watch(todaySurfaceDashboardProvider).dataOrNull;
     // 无数据时（首帧加载或加载失败）问候语没有可用的时间段信息，
     // 交给页面级的骨架/降级视图，组件自身不出内容。

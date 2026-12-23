@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/record/domain/constants/symptom_catalog.dart';
@@ -14,7 +15,6 @@ import 'package:luminous/features/record/presentation/quick_entry/meal.dart';
 import 'package:luminous/features/record/presentation/quick_entry/medication.dart';
 import 'package:luminous/features/record/presentation/quick_entry/sleep.dart';
 import 'package:luminous/features/record/presentation/widgets/dialogs/quick_type_settings_dialog.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Dispatches a quick entry action to the appropriate handler based on type.
@@ -123,7 +123,7 @@ Future<void> handleQuickActionLongPress(
     return;
   }
 
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   await showAppDialog<void>(
     context: context,
     maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,

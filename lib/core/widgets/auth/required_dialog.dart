@@ -5,9 +5,9 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/auth/session_provider.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/login/path.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A lightweight widget that shows the auth-required dialog in a post-frame
@@ -54,7 +54,7 @@ Future<void> showAuthRequiredDialog(
   BuildContext context, {
   required VoidCallback onLogin,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   await showAppDialog<void>(
     context: context,
     // 按 Apple HIG 的 alert 规格：宽度固定 270pt，居中，不随屏幕变大。

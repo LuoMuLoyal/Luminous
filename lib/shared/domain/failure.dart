@@ -245,11 +245,12 @@ final class LucentFailure {
 
   @override
   String toString() {
+    final trace = traceId;
     final parts = <String>[
       'LucentFailure(kind: $kind',
       if (code != null) ', code: $code',
       if (statusCode != null) ', statusCode: $statusCode',
-      if (traceId != null && traceId!.isNotEmpty) ', traceId: $traceId',
+      if (trace != null && trace.isNotEmpty) ', traceId: $trace',
       if (clientErrorCode != null) ', clientErrorCode: $clientErrorCode',
       if (networkErrorCode != null) ', networkErrorCode: $networkErrorCode',
       ')',

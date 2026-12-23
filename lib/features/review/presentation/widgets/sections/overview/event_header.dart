@@ -1,8 +1,8 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/review/domain/entities/review.dart';
 import 'package:luminous/features/review/presentation/utils/review_formatters.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 回顾首屏的事件头部（被动展示）。
@@ -28,8 +28,10 @@ class EventHeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isActive = event.status == ReviewEventStatus.active;
+    final outcome = event.outcome;
+    final checkIn = todayCheckIn;
     final typography = context.theme.typography;
     final started = DateTime.tryParse(event.startedAt)?.toLocal();
     final elapsedDays = started == null
@@ -117,7 +119,7 @@ class EventHeaderSection extends StatelessWidget {
                 ),
               ),
             ],
-            if (!isActive && event.outcome != null) ...[
+            if (!isActive && outcome != null) ...[
               const SizedBox(height: Spacing.md),
               // 标签 + 结果徽标:徽标是固有宽度组件,放进 Row 会先把左侧标签
               // 挤到右边溢出;Wrap 在放不下时让徽标换到下一行。
@@ -133,18 +135,18 @@ class EventHeaderSection extends StatelessWidget {
                     ),
                   ),
                   _ReviewStatusChip(
-                    label: reviewOutcomeLabel(l10n, event.outcome!),
-                    tone: _outcomeTone(event.outcome!),
+                    label: reviewOutcomeLabel(l10n, outcome),
+                    tone: _outcomeTone(outcome),
                   ),
                 ],
               ),
             ],
             if (isActive) ...[
               const SizedBox(height: Spacing.md),
-              if (todayCheckIn != null)
+              if (checkIn != null)
                 Text(
                   l10n.reviewReviewCheckInDoneToday(
-                    reviewOutcomeLabel(l10n, todayCheckIn!.outcome),
+                    reviewOutcomeLabel(l10n, checkIn.outcome),
                   ),
                   style: typography.body.xs.copyWith(
                     color: SemanticColor.neutral.solid(context),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/features/today/domain/entities/suggestion.dart';
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
@@ -40,7 +41,7 @@ class _SuggestionFeedbackRowState extends ConsumerState<SuggestionFeedbackRow> {
 
   Future<void> _submit(TodaySuggestionFeedback feedback) async {
     setState(() => _isSubmitting = true);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       await ref
           .read(todaySuggestionProvider.notifier)
@@ -64,7 +65,7 @@ class _SuggestionFeedbackRowState extends ConsumerState<SuggestionFeedbackRow> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final ordered = [
       TodaySuggestionFeedback.accepted,
       TodaySuggestionFeedback.later,
@@ -152,7 +153,7 @@ class _SuggestionExplainButtonState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final params = (suggestionId: widget.suggestionId, language: locale);
 
@@ -232,7 +233,7 @@ class SuggestionExplanation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     return Container(
       padding: const EdgeInsets.all(Spacing.md),

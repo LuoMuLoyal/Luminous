@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/filter/panel.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 记录页的桌面筛选面板区块。
@@ -20,7 +20,7 @@ class RecordFilterPanelSection extends ConsumerWidget {
 
     return RecordFilterPanel(
       filters: dashboard.filters,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
       onFilterSelected: (type) =>
           ref.read(selectedRecordFilterProvider.notifier).setFilter(type),
     );

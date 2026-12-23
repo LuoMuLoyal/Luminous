@@ -46,7 +46,8 @@ final class FakeDeepLinkSource implements DeepLinkSource {
   void emit(Uri uri) => _controller?.add(uri);
 
   @override
-  Stream<Uri> get uriLinkStream => _injected ?? _controller!.stream;
+  Stream<Uri> get uriLinkStream =>
+      _injected ?? _controller?.stream ?? const Stream<Uri>.empty();
 
   @override
   Future<Uri?> getInitialLink() async => initial;

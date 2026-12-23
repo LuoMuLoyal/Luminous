@@ -6,9 +6,9 @@ import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/avatar/avatar_actions.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AvatarDraft {
@@ -54,7 +54,7 @@ Future<AvatarDraft?> pickAvatarDraft(
   if (bytes.isEmpty) {
     // 空文件(读取失败/损坏)按失败处理,给一条轻提示,不让用户以为选图成功。
     if (context.mounted) {
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       unawaited(Toast.show(context, l10n.profileAvatarEmptyFile));
     }
     return null;
@@ -118,7 +118,7 @@ class _AvatarCropperState extends State<AvatarCropper> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // 画布高度自适应:固定高度 + 弹窗固定上限的组合在大字号真机上会把按钮行顶出
     // 弹窗(标题、按钮标签都随字号长高,留给画布的空间相应变小)。弹窗高度有界时
@@ -200,7 +200,7 @@ class _AvatarCropperState extends State<AvatarCropper> {
     // 回调）已由 `if (!mounted) return;` 保证走到这里时 State 仍挂载，
     // 避免从 dispose 路径误传已失效的 context 给 Toast。
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     // 轻量反馈统一走 Toast（AGENTS.md「轻反馈用 AppToast」约定）,
     // 不在这里用 ScaffoldMessenger/SnackBar——对话框之上做全局提示。
     unawaited(Toast.show(context, l10n.profileAvatarCropFailed));

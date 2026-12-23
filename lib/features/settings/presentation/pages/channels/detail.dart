@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
@@ -16,7 +17,6 @@ import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/settings/domain/entities/channel.dart';
 import 'package:luminous/features/settings/presentation/providers/channels/list.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:settings_ui/settings_ui.dart';
 
@@ -28,7 +28,7 @@ class ChannelDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final asyncEntry = ref.watch(channelDetailProvider(id));
     final locale = Localizations.localeOf(context).toLanguageTag();
 
@@ -176,7 +176,7 @@ Future<void> _setBotEnabled(
   ChannelBot? bot,
   bool enabled,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     await unwrapFailure(
       ref
@@ -218,7 +218,7 @@ Future<void> _unbind(
   WidgetRef ref,
   ChannelBinding binding,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final confirmed = await showDangerConfirmationDialog(
     context: context,
     title: l10n.settingsChannelsUnbindConfirmTitle,
@@ -325,17 +325,18 @@ class _ChannelPairSheetState extends ConsumerState<_ChannelPairSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final expires = _code?.expiresAt.toLocal();
+    final l10n = context.l10n;
+    final code = _code;
+    final expires = code?.expiresAt.toLocal();
     final expiresLabel = expires == null
         ? ''
         : l10n.settingsChannelsPairExpiresLabel(
             '${expires.hour.toString().padLeft(2, '0')}:'
             '${expires.minute.toString().padLeft(2, '0')}',
           );
-    final sample = _code == null
+    final sample = code == null
         ? ''
-        : l10n.settingsChannelsPairSample(_code!.code);
+        : l10n.settingsChannelsPairSample(code.code);
 
     return SafeArea(
       child: Padding(
@@ -377,7 +378,7 @@ class _ChannelPairSheetState extends ConsumerState<_ChannelPairSheet> {
                 actionLabel: l10n.settingsChannelsPairRefreshAction,
                 onAction: () => unawaited(_loadCode()),
               )
-            else if (_code != null) ...[
+            else if (code != null) ...[
               Text(
                 l10n.settingsChannelsPairCodeLabel,
                 style: context.theme.typography.body.sm.copyWith(
@@ -386,7 +387,7 @@ class _ChannelPairSheetState extends ConsumerState<_ChannelPairSheet> {
               ),
               const SizedBox(height: Spacing.sm),
               SelectableText(
-                _code!.code,
+                code.code,
                 style: context.theme.typography.display.md,
               ),
               if (expiresLabel.isNotEmpty) ...[
@@ -476,7 +477,7 @@ class _ChannelBotConfigSheetState
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     Map<String, String>? secrets;
     Map<String, Object>? config;
     String? validationError;
@@ -553,7 +554,7 @@ class _ChannelBotConfigSheetState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -665,7 +666,7 @@ class _ChannelSendSheetState extends ConsumerState<_ChannelSendSheet> {
   }
 
   Future<void> _send() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final text = _textController.text.trim();
     if (text.isEmpty) {
       await Toast.show(context, l10n.settingsChannelsOutboundEmptyToast);
@@ -703,7 +704,7 @@ class _ChannelSendSheetState extends ConsumerState<_ChannelSendSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(

@@ -1,10 +1,10 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
 import 'package:luminous/features/medicine/presentation/utils/reminder_format.dart';
 import 'package:luminous/features/medicine/presentation/widgets/shared/workspace_parts.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReminderTodayLogPanel extends StatelessWidget {
@@ -14,7 +14,7 @@ class ReminderTodayLogPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final visibleLogs = logs.isEmpty
         ? <DoseLogItem>[]
         : logs.take(3).toList(growable: false);
@@ -94,7 +94,7 @@ class _ReminderDeliveryLogPanelState extends State<ReminderDeliveryLogPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final visibleLogs = (_showAll ? widget.logs : widget.logs.take(5)).toList(
       growable: false,
     );
@@ -172,7 +172,7 @@ class _DeliveryLogRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final color = _deliveryStatusColor(log.status);
     final typography = context.theme.typography;
     final row = Padding(
@@ -238,7 +238,7 @@ class _TodayLogRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final color = switch (log.status) {
       DoseLogStatus.taken => SemanticColor.success,
       DoseLogStatus.skipped => SemanticColor.neutral,

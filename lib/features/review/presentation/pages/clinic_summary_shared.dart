@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/network/contract/api_paths.dart';
 import 'package:luminous/core/providers/network/network_client.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -8,7 +9,6 @@ import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/review/presentation/providers/clinic_summary.dart';
 import 'package:luminous/features/review/presentation/utils/pdf_download.dart';
 import 'package:luminous/features/review/presentation/widgets/shared/clinic_summary_content.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +35,7 @@ class _ClinicSummarySharedPageState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final async = ref.watch(clinicSummarySharedProvider(widget.token));
 
     return PageScaffold(
@@ -87,7 +87,7 @@ class _ClinicSummarySharedPageState
   // ── PDF download (public endpoint, no auth) ──────────────────────────────
 
   Future<void> _downloadPdf() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final dio = ref.read(lucentDioClientProvider).dio;
 
     setState(() => _isPdfDownloading = true);

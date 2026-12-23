@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/features/record/domain/constants/symptom_catalog.dart';
 import 'package:luminous/features/record/domain/entities/quick_entry_intent.dart';
@@ -20,7 +21,6 @@ import 'package:luminous/features/record/presentation/widgets/dialogs/fast_entry
 import 'package:luminous/features/record/presentation/widgets/dialogs/symptom_quick_entry_sheet.dart';
 import 'package:luminous/features/record/presentation/widgets/dialogs/water_quick_entry_sheet.dart';
 import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 
 /// Drives the quick-action **tap** surfaces (sheets, dialogs, routes).
 ///
@@ -87,7 +87,7 @@ class QuickEntryExecutor {
 
   Future<void> _recordWater(QuickEntryExecutionContext context) async {
     final buildContext = context.buildContext;
-    final l10n = AppLocalizations.of(buildContext)!;
+    final l10n = buildContext.l10n;
     QuickEntryUndoAction? undoAction;
 
     // Show the water amount sheet; the user picks a preset or enters a custom
@@ -143,7 +143,7 @@ class QuickEntryExecutor {
     String moreRoute,
   ) async {
     final buildContext = context.buildContext;
-    final l10n = AppLocalizations.of(buildContext)!;
+    final l10n = buildContext.l10n;
     // 不等网络：首屏用本地目录立刻打开 sheet，后端目录（顺序/未知码）由 provider
     // 在后台刷新，下一次打开生效。
     final catalog = loadSymptomCatalog();
@@ -186,7 +186,7 @@ class QuickEntryExecutor {
     String? customLabel,
   }) async {
     final buildContext = context.buildContext;
-    final l10n = AppLocalizations.of(buildContext)!;
+    final l10n = buildContext.l10n;
     final severityLabel = symptomSeverityLabel(l10n, severity);
     final flow = SymptomQuickEntryFlow(
       createRecord: createRecord,
@@ -279,7 +279,7 @@ class QuickEntryExecutor {
       if (!buildContext.mounted) return;
       await Toast.show(
         buildContext,
-        AppLocalizations.of(buildContext)!.recordQuickUndoFailedToast,
+        buildContext.l10n.recordQuickUndoFailedToast,
       );
     }
   }

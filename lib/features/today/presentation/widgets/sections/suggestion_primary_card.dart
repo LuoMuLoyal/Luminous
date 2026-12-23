@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
@@ -79,7 +80,7 @@ class _SuggestionPrimaryCardState extends ConsumerState<SuggestionPrimaryCard>
 
   Future<void> _skipDose(TodaySuggestionAction action) async {
     setState(() => _loadingActionIds.add(action.actionId));
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       final params = Uri.parse(action.route).queryParameters;
       final medicineId = params['currentMedicineId'];
@@ -115,8 +116,10 @@ class _SuggestionPrimaryCardState extends ConsumerState<SuggestionPrimaryCard>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final card = widget.card;
+    final dashboard = widget.dashboard;
+    final feedbackOptions = card.feedbackOptions;
     final cardTone = mapTone(card.cardTone);
     final isFading =
         card.lifecycleState == TodaySuggestionLifecycleState.fading;
@@ -184,11 +187,9 @@ class _SuggestionPrimaryCardState extends ConsumerState<SuggestionPrimaryCard>
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (card.subtype == 'water' && widget.dashboard != null) ...[
+                  if (card.subtype == 'water' && dashboard != null) ...[
                     const SizedBox(height: Spacing.md),
-                    WaterProgressBar(
-                      progress: widget.dashboard!.water.progress,
-                    ),
+                    WaterProgressBar(progress: dashboard.water.progress),
                   ],
                   const SizedBox(height: Spacing.md),
                   // The backend exposes secondary actions and the evidence
@@ -256,12 +257,12 @@ class _SuggestionPrimaryCardState extends ConsumerState<SuggestionPrimaryCard>
                       ],
                     ),
                   ),
-                  if (card.feedbackOptions != null &&
-                      card.feedbackOptions!.isNotEmpty) ...[
+                  if (feedbackOptions != null &&
+                      feedbackOptions.isNotEmpty) ...[
                     const SizedBox(height: Spacing.lg),
                     SuggestionFeedbackRow(
                       suggestionId: card.id,
-                      feedbackOptions: card.feedbackOptions!,
+                      feedbackOptions: feedbackOptions,
                     ),
                   ],
                 ],

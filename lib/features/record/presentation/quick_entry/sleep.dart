@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
@@ -10,7 +11,6 @@ import 'package:luminous/features/record/application/usecases/quick_entry_sleep.
 import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
 import 'package:luminous/features/record/presentation/quick_entry/core/quick_entry_providers.dart';
 import 'package:luminous/features/record/presentation/widgets/dialogs/sleep_quick_entry_sheet.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One-off sleep quick entry: prefill the sheet → open the sheet → write
@@ -34,7 +34,7 @@ Future<void> handleSleepQuickEntry(
     return;
   }
 
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final flow = ref.read(sleepQuickEntryFlowProvider);
   final prefill = await flow.resolvePrefill(selectedDate);
   if (!context.mounted) return;
@@ -110,9 +110,6 @@ Future<void> undoDailyRecordQuickAction(
   } catch (e, st) {
     ref.read(talkerProvider).error('undoDailyRecordQuickAction failed: $e', st);
     if (!context.mounted) return;
-    await Toast.show(
-      context,
-      AppLocalizations.of(context)!.recordQuickUndoFailedToast,
-    );
+    await Toast.show(context, context.l10n.recordQuickUndoFailedToast);
   }
 }

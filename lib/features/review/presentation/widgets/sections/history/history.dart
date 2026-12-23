@@ -2,10 +2,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/features/review/domain/entities/review.dart';
 import 'package:luminous/features/review/presentation/utils/review_formatters.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 过去的观察历史：按事件逐条列出（最近在前），不按月份分组。
@@ -157,7 +157,7 @@ class _ReviewHistorySectionState extends ConsumerState<ReviewHistorySection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return FCard(
@@ -342,7 +342,7 @@ class _LoadMoreErrorRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Row(
       children: [
         Expanded(
@@ -389,7 +389,7 @@ class _HistoryEventRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isActive = event.status == ReviewEventStatus.active;
     final endLabel = event.endedAt != null
         ? reviewShortDateLabel(context, event.endedAt!)
@@ -517,7 +517,7 @@ class _StatusFilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final options = <(String, ReviewEventStatus?, String)>[
       ('all', null, l10n.reviewReviewHistoryFilterAll),

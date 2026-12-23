@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +27,7 @@ class AssistantToolApprovalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final busy = onDecide == null || !approval.isActionable;
 
     return DecoratedBox(

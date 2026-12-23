@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/icon_action_button.dart';
@@ -15,7 +16,6 @@ import 'package:luminous/features/mine/presentation/widgets/views/dashboard_view
 import 'package:luminous/features/mine/presentation/widgets/views/skeleton_view.dart';
 import 'package:luminous/features/shell/presentation/deferred_content.dart';
 import 'package:luminous/features/shell/presentation/desktop_tab_shell.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MinePage extends ConsumerWidget {
@@ -31,7 +31,7 @@ class MinePage extends ConsumerWidget {
     final session = ref.watch(authSessionProvider);
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= Breakpoints.desktop;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final unreadAsync = ref.watch(notificationUnreadCountProvider);
     final hasUnread =
@@ -117,7 +117,7 @@ class MineErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return StateErrorView(
       title: l10n.mineErrorTitle,

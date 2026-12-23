@@ -1,7 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DialogShell extends StatelessWidget {
@@ -138,7 +138,7 @@ Future<bool> showDangerConfirmationDialog({
   required String confirmLabel,
   String? cancelLabel,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final screenWidth = MediaQuery.sizeOf(context).width;
   final result = await showAppDialog<bool>(
     context: context,

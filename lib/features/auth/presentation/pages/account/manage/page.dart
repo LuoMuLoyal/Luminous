@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
@@ -15,7 +16,6 @@ import 'package:luminous/features/auth/presentation/pages/account/manage/section
 import 'package:luminous/features/auth/presentation/providers/account/account.dart';
 import 'package:luminous/features/auth/presentation/providers/session_state.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/auth_scroll_body.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AccountManagePage extends HookConsumerWidget {
@@ -28,7 +28,7 @@ class AccountManagePage extends HookConsumerWidget {
     final session = ref.watch(authSessionProvider);
     final accountState = ref.watch(authAccountProvider);
     final accountNotifier = ref.read(authAccountProvider.notifier);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final user = session.user as AuthUser?;
     final resolvingSession = session.isLoading;
     final signedOut = !session.canAccessProtectedData || user == null;

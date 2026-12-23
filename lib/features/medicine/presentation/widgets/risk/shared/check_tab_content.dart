@@ -163,14 +163,10 @@ class _CheckTabContentState extends State<CheckTabContent> {
             SafeStateCard(l10n: l10n, result: result),
           ],
           // Overall recommendation (LLM only).
-          if (_isLlm &&
-              result.overallRecommendation != null &&
-              result.overallRecommendation!.trim().isNotEmpty) ...[
+          if (result.overallRecommendation case final recommendation?
+              when _isLlm && recommendation.trim().isNotEmpty) ...[
             const SizedBox(height: Spacing.xl),
-            OverallRecommendationCard(
-              l10n: l10n,
-              text: result.overallRecommendation!,
-            ),
+            OverallRecommendationCard(l10n: l10n, text: recommendation),
           ],
         ],
       ),

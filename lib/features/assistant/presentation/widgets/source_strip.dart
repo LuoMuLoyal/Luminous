@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/ui_formatters.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -37,7 +38,7 @@ class _AssistantSourceStripState extends State<AssistantSourceStrip> {
       return const SizedBox.shrink();
     }
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,7 +210,7 @@ class _ToolDetailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final localized = localizeToolName(tool, context);
     final title = label == null ? localized : '$localized($label)';
 
@@ -398,7 +399,7 @@ class _SourceTierBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final (label, background, foreground) = switch (type) {
       AssistantKnowledgeSourceType.leaflet => (

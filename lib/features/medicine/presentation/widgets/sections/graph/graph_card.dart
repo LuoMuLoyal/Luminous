@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/medicine/domain/entities/graph_view_mode.dart';
 import 'package:luminous/features/medicine/domain/entities/relations.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -21,7 +22,7 @@ class GraphViewToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isGraph = mode is GraphMode;
     // 图标按钮，长在标题行右侧：切换是次要动作，之前单独占一行会在标题与内容
     // 之间留出一段空白，也让「读这张卡」的主线被打断。
@@ -162,7 +163,7 @@ class GraphQueryBody<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     if (result.isAnswerable) {
       final items = result.safeItems;
       if (items.isEmpty) {
@@ -196,7 +197,7 @@ class GraphUnavailableNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final isNotConfigured = status == GraphQueryStatus.notConfigured;
     // 未配置是「要配」而不是「要等」，重试对它没有意义。
@@ -317,7 +318,7 @@ class GraphCoverageNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     // 只在**覆盖不全**时出现。
     //
     // 全部可解析时说「3 / 3 种药参与分析」是一句没有信息量的话，而七个图卡

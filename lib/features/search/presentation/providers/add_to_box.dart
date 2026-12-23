@@ -7,6 +7,7 @@ import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/medicine/risk_check.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
@@ -15,7 +16,6 @@ import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/features/health_context/domain/entities/write_inputs.dart';
 import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/search/presentation/providers/add_precheck.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared "add to drugbox" closed loop (F-9), the single implementation used
@@ -34,7 +34,7 @@ Future<void> addMedicineToBoxWithPrecheck(
   required String sourceRefId, // 药品库产品 id
   required String displayName,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
 
   final authSession = ref.read(authSessionProvider);
   if (!authSession.canAccessProtectedData) {

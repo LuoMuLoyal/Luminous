@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/features/scan/presentation/providers/entry.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 快捷操作区块：加药 / 搜索 / 扫码 / 拍照识药 / 新建提醒 / 安全自查。
@@ -19,7 +19,7 @@ class QuickOperationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final operations = [
       _QuickOperation(
         icon: SemanticIcons.actionAdd,

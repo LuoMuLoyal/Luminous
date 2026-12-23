@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/medicine/design/copy.dart';
 import 'package:luminous/features/medicine/presentation/providers/surface.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/mobile_safety.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 安全引擎区块：风险检查结论 + 告警。
@@ -17,7 +17,7 @@ class SafetyEngineSection extends ConsumerWidget {
     final workspace = ref.watch(medicineSurfaceStateProvider).dataOrNull;
     if (workspace == null) return const SizedBox.shrink();
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     // 告警由风险检查记录实时派生；bestRecord 为 null 时传可空结果，
     // medicineAlertsFromRiskCheck 对 null 已返回 const []，避免用空结果伪造
     // 「全部通过」告警（未知不得映射为 0）。

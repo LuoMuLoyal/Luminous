@@ -68,6 +68,8 @@ class MedicineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final borderRadius = context.theme.style.borderRadius;
+    final strengthText = strength?.trim();
+    final refillText = refillLabel?.trim();
     final card = PressScale(
       onTap: onTap,
       child: LightGlass(
@@ -107,10 +109,10 @@ class MedicineCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (strength != null && strength!.trim().isNotEmpty) ...[
+                  if (strengthText != null && strengthText.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
-                      strength!.trim(),
+                      strengthText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.theme.typography.body.xs.copyWith(
@@ -128,11 +130,10 @@ class MedicineCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (refillLabel != null &&
-                      refillLabel!.trim().isNotEmpty) ...[
+                  if (refillText != null && refillText.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
-                      refillLabel!.trim(),
+                      refillText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.theme.typography.body.xs2.copyWith(

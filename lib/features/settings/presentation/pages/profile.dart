@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
@@ -52,7 +53,7 @@ class ProfilePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final session = ref.watch(authSessionProvider);
     final user = session.user as AuthUser?;
     final avatarDraft = useState<AvatarDraft?>(null);
@@ -201,11 +202,10 @@ class ProfilePage extends HookConsumerWidget {
                   FTile(
                     key: const Key('profile-nickname-row'),
                     title: Text(l10n.profileNicknameLabel),
-                    details: AppTileValue(
-                      user?.nickname?.trim().isNotEmpty == true
-                          ? user!.nickname!.trim()
-                          : l10n.profileEmptyValue,
-                    ),
+                    details: AppTileValue(switch (user?.nickname?.trim()) {
+                      final nickname? when nickname.isNotEmpty => nickname,
+                      _ => l10n.profileEmptyValue,
+                    }),
                     suffix: const Icon(SemanticIcons.actionNext),
                     onPress: () => unawaited(editNickname()),
                   ),
@@ -325,7 +325,7 @@ class _HealthProfileCardState extends ConsumerState<_HealthProfileCard> {
     if (!context.mounted) return;
     final state = ref.read(healthProfileFormProvider);
     if (state.isSaving) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final saved = await ref
         .read(healthProfileFormProvider.notifier)
         .save(input);
@@ -360,7 +360,7 @@ class _HealthProfileCardState extends ConsumerState<_HealthProfileCard> {
 
   /// 出生日期:直接弹出裸日历 sheet,选中日期即弹回并提交,无确认按钮。
   Future<void> _editBirthDate(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final picked = await showFSheet<DateTime>(
       context: context,
       side: FLayout.btt,
@@ -414,7 +414,7 @@ class _HealthProfileCardState extends ConsumerState<_HealthProfileCard> {
   }
 
   Future<void> _editSexAtBirth(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final current = HealthSexAtBirth.fromValue(widget.profile.sexAtBirth);
     final picked = await showFSheet<HealthSexAtBirth>(
       context: context,
@@ -469,7 +469,7 @@ class _HealthProfileCardState extends ConsumerState<_HealthProfileCard> {
   }
 
   Future<void> _editHeight(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final imperial = isImperialUnitSystem(widget.profile.unitSystem);
     await _edit<double>(
       context: context,
@@ -488,7 +488,7 @@ class _HealthProfileCardState extends ConsumerState<_HealthProfileCard> {
   }
 
   Future<void> _editWeight(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final imperial = isImperialUnitSystem(widget.profile.unitSystem);
     await _edit<double>(
       context: context,
@@ -507,7 +507,7 @@ class _HealthProfileCardState extends ConsumerState<_HealthProfileCard> {
   @override
   Widget build(BuildContext context) {
     final profile = widget.profile;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final sex = HealthSexAtBirth.fromValue(profile.sexAtBirth);
     final unit = HealthUnitSystem.fromValue(profile.unitSystem);
     final imperial = isImperialUnitSystem(profile.unitSystem);
@@ -753,7 +753,7 @@ class _DietaryPreferencesRowState extends State<_DietaryPreferencesRow> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final current = _pending ?? widget.diets;
     return FSelectMenuTile<HealthDietaryPreference>(
       key: const Key('profile-dietary-preferences-row'),

@@ -1,8 +1,8 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_anatomy_map.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `body.anatomy_map` component.
@@ -23,7 +23,7 @@ class _BodyMapSectionState extends State<BodyMapSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final selected =
         _selected ?? BodyAnatomyLookup.findZone(BodySex.male, _side, null);

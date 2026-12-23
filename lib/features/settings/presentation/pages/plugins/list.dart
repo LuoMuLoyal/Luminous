@@ -6,6 +6,7 @@ import 'package:luminous/app/composition/customizer/layout_repository.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
@@ -35,7 +36,7 @@ class PluginsSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final asyncList = ref.watch(pluginsListProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final scheme = Theme.of(context).colorScheme;
@@ -159,7 +160,7 @@ Future<void> _setEnabled(
   PluginListEntry entry,
   bool enabled,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final locale = Localizations.localeOf(context).toLanguageTag();
 
   if (enabled && entry.directory.permissions.isNotEmpty) {
@@ -233,7 +234,7 @@ Future<bool> _confirmEnable(
   required String name,
   required List<PluginPermission> permissions,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   return await showAppDialog<bool>(
         context: context,
         maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,

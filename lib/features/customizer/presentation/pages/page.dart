@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/generative/slot_editor.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/customizer/domain/entities/edit.dart';
 import 'package:luminous/features/customizer/presentation/providers/draft.dart';
 import 'package:luminous/features/customizer/presentation/widgets/palette.dart';
@@ -78,7 +79,7 @@ class _CustomizerPageState extends ConsumerState<CustomizerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final draft = ref.watch(editSessionProvider);
     final catalog = ref.watch(surfaceCatalogProvider);
 
@@ -250,9 +251,7 @@ class _CustomizerPageState extends ConsumerState<CustomizerPage> {
                       ),
                       const SizedBox(height: Spacing.md),
                       Text(
-                        AppLocalizations.of(
-                          sheetContext,
-                        )!.customizerAddComponents,
+                        sheetContext.l10n.customizerAddComponents,
                         style: sheetContext.theme.typography.body.md.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -354,7 +353,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final titleText = Text(
       title,
@@ -446,7 +445,7 @@ class _PlacementTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final notifier = ref.read(editSessionProvider.notifier);
     final registry = ref.watch(componentRegistryProvider);
     final id = placement.id;
@@ -618,7 +617,7 @@ class _SizePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // 按从小到大固定顺序渲染，保证同一组件每次进入编排页按钮顺序一致。
     final options = [

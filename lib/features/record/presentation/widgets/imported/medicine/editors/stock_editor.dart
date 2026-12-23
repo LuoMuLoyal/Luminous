@@ -3,13 +3,13 @@ import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the stock editor for one current medicine.
@@ -68,7 +68,7 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final stock = int.tryParse(_stock.text.trim());
     if (stock == null || stock < 0 || stock > 100000) {
       return _showError(l10n.recordStockInvalidStock);
@@ -104,7 +104,7 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
   }
 
   Future<void> _delete() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showImportedDeleteDialog(
       context,
       title: l10n.recordEditorDeleteConfirmTitle,
@@ -140,7 +140,7 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final hasRecord = widget.item.stock != null;
     return ImportedEditorScaffold(
       title: l10n.recordStockEditorTitle,
@@ -157,8 +157,9 @@ class _StockEditorState extends ConsumerState<_StockEditor> {
         Text(
           [
             widget.item.name,
-            if (widget.item.strength?.trim().isNotEmpty == true)
-              widget.item.strength!.trim(),
+            if (widget.item.strength?.trim() case final strength?
+                when strength.isNotEmpty)
+              strength,
           ].join(' · '),
           style: context.theme.typography.body.md.copyWith(
             fontWeight: FontWeight.w700,

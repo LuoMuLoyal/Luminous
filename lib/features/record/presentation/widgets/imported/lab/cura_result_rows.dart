@@ -191,10 +191,12 @@ CuraRangeVerdict _compare(CuraDocumentResult r) {
   final bounds = _parseRange(r.range, r.unit ?? measured.unit);
   if (bounds == null) return CuraRangeVerdict.unknown;
   // Boundary equality stays in-range.
-  if (bounds.low != null && measured.number < bounds.low!) {
+  final low = bounds.low;
+  if (low != null && measured.number < low) {
     return CuraRangeVerdict.low;
   }
-  if (bounds.high != null && measured.number > bounds.high!) {
+  final high = bounds.high;
+  if (high != null && measured.number > high) {
     return CuraRangeVerdict.high;
   }
   return CuraRangeVerdict.inRange;
@@ -206,9 +208,11 @@ CuraRangeVerdict _compare(CuraDocumentResult r) {
   if (text.isEmpty || text.startsWith('<') || text.startsWith('>')) return null;
   final match = RegExp(r'^(\d[\d,]*(?:\.\d+)?)\s*(.*)$').firstMatch(text);
   if (match == null) return null;
-  final number = double.tryParse(match[1]!.replaceAll(',', ''));
+  final numberText = match.group(1);
+  if (numberText == null) return null;
+  final number = double.tryParse(numberText.replaceAll(',', ''));
   if (number == null) return null;
-  final tail = match[2]!.trim();
+  final tail = match.group(2)?.trim() ?? '';
   // Trailing non-unit → not a value.
   if (tail.isNotEmpty && !_looksLikeUnit(tail)) return null;
   return (number: number, unit: tail.isEmpty ? null : tail);

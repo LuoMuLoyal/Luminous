@@ -105,8 +105,9 @@ class MealPlanSummaryCard extends StatelessWidget {
         visibleTags.isNotEmpty ||
         (trimmedDifficulty != null && trimmedDifficulty.isNotEmpty);
     final durationText = _resolveDurationText();
-    final mealsText = mealsLabel?.trim().isNotEmpty == true
-        ? mealsLabel!.trim()
+    final trimmedMeals = mealsLabel?.trim();
+    final mealsText = trimmedMeals != null && trimmedMeals.isNotEmpty
+        ? trimmedMeals
         : _plural(mealsPerDay, 'meal/day', 'meals/day');
 
     final card = FCard(

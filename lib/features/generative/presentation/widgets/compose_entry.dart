@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/features/generative/domain/entities/generation.dart';
 import 'package:luminous/features/generative/presentation/gates/surfaces.dart';
@@ -9,7 +10,6 @@ import 'package:luminous/features/generative/presentation/providers/generation.d
 import 'package:luminous/features/generative/presentation/providers/slot_spec.dart';
 import 'package:luminous/features/generative/presentation/providers/surface_state.dart';
 import 'package:luminous/features/generative/presentation/widgets/slot_preview.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 
 /// 生成式区块在**页面上**的呈现：标题 + 内容。
 ///
@@ -28,7 +28,7 @@ class GenerativeComposeEntry extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final surface = ref.watch(generativeSurfaceIdProvider);
     final spec = ref.watch(generativeSlotSpecProvider(surface));
     final state = ref.watch(generativeStateProvider);

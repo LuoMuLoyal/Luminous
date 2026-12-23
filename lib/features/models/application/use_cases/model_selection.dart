@@ -36,14 +36,14 @@ String? validateProviderDraft(ModelProviderDraft draft) {
         uri.hasFragment) {
       return 'baseUrlInvalid';
     }
-    if (draft.protocol == null || draft.protocol!.isEmpty) {
+    if (draft.protocol?.isEmpty ?? true) {
       return 'protocolRequired';
     }
   }
   final connection = draft.connection;
   if (connection != null) {
     if (connection.authMethod == 'api_key' &&
-        (connection.apiKey == null || connection.apiKey!.trim().isEmpty)) {
+        (connection.apiKey?.trim().isEmpty ?? true)) {
       return 'apiKeyRequired';
     }
     if (connection.authMethod == 'oauth') {

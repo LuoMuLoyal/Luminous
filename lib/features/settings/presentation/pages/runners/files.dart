@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
@@ -13,7 +14,6 @@ import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/settings/domain/entities/runner.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/runners/detail.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -41,7 +41,7 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final runnerAsync = ref.watch(runnerByIdProvider(widget.id));
     final listingAsync = ref.watch(runnerDirectoryProvider(widget.id, _path));
 
@@ -145,7 +145,7 @@ class _RunnerFilesPageState extends ConsumerState<RunnerFilesPage> {
   }
 
   Future<void> _shareFile(BuildContext context, RunnerDirEntry entry) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     // Soft cap for phone share sheet; runner hard max is higher.
     if (entry.size > 8 * 1024 * 1024) {
       await Toast.show(context, l10n.settingsRunnersFilesTooLargeToast);

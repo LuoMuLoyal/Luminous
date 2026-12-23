@@ -1,6 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/l10n/app_localizations.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MealDishEditorSection extends StatelessWidget {
@@ -21,7 +21,7 @@ class MealDishEditorSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return Column(

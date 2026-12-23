@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/dose_history_calendar.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for `dose.history_calendar`.
@@ -34,7 +34,7 @@ class _DoseHistoryCalendarSectionState
       return const SizedBox.shrink();
     }
     final monthHistory = _mapMonth(history);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = Theme.of(context).textTheme;
 
     return Padding(

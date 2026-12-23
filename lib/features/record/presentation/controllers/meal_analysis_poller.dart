@@ -38,11 +38,12 @@ class MealAnalysisPoller {
   /// Safe to call from a [WidgetsBinding.addPostFrameCallback] on every build;
   /// the method is a no-op when the state has not changed.
   void sync(bool isAnalyzing) {
-    if (isAnalyzing && _analysisPoller == null) {
+    final poller = _analysisPoller;
+    if (isAnalyzing && poller == null) {
       _pollInterval = _initialPollInterval;
       _scheduleNextPoll();
-    } else if (!isAnalyzing && _analysisPoller != null) {
-      _analysisPoller!.cancel();
+    } else if (!isAnalyzing && poller != null) {
+      poller.cancel();
       _analysisPoller = null;
     }
   }

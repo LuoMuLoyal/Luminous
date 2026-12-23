@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
@@ -23,7 +24,7 @@ class RunnersSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final asyncList = ref.watch(runnersListProvider);
 
     return PageScaffold(
@@ -159,8 +160,9 @@ class _RunnerPairSheetState extends ConsumerState<_RunnerPairSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final expires = _code?.expiresAt.toLocal();
+    final l10n = context.l10n;
+    final code = _code;
+    final expires = code?.expiresAt.toLocal();
     final expiresLabel = expires == null
         ? ''
         : l10n.settingsRunnersPairExpiresLabel(
@@ -215,7 +217,7 @@ class _RunnerPairSheetState extends ConsumerState<_RunnerPairSheet> {
                 actionLabel: l10n.settingsRunnersPairRefreshAction,
                 onAction: () => unawaited(_loadCode()),
               )
-            else if (_code != null) ...[
+            else if (code != null) ...[
               Text(
                 l10n.settingsRunnersPairCodeLabel,
                 style: context.theme.typography.body.sm.copyWith(
@@ -224,7 +226,7 @@ class _RunnerPairSheetState extends ConsumerState<_RunnerPairSheet> {
               ),
               const SizedBox(height: Spacing.sm),
               SelectableText(
-                _code!.code,
+                code.code,
                 style: context.theme.typography.display.md,
               ),
               if (expiresLabel.isNotEmpty) ...[

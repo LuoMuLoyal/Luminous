@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/design/tokens/lucide_icon_bridge.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/icon_picker_sheet.dart';
@@ -46,7 +47,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final saved = ref.watch(navConfigProvider);
     final draft = ref.watch(navDraftProvider);
 
@@ -168,10 +169,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
     final violation = resolution.rejection;
     if (violation != null) {
       unawaited(
-        Toast.show(
-          context,
-          _violationMessage(AppLocalizations.of(context)!, violation),
-        ),
+        Toast.show(context, _violationMessage(context.l10n, violation)),
       );
       return;
     }
@@ -183,7 +181,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
     final saved = ref.read(navConfigProvider);
     final draft = ref.read(navDraftProvider) ?? saved;
     if (_isDirty(saved, draft)) {
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       final confirmed = await showDangerConfirmationDialog(
         context: context,
         title: l10n.shellNavDiscardTitle,
@@ -210,7 +208,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
   }
 
   Future<void> _confirmRestoreDefaults(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showDangerConfirmationDialog(
       context: context,
       title: l10n.shellNavResetConfirmTitle,
@@ -227,10 +225,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
     final violation = resolution.rejection;
     if (violation != null && mounted) {
       unawaited(
-        Toast.show(
-          context,
-          _violationMessage(AppLocalizations.of(context)!, violation),
-        ),
+        Toast.show(context, _violationMessage(context.l10n, violation)),
       );
     }
     return resolution;
@@ -245,10 +240,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
     final violation = resolution.rejection;
     if (violation != null && mounted) {
       unawaited(
-        Toast.show(
-          context,
-          _violationMessage(AppLocalizations.of(context)!, violation),
-        ),
+        Toast.show(context, _violationMessage(context.l10n, violation)),
       );
     }
   }
@@ -260,10 +252,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
     final violation = resolution.rejection;
     if (violation != null && mounted) {
       unawaited(
-        Toast.show(
-          context,
-          _violationMessage(AppLocalizations.of(context)!, violation),
-        ),
+        Toast.show(context, _violationMessage(context.l10n, violation)),
       );
     }
   }
@@ -274,10 +263,10 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
     int newListIndex,
     int newItemIndex,
   ) {
-    final state = ref.read(navDraftProvider);
-    if (state?.tabs == null) return;
-    final l10n = AppLocalizations.of(context)!;
-    final beforeVisible = state!.tabs!.where((t) => t.isVisible).toList()
+    final tabs = ref.read(navDraftProvider)?.tabs;
+    if (tabs == null) return;
+    final l10n = context.l10n;
+    final beforeVisible = tabs.where((t) => t.isVisible).toList()
       ..sort((a, b) => a.order.compareTo(b.order));
     final movingToVisible = newListIndex == 0;
     final wasHidden = !tab.isVisible;
@@ -420,7 +409,7 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
   }
 
   void _moveInSection(ResolvedTab row, int delta) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final resolution = ref.read(navDraftProvider.notifier).move(row.id, delta);
     final violation = resolution.rejection;
     if (violation != null) {
@@ -429,11 +418,11 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
   }
 
   void _toggleVisible(ResolvedTab row, AppLocalizations l10n) {
-    final state = ref.read(navDraftProvider);
-    if (state?.tabs == null) return;
-    final visible = state!.tabs!.where((t) => t.isVisible).toList()
+    final tabs = ref.read(navDraftProvider)?.tabs;
+    if (tabs == null) return;
+    final visible = tabs.where((t) => t.isVisible).toList()
       ..sort((a, b) => a.order.compareTo(b.order));
-    final hidden = state.tabs!.where((t) => !t.isVisible).toList()
+    final hidden = tabs.where((t) => !t.isVisible).toList()
       ..sort((a, b) => a.order.compareTo(b.order));
     final resolution = ref
         .read(navDraftProvider.notifier)
@@ -746,7 +735,7 @@ class _AppearanceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final theme = context.theme;
 
     String presetLabel(NavGlassPreset preset) => switch (preset) {

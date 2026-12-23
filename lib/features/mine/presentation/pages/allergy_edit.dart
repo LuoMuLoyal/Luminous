@@ -10,6 +10,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/forms/validators.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
@@ -20,7 +21,6 @@ import 'package:luminous/features/health_context/domain/entities/write_inputs.da
 import 'package:luminous/features/mine/presentation/providers/health_edit_forms.dart';
 import 'package:luminous/features/mine/presentation/utils/health_enum_l10n.dart';
 import 'package:luminous/features/mine/presentation/widgets/shared/edit_form_loading.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AllergyEditPage extends HookConsumerWidget {
@@ -30,7 +30,7 @@ class AllergyEditPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isNew = allergyId == null;
     final isEdit = !isNew;
 
@@ -74,7 +74,7 @@ class AllergyEditPage extends HookConsumerWidget {
     void onSave() {
       final labelError = RequiredInput.validate(
         labelController.text,
-        AppLocalizations.of(context)!.mineEditFieldLabelRequired,
+        context.l10n.mineEditFieldLabelRequired,
       );
       if (labelError != null) {
         unawaited(Toast.show(context, labelError));

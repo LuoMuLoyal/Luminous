@@ -4,6 +4,7 @@ import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/sensitive_action_resolver.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
@@ -20,7 +21,7 @@ class DataExportPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
 
     final exportAsync = ref.watch(dataExportControllerProvider);
@@ -166,7 +167,7 @@ class DataExportPage extends ConsumerWidget {
 
   Future<void> _exportRawHealthData(BuildContext context, WidgetRef ref) async {
     if (ref.read(rawDataExportInFlightProvider)) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final inFlight = ref.read(rawDataExportInFlightProvider.notifier);
     inFlight.setInFlight(true);
     try {
@@ -329,7 +330,7 @@ class DataExportPage extends ConsumerWidget {
   }
 
   Future<void> _requestExport(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // Resolve account password re-authentication, respecting the user's
     // `passwordReauthenticationRequired` setting. Awaits settings readiness

@@ -232,8 +232,9 @@ abstract final class AdherenceCalculator {
     int skipped = 0;
     int missed = 0;
     for (final DoseEntry entry in entries) {
-      if (entry.log != null) {
-        if (entry.log!.isTaken) {
+      final log = entry.log;
+      if (log != null) {
+        if (log.isTaken) {
           taken++;
         } else {
           skipped++;

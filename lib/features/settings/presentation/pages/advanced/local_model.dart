@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
@@ -24,7 +25,7 @@ class LocalModelPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final stateAsync = ref.watch(modelPickerControllerProvider);
 
     return PageScaffold(
@@ -77,7 +78,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return SingleChildScrollView(
       child: ResponsiveContentFrame(
         child: Padding(
@@ -121,7 +122,7 @@ class _ModelRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final controller = ref.read(modelPickerControllerProvider.notifier);
     final busy = state.isBusy(choice.source.id);
     final downloading = state.downloadingId == choice.source.id;
@@ -214,7 +215,7 @@ class _Suffix extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     if (busy) {
       // Determinate while downloading, indeterminate while loading the model into

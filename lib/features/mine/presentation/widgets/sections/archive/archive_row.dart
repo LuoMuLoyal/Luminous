@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
@@ -31,7 +32,7 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final statusKey = entry.statusKey ?? _derivedStatusKey();
     final typography = context.theme.typography;
     final (icon, accent) = MineVisuals.archiveEntry(entry.titleKey);
@@ -114,7 +115,7 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
   Future<void> _handleTap(BuildContext context, WidgetRef ref) async {
     final route = entry.route ?? fallbackArchiveRoute(entry.titleKey);
     if (route == null) {
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       showMineToast(context, mineCopy(l10n, entry.titleKey));
       return;
     }
@@ -124,7 +125,7 @@ class ArchiveRow extends ConsumerWidget with FTileMixin {
     // medicines stay reachable even with zero active ones.
     if (_recordCount() > 0 ||
         entry.titleKey == MineCopyKey.archiveMedicineTitle) {
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       HealthContextSnapshot? snapshot;
       try {
         snapshot = await ref.read(healthContextSnapshotProvider.future);
@@ -318,6 +319,7 @@ class ArchiveRecordListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
+    final subtitleText = subtitle;
     return FTappable(
       onPress: onTap,
       child: Padding(
@@ -337,10 +339,10 @@ class ArchiveRecordListTile extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (subtitle != null && subtitle!.isNotEmpty) ...[
+                  if (subtitleText != null && subtitleText.isNotEmpty) ...[
                     const SizedBox(height: Spacing.xs),
                     Text(
-                      subtitle!,
+                      subtitleText,
                       style: typography.body.xs.copyWith(
                         color: SemanticColor.neutral.solid(context),
                       ),

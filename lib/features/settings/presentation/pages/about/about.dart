@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/support/resources.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
@@ -13,7 +14,6 @@ import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/domain/services/version_check.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
 import 'package:luminous/features/support/domain/entities/app_info.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AboutSettingsPage extends ConsumerStatefulWidget {
@@ -73,13 +73,16 @@ class _AboutSettingsPageState extends ConsumerState<AboutSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final infoAsync = ref.watch(appInfoProvider);
     final supportEmail = infoAsync.asData?.value?.supportEmail;
 
     final pkgAsync = ref.watch(packageInfoProvider);
     final pkg = pkgAsync.asData?.value;
-    final appName = pkg?.appName.isNotEmpty == true ? pkg!.appName : 'Luminous';
+    final appName = switch (pkg?.appName) {
+      final name? when name.isNotEmpty => name,
+      _ => 'Luminous',
+    };
     final version = pkg?.version ?? '';
     final buildNumber = pkg?.buildNumber ?? '';
     final typography = context.theme.typography;

@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/editors/taper_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/taper_timeline.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for `dose.taper_timeline`.
@@ -23,7 +23,7 @@ class TaperTimelineSection extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final taper = ref.watch(importedFirstTaperProvider).asData?.value;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     if (taper == null || taper.phases.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: Spacing.md),

@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/utils/ui_formatters.dart';
 import 'package:luminous/features/assistant/presentation/widgets/shared/chips.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AssistantProposalCard extends StatelessWidget {
@@ -35,7 +35,7 @@ class AssistantProposalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -169,7 +169,7 @@ class _ProposalMetaSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final metaRows = <String>[
       '${l10n.assistantProposalTargetLabel}: ${proposal.target.label}',
       if (proposal.target.matchedBy.isNotEmpty)

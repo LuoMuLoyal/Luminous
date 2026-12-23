@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
@@ -49,9 +50,7 @@ class _SyncFailuresPageState extends ConsumerState<SyncFailuresPage> {
       ref.read(talkerProvider).error('SyncFailuresPage._retryAll: $e', st);
       if (!mounted) return;
       setState(() {
-        _retryError = AppLocalizations.of(
-          context,
-        )!.mineSyncFailedDetailsRetryFailed;
+        _retryError = context.l10n.mineSyncFailedDetailsRetryFailed;
       });
     } finally {
       if (mounted) {
@@ -75,16 +74,14 @@ class _SyncFailuresPageState extends ConsumerState<SyncFailuresPage> {
       ref.read(talkerProvider).error('SyncFailuresPage._discard: $e', st);
       if (!mounted) return;
       setState(() {
-        _retryError = AppLocalizations.of(
-          context,
-        )!.mineSyncFailedDetailsDiscardFailed;
+        _retryError = context.l10n.mineSyncFailedDetailsDiscardFailed;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final entriesAsync = ref.watch(mineSyncFailedEntriesProvider);
 
     // The state switch wraps body *and* footer so the primary action is
@@ -162,7 +159,7 @@ class _PageSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return Row(
@@ -244,7 +241,7 @@ class _RetryAllFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return Container(

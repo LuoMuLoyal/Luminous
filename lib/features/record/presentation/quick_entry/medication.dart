@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/router/app_routes.dart';
@@ -18,7 +19,6 @@ import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/quick_entry/core/quick_entry_providers.dart';
 import 'package:luminous/features/record/presentation/quick_entry/flows/medication_quick_entry.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Runs the "undo" command for a medication quick entry.
@@ -56,15 +56,12 @@ Future<void> undoMedicationQuickAction(
   } catch (e, st) {
     ref.read(talkerProvider).error('undoMedicationQuickAction failed: $e', st);
     if (!context.mounted) return;
-    await Toast.show(
-      context,
-      AppLocalizations.of(context)!.recordQuickUndoFailedToast,
-    );
+    await Toast.show(context, context.l10n.recordQuickUndoFailedToast);
   }
 }
 
 Future<void> showNoMedicationPrompt(BuildContext context) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final add = await showAppDialog<bool>(
     context: context,
     maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,
@@ -113,7 +110,7 @@ Future<void> showMedicationSelectionDialog(
   required MedicationQuickSelection selection,
   required Future<void> Function(QuickEntryUndoAction action) onUndo,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final selected = {...selection.defaultSelectedIds};
   var saving = false;
 
@@ -274,7 +271,7 @@ Future<void> _showRecordedToast(
     await Toast.show(context, fallbackMessage);
     return;
   }
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   await Toast.showWithAction(
     context,
     message,
@@ -306,7 +303,7 @@ Future<void> handleMedicationQuickAction(
     return;
   }
 
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final prefs =
       ref.read(quickEntryPreferencesProvider).asData?.value ??
       const QuickEntryPreferences();

@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
@@ -48,7 +49,7 @@ class RecordCreatePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final valueController = useTextEditingController();
     final unitController = useTextEditingController();
@@ -185,10 +186,7 @@ class RecordCreatePage extends HookConsumerWidget {
         final contentType = resolveImageContentType(image);
         if (contentType == null) {
           if (context.mounted) {
-            await Toast.show(
-              context,
-              AppLocalizations.of(context)!.recordImageUnsupportedToast,
-            );
+            await Toast.show(context, context.l10n.recordImageUnsupportedToast);
           }
           return;
         }
@@ -208,10 +206,7 @@ class RecordCreatePage extends HookConsumerWidget {
             .read(talkerProvider)
             .error('RecordCreatePage.pickAndProcessImage: failed: $e');
         if (context.mounted) {
-          await Toast.show(
-            context,
-            AppLocalizations.of(context)!.recordImagePickFailedToast,
-          );
+          await Toast.show(context, context.l10n.recordImagePickFailedToast);
         }
       }
     }
@@ -251,17 +246,14 @@ class RecordCreatePage extends HookConsumerWidget {
       if (sleepError != null) {
         if (!context.mounted) return;
         unawaited(
-          Toast.show(
-            context,
-            sleepEntryErrorText(AppLocalizations.of(context)!, sleepError),
-          ),
+          Toast.show(context, sleepEntryErrorText(context.l10n, sleepError)),
         );
         return;
       }
 
       // ── Front-end validation for required fields ──
       final rules = dailyRecordFormRules(kind.value);
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
 
       // Clear previous errors
       valueError.value = null;
@@ -328,23 +320,13 @@ class RecordCreatePage extends HookConsumerWidget {
             .read(dataChangeBusProvider.notifier)
             .emit(DataChangeTopic.dailyRecords);
         if (context.mounted) {
-          unawaited(
-            Toast.show(
-              context,
-              AppLocalizations.of(context)!.recordCreateSavedToast,
-            ),
-          );
+          unawaited(Toast.show(context, context.l10n.recordCreateSavedToast));
           context.pop();
         }
       } catch (e) {
         ref.read(talkerProvider).error('RecordCreatePage.onSave: failed: $e');
         if (context.mounted) {
-          unawaited(
-            Toast.show(
-              context,
-              AppLocalizations.of(context)!.recordCreateFailedToast,
-            ),
-          );
+          unawaited(Toast.show(context, context.l10n.recordCreateFailedToast));
         }
       } finally {
         if (context.mounted) saving.value = false;
@@ -511,7 +493,7 @@ class RecordCreatePage extends HookConsumerWidget {
   }
 
   static Future<bool> _confirmDiscardChanges(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final result = await showAppDialog<bool>(
       context: context,
       // 短内容走 DialogShell 默认滚动:窄屏 + 大字号下不会底溢。
@@ -621,7 +603,7 @@ class _HealthContextPromptCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     return FCard(
       child: Padding(

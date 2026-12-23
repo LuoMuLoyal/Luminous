@@ -5,12 +5,12 @@ import 'package:forui/forui.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 import 'package:luminous/core/composition/a2ui/a2ui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/generative/domain/services/item_catalog.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/providers/surface.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/preview/multi_trend.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/preview/trend.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 
 /// 组合根：装配生成式 UI 的 catalog。
@@ -182,7 +182,7 @@ class _MetricCardSlot extends ConsumerWidget {
       trends: frame.trends.where((series) => series.kind == kind).toList(),
       selectedQuery: ReviewDashboardQuery(range: frame.range),
       onQueryChanged: (_) {},
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
       startDate: frame.startDate,
       showRangePill: false,
     );
@@ -204,7 +204,7 @@ class _TrendChartSlot extends ConsumerWidget {
         trends: frame.trends.where((s) => s.kind == kinds.first).toList(),
         selectedQuery: ReviewDashboardQuery(range: frame.range),
         onQueryChanged: (_) {},
-        l10n: AppLocalizations.of(context)!,
+        l10n: context.l10n,
         startDate: frame.startDate,
         showRangePill: false,
       );

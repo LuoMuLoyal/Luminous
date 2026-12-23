@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
@@ -12,7 +13,6 @@ import 'package:luminous/features/today/presentation/providers/dashboard.dart';
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
 import 'package:luminous/features/today/presentation/widgets/views/dashboard_view.dart';
 import 'package:luminous/features/today/presentation/widgets/views/skeleton_view.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Today page.
@@ -40,7 +40,7 @@ class TodayPage extends ConsumerWidget {
     } catch (e) {
       appTalker.warning('TodayPage: refreshAll failed: $e');
       if (!context.mounted) return;
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       await Toast.show(context, l10n.todayRefreshErrorToast);
     }
   }
@@ -50,7 +50,7 @@ class TodayPage extends ConsumerWidget {
     final session = ref.watch(authSessionProvider);
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= Breakpoints.desktop;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // Always watch the provider — when signed out it returns preview data.
     final dashboardAsync = ref.watch(todayDashboardProvider);

@@ -9,6 +9,7 @@ import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
@@ -77,7 +78,7 @@ class _MedicineDetailContentState extends ConsumerState<MedicineDetailContent> {
   Widget build(BuildContext context) {
     final detail = widget.detail;
     final source = widget.source;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final snapshotAsync = ref.watch(healthContextSnapshotProvider);
     // Extract the current-medicine record for this medicine (if any) so we
@@ -360,7 +361,7 @@ class HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     // 从 subtitle 里剥掉已经单独成行的批准文号，避免同一串编号出现两次。

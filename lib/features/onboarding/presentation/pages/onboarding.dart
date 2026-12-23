@@ -7,9 +7,9 @@ import 'package:introduction_screen/introduction_screen.dart';
 import 'package:luminous/app/composition/onboarding/onboarding_sync.dart';
 import 'package:luminous/app/router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/features/onboarding/presentation/providers/data_access.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// First-launch onboarding flow.
@@ -23,7 +23,7 @@ class OnboardingPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final theme = context.theme;
     final colors = theme.colors;
     final typography = theme.typography;

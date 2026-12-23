@@ -4,11 +4,11 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/cycle_chips.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for `cycle.symptom_chips`.
@@ -48,7 +48,7 @@ class _CycleSymptomChipsSectionState
     if (available.isEmpty) return const SizedBox.shrink();
 
     final selected = _optimistic ?? latestSymptomEvent?.symptoms ?? const [];
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.md),
       child: Column(
@@ -118,7 +118,7 @@ class _CycleSymptomChipsSectionState
         _optimistic = previous;
         _saving = false;
       });
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = context.l10n;
       await Toast.show(context, l10n.recordCycleSaveFailed);
       return;
     }

@@ -490,8 +490,10 @@ class _CuraTrendPainter extends CustomPainter {
 
     var lo = points.map((p) => p.value).reduce(math.min);
     var hi = points.map((p) => p.value).reduce(math.max);
-    if (band?.low != null) lo = math.min(lo, band!.low!);
-    if (band?.high != null) hi = math.max(hi, band!.high!);
+    final low = band?.low;
+    final high = band?.high;
+    if (low != null) lo = math.min(lo, low);
+    if (high != null) hi = math.max(hi, high);
     final pad = (hi - lo) * 0.18;
     lo -= pad == 0 ? math.max(hi.abs() * 0.1, 1) : pad;
     hi += pad == 0 ? math.max(hi.abs() * 0.1, 1) : pad;

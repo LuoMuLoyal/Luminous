@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/forms/validators.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -14,7 +15,6 @@ import 'package:luminous/features/auth/presentation/pages/account/manage/helpers
 import 'package:luminous/features/auth/presentation/providers/account/account.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/auth_scroll_body.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/verification_code_field.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChangeEmailPage extends HookConsumerWidget {
@@ -30,7 +30,7 @@ class ChangeEmailPage extends HookConsumerWidget {
     final accountState = ref.watch(authAccountProvider);
     final accountNotifier = ref.read(authAccountProvider.notifier);
     final session = ref.watch(authSessionProvider);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isSignedIn = session.canAccessProtectedData && session.user != null;
 
     return PageScaffold(

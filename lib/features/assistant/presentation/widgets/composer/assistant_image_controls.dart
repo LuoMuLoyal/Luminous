@@ -6,11 +6,11 @@ import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_sending.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 
@@ -94,7 +94,7 @@ Future<void> addAssistantImageFile(
   WidgetRef ref,
   XFile file,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final contentType = resolveAssistantImageContentType(file);
   if (contentType == null) {
     await Toast.show(context, l10n.assistantImageUnsupportedToast);
@@ -116,7 +116,7 @@ Future<void> addAssistantImageBytes(
   required Uint8List bytes,
   required String contentType,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final failure = await ref
       .read(assistantControllerProvider.notifier)
       .addPendingImage(bytes: bytes, contentType: contentType);
@@ -161,7 +161,7 @@ class AssistantImagePickerActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final capabilities = ref.watch(
       assistantControllerProvider.select((state) => state.capabilities),
     );
@@ -176,7 +176,7 @@ class AssistantImagePickerActions extends ConsumerWidget {
     final unsupported = capabilities != null && !capabilities.supportsImages;
 
     Future<void> pick(ImageSource source) async {
-      final l = AppLocalizations.of(context)!;
+      final l = context.l10n;
       final messengerContext = context;
       try {
         final picker = ref.read(assistantImagePickerProvider);
@@ -260,7 +260,7 @@ class AssistantPendingImagesPreview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final pending = ref.watch(
       assistantControllerProvider.select((state) => state.pendingImages),
     );
@@ -321,7 +321,7 @@ class _PendingImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isUploading = image.status == AssistantPendingImageStatus.uploading;
     final isFailed = image.status == AssistantPendingImageStatus.failed;
     return Semantics(

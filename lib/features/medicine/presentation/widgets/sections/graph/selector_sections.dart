@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/medicine/domain/entities/relations.dart';
 import 'package:luminous/features/medicine/domain/services/graph_drug_set.dart';
 import 'package:luminous/features/medicine/presentation/providers/relations/graph.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/graph/graph_card.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 需要一个额外选择才能查询的组件。
@@ -125,7 +125,7 @@ class _DrugActionsSectionState extends ConsumerState<DrugActionsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || drugSet.drugbankIds.isEmpty) {
       return GraphCard(
@@ -206,7 +206,7 @@ class _TransportRoutesSectionState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || drugSet.drugbankIds.isEmpty) {
       return GraphCard(
@@ -294,7 +294,7 @@ class _SubstitutesSectionState extends ConsumerState<SubstitutesSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || drugSet.drugbankIds.isEmpty) {
       return GraphCard(
@@ -317,8 +317,8 @@ class _SubstitutesSectionState extends ConsumerState<SubstitutesSection> {
         .watch(graphMechanismPathsProvider(drugSetKey(ids)))
         .asData
         ?.value;
-    final suggestedEnzyme = (mechanism?.safeItems.isNotEmpty ?? false)
-        ? mechanism!.safeItems.first.enzymeGene
+    final suggestedEnzyme = mechanism != null && mechanism.safeItems.isNotEmpty
+        ? mechanism.safeItems.first.enzymeGene
         : null;
     final enzyme = _enzyme ?? suggestedEnzyme;
 
@@ -485,7 +485,7 @@ class _TargetDrugsSectionState extends ConsumerState<TargetDrugsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // 靶点基因的默认值取「这组药共同命中的靶点」里第一个：与替代候选同理，
     // 没有默认值时这张卡永远停在「输入一个基因名」，而共有的靶点正是这组药
@@ -497,8 +497,8 @@ class _TargetDrugsSectionState extends ConsumerState<TargetDrugsSection> {
           .watch(graphSharedTargetsProvider(drugSetKey(drugSet.drugbankIds)))
           .asData
           ?.value;
-      if (shared?.safeItems.isNotEmpty ?? false) {
-        suggestedGene = shared!.safeItems.first.targetGene;
+      if (shared != null && shared.safeItems.isNotEmpty) {
+        suggestedGene = shared.safeItems.first.targetGene;
       }
     }
     final gene = _gene ?? suggestedGene;
@@ -577,7 +577,7 @@ class _ShortestRoutesSectionState extends ConsumerState<ShortestRoutesSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final drugSet = ref.watch(graphDrugSetProvider).asData?.value;
     if (drugSet == null || !drugSet.hasPair) {
       return GraphCard(

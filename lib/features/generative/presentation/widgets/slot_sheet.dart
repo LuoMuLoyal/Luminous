@@ -4,9 +4,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/generative/domain/entities/slot_spec.dart';
 import 'package:luminous/features/generative/presentation/providers/slot_spec.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,7 +51,7 @@ class GenerativeSlotSheet extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final existing = ref.watch(generativeSlotSpecProvider(surface));
     final titleController = useTextEditingController(
       text: existing?.title ?? '',

@@ -5,13 +5,13 @@ import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the taper-plan editor for any medicine in [stock].
@@ -124,10 +124,7 @@ class _TaperEditorState extends ConsumerState<_TaperEditor> {
     if (failure != null) {
       setState(() {
         _loadingMed = false;
-        _error = userMessageFromError(
-          failure,
-          l10n: AppLocalizations.of(context)!,
-        );
+        _error = userMessageFromError(failure, l10n: context.l10n);
       });
       return;
     }
@@ -161,7 +158,7 @@ class _TaperEditorState extends ConsumerState<_TaperEditor> {
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     if (_loadingMed) return;
     if (_phases.isEmpty || _phases.length > 20) {
       return _showError(l10n.recordTaperInvalidPhases);
@@ -209,7 +206,7 @@ class _TaperEditorState extends ConsumerState<_TaperEditor> {
   }
 
   Future<void> _delete() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showImportedDeleteDialog(
       context,
       title: l10n.recordEditorDeleteConfirmTitle,
@@ -246,7 +243,7 @@ class _TaperEditorState extends ConsumerState<_TaperEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final names = {for (final item in widget.stock) item.medId: item.name};
     return ImportedEditorScaffold(
       title: l10n.recordTaperEditorTitle,
@@ -350,7 +347,7 @@ class _PhaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return FCard(
       child: Padding(
         padding: const EdgeInsets.all(Spacing.md),

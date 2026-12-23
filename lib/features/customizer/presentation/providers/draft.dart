@@ -57,8 +57,9 @@ class EditSessionNotifier extends Notifier<LayoutDraft?> {
       ref.read(layoutRepositoryProvider),
     ).call(catalog);
     if (!_isCurrent(generation)) return;
-    _session = EditSession(initial: initial, catalog: catalog);
-    _publish(_session!.current);
+    final session = EditSession(initial: initial, catalog: catalog);
+    _session = session;
+    _publish(session.current);
   }
 
   void applyEdit(LayoutEdit edit) {

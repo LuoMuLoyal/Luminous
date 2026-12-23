@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/mine/presentation/mappers/sync_entry_caption.dart';
 import 'package:luminous/features/mine/presentation/mappers/sync_error_user_message.dart';
 import 'package:luminous/features/mine/presentation/providers/sync_failures.dart';
@@ -42,20 +43,22 @@ class _SyncFailedEntryCardState extends State<SyncFailedEntryCard> {
 
   String _buildDiagnosticsText(AppLocalizations l10n) {
     final details = widget.entry.errorDetails;
+    final traceId = details?.traceId;
+    final code = details?.code;
+    final statusCode = details?.statusCode;
     final raw = widget.entry.lastError;
     final lines = <String>[
       '${l10n.mineSyncFailedDetailsEntity}: ${widget.entry.entityType}',
       '${l10n.mineSyncFailedDetailsOperation}: ${widget.entry.operation}',
-      if (widget.entry.entityId != null)
-        '${l10n.mineSyncFailedDetailsRecord}: ${widget.entry.entityId}',
+      if (widget.entry.entityId case final entityId?)
+        '${l10n.mineSyncFailedDetailsRecord}: $entityId',
       '${l10n.mineSyncFailedDetailsAttempts}: ${widget.entry.retryCount}/${widget.entry.maxRetry}',
       '${l10n.mineSyncFailedDetailsQueuedAt}: ${DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_Hm().format(widget.entry.createdAt.toLocal())}',
-      if (details?.traceId != null && details!.traceId!.isNotEmpty)
-        '${l10n.mineSyncFailedDetailsTraceId}: ${details.traceId}',
-      if (details?.code != null)
-        '${l10n.mineSyncFailedDetailsErrorCode}: ${details!.code}',
-      if (details?.statusCode != null)
-        '${l10n.mineSyncFailedDetailsHttpStatus}: ${details!.statusCode}',
+      if (traceId != null && traceId.isNotEmpty)
+        '${l10n.mineSyncFailedDetailsTraceId}: $traceId',
+      if (code != null) '${l10n.mineSyncFailedDetailsErrorCode}: $code',
+      if (statusCode != null)
+        '${l10n.mineSyncFailedDetailsHttpStatus}: $statusCode',
       if (raw != null && raw.isNotEmpty) '\n$raw',
     ];
     return lines.join('\n');
@@ -101,7 +104,7 @@ class _SyncFailedEntryCardState extends State<SyncFailedEntryCard> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final entry = widget.entry;
     final typography = context.theme.typography;
     final userMessage = mapSyncErrorToUserMessage(entry, l10n);
@@ -111,9 +114,9 @@ class _SyncFailedEntryCardState extends State<SyncFailedEntryCard> {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final details = entry.errorDetails;
+    final lastError = entry.lastError;
     final hasDiagnostics =
-        details != null ||
-        (entry.lastError != null && entry.lastError!.isNotEmpty);
+        details != null || (lastError != null && lastError.isNotEmpty);
     // Exhausted attempts are the reason nothing happens on its own anymore;
     // before that, the card is a plain failure and a count would be noise.
     final attemptsExhausted = entry.retryCount >= entry.maxRetry;
@@ -317,9 +320,13 @@ class _DiagnosticsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final traceId = details?.traceId;
+    final code = details?.code;
+    final statusCode = details?.statusCode;
+    final rawText = raw;
 
     return Container(
       width: double.infinity,
@@ -339,11 +346,8 @@ class _DiagnosticsPanel extends StatelessWidget {
             label: l10n.mineSyncFailedDetailsOperation,
             value: operation,
           ),
-          if (entityId != null)
-            _DetailRow(
-              label: l10n.mineSyncFailedDetailsRecord,
-              value: entityId!,
-            ),
+          if (entityId case final id?)
+            _DetailRow(label: l10n.mineSyncFailedDetailsRecord, value: id),
           _DetailRow(
             label: l10n.mineSyncFailedDetailsAttempts,
             value: attempts,
@@ -352,28 +356,28 @@ class _DiagnosticsPanel extends StatelessWidget {
             label: l10n.mineSyncFailedDetailsQueuedAt,
             value: queuedAt,
           ),
-          if (details?.traceId != null && details!.traceId!.isNotEmpty) ...[
+          if (traceId != null && traceId.isNotEmpty) ...[
             _DetailRow(
               label: l10n.mineSyncFailedDetailsTraceId,
-              value: details!.traceId!,
+              value: traceId,
             ),
           ],
-          if (details?.code != null) ...[
+          if (code != null) ...[
             _DetailRow(
               label: l10n.mineSyncFailedDetailsErrorCode,
-              value: details!.code!.toString(),
+              value: code.toString(),
             ),
           ],
-          if (details?.statusCode != null) ...[
+          if (statusCode != null) ...[
             _DetailRow(
               label: l10n.mineSyncFailedDetailsHttpStatus,
-              value: details!.statusCode!.toString(),
+              value: statusCode.toString(),
             ),
           ],
-          if (raw != null && raw!.isNotEmpty) ...[
+          if (rawText != null && rawText.isNotEmpty) ...[
             const SizedBox(height: Spacing.sm),
             SelectableText(
-              raw!,
+              rawText,
               style: typography.body.xs2.copyWith(
                 color: colors.mutedForeground,
               ),

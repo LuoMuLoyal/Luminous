@@ -18,7 +18,7 @@ import 'package:luminous/app/composition/snapshot/health_context.dart';
 /// date from the one the backend considers "today".
 Future<String?> readUserTimezone(WidgetRef ref) async {
   final cached = ref.read(healthContextSnapshotProvider);
-  if (cached.hasValue) return cached.value!.profile.timezone;
+  if (cached.value case final snapshot?) return snapshot.profile.timezone;
   try {
     return (await ref.read(
       healthContextSnapshotProvider.future,

@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
@@ -34,7 +35,7 @@ class AssistantModelSelectorPill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final modelsAsync = ref.watch(modelsControllerProvider);
     final capabilities = ref.watch(
       assistantControllerProvider.select((state) => state.capabilities),
@@ -124,7 +125,7 @@ class AssistantModelOptions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final l10nTheme = context.theme;
     final async = ref.watch(modelsControllerProvider);
     final capabilities = ref.watch(
@@ -374,7 +375,7 @@ class AssistantModelOptions extends ConsumerWidget {
     required String? modelId,
     required String? effort,
   }) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       await ref
           .read(modelsControllerProvider.notifier)

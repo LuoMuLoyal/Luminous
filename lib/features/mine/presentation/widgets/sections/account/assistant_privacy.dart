@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/features/mine/presentation/widgets/shared/shared.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MineAssistantPrivacySection extends StatelessWidget {
@@ -11,7 +11,7 @@ class MineAssistantPrivacySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Column(
       key: const Key('mine-ai-privacy-section'),
       crossAxisAlignment: CrossAxisAlignment.start,

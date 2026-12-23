@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
@@ -33,7 +34,7 @@ class ConnectorDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final connectorAsync = ref.watch(connectorByIdProvider(id));
     final toolsAsync = ref.watch(connectorToolsProvider(id));
 
@@ -141,12 +142,12 @@ class ConnectorDetailPage extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (connector.lastError != null &&
-                            connector.lastError!.trim().isNotEmpty)
+                        if (connector.lastError case final lastError?
+                            when lastError.trim().isNotEmpty)
                           FTile(
                             title: Text(l10n.settingsConnectorsLastErrorLabel),
                             subtitle: Text(
-                              connector.lastError!,
+                              lastError,
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -340,7 +341,7 @@ Future<void> _patchConnector(
   List<String>? toolAllowList,
   List<String>? toolDenyList,
 }) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     await unwrapFailure(
       ref
@@ -408,7 +409,7 @@ Future<void> _probeConnector(
   WidgetRef ref,
   String id,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     final result = await unwrapFailure(
       ref.read(connectorsRepositoryProvider).probe(id).run(),
@@ -443,7 +444,7 @@ Future<void> _refreshTools(
   WidgetRef ref,
   String id,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     await unwrapFailure(
       ref.read(connectorsRepositoryProvider).refreshTools(id).run(),
@@ -470,7 +471,7 @@ Future<void> _startOAuthPasteFlow(
   WidgetRef ref,
   ConnectorSummary connector,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     final started = await unwrapFailure(
       ref
@@ -521,7 +522,7 @@ Future<void> _startOAuthPasteFlow(
 }
 
 Future<String?> _promptOAuthCode(BuildContext context) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final controller = TextEditingController();
   try {
     return await showFDialog<String>(
@@ -580,7 +581,7 @@ Future<void> _uninstall(
   WidgetRef ref,
   ConnectorSummary connector,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final confirmed = await showDangerConfirmationDialog(
     context: context,
     title: l10n.settingsConnectorsUninstallConfirmTitle,

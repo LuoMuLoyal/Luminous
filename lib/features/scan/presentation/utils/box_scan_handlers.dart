@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
@@ -287,7 +288,7 @@ Future<void> showScanFailureDialog(
 
 /// Shows a non-dismissible processing overlay with a progress indicator.
 void showProcessingOverlay(BuildContext context, MedicineScanMethod method) {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   unawaited(
     showAppDialog<void>(
       context: context,

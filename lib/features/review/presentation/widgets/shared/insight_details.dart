@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/presentation/providers/insight_feedback.dart';
 import 'package:luminous/features/review/presentation/utils/icons.dart';
 import 'package:luminous/features/review/presentation/utils/review_formatters.dart';
 import 'package:luminous/features/review/presentation/widgets/shared/section_models.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Expandable auditable evidence behind a finding or pattern.
@@ -39,7 +39,7 @@ class _ReviewEvidenceDisclosureState extends State<ReviewEvidenceDisclosure> {
   @override
   Widget build(BuildContext context) {
     if (widget.evidence.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final muted = SemanticColor.neutral.solid(context);
 
     return Column(
@@ -105,7 +105,7 @@ class _EvidenceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final muted = SemanticColor.neutral.solid(context);
     final dateLabel = reviewWindowDateLabel(context, reference.date);
@@ -168,7 +168,7 @@ class ReviewInsightFeedbackBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (targetId.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final state = ref.watch(reviewInsightFeedbackProvider);
     final entry = state.entryFor(targetType, targetId);
     final current = state.resolve(targetType, targetId, fallbackFeedback);
@@ -216,7 +216,7 @@ class ReviewInsightFeedbackBar extends ConsumerWidget {
     WidgetRef ref,
     ReviewInsightFeedback feedback,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       await ref
           .read(reviewInsightFeedbackProvider.notifier)

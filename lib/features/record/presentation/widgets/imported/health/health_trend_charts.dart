@@ -219,9 +219,10 @@ class _CandlePainter extends CustomPainter {
     if (plotW <= 0) return;
     var lo = bins.map((b) => b.min).reduce(math.min);
     var hi = bins.map((b) => b.max).reduce(math.max);
-    if (band != null) {
-      lo = math.min(lo, band!.lo);
-      hi = math.max(hi, band!.hi);
+    final bandValue = band;
+    if (bandValue != null) {
+      lo = math.min(lo, bandValue.lo);
+      hi = math.max(hi, bandValue.hi);
     }
     final r = _fit(lo, hi);
     lo = r.lo;
@@ -229,11 +230,11 @@ class _CandlePainter extends CustomPainter {
     double y(double v) =>
         _padY + (size.height - 2 * _padY) * (1 - (v - lo) / (hi - lo));
 
-    if (band != null) {
-      final rect = Rect.fromLTRB(0, y(band!.hi), plotW, y(band!.lo));
+    if (bandValue != null) {
+      final rect = Rect.fromLTRB(0, y(bandValue.hi), plotW, y(bandValue.lo));
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(6)),
-        Paint()..color = band!.color,
+        Paint()..color = bandValue.color,
       );
     }
     _drawGrid(
@@ -461,9 +462,9 @@ class _LinePainter extends CustomPainter {
     if (plotW <= 0) return;
     double lo;
     double hi;
-    if (yRange != null) {
-      lo = yRange!.$1;
-      hi = yRange!.$2;
+    if (yRange case (final low, final high)?) {
+      lo = low;
+      hi = high;
     } else {
       final r = _fit(values.reduce(math.min), values.reduce(math.max));
       lo = r.lo;

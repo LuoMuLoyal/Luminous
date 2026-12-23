@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/snapshot/today.dart';
 import 'package:luminous/core/composition/composition.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
@@ -15,7 +16,6 @@ import 'package:luminous/features/review/presentation/widgets/sections/period/re
 import 'package:luminous/features/review/presentation/widgets/sections/period/suggestion_history.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/features/today/domain/entities/suggestion.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 周期视图组件：按选定区间（7/30 天）聚合的整段回顾。
@@ -89,7 +89,7 @@ class _ReadinessPeriodComponent extends ComponentDescriptor<NoComponentConfig> {
   ) {
     final dashboard = ref.watch(reviewSurfaceStateProvider).dataOrNull;
     if (dashboard == null) return null;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final readiness = _readinessStatus(ref, dashboard);
     final range = dashboard.range;
 
@@ -137,7 +137,7 @@ class _FindingsPeriodComponent extends ComponentDescriptor<NoComponentConfig> {
     if (dashboard == null) return null;
     return ReviewFindingsSection(
       findings: dashboard.findings,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
     );
   }
 }
@@ -186,7 +186,7 @@ class _DigestPeriodComponent extends ComponentDescriptor<NoComponentConfig> {
                   .generate();
             }
           : null,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
     );
   }
 }
@@ -211,7 +211,7 @@ class _PatternsPeriodComponent extends ComponentDescriptor<NoComponentConfig> {
     if (dashboard == null) return null;
     return ReviewPatternsSection(
       patterns: dashboard.patterns,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
     );
   }
 }
@@ -254,7 +254,7 @@ class _SuggestionHistoryComponent
     return ReviewSuggestionHistorySection(
       suggestions: byKey.values.take(3).toList(growable: false),
       isLoading: async.isLoading,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/accessibility/settings.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/control/settings/selected.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
@@ -16,7 +17,7 @@ class AccessibilitySettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final settingsAsync = ref.watch(accessibilitySettingsControllerProvider);
     final settings =
         settingsAsync.asData?.value ?? const AccessibilitySettingsState();

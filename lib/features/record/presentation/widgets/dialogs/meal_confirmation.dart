@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/record/presentation/quick_entry/flows/meal_quick_entry.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MealQuickConfirmationDialog extends StatefulWidget {
@@ -94,7 +94,7 @@ class _MealQuickConfirmationDialogState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final image = widget.draft.image;
 
     return Column(
@@ -162,7 +162,7 @@ class _MealQuickConfirmationDialogState
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     // 空输入不允许提交（按钮此时已置灰，这里再挡一次）。
     if (!_canSave) return;
     _setSaving(true);

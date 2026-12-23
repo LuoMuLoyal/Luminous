@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/activity/week_bars.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `water.week_bars` component.
@@ -30,7 +30,7 @@ class WeekBarsSection extends ConsumerWidget {
         ref.watch(recordWaterTargetCountProvider).asData?.value ??
         recordWaterDefaultTargetCount;
     final goal = targetCount * recordWaterMlPerCount;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final theme = context.theme;
     final selected = dashboard.selectedDate;
     final days = <({DateTime day, int value})>[

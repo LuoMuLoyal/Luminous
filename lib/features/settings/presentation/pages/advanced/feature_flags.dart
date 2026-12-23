@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/config/feature_flags.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/experiments/runtime/config.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/control/settings/selected.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
@@ -20,7 +21,7 @@ class FeatureFlagsSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final flagsAsync = ref.watch(featureFlagsControllerProvider);
     final flags = flagsAsync.asData?.value ?? const FeatureFlagsState();
     final controller = ref.read(featureFlagsControllerProvider.notifier);
@@ -175,7 +176,7 @@ class FeatureFlagsSettingsPage extends ConsumerWidget {
     RuntimeProviderKind current,
     Future<void> Function(RuntimeProviderKind) onSelect,
   ) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     unawaited(
       showFSheet(
         context: context,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
@@ -10,7 +11,6 @@ import 'package:luminous/features/record/domain/entities/extensions/habit.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/habits.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/habit/progress_ring.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `habit.progress_ring` component.
@@ -33,7 +33,7 @@ class HabitProgressRingSection extends ConsumerWidget {
       for (final checkin in checkins ?? const <HabitCheckinEntry>[])
         checkin.habitId: checkin.count,
     };
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final theme = context.theme;
 
     return Padding(
@@ -100,7 +100,7 @@ class _HabitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final theme = context.theme;
     final target = habit.targetPerDay;
     final completed = count >= target;

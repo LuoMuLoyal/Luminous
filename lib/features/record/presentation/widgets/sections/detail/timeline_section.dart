@@ -1,9 +1,9 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/detail/mobile_timeline.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 移动端当日时间线区块。
@@ -22,7 +22,7 @@ class RecordTimelineSection extends ConsumerWidget {
     return RecordMobileTimeline(
       entries: dashboard.timeline,
       totalCount: dashboard.timeline.length,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
       selectedDate: dashboard.selectedDate,
       hasActiveFilter: !dashboard.filters.every((f) => f.selected),
       onClearFilter: () =>

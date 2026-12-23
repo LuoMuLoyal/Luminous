@@ -6,9 +6,9 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/auth/session_state.dart';
 import 'package:luminous/core/database/cache_constants.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/core/widgets/common/feedback/state_message.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Unified single-layer page state for root tab pages.
@@ -276,7 +276,7 @@ class PageStateSwitch<T> extends StatelessWidget {
   /// flash. Offline reads say so instead of pretending the data is fresh.
   Widget _withRefreshHint(BuildContext context, bool fromCache) {
     final refreshing = state as PageViewStateRefreshing<T>;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return _ContentWithNotice(
       label: fromCache ? l10n.commonStatusOffline : l10n.commonStatusRefreshing,
       tone: StateNoticeTone.neutral,
@@ -290,7 +290,7 @@ class PageStateSwitch<T> extends StatelessWidget {
   /// The alternative — showing the stale data as if it were current, or
   /// replacing it with a full error page — loses information either way.
   Widget _withStaleHint(BuildContext context, PageViewStateStale<T> stale) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return _ContentWithNotice(
       label: stale.retrying ? l10n.commonRetryingHint : l10n.commonStaleHint,
       tone: StateNoticeTone.warning,
@@ -376,7 +376,7 @@ class SignInHintBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
 
     return Container(
@@ -482,7 +482,7 @@ class _LoadingTimeoutWrapperState extends State<_LoadingTimeoutWrapper> {
     if (!_showHint) {
       return widget.child;
     }
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
         final hasBoundedHeight = constraints.maxHeight.isFinite;
@@ -559,7 +559,7 @@ class _DefaultFatalErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return StateErrorView(
       title: title.isEmpty ? l10n.stateFatalErrorTitle : title,
       description: description.isEmpty
@@ -590,7 +590,7 @@ class _DefaultEmptyInsufficientView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return StateMessageView(
       title: title.isEmpty ? l10n.stateEmptyDefaultTitle : title,
       description: description.isEmpty

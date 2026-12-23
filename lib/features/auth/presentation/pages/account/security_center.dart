@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/sensitive_action_password.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
@@ -20,7 +21,6 @@ import 'package:luminous/features/auth/presentation/pages/account/manage/helpers
 import 'package:luminous/features/auth/presentation/providers/account/account.dart';
 import 'package:luminous/features/auth/presentation/providers/session_state.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/auth_scroll_body.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 账号概要卡片：头像 + 昵称 + 邮箱，点击进入个人信息页。
@@ -31,7 +31,7 @@ class _AccountOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return FTileGroup(
       physics: const NeverScrollableScrollPhysics(),
       divider: FItemDivider.full,
@@ -51,11 +51,10 @@ class _AccountOverviewCard extends StatelessWidget {
         FTile(
           key: const Key('security-center-nickname-row'),
           title: Text(l10n.profileNicknameLabel),
-          details: AppTileValue(
-            user.nickname?.trim().isNotEmpty == true
-                ? user.nickname!.trim()
-                : l10n.profileEmptyValue,
-          ),
+          details: AppTileValue(switch (user.nickname?.trim()) {
+            final nickname? when nickname.isNotEmpty => nickname,
+            _ => l10n.profileEmptyValue,
+          }),
           suffix: const Icon(SemanticIcons.actionNext),
           onPress: () => context.push(Routes.profile),
         ),
@@ -77,7 +76,7 @@ class SecurityCenterPage extends ConsumerWidget {
     final session = ref.watch(authSessionProvider);
     final accountState = ref.watch(authAccountProvider);
     final accountNotifier = ref.read(authAccountProvider.notifier);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final user = session.user as AuthUser?;
     final resolvingSession = session.isLoading;
     final signedOut = !session.canAccessProtectedData || user == null;

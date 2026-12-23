@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
@@ -32,7 +33,7 @@ class ClinicSummaryContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
     // Section data is optional in the contract: deselected sections arrive
     // as null and must render nothing rather than crash.
@@ -76,9 +77,10 @@ class ClinicSummaryContent extends StatelessWidget {
           ),
           MetaRow(
             label: l10n.reviewClinicSummaryProfileAge,
-            value: profile.age != null
-                ? profile.age!.toInt().toString()
-                : l10n.reviewClinicSummaryNotSet,
+            value: switch (profile.age) {
+              final age? => age.toInt().toString(),
+              _ => l10n.reviewClinicSummaryNotSet,
+            },
           ),
           MetaRow(
             label: l10n.reviewClinicSummaryProfileSex,
@@ -126,27 +128,27 @@ class ClinicSummaryContent extends StatelessWidget {
         // includes findings when event_overview is selected. The
         // _sectionSelected guard ensures consistency with the other
         // selectable fields (profile, conditions, currentMedicines).
-        if (dto.findings != null &&
-            dto.findings!.isNotEmpty &&
-            _sectionSelected(dto.selectedFields, 'findings')) ...[
+        if (dto.findings case final findings?
+            when findings.isNotEmpty &&
+                _sectionSelected(dto.selectedFields, 'findings')) ...[
           const SizedBox(height: Spacing.lg),
           const AppDivider(),
           const SizedBox(height: Spacing.lg),
           _SectionTitle(text: l10n.reviewClinicSummaryFindingsSection),
           SizedBox(height: context.titleContentGap),
-          ...dto.findings!.map((e) => _BulletItem(text: e)),
+          ...findings.map((e) => _BulletItem(text: e)),
         ],
 
         // Water entries — gated by the `water` field toggle (R-2).
-        if (dto.waterEntries != null &&
-            dto.waterEntries!.isNotEmpty &&
-            _sectionSelected(dto.selectedFields, 'water')) ...[
+        if (dto.waterEntries case final waterEntries?
+            when waterEntries.isNotEmpty &&
+                _sectionSelected(dto.selectedFields, 'water')) ...[
           const SizedBox(height: Spacing.lg),
           const AppDivider(),
           const SizedBox(height: Spacing.lg),
           _SectionTitle(text: l10n.reviewClinicSummaryWaterSection),
           SizedBox(height: context.titleContentGap),
-          ...dto.waterEntries!.map(
+          ...waterEntries.map(
             (e) => _BulletItem(
               text: '${e.date}  ${e.ml}${l10n.reviewClinicSummaryWaterUnit}',
             ),
@@ -154,15 +156,15 @@ class ClinicSummaryContent extends StatelessWidget {
         ],
 
         // Sleep entries — gated by the `sleep` field toggle (R-2).
-        if (dto.sleepEntries != null &&
-            dto.sleepEntries!.isNotEmpty &&
-            _sectionSelected(dto.selectedFields, 'sleep')) ...[
+        if (dto.sleepEntries case final sleepEntries?
+            when sleepEntries.isNotEmpty &&
+                _sectionSelected(dto.selectedFields, 'sleep')) ...[
           const SizedBox(height: Spacing.lg),
           const AppDivider(),
           const SizedBox(height: Spacing.lg),
           _SectionTitle(text: l10n.reviewClinicSummarySleepSection),
           SizedBox(height: context.titleContentGap),
-          ...dto.sleepEntries!.map(
+          ...sleepEntries.map(
             (e) => _BulletItem(
               text:
                   '${e.date}  ${e.minutes}${l10n.reviewClinicSummarySleepUnit}',
@@ -172,15 +174,15 @@ class ClinicSummaryContent extends StatelessWidget {
 
         // Note entries — gated by the `notes` field toggle (R-2).
         // Defaults to off; the user must explicitly opt in.
-        if (dto.noteEntries != null &&
-            dto.noteEntries!.isNotEmpty &&
-            _sectionSelected(dto.selectedFields, 'notes')) ...[
+        if (dto.noteEntries case final noteEntries?
+            when noteEntries.isNotEmpty &&
+                _sectionSelected(dto.selectedFields, 'notes')) ...[
           const SizedBox(height: Spacing.lg),
           const AppDivider(),
           const SizedBox(height: Spacing.lg),
           _SectionTitle(text: l10n.reviewClinicSummaryNotesSection),
           SizedBox(height: context.titleContentGap),
-          ...dto.noteEntries!.map(
+          ...noteEntries.map(
             (e) => _BulletItem(text: '${e.date}  (${e.kind})  ${e.text}'),
           ),
         ],

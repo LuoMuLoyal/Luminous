@@ -3,8 +3,8 @@ import 'package:forui/forui.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/surface_title_button.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Mine page top bar. Uses [FHeader.nested], placed at the top of a [Column]
@@ -22,7 +22,7 @@ class MineTopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
 
     final unreadAsync = ref.watch(notificationUnreadCountProvider);

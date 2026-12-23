@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/plan.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the create/edit sheet for a meal plan. Returns true when saved or
@@ -95,7 +95,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final title = _title.text.trim();
     if (title.isEmpty) return _showError(l10n.recordEditorRequiredField);
     final calories = int.tryParse(_calories.text.trim());
@@ -196,7 +196,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
   Future<void> _delete() async {
     final initial = widget.initial;
     if (initial == null) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showImportedDeleteDialog(
       context,
       title: l10n.recordEditorDeleteConfirmTitle,
@@ -232,7 +232,7 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final editing = widget.initial != null;
     return ImportedEditorScaffold(
       title: editing

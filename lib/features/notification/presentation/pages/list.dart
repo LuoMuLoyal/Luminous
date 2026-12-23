@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/feedback/refresh_indicator.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
@@ -22,7 +23,7 @@ class NotificationListPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final listAsync = ref.watch(notificationListControllerProvider);
     // Only offered when it would actually do something: with nothing unread —
     // including an empty inbox — a disabled button is still a dead control
@@ -330,7 +331,7 @@ class _MarkAllReadButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return FButton(
       variant: FButtonVariant.ghost,
@@ -346,7 +347,7 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     // 页面级空态直接铺在页面背景上(不套白色圆角卡片),与列表分支同一响应式留白;
     // ResponsiveContentFrame 内部是 Center,这里显式顶对齐,空态不会被推到页面中部。
     return ResponsiveContentFrame(

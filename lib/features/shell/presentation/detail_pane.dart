@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/medicine/presentation/providers/detail_view.dart'
     show MedicineDetailContent, MedicineDetailLoading;
 import 'package:luminous/features/medicine/presentation/providers/medicine_detail.dart';
 import 'package:luminous/features/shell/presentation/detail_pane_state.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 面板默认宽度：22rem。与 Lumine 的 Infobar 同档——它是「辅助信息」，
@@ -90,7 +90,7 @@ class _PaneSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -148,13 +148,12 @@ class _PaneHeader extends StatelessWidget {
             ),
           ),
           FTooltip(
-            tipBuilder: (_, _) =>
-                Text(AppLocalizations.of(context)!.commonClose),
+            tipBuilder: (_, _) => Text(context.l10n.commonClose),
             child: FButton.icon(
               variant: FButtonVariant.ghost,
               size: FButtonSizeVariant.xs,
               onPress: onClose,
-              semanticsLabel: AppLocalizations.of(context)!.commonClose,
+              semanticsLabel: context.l10n.commonClose,
               child: const Icon(SemanticIcons.actionClose),
             ),
           ),
@@ -176,7 +175,7 @@ class _MedicineDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     if (target.source != 'cn' && target.source != 'drugbank') {
       return StateMessageView(

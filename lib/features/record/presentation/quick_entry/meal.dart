@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
@@ -60,7 +61,7 @@ Future<void> handleMealQuickAction(
     return;
   }
 
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final flow = _buildFlow(ref);
   final entryContext = MealQuickEntryContext(
     occurredAt: formatCalendarDateKey(occurredAt),

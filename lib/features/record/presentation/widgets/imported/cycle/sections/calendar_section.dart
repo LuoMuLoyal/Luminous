@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
 import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
@@ -35,7 +36,7 @@ class _CycleCalendarSectionState extends ConsumerState<CycleCalendarSection> {
     final selectedEntries = entries
         .where((entry) => _sameDay(entry.date, _selectedDay))
         .toList(growable: false);
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.md),

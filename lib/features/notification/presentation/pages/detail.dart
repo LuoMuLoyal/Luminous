@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/router/action_route_mapper.dart';
 import 'package:luminous/core/router/app_routes.dart';
@@ -17,7 +18,6 @@ import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/notification/domain/entities/notification.dart';
 import 'package:luminous/features/notification/presentation/providers/data_access.dart';
 import 'package:luminous/features/notification/presentation/providers/notification.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotificationDetailPage extends ConsumerWidget {
@@ -27,7 +27,7 @@ class NotificationDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final detailAsync = ref.watch(notificationDetailProvider(notificationId));
 
     final width = MediaQuery.sizeOf(context).width;
@@ -134,7 +134,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final detail = widget.detail;
     final destination = _destinationFor(detail);
     final typography = context.theme.typography;
@@ -278,7 +278,7 @@ class _TypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final (label, color) = switch (type) {
       NotificationType.todayBriefing => (
         l10n.notificationTypeAiTodaySummary,
@@ -369,7 +369,7 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     final actions = <Widget>[
       if (destination != null)
@@ -430,7 +430,7 @@ class _ActionBar extends StatelessWidget {
   }
 
   void _showDeleteConfirm(BuildContext context, VoidCallback onDelete) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     unawaited(
       showAppDialog<void>(
         context: context,

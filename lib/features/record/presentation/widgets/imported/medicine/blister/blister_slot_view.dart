@@ -75,14 +75,16 @@ class BlisterSlotView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = slot.isFilled ? (slot.name ?? '') : emptySlotLabel;
+    final dropAnimation = drop;
+    final landAnimation = land;
     Widget content = _content(context);
-    if (dropping && drop != null && land != null) {
+    if (dropping && dropAnimation != null && landAnimation != null) {
       content = AnimatedBuilder(
         key: ValueKey<String>('blister-filling-${slot.animationKey}'),
-        animation: Listenable.merge(<Listenable>[drop!, land!]),
+        animation: Listenable.merge(<Listenable>[dropAnimation, landAnimation]),
         builder: (BuildContext context, Widget? child) {
-          final double t = drop!.value.clamp(0.0, 1.3);
-          final double landT = land!.value.clamp(0.0, 1.0);
+          final double t = dropAnimation.value.clamp(0.0, 1.3);
+          final double landT = landAnimation.value.clamp(0.0, 1.0);
           final double squash = landing
               ? 1 - MedMotion.blisterLandSquash * (1 - landT)
               : 1.0;
@@ -109,13 +111,13 @@ class BlisterSlotView extends StatelessWidget {
       painter: const BlisterSlotPainter(lift: 0),
       child: Center(child: content),
     );
-    if (landing && land != null) {
+    if (landing && landAnimation != null) {
       well = AnimatedBuilder(
-        animation: land!,
+        animation: landAnimation,
         builder: (BuildContext context, Widget? child) {
           return CustomPaint(
             painter: BlisterSlotPainter(
-              lift: (1 - land!.value).clamp(0.0, 1.0),
+              lift: (1 - landAnimation.value).clamp(0.0, 1.0),
             ),
             child: child,
           );

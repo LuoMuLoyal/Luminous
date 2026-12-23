@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
@@ -34,7 +35,6 @@ import 'package:luminous/features/review/presentation/widgets/sections/preview/m
 import 'package:luminous/features/review/presentation/widgets/sections/preview/preview_locked.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/preview/trend.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/composition/ids.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -217,12 +217,12 @@ void registerReviewComponents(
 bool isReviewColdStart(ReviewDashboard dashboard) {
   final metrics = dashboard.metrics;
   if (metrics.isEmpty) return true;
-  final hasUsableCoverage = metrics.any(
-    (metric) =>
-        metric.observedMetric != null &&
-        metric.observedMetric!.coverage != ReviewObservedMetricCoverage.none &&
-        metric.observedMetric!.observedCount >= 2,
-  );
+  final hasUsableCoverage = metrics.any((metric) {
+    final observed = metric.observedMetric;
+    return observed != null &&
+        observed.coverage != ReviewObservedMetricCoverage.none &&
+        observed.observedCount >= 2;
+  });
   return !hasUsableCoverage && dashboard.trends.isEmpty;
 }
 
@@ -399,7 +399,7 @@ class _NoteworthyComponent extends ComponentDescriptor<NoComponentConfig> {
     if (dashboard == null) return null;
     return ReviewNoteworthySection(
       findings: dashboard.findings,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
       startDate: dashboard.startDate,
       endDate: dashboard.endDate,
       range: dashboard.range,
@@ -649,7 +649,7 @@ class _TrendComponent extends ComponentDescriptor<NoComponentConfig> {
       trends: dashboard.trends,
       selectedQuery: ref.watch(reviewDashboardSelectedQueryProvider),
       onQueryChanged: (_) {},
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
       startDate: dashboard.startDate,
       showRangePill: false,
       selectedKind: ref.watch(reviewTrendDimensionProvider),
@@ -809,7 +809,7 @@ class _DigestComponent extends ComponentDescriptor<NoComponentConfig> {
                   .generate();
             }
           : null,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
     );
   }
 }
@@ -841,7 +841,7 @@ class _PreviewOverviewComponent extends ComponentDescriptor<NoComponentConfig> {
     if (_currentReview(ref) != null) return null;
     if (ref.watch(reviewSurfaceStateProvider).dataOrNull == null) return null;
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return ReviewPreviewOverviewSection(
       key: const Key('review-preview-overview-card'),
       items: [
@@ -900,7 +900,7 @@ class _NoEventExplanationComponent
     if (dashboard == null) return null;
     if (isReviewColdStart(dashboard)) return null;
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     return FCard(
       key: const Key('review-no-event-card'),
@@ -951,7 +951,7 @@ class _StaleBannerComponent extends ComponentDescriptor<NoComponentConfig> {
     NoComponentConfig config,
   ) {
     if (!ref.watch(reviewSurfaceStaleProvider)) return null;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return Container(
       key: const Key('review-stale-banner'),
       width: double.infinity,

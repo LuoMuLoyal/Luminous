@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
@@ -19,7 +20,7 @@ class AccountSessionsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final sessions = ref.watch(authSessionsControllerProvider);
 
     return PageScaffold(
@@ -66,7 +67,7 @@ class AccountSessionsPage extends ConsumerWidget {
     WidgetRef ref,
     AuthDeviceSession session,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showDangerConfirmationDialog(
       context: context,
       title: l10n.authSessionsRevokeConfirmTitle,
@@ -101,7 +102,7 @@ class _SessionTile extends StatelessWidget with FTileMixin {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final title = _deviceLabel(session, l10n);
     final details = [
       if (session.isCurrent) l10n.authSessionsCurrent,

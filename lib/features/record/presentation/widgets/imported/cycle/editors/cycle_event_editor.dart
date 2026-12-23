@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
 import 'package:luminous/core/widgets/common/control/pill_chip.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
@@ -98,7 +99,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final symptoms = _symptoms.text
         .split(RegExp(r'[,，]'))
         .map((symptom) => symptom.trim())
@@ -160,7 +161,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
   Future<void> _delete() async {
     final initial = widget.initial;
     if (initial == null) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showImportedDeleteDialog(
       context,
       title: l10n.recordEditorDeleteConfirmTitle,
@@ -211,7 +212,7 @@ class _CycleEventEditorState extends ConsumerState<_CycleEventEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final editing = widget.initial != null;
     return ImportedEditorScaffold(
       title: editing

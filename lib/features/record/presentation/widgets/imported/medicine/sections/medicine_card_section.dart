@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/editors/stock_editor.dart';
@@ -25,7 +26,7 @@ class MedicineCardSection extends ConsumerWidget {
     if (stock == null || stock.items.isEmpty) {
       return const SizedBox.shrink();
     }
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final items = stock.items;
     return Padding(
@@ -71,9 +72,10 @@ class MedicineCardSection extends ConsumerWidget {
         : l10n.recordMedicineCardRefill(
             DateFormat.MMMd(locale).format(refillAt.toLocal()),
           );
+    final strengthText = item.strength?.trim();
     final semanticsLabel = <String>[
       item.name,
-      if (item.strength?.trim().isNotEmpty == true) item.strength!.trim(),
+      if (strengthText != null && strengthText.isNotEmpty) strengthText,
       stockLabel,
       ?refillLabel,
     ].join(' · ');

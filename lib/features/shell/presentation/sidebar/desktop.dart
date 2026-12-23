@@ -8,6 +8,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/theme/preference.dart';
@@ -193,7 +194,7 @@ class DesktopSidebar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final session = ref.watch(authSessionProvider);
 
     final visibleIndexById = <TabId, int>{
@@ -298,7 +299,7 @@ class _SidebarHeaderContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     // User info row if authenticated, otherwise logo + app title.
     if (session.isAuthenticated && session.user is AuthUser) {
@@ -362,7 +363,7 @@ class _SidebarFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final themePref = ref
         .watch(themeControllerProvider)
         .maybeWhen(data: (p) => p, orElse: () => const ThemePreference());

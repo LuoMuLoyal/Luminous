@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_timeline.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/editors/lab_report_editor.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/editors/lab_report_sheet.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for `timeline.documents`.
@@ -21,7 +21,7 @@ class LabTimelineSection extends ConsumerWidget {
     final reports = ref.watch(importedLabReportsProvider).asData?.value;
     if (reports == null) return const SizedBox.shrink();
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final documents = reports
         .map(curaDocumentFromSummary)
         .toList(growable: false);

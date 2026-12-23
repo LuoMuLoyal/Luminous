@@ -2,9 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/composition/a2ui/a2ui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/features/generative/domain/entities/generation.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 
 /// 生成式 surface 的渲染入口。
 ///
@@ -77,7 +77,7 @@ final class GenerativeSurface extends StatelessWidget {
 class _GenerativeFailureNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     return Padding(
       key: const Key('generative-surface-failure-notice'),

@@ -8,6 +8,7 @@ import 'package:luminous/core/config/feature_flags.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/i18n/locale.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/theme/family.dart';
@@ -32,7 +33,7 @@ class AdvancedSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return PageScaffold(
       title: l10n.mineSettingsAdvancedTitle,
@@ -161,7 +162,7 @@ class AdvancedSettingsPage extends ConsumerWidget {
 class _DeveloperOptionsGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final devAsync = ref.watch(developerSettingsControllerProvider);
     final dev = devAsync.asData?.value ?? const DeveloperSettingsState();
     final flagsAsync = ref.watch(featureFlagsControllerProvider);
@@ -210,7 +211,7 @@ class _DeveloperOptionsGroup extends ConsumerWidget {
     WidgetRef ref,
     DeveloperSettingsState dev,
   ) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     unawaited(
       showFSheet(
         context: context,
@@ -254,7 +255,7 @@ class _DeveloperOptionsGroup extends ConsumerWidget {
     WidgetRef ref,
     LogLevel current,
   ) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     unawaited(
       showFSheet(
         context: context,

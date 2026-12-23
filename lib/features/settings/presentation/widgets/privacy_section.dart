@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
@@ -12,7 +13,6 @@ import 'package:luminous/features/health_data/presentation/providers/health_auto
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
 import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/features/settings/presentation/widgets/navigation_tile.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Privacy settings section: AI, data sharing consent, and data export.
@@ -23,7 +23,7 @@ class PrivacySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final settingsAsync = signedIn
         ? ref.watch(userSettingsControllerProvider)
         : null;
@@ -201,7 +201,7 @@ class PrivacySection extends ConsumerWidget {
     BuildContext context,
     bool value,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     return await showAppDialog<bool>(
           context: context,
           maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,

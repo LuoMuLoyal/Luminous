@@ -1,7 +1,7 @@
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:forui/forui.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 周期切换组件：周|月 FTabs，映射 [ReviewDashboardRange.last7Days] /
@@ -31,7 +31,7 @@ class ReviewPeriodSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final selectedIndex = _ranges.indexOf(selectedRange);
     final safeIndex = selectedIndex < 0 ? 0 : selectedIndex;
 

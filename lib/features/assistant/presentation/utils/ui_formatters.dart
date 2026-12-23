@@ -1,13 +1,14 @@
 import 'package:forui/forui.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 String localizeToolName(String toolId, BuildContext context) {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   return switch (toolId) {
     'get_today_records' => l10n.assistantToolTodayRecords,
     'get_records_by_date' => l10n.assistantToolRecordsByDate,
@@ -241,7 +242,7 @@ String conversationTitle(
   if (title != null && title.isNotEmpty) {
     return title;
   }
-  return AppLocalizations.of(context)!.assistantUntitledConversation;
+  return context.l10n.assistantUntitledConversation;
 }
 
 String conversationTimestampLabel(
@@ -261,7 +262,7 @@ String conversationTimestampLabel(
 String conversationDayGroupLabel(BuildContext context, DateTime day) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
 
   if (day == today) {
     return l10n.assistantConversationTodayGroup;

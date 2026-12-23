@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/instrumentation/instrumentation.dart';
@@ -19,7 +20,6 @@ import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/medicine/domain/services/reminder_notification_payload.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
 import 'package:luminous/features/medicine/presentation/widgets/shared/workspace_parts.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Dose confirmation surface reached by tapping a medicine reminder
@@ -82,7 +82,7 @@ class _MedicineDoseConfirmPageState
       }
       return;
     }
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     setState(() => _submitting = true);
     try {
       final result = await ref
@@ -111,7 +111,7 @@ class _MedicineDoseConfirmPageState
 
   Future<void> _snooze() async {
     if (_submitting) return;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     setState(() => _submitting = true);
     final gateway = ref.read(localNotificationGatewayProvider);
     final notificationId = widget.notificationId ?? _fallbackNotificationId();
@@ -161,7 +161,7 @@ class _MedicineDoseConfirmPageState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final medicine = _resolveMedicine();
     final medicineName = medicine?.displayName.trim();
     final dosage = [medicine?.strengthText, medicine?.doseText]

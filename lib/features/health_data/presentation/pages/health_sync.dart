@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/app/composition/health_sync/health_sync.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/health_data/domain/entities/health_metric.dart';
 import 'package:luminous/features/health_data/domain/entities/health_permission.dart';
@@ -18,7 +19,7 @@ class HealthSyncPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final state = ref.watch(healthSyncControllerProvider);
     final controller = ref.read(healthSyncControllerProvider.notifier);
     final repo = ref.watch(healthSyncRepositoryProvider);
@@ -65,13 +66,13 @@ class HealthSyncPage extends ConsumerWidget {
                 ),
               ),
             ],
-            if (state.stepCapability != null &&
-                !state.stepCapability!.available &&
-                state.selectedTypes.contains(HealthMetricType.steps)) ...[
+            if (state.stepCapability case final capability?
+                when !capability.available &&
+                    state.selectedTypes.contains(HealthMetricType.steps)) ...[
               const SizedBox(height: Spacing.md),
               Text(
                 l10n.healthSyncStepsUnavailable(
-                  _stepUnavailableReason(l10n, state.stepCapability!.reason),
+                  _stepUnavailableReason(l10n, capability.reason),
                 ),
                 style: typography.body.md.copyWith(color: colors.error),
               ),
@@ -164,7 +165,7 @@ class _MetricTypeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final allTypes = [
       HealthMetricType.heartRate,
       HealthMetricType.bloodPressure,
@@ -239,7 +240,7 @@ class _TimeRangeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +291,7 @@ class _SyncResultSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
 
     return Container(
@@ -356,7 +357,7 @@ class _MetricsPreviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return Column(

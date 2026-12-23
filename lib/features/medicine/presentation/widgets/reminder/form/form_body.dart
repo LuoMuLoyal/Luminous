@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
@@ -13,7 +14,6 @@ import 'package:luminous/features/medicine/presentation/providers/reminder/remin
 import 'package:luminous/features/medicine/presentation/utils/reminder_format.dart';
 import 'package:luminous/features/medicine/presentation/widgets/reminder/detail/rows.dart';
 import 'package:luminous/features/medicine/presentation/widgets/reminder/form/form_fields.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReminderFormBody extends StatelessWidget {
@@ -74,7 +74,7 @@ class ReminderFormBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final medicines = snapshot.currentMedicines
         .where((item) => item.isCurrent)
         .toList(growable: false);

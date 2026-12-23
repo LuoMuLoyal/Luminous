@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/feedback/connectivity_banner.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/presentation/providers/nav_config.dart';
@@ -27,7 +28,7 @@ class ShellPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.sizeOf(context).width;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final isDesktop = width >= Breakpoints.desktop;
 
     // 渲染顺序来自用户配置，**branch 结构不变**：visibleTabs 只决定底栏

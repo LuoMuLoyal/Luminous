@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
@@ -9,7 +10,6 @@ import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_hydration_tile.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `water.hydration_tile` component.
@@ -36,7 +36,7 @@ class HydrationSection extends ConsumerWidget {
         ref.watch(recordWaterTargetCountProvider).asData?.value ??
         recordWaterDefaultTargetCount;
     final targetMl = (targetCount * recordWaterMlPerCount).toDouble();
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return MealHydrationTile(
       key: const Key('hydration-card'),

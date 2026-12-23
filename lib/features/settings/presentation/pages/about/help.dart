@@ -9,6 +9,7 @@ import 'package:luminous/app/composition/support/resources.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/i18n/locale.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/network/config/env_keys.dart';
 import 'package:luminous/core/network/config/env_reader.dart';
 import 'package:luminous/core/providers/network/network_client.dart';
@@ -26,7 +27,7 @@ class HelpSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final locale =
         ref.watch(localeControllerProvider).asData?.value ?? AppLocale.system;
 
@@ -147,7 +148,7 @@ class _FaqSectionState extends State<_FaqSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,7 +260,7 @@ class _FaqError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final colors = context.theme.colors;
 
     return Padding(

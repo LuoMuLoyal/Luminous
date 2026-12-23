@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
@@ -19,7 +20,6 @@ import 'package:luminous/features/models/application/use_cases/model_selection.d
 import 'package:luminous/features/models/domain/entities/models.dart';
 import 'package:luminous/features/models/presentation/providers/models.dart';
 import 'package:luminous/features/models/presentation/widgets/model_labels.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Settings → AI → Models: providers, configured models, and the assistant
@@ -29,7 +29,7 @@ class ModelsSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final async = ref.watch(modelsControllerProvider);
 
     return PageScaffold(
@@ -76,7 +76,7 @@ class _ModelsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final selection = state.selection;
     final selectedModel = state.modelFor(selection.modelId);
     final efforts = availableEffortsFor(selectedModel);
@@ -217,7 +217,7 @@ class _ProviderSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final connection = provider.primaryConnection;
     final statusLabel = connection == null
         ? l10n.modelsNoConnection
@@ -359,7 +359,7 @@ class _ProviderSection extends ConsumerWidget {
   }
 
   Future<void> _testProvider(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       final result = await ref
           .read(modelsControllerProvider.notifier)
@@ -387,7 +387,7 @@ class _ProviderSection extends ConsumerWidget {
   }
 
   Future<void> _deleteProvider(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showAppDialog<bool>(
       context: context,
       maxWidth: 420,
@@ -454,7 +454,7 @@ class _ProviderSection extends ConsumerWidget {
     WidgetRef ref,
     AssistantModel model,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     try {
       final result = await ref
           .read(modelsControllerProvider.notifier)
@@ -486,7 +486,7 @@ class _ProviderSection extends ConsumerWidget {
     WidgetRef ref,
     AssistantModel model,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final confirmed = await showAppDialog<bool>(
       context: context,
       maxWidth: 420,
@@ -546,7 +546,7 @@ class _ProviderSection extends ConsumerWidget {
 }
 
 Future<void> _run(BuildContext context, Future<void> Function() action) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     await action();
   } catch (error) {

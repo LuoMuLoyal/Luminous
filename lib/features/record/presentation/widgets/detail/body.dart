@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/features/health_context/domain/services/unit_conversion.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
@@ -54,7 +55,7 @@ class _RecordDetailBodyState extends ConsumerState<RecordDetailBody> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final record = widget.record;
 
     final imageAttachment = record.attachments

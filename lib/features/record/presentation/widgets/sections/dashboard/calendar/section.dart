@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/calendar/panel.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 记录页的月历面板区块。
@@ -23,7 +23,7 @@ class RecordCalendarSection extends ConsumerWidget {
     return RecordMonthCalendarPanel(
       days: dashboard.monthDays,
       selectedDate: dashboard.selectedDate,
-      l10n: AppLocalizations.of(context)!,
+      l10n: context.l10n,
       onDateSelected: (date) =>
           ref.read(selectedRecordDateProvider.notifier).setDate(date),
     );

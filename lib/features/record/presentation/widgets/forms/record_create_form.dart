@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/services/sleep_entry.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/form_fields.dart';
@@ -9,7 +10,6 @@ import 'package:luminous/features/record/presentation/widgets/forms/image_attach
 import 'package:luminous/features/record/presentation/widgets/forms/kind_icon_field.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/occurred_at_fields.dart';
 import 'package:luminous/features/record/presentation/widgets/forms/sleep_structured_fields.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The form body for creating a new daily record.
@@ -95,7 +95,7 @@ class RecordCreateForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return Column(

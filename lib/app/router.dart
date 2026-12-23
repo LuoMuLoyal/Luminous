@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/router_helpers.dart';
 import 'package:luminous/core/auth/session_provider.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/feedback/route_not_found.dart';
 import 'package:luminous/features/assistant/presentation/pages/page.dart'
@@ -40,7 +41,6 @@ import 'package:luminous/features/shell/presentation/routes.dart'
     as shell_routes;
 import 'package:luminous/features/shell/presentation/tab_branch_container.dart';
 import 'package:luminous/features/today/presentation/pages/page.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -298,9 +298,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
             key: state.pageKey,
             child: Scaffold(
               body: Center(
-                child: Text(
-                  AppLocalizations.of(context)!.commonInvalidLinkMissingToken,
-                ),
+                child: Text(context.l10n.commonInvalidLinkMissingToken),
               ),
             ),
           );
@@ -321,9 +319,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
             key: state.pageKey,
             child: Scaffold(
               body: Center(
-                child: Text(
-                  AppLocalizations.of(context)!.commonInvalidLinkMissingEventId,
-                ),
+                child: Text(context.l10n.commonInvalidLinkMissingEventId),
               ),
             ),
           );

@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/control/settings/tile_group.dart';
@@ -18,7 +19,6 @@ import 'package:luminous/features/settings/presentation/providers/data_access.da
 import 'package:luminous/features/settings/presentation/providers/skills/detail.dart';
 import 'package:luminous/features/settings/presentation/providers/skills/list.dart';
 import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One skill: enable toggle, edit body, uninstall.
@@ -29,7 +29,7 @@ class SkillDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final skillAsync = ref.watch(skillByIdProvider(id));
 
     return PageScaffold(
@@ -169,7 +169,7 @@ Future<void> _setEnabled(
   SkillSummary skill,
   bool enabled,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   try {
     await unwrapFailure(
       ref
@@ -204,7 +204,7 @@ Future<void> _editSkill(
   WidgetRef ref,
   SkillSummary skill,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final name = TextEditingController(text: skill.name);
   final description = TextEditingController(text: skill.description);
   final body = TextEditingController(text: skill.body);
@@ -299,7 +299,7 @@ Future<void> _uninstall(
   WidgetRef ref,
   SkillSummary skill,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   final confirmed = await showDangerConfirmationDialog(
     context: context,
     title: l10n.settingsSkillsUninstallConfirmTitle,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
@@ -22,7 +23,7 @@ class NotificationSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final settingsAsync = ref.watch(notificationSettingsControllerProvider);
     final settings =
         settingsAsync.asData?.value ?? const NotificationSettingsState();
@@ -279,7 +280,7 @@ Future<void> _showAdvancePicker(
   NotificationSettingsState settings,
   NotificationSettingsController controller,
 ) async {
-  final l10n = AppLocalizations.of(context)!;
+  final l10n = context.l10n;
   const options = <int>[0, 5, 10, 15, 30];
 
   await showFSheet(
@@ -310,7 +311,7 @@ class _PermissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final (title, subtitle, icon, color, ctaLabel) = switch (state) {
       NotificationPermissionState.granted => (
         l10n.settingsNotificationsPermissionEnabled,

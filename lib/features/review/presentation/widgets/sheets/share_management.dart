@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
+import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
@@ -66,7 +67,7 @@ class _ShareManagementSheetState extends ConsumerState<ShareManagementSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final async = ref.watch(clinicSummaryShareListProvider);
     final typography = context.theme.typography;
 
@@ -183,7 +184,7 @@ class _ShareManagementSheetState extends ConsumerState<ShareManagementSheet> {
   }
 
   Future<void> _revoke(BuildContext context, String shareId) async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     setState(() => _revokingShareIds.add(shareId));
     try {
       // 撤销失败（网络 / 服务端业务失败 / 协议异常逃逸）统一提示失败，
@@ -221,7 +222,7 @@ class _ShareRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
     final revoked = share.revokedAt != null;
 

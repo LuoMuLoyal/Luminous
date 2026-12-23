@@ -248,7 +248,7 @@ class HealthStatisticsCalculator {
         .toSet();
     final frequent = foodCounts.keys.toList()
       ..sort((a, b) {
-        final byCount = foodCounts[b]!.compareTo(foodCounts[a]!);
+        final byCount = (foodCounts[b] ?? 0).compareTo(foodCounts[a] ?? 0);
         return byCount != 0 ? byCount : a.compareTo(b);
       });
 
