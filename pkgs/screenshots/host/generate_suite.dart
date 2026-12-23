@@ -806,6 +806,9 @@ Future<ProviderContainer> _pumpPage(
       dailyRecordRepositoryProvider.overrideWithValue(
         const SimulatedDailyRecordRepository(),
       ),
+      dailyRecordTrendRepositoryProvider.overrideWithValue(
+        const SimulatedDailyRecordTrendRepository(),
+      ),
       mineRepositoryProvider.overrideWithValue(const SimulatedMineRepository()),
       medicineWorkspaceRepositoryProvider.overrideWithValue(
         const SimulatedMedicineWorkspaceRepository(),
@@ -1278,6 +1281,25 @@ class _ExtraCapture {
 }
 
 final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
+  _ExtraCapture(
+    group: 'record',
+    page: 'trend',
+    route: '/record',
+    note: '记录页 · 内嵌迷你趋势卡展开（覆盖率、周趋势折线与周/月切换）',
+    prepare: (tester, container) async {
+      final toggle = find.byKey(const Key('mini-trend-toggle'));
+      if (toggle.evaluate().isEmpty) return;
+      await tester.ensureVisible(toggle.first);
+      await _settle(tester);
+      await tester.tap(toggle.first);
+      await _settle(tester);
+      final viewAll = find.byKey(const Key('mini-trend-view-all'));
+      if (viewAll.evaluate().isNotEmpty) {
+        await tester.ensureVisible(viewAll.last);
+        await _settle(tester);
+      }
+    },
+  ),
   _ExtraCapture(
     group: 'plugins',
     page: 'health-kit',

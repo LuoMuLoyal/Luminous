@@ -11,6 +11,7 @@ import 'package:luminous/features/record/domain/entities/candidates.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/record/domain/entities/trend_aggregate.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
 import 'package:luminous/features/record/domain/repositories/record.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
@@ -62,7 +63,6 @@ class SimulatedTodayRepository implements TodayRepository {
       updatedAtLabel: '08:40',
     ),
     water: TodayWaterSummary(
-      completedCount: 3,
       targetCount: 8,
       observedMetric: _metric(value: 750, observedCount: 3, expectedCount: 8),
     ),
@@ -717,6 +717,123 @@ class SimulatedDailyRecordRepository implements DailyRecordRepository {
         createdAt: _createdAt,
         updatedAt: _createdAt,
       );
+}
+
+/// Simulated [DailyRecordTrendRepository] backing the signed-in Record tab
+/// capture (inline mini trend card).
+///
+/// The report always ends on the selected capture date and keeps the server
+/// contract: eight kinds in canonical order, gap days as `value=null`, a
+/// deliberate `<2` coverage category (symptom) so the grey insufficient state
+/// is visible, and non-null previous-window means/deltas for the footer stats.
+class SimulatedDailyRecordTrendRepository
+    implements DailyRecordTrendRepository {
+  const SimulatedDailyRecordTrendRepository();
+
+  static const _order = <DailyRecordKind>[
+    DailyRecordKind.symptom,
+    DailyRecordKind.water,
+    DailyRecordKind.meal,
+    DailyRecordKind.sleep,
+    DailyRecordKind.mood,
+    DailyRecordKind.note,
+    DailyRecordKind.vital,
+    DailyRecordKind.activity,
+  ];
+
+  static const _weekPatterns = <DailyRecordKind, List<double?>>{
+    DailyRecordKind.water: <double?>[1180, 1420, 1300, 1560, null, 1680, 1500],
+    DailyRecordKind.meal: <double?>[2, 2, 3, 1, 2, 2, 2],
+    DailyRecordKind.sleep: <double?>[7.4, 7.1, 6.8, 7.8, 7.2, 6.9, 7.6],
+    DailyRecordKind.mood: <double?>[1, 2, 1, 2, 1, null, 2],
+    DailyRecordKind.note: <double?>[1, null, 1, null, 2, 1, null],
+    DailyRecordKind.vital: <double?>[1, 1, 2, 1, null, 1, 1],
+    DailyRecordKind.activity: <double?>[1, null, null, 1, 1, null, 1],
+  };
+
+  @override
+  TaskEither<LucentFailure, RecordTrendReport> fetchTrends({
+    required DateTime date,
+    required RecordTrendPeriod period,
+  }) =>
+      TaskEither.right(simulatedRecordTrendReport(date: date, period: period));
+}
+
+/// Builds the populated trend report for [date] and [period].
+RecordTrendReport simulatedRecordTrendReport({
+  required DateTime date,
+  required RecordTrendPeriod period,
+}) {
+  final end = DateTime(date.year, date.month, date.day);
+  final total = period.days;
+  final start = DateTime(end.year, end.month, end.day - (total - 1));
+  final previousEnd = DateTime(start.year, start.month, start.day - 1);
+  final previousStart = DateTime(
+    previousEnd.year,
+    previousEnd.month,
+    previousEnd.day - (total - 1),
+  );
+
+  List<double?> valuesFor(DailyRecordKind kind) {
+    if (kind == DailyRecordKind.symptom) {
+      // One recorded day only: exercises the grey "<2 days" category state.
+      return List<double?>.generate(
+        total,
+        (index) => index == total - 2 ? 1 : null,
+      );
+    }
+    final pattern =
+        SimulatedDailyRecordTrendRepository._weekPatterns[kind] ??
+        const <double?>[1, null, 1, 1, null, 1, 1];
+    return List<double?>.generate(total, (index) => pattern[index % 7]);
+  }
+
+  List<RecordDailyPoint> pointsFor(List<double?> values) => <RecordDailyPoint>[
+    for (var index = 0; index < values.length; index += 1)
+      RecordDailyPoint(
+        date: DateTime(start.year, start.month, start.day + index),
+        recorded: values[index] != null,
+        value: values[index],
+      ),
+  ];
+
+  RecordTrendAggregate aggregateFor(
+    DailyRecordKind kind,
+    List<double?> values,
+  ) {
+    final points = pointsFor(values);
+    final valued = values.whereType<double>().toList(growable: false);
+    final mean = valued.isEmpty
+        ? null
+        : valued.reduce((a, b) => a + b) / valued.length;
+    final previousMean = mean == null
+        ? null
+        : kind == DailyRecordKind.water
+        ? mean - 120
+        : kind == DailyRecordKind.sleep
+        ? mean - 0.2
+        : mean;
+    return RecordTrendAggregate(
+      kind: kind,
+      points: points,
+      recordedDays: points.where((point) => point.recorded).length,
+      mean: mean,
+      previousMean: previousMean,
+      delta: mean != null && previousMean != null ? mean - previousMean : null,
+    );
+  }
+
+  return RecordTrendReport(
+    period: period,
+    windowStart: start,
+    windowEnd: end,
+    previousWindowStart: previousStart,
+    previousWindowEnd: previousEnd,
+    aggregates: <RecordTrendAggregate>[
+      for (final kind in SimulatedDailyRecordTrendRepository._order)
+        aggregateFor(kind, valuesFor(kind)),
+    ],
+  );
 }
 
 // Named aliases keep the const summary list above readable.
