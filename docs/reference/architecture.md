@@ -158,10 +158,10 @@ lib/features/<feature>/
 **无 presentation**（只对外提供数据与领域接口，由 `lib/app/composition/` 装配）：`health_context`、
 `support`
 
-`application/` 是逐 feature 推广中的层：目前只有 `customizer`、`generative`、`record`、`settings`、
-`today` 有 use case / orchestrator，其余 feature 的编排仍在 `presentation/providers/` 里；推广范围见
-`plans/2026-10-21-ddd-refactor-frontend.md`。可编排表面的机制见
-[Composable Surfaces](../explanation/composable-surfaces.md)。
+`application/` 是可选编排层：目前 `customizer`、`generative`、`models`、`record`、`settings`、
+`today` 已抽出 use case / orchestrator；其余 feature 的编排继续留在 `presentation/providers/`。
+逐 feature 的后台推广已冻结（不再作为在建计划跟踪），新增 feature 或大改时按需引入
+`application/`。可编排表面的机制见 [Composable Surfaces](../explanation/composable-surfaces.md)。
 
 ### Presentation → Data 的接缝
 
@@ -198,13 +198,12 @@ application 层可以 import **别的 feature 的 `domain/`**（接口 + 实体�
   `application/`+`domain/`、自身层、纯 UI 的 `core/` 子树、`app/router`、`app/composition`、
   `app/auth_session_adapter.dart`、`lib/shared/`
 - `core_not_import_features` — `lib/core/**` 不得 import `lib/features/**`
-- `cross_feature_import` — 不得 import 别的 feature 的 `data/**` 或 `presentation/**`
+- `cross_feature_import` — 不得 import 别的 feature 的 `data/**` 或普通 `presentation/**`；
+  允许 `presentation/providers/` 与 `features/shell/presentation/` 接缝
 - `directory_file_cap` — 单目录直挂源文件 ≤ 8
 - `forbidden_directory` — 见上
 
-已知待对齐项：观察模式的 `layered_import` 允许跨 feature 的 `presentation/providers/` 接缝与
-`shell` 外壳，而 `cross_feature_import` 目前两项都不允许。收敛计划见
-`plans/2026-10-28-composable-tabs.md` A0。
+`--clean-layers` 与观察模式 `layered_import` 对 providers 接缝与 `shell` 外壳口径一致。
 
 ---
 

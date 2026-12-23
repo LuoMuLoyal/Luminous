@@ -85,7 +85,6 @@ Future<void> runDailyChecks(ToolContext context, {String? openApiPath}) async {
   stdout.writeln('');
 
   // Strict Clean Architecture gate (R1–R9, no whitelist). Blocks on any
-  // violation; see plans/2026-10-21-ddd-refactor-frontend.md (C0).
   await runLoggedCommand(
     'dart',
     ['run', 'bin/luminous_lints.dart', '--clean-layers', '--quiet'],

@@ -132,13 +132,12 @@ cd tool/luminous_lints; dart run bin/luminous_lints.dart --clean-layers --quiet
 | `data_layer` | `data/**` 只允许同 feature `domain/`、自身层、`core/network`、`core/database`、`core/storage`、`lib/shared/` |
 | `presentation_layer` | `presentation/**` 只允许同 feature `application/`+`domain/`、自身层、纯 UI 的 `core/` 子树（`design`/`widgets`/`i18n`/`feedback`/`utils`/`theme`/`logger`/`providers`/`accessibility`/`config`/`errors`/`forms`/`router`/`ai` + `l10n/` + `app/router` + `app/composition` + `app/auth_session_adapter.dart` + `lib/shared/`）；**import `data/` 永远违规** |
 | `core_not_import_features` | `lib/core/**` 不得 import `lib/features/**`（旧 `core/auth`、`core/push` 豁免已取消） |
-| `cross_feature_import` | 不得 import 别的 feature 的 `data/**` 或 `presentation/**`；跨 feature 读走对方 `domain/` |
+| `cross_feature_import` | 不得 import 别的 feature 的 `data/**` 或普通 `presentation/**`；跨 feature 读走对方 `domain/`，或已发布的 `presentation/providers/` 与 `features/shell/presentation/` 接缝 |
 | `directory_file_cap` | 单目录直挂源文件 **≤ 8**（生成文件不计） |
 | `forbidden_directory` | 禁止 `presentation/services/`、`data/providers/`、`presentation/flows/` |
 
-口径差异（待对齐）：观察模式的 `layered_import` 允许 providers 接缝与 `shell` 外壳，
-`cross_feature_import` 目前两项都不允许——后者更严。按
-`plans/2026-10-28-composable-tabs.md` A0 收敛到前者口径，届时以本文件为准同步。
+`--clean-layers` 是权威口径：`presentation/providers/` 与 `features/shell/presentation/`
+是跨 feature 的 sanctioned 接缝；观察模式的 `layered_import` 规则与之一致。
 
 ### Cross-Feature Import Rules
 
@@ -150,9 +149,9 @@ cd tool/luminous_lints; dart run bin/luminous_lints.dart --clean-layers --quiet
 3. **application → domain allowed** — the `application/` layer may import other features'
    `domain/` layer (interfaces + entities) for cross-feature orchestration.
 
-这三条禁令由 `layered_import`（观察模式）扫描；严格分层由 `--clean-layers` 的
-`cross_feature_import` 扫描（见 §Layering Rules）。feature 间消费 domain 公共接缝是
-sanctioned 形态。两组规则对 providers 接缝的口径目前不一致，见 §Layering Rules 末段。
+这三条禁令由 `--clean-layers` 的 `cross_feature_import` 扫描（见 §Layering Rules）；
+`layered_import` 观察模式保留同一口径。feature 间消费 domain 公共接缝与
+`presentation/providers/`、`shell` 接缝是 sanctioned 形态。
 
 ## Barrel Exports
 

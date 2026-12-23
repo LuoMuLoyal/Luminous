@@ -99,11 +99,9 @@ jobs:
         continue-on-error: true
         run: flutter analyze
 
-      # 严格 Clean 分层门禁（R1–R9，无白名单）。
-      # 架构清理期间（plans/2026-10-21-ddd-refactor-frontend.md）本条预期为红：
-      # 用 continue-on-error 让 CI 可见违规数但不阻断合并；pre-push 与
-      # scripts/workflows/daily.dart 跑同一条命令且不带 continue-on-error，
-      # 本地推送与日常检查是真门禁。
+      # 严格 Clean 分层门禁（R1–R9，无白名单，现状 0 违规）。
+      # 与 pre-push / scripts/workflows/daily.dart 跑同一条命令；continue-on-error
+      # 只让本 job 把其余检查也跑完，末尾「门禁汇总」仍会把失败变红。
       - name: Clean Architecture violations
         id: clean_layers
         continue-on-error: true
