@@ -55,7 +55,7 @@ Mock repositories 已从生产代码中完全移除，仅存在于 `test/helpers
 
 - 无页内请求历史列表
 - 无显式重试队列
-- clinic share link 无应用内链接管理，只能重新生成
+- clinic share link 已有应用内链接管理（查看/撤销，入口在 Review More 的分享管理 sheet）；仍无页内请求历史列表与显式重试队列
 
 ## 延后但保留的代码
 

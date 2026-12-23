@@ -9,7 +9,7 @@ updated: 2026-08-30
 
 Last updated: 2026-08-22（增量审查修复：review_history _pendingCursor 重置 + build 副作用移至 lifecycle + review_detail l10n null guard + router 路由参数安全解包 + lucent_ai_summary 未知枚举映射日志 + clinic_summary _sectionSelected 一致性；Report AI 403 状态改由 LucentFailure 的 HTTP status 归一化）
 
-Lucent Report dashboard 的服务端水量源已统一为整数 ml 的 observed metric，并继续提供由该 metric 派生的旧升数序列；该兼容序列保留 sufficient observed 值（包括 0 ml），排除 unknown/partial。Lucent 合同与 generated client 已提供 `ReportMetricDto.observedMetric`，Luminous Report domain 保留该字段；但当前 mapper 仍以 legacy `dto.value` / `dto.unit` / `dto.status` 填充主字段，仅附加映射 `observedMetric`，Flutter UI 也仍以 legacy scalar 为主要展示路径。
+Lucent Report dashboard 的服务端水量源已统一为整数 ml 的 observed metric，并继续提供由该 metric 派生的旧升数序列；该兼容序列保留 sufficient observed 值（包括 0 ml），排除 unknown/partial。Lucent 合同与 generated client 已提供 `ReportMetricDto.observedMetric`，Luminous Report domain 保留该字段；当前 mapper 仍以 legacy `dto.value` / `dto.unit` / `dto.status` 填充主字段，并附加映射 `observedMetric`；legacy scalar 序列在 `dashboard-context.ts` 中把 unknown/hidden 值投影为 `0`（仅供应旧展示路径），`observedMetric` 则保留 `null` + `state=unknown` + `coverage` 的稀疏语义，Flutter UI 已逐步以 `observedMetric` 做覆盖率/状态判断。
 
 ## Review 领域层（已实现）
 
@@ -92,7 +92,7 @@ Lucent Report dashboard 的服务端水量源已统一为整数 ml 的 observed 
 ## Sparse Record Semantics 合同
 
 - Lucent 合同边界：`ReportMetricDto.observedMetric` 统一承载 `value`、`state`、`coverage`、`sources`、`observedCount`、`expectedCount`、`windowStart` 和 `windowEnd`；`unknown` 不投影为 `0`。服药 observed metric 以 reminder slot 为计划单位，来源枚举保留 `manual`、`health_platform`、`reminder_plan`、`derived`。
-- Luminous Report 消费边界：domain 保留 `observedMetric`，但 mapper 仍以 legacy `dto.value` / `dto.unit` / `dto.status` 为主，仅附加 observed metric；当前趋势和指标卡也仍主要展示 legacy scalar。这个字段保留不代表 Report 已消费完整的 medication contract。
+- Luminous Report 消费边界：domain 与 mapper 保留 `observedMetric`（含 `state/coverage/sources/observedCount/expectedCount/window`），但旧 dashboard 的指标卡/趋势仍以 legacy scalar 为主显示；`observedMetric` 已用于覆盖率与稀疏状态判断，旧 `/report/legacy` 路径保留期间两者并存。
 - 睡眠 episode 是 Lucent 后端和 Today collector 的语义；当前 Report 仍消费 legacy sleep scalar，尚未消费完整 sleep episode contract，也不提供 episode 级别的同日记录保留或“不按日期合并”保证。
 - 本次客户端合同同步没有改变 Report 页面可见结构、评分/导出/AI 摘要的既有行为；这些仍按本文件顶部的迁移说明和 TODO 管理。
 
@@ -137,7 +137,7 @@ Lucent Report dashboard 的服务端水量源已统一为整数 ml 的 observed 
 ## AI 摘要
 
 - 手动 AI 摘要生成，真实增量流 `/api/v1/user/reports/summary/generate/stream`（通过 `LucentSseClient`）。
-- AI 摘要文本使用 `MarkdownBody` 渲染，样式走 `MarkdownStyle.ai(context, paragraphWeight: FontWeight.w700)`（见 [[Design_System#Markdown 渲染]]，2026-08-03 起统一）。
+- AI 摘要文本使用 `MarkdownBody` 渲染，样式走 `MarkdownStyle.ai(context, paragraphWeight: FontWeight.w700)`（见 [design-system](../../reference/design-system.md)，2026-08-03 起统一）。
 - 本地 signed-out / disabled / loading / success / error AI 摘要状态。
 - 卡片内 `近 7 天 / 近 30 天` AI 摘要切换，带按范围缓存状态。
 - AI 占位文案使用 l10n 兜底，无硬编码中文。
