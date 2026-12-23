@@ -12,17 +12,16 @@ environment:
   sdk: ^3.11.0
 
 # `analyzer` must move in lockstep with the Dart SDK bundled by Flutter
-# 3.47.1 (Dart 3.13.1 ships analyzer 14.1.0-dev; the published equivalent is
-# 14.1.0). The analysis server loads plugin packages in-process, so the
-# analyzer version here has to match the one inside the analysis server.
-# analysis_server_plugin 0.3.20 pins exactly that version.
+# 3.50.0 (Dart 3.14.0 ships analyzer 14.8.0). The analysis server loads plugin
+# packages in-process, so the analyzer version here has to match the one inside
+# the analysis server. analysis_server_plugin 0.3.27 pins exactly that version.
 dependencies:
-  analysis_server_plugin: 0.3.20
-  analyzer: 14.1.0
+  analysis_server_plugin: 0.3.27
+  analyzer: 14.8.0
   meta: ^1.16.0
 
 dev_dependencies:
-  analyzer_testing: 0.3.4
+  analyzer_testing: 0.4.6
   lints: ^6.0.0
-  test: ^1.33.0
+  test: ^1.34.0
   test_reflective_loader: ^0.6.0

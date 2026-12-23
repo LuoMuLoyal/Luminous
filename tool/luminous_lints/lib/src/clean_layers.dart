@@ -68,6 +68,8 @@ const List<String> allowedCoreForPresentation = [
   'lib/core/design/',
   'lib/core/widgets/',
   'lib/core/i18n/',
+  // Non-null BuildContext localization extension (app presentation seam).
+  'lib/core/l10n/',
   'lib/core/feedback/',
   'lib/core/utils/',
   'lib/core/theme/',

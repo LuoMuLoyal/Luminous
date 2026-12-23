@@ -190,6 +190,6 @@ void f(Object context) {
   Navigator.push(context, 0);
 }
 ''');
-    await assertDiagnosticsInFile(path, [lint(100, 26)]);
+    await assertDiagnosticsInFile(path, [lint(105, 26)]);
   }
 }

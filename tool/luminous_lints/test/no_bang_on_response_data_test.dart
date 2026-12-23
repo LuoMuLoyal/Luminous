@@ -25,7 +25,7 @@ void f(dynamic response) {
   final value = response.data!;
 }
 ''');
-    await assertDiagnosticsInFile(path, [lint(43, 14)]);
+    await assertDiagnosticsInFile(path, [lint(44, 14)]);
   }
 
   Future<void> test_bangOutsideDataLayer_isNotReported() async {
@@ -61,6 +61,6 @@ void f(List<int?> items) {
   final first = items[0]!;
 }
 ''');
-    await assertDiagnosticsInFile(path, [lint(43, 9)]);
+    await assertDiagnosticsInFile(path, [lint(44, 9)]);
   }
 }

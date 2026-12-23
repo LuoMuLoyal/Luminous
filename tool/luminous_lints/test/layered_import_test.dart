@@ -41,6 +41,10 @@ class LayeredImportRuleTest extends AnalysisRuleTest {
       )
       ..addFile(
         'lib/app/composition/health_context/health_context.dart',
+        'class HealthContext {}',
+      )
+      ..addFile(
+        'lib/app/composition/snapshot/health_context.dart',
         'final healthContextSnapshotProvider = 0;',
       )
       ..addFile(
@@ -145,6 +149,7 @@ import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 
 final usesTarget = healthContextSnapshotProvider;
+final usesContext = HealthContext();
 ''');
     await assertNoDiagnosticsInFile(path);
   }

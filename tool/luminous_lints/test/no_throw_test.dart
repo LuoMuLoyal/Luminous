@@ -32,7 +32,7 @@ void f() {
   throw const StateError();
 }
 ''');
-    await assertDiagnosticsInFile(path, [lint(57, 24)]);
+    await assertDiagnosticsInFile(path, [lint(62, 24)]);
   }
 
   Future<void> test_throwInApplication_isReported() async {
@@ -44,7 +44,7 @@ void f(Object value) {
   throw value;
 }
 ''');
-    await assertDiagnosticsInFile(path, [lint(25, 11)]);
+    await assertDiagnosticsInFile(path, [lint(26, 11)]);
   }
 
   Future<void> test_throwInDomain_isNotReported() async {
@@ -124,7 +124,7 @@ void f() {
   throw const StateError();
 }
 ''');
-    await assertDiagnosticsInFile(path, [lint(57, 24)]);
+    await assertDiagnosticsInFile(path, [lint(62, 24)]);
   }
 
   Future<void> test_methodOverride_ruleExempts() async {
