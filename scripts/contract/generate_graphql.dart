@@ -77,7 +77,7 @@ Future<void> main() async {
     final dartNames = definition.values
         .map(_toLowerCamel)
         .toList(growable: false);
-    buffer..writeln('enum $enumName {');
+    buffer.writeln('enum $enumName {');
     for (var i = 0; i < definition.values.length; i += 1) {
       final comma = i == definition.values.length - 1 ? ';' : ',';
       buffer.writeln("  ${dartNames[i]}('${definition.values[i]}')$comma");
@@ -193,6 +193,16 @@ Future<void> main() async {
   );
   outputFile.parent.createSync(recursive: true);
   outputFile.writeAsStringSync(buffer.toString());
+  final formatted = Process.runSync(Platform.resolvedExecutable, [
+    'format',
+    outputFile.path,
+  ], workingDirectory: context.repoRoot.path);
+  if (formatted.exitCode != 0) {
+    stderr.writeln(formatted.stderr);
+    stderr.writeln(formatted.stdout);
+    exitCode = formatted.exitCode;
+    return;
+  }
   stdout.writeln('Generated ${outputFile.path}');
 }
 
@@ -256,11 +266,7 @@ String _fromJsonExpr(String expression, _TypeRef type, _Schema schema) {
         'JSON' => expression,
         _ => expression,
       };
-      inner = type.isNonNull
-          ? cast
-          : cast
-                .replaceFirst(' as ', ' as ')
-                .replaceFirst('$expression', '$expression');
+      inner = cast;
       if (!type.isNonNull &&
           (base == 'String' ||
               base == 'ID' ||
