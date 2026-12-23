@@ -314,6 +314,7 @@ export 'package:lucent_api/src/model/dose_history_response_totals.dart';
 export 'package:lucent_api/src/model/dose_log_list_response.dart';
 export 'package:lucent_api/src/model/dose_log_list_response_items.dart';
 export 'package:lucent_api/src/model/dose_log_response.dart';
+export 'package:lucent_api/src/model/dose_slot_stats_response.dart';
 export 'package:lucent_api/src/model/download_clinic_summary_pdf_request.dart';
 export 'package:lucent_api/src/model/end_request.dart';
 export 'package:lucent_api/src/model/enqueue_analysis_generation_request.dart';

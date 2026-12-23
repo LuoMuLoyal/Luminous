@@ -265,6 +265,7 @@ import 'package:lucent_api/src/model/dose_history_response_totals.dart';
 import 'package:lucent_api/src/model/dose_log_list_response.dart';
 import 'package:lucent_api/src/model/dose_log_list_response_items.dart';
 import 'package:lucent_api/src/model/dose_log_response.dart';
+import 'package:lucent_api/src/model/dose_slot_stats_response.dart';
 import 'package:lucent_api/src/model/download_clinic_summary_pdf_request.dart';
 import 'package:lucent_api/src/model/end_request.dart';
 import 'package:lucent_api/src/model/enqueue_analysis_generation_request.dart';
@@ -1806,6 +1807,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'DoseLogResponse':
       return DoseLogResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DoseSlotStatsResponse':
+      return DoseSlotStatsResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'DownloadClinicSummaryPdfRequest':
       return DownloadClinicSummaryPdfRequest.fromJson(
