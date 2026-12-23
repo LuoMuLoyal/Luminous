@@ -41,6 +41,7 @@ import 'package:luminous/features/record/presentation/widgets/sections/dashboard
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/filter/panel_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/filter/section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/detail/timeline_section.dart';
+import 'package:luminous/features/record/presentation/widgets/sections/mini_trend/panel.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/quick_entry/new_entry_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/quick_entry/quick_action_section.dart';
 import 'package:luminous/shared/domain/composition/ids.dart';
@@ -59,6 +60,7 @@ import 'package:luminous/shared/domain/composition/ids.dart';
 const recordDateId = ComponentId('calendar.strip');
 const recordQuickEntryId = ComponentId('quick_entry.daily');
 const recordFilterId = ComponentId('filter.types');
+const recordMiniTrendId = ComponentId('trend.mini');
 const recordTimelineId = ComponentId('timeline.daily');
 const recordCalendarId = ComponentId('calendar.month');
 const recordNewEntryId = ComponentId('quick_entry.panel');
@@ -111,6 +113,7 @@ const recordSurfaceDefinition = SurfaceDefinition(
   owned: [
     recordDateId,
     recordQuickEntryId,
+    recordMiniTrendId,
     recordFilterId,
     recordTimelineId,
     recordCalendarId,
@@ -157,6 +160,7 @@ const recordSurfaceDefinition = SurfaceDefinition(
       // 月历只在桌面出现：手机端顶部已有日期条，再放一个整月网格会把首屏挤满。
       ComponentPlacement(id: recordCalendarId, size: ComponentSize.compact),
       ComponentPlacement(id: recordQuickEntryId, size: ComponentSize.compact),
+      ComponentPlacement(id: recordMiniTrendId, size: ComponentSize.compact),
       // Desktop renders two columns and `regular` spans both, so the filter
       // chips and the entry timeline only sit side by side when compact.
       ComponentPlacement(id: recordFilterId, size: ComponentSize.compact),
@@ -184,6 +188,7 @@ void registerRecordComponents(
 }) {
   registry.registerDescriptor(const _DateComponent());
   registry.registerDescriptor(const _QuickEntryComponent());
+  registry.registerDescriptor(const _MiniTrendComponent());
   registry.registerDescriptor(const _FilterComponent());
   registry.registerDescriptor(const _TimelineComponent());
   registry.registerDescriptor(const _CalendarComponent());
@@ -1225,6 +1230,33 @@ class _QuickEntryComponent extends ComponentDescriptor<NoComponentConfig> {
     NoComponentConfig config,
   ) {
     return const RecordQuickActionSection();
+  }
+}
+
+class _MiniTrendComponent extends ComponentDescriptor<NoComponentConfig> {
+  const _MiniTrendComponent();
+
+  @override
+  ComponentId get id => recordMiniTrendId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) {
+    return const MiniTrendPanel();
   }
 }
 

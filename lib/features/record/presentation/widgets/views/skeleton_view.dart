@@ -38,6 +38,8 @@ class _MobileRecordSkeleton extends StatelessWidget {
         SizedBox(height: Spacing.lg),
         _QuickEntryPlaceholder(),
         SizedBox(height: Spacing.lg),
+        InlineSkeletonBlock(height: 64),
+        SizedBox(height: Spacing.lg),
         _FilterPlaceholder(),
         SizedBox(height: Spacing.lg),
         _TimelinePlaceholder(itemCount: 5),
@@ -76,6 +78,8 @@ class _DesktopRecordSkeleton extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               InlineSkeletonBlock(height: 120),
+              SizedBox(height: Spacing.lg),
+              InlineSkeletonBlock(height: 64),
               SizedBox(height: Spacing.lg),
               _TimelinePlaceholder(itemCount: 6),
             ],
