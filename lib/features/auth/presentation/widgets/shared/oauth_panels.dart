@@ -89,7 +89,7 @@ class OAuthButtonRow extends StatefulWidget {
 
   /// Hides the WeChat entry (button + callback input) while keeping the
   /// underlying flow available. Used to gate WeChat sign-in until the
-  /// app has the required enterprise qualification (see docs/TODO.md).
+  /// app has the required enterprise qualification.
   final bool showWechat;
 
   @override

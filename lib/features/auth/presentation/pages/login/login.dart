@@ -328,7 +328,7 @@ class LoginPage extends HookConsumerWidget {
                   ),
                 ),
                 OAuthButtonRow(
-                  // WeChat 入口暂隐藏（保留底层流程，见 docs/TODO.md）。
+                  // WeChat 入口暂隐藏（保留底层流程，待具备企业资质后再开放）。
                   showWechat: false,
                   wechatCallbackController: wechatCallbackController,
                   isStartingWechat: oauthState.isStartingWechat,
