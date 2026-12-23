@@ -252,6 +252,9 @@ import 'package:lucent_api/src/model/daily_record_summary_response.dart';
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries.dart';
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest.dart';
 import 'package:lucent_api/src/model/daily_record_summary_response_summaries_latest_attachments.dart';
+import 'package:lucent_api/src/model/daily_record_trends_response.dart';
+import 'package:lucent_api/src/model/daily_record_trends_response_aggregates.dart';
+import 'package:lucent_api/src/model/daily_record_trends_response_aggregates_points.dart';
 import 'package:lucent_api/src/model/decide_runner_approval_request.dart';
 import 'package:lucent_api/src/model/decide_runner_approval_response.dart';
 import 'package:lucent_api/src/model/delete_account_request.dart';
@@ -1756,6 +1759,19 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'DailyRecordSummaryResponseSummariesLatestAttachments':
       return DailyRecordSummaryResponseSummariesLatestAttachments.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'DailyRecordTrendsResponse':
+      return DailyRecordTrendsResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'DailyRecordTrendsResponseAggregates':
+      return DailyRecordTrendsResponseAggregates.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'DailyRecordTrendsResponseAggregatesPoints':
+      return DailyRecordTrendsResponseAggregatesPoints.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;
