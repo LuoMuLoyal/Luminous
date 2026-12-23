@@ -89,31 +89,9 @@ Product Loop Program 的延后项如下。
   - 方案：拿到企业资质后，把微信域名补进 `applinks:` 列表，并在 Apple 账号与
     `WECHAT_IOS_UNIVERSAL_LINK` 变量两侧配好
 
-## 延后（有明确原因）
-
-- Flutter 3.47.1 升级（analyze/APK/Web 已通过，全量测试被语义回归阻塞）
-  - 当前 `refactor` 已含全部配置类改动：fluwx 6.0.2 / health 13.3.2 / jpush 3.5.1、AGP 9.1.0 + Gradle 9.3.1 + built-in Kotlin、iOS 16.0 / macOS 12.0 部署目标、CI 版本、`LUMOS_GRADLE_MIRROR=aliyun` 镜像兜底（默认关闭）
-  - 阻塞：flutter/flutter#191095 semantics 回归（MergeSemantics 嵌套兄弟 merge 组断言）在 3.47.1 上仍可复现；analyze、Android release、Web release 已通过，待上游修复后重跑全量测试再合并
-
-- forui 0.25.0 toast dismiss 的 dispose-during-notifyListeners 风险
-  - 现象：`FToasterEntry.dismiss()` 在 toast 入场动画完成前触发时，forui 非无障碍分支直接 `reverse()`，
-    同步走到 dismissed 状态后在通知期间 `dispose()`（无障碍分支用 microtask 规避了同样问题）
-  - 影响：连续 `Toast.show` 时旧 toast 可能在入场完成前被 dismiss，调试构建可能触发断言
-  - 现状：toast 测试通过先完成入场动画规避；生产未复现，暂不处理，后续升级 forui 时留意
-## 2026-09-11 上传链路与主题信号遗留
-
-## 2026-10-04 硬编码文案迁移后仍留在代码里的非展示串
-
-- **prompt/关键词类中文不属文案**：OCR 纠错表与单位词表（`scan/domain/services/
-  medicine_ocr_extractor.dart`）、命令面板模糊搜索别名（`core/widgets/common/dialog/
-  command_palette.dart`）、日志文案、`DateFormat` 格式串——已确认不上屏，保持原状；
-  若后续要支持多语言输入匹配，需要按语言维护词表而不是搬进 ARB。
-
 ## 2026-09-02 代码审查遗留（08-30 / 09-01 review）
 
-## 审查暂缓项
-
-- 剩余约 80 处 `!` 强制解引用：均为安全模式（有前置 null check），留待逐步清理
+- 剩余 `!` 强制解引用：均为安全模式（有前置 null check），留待逐步清理
 
 ## Not in P0-P3 Scope
 
@@ -137,7 +115,7 @@ Product Loop Program 的延后项如下。
 
 ## 2026-08-31 文档治理归并（Mock_Or_Deferred / Next_Plan 承接）
 
-- 用药安全后续（原 Next_Plan）：Allergy severity null-handling（`severity == null` 但 `reaction == 'anaphylaxis'`）；CN 来源药品对 interaction checker 不可见；Avoid-tier 升级策略（结构化 `avoid` 结论保持低于 red-flag）；跨语言重复匹配（「对乙酰氨基酚」vs "paracetamol"）；DrugBank 同义词过度泛化（不同 NSAIDs 共享同义词）
+- 用药安全后续（原 Next_Plan）：Avoid-tier 升级策略（结构化 `avoid` 结论保持低于 red-flag）；DrugBank 同义词过度泛化（不同 NSAIDs 共享同义词）
 - 通知通道边界：真实 FCM/APNs 厂商直推与真实 SMS 投递均不启动（JPush 条件回退已实现：本地通知优先，能力上报后仅本地不可达/未确认时后台 JPush；提醒投递历史 in_app/local/push 三通道已落库，SMS 通道仍无）
 - 独立 More tab 或通用 utility hub：不启动
 - 未明确批准的付费或需要资质的外部服务：不启动
@@ -146,7 +124,7 @@ Product Loop Program 的延后项如下。
 
 ## 2026-08-31 文档治理遗留（doc-governance-overhaul 收尾）
 
-- 自定义 lint 规则 IDE 插件集成：主包依赖图 freezed 钉 analyzer 12.x，而 analysis server 要求插件与其内置 analyzer 一致（14.1.0）；主包升级兼容 analyzer 14 后在 `analysis_options.yaml` 的 `plugins:` 接入 `luminous_lints`（当前仅 CLI 观察）
+- 自定义 lint 规则 IDE 插件集成：主包 `source_gen` 约束钉 analyzer 13.x，而 analysis server 要求插件与内置 analyzer 一致（14.x）；主包升级兼容 analyzer 14 后在 `analysis_options.yaml` 的 `plugins:` 接入 `luminous_lints`（当前仅 CLI 观察）
 
 ## 2026-10-30 arch_guard 剩余循环依赖
 
