@@ -76,6 +76,14 @@ abstract final class SemanticIcons {
   static const recordSymptom = FLucideIcons.thermometer;
   static const recordMood = FLucideIcons.smile;
   static const recordNote = FLucideIcons.fileText;
+  static const recordVital = FLucideIcons.stethoscope;
+
+  /// 记录页内嵌迷你趋势卡的入口图标。
+  ///
+  /// 与报告页的 [reportTrend] / [reportChart] 区分：这里只承担记录当下的一瞥式
+  /// 近日趋势，不进入报告语义。
+  static const recordMiniTrend = FLucideIcons.chartSpline;
+
   static const recordActivity = FLucideIcons.activity;
   static const recordWeight = FLucideIcons.scale;
   static const recordClipboard = FLucideIcons.clipboardList;

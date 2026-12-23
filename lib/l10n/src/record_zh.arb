@@ -917,5 +917,71 @@
       "target": { "type": "int" }
     }
   },
-  "recordHabitCheckInAction": "打卡 +1"
+  "recordHabitCheckInAction": "打卡 +1",
+  "recordMiniTrendTitle": "近期趋势",
+  "recordMiniTrendPeriodWeek": "周",
+  "recordMiniTrendPeriodMonth": "月",
+  "recordMiniTrendCoverage": "{days}/{total} 天",
+  "@recordMiniTrendCoverage": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "recordMiniTrendNoData": "暂无记录",
+  "recordMiniTrendRecordedDays": "已记录 {days}/{total} 天",
+  "@recordMiniTrendRecordedDays": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "recordMiniTrendMean": "日均 {value}",
+  "@recordMiniTrendMean": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendGapNote": "空档为未记录日",
+  "recordMiniTrendInsufficient": "记录至少 2 天可查看趋势",
+  "recordMiniTrendInsufficientHint": "再记 {remaining} 天就能看到趋势",
+  "@recordMiniTrendInsufficientHint": {
+    "placeholders": {
+      "remaining": { "type": "int" }
+    }
+  },
+  "recordMiniTrendViewAll": "查看完整记录",
+  "recordMiniTrendLoadError": "趋势加载失败，请重试",
+  "recordMiniTrendExpandHint": "展开趋势",
+  "recordMiniTrendCollapseHint": "收起趋势",
+  "recordMiniTrendLogAction": "去补记",
+  "recordMiniTrendDeltaUp": "较上期 +{value}",
+  "@recordMiniTrendDeltaUp": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendDeltaDown": "较上期 -{value}",
+  "@recordMiniTrendDeltaDown": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendDeltaFlat": "与上期持平",
+  "recordMiniTrendValueHours": "{value} 小时",
+  "@recordMiniTrendValueHours": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendChartSemantics": "{label}，{range}，已记录 {days}/{total} 天，均值 {mean}",
+  "@recordMiniTrendChartSemantics": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "range": { "type": "String" },
+      "days": { "type": "int" },
+      "total": { "type": "int" },
+      "mean": { "type": "String" }
+    }
+  }
 }

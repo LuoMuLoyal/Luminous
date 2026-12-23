@@ -217,5 +217,6 @@
   "customizerSizeLabel": "组件宽度",
   "customizerSizeCompact": "窄",
   "customizerSizeRegular": "标准",
-  "customizerSizeWide": "通栏"
+  "customizerSizeWide": "通栏",
+  "componentNameRecordMiniTrend": "近期趋势"
 }

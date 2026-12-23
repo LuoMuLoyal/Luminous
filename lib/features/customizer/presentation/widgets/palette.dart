@@ -25,6 +25,7 @@ String componentDisplayName(AppLocalizations l10n, ComponentId id) {
     'quick_action.strip' => l10n.componentNameQuickActionStrip,
     'calendar.strip' => l10n.componentNameCalendarStrip,
     'quick_entry.daily' => l10n.componentNameQuickEntryDaily,
+    'trend.mini' => l10n.componentNameRecordMiniTrend,
     'filter.types' => l10n.componentNameFilterTypes,
     'timeline.daily' => l10n.componentNameTimelineDaily,
     'drug_box.inventory' => l10n.componentNameDrugBoxInventory,

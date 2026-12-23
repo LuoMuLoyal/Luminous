@@ -917,5 +917,71 @@
       "target": { "type": "int" }
     }
   },
-  "recordHabitCheckInAction": "Check in +1"
+  "recordHabitCheckInAction": "Check in +1",
+  "recordMiniTrendTitle": "Recent trends",
+  "recordMiniTrendPeriodWeek": "Week",
+  "recordMiniTrendPeriodMonth": "Month",
+  "recordMiniTrendCoverage": "{days}/{total} days",
+  "@recordMiniTrendCoverage": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "recordMiniTrendNoData": "No records yet",
+  "recordMiniTrendRecordedDays": "{days}/{total} days logged",
+  "@recordMiniTrendRecordedDays": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "recordMiniTrendMean": "Daily average {value}",
+  "@recordMiniTrendMean": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendGapNote": "Gaps are unrecorded days",
+  "recordMiniTrendInsufficient": "Log at least 2 days to see a trend",
+  "recordMiniTrendInsufficientHint": "{remaining} more day(s) to see a trend",
+  "@recordMiniTrendInsufficientHint": {
+    "placeholders": {
+      "remaining": { "type": "int" }
+    }
+  },
+  "recordMiniTrendViewAll": "View all records",
+  "recordMiniTrendLoadError": "Couldn't load trends. Try again.",
+  "recordMiniTrendExpandHint": "Show trends",
+  "recordMiniTrendCollapseHint": "Hide trends",
+  "recordMiniTrendLogAction": "Log a record",
+  "recordMiniTrendDeltaUp": "Up {value} vs previous",
+  "@recordMiniTrendDeltaUp": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendDeltaDown": "Down {value} vs previous",
+  "@recordMiniTrendDeltaDown": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendDeltaFlat": "Unchanged from previous",
+  "recordMiniTrendValueHours": "{value} h",
+  "@recordMiniTrendValueHours": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "recordMiniTrendChartSemantics": "{label}, {range}, {days} of {total} days recorded, average {mean}",
+  "@recordMiniTrendChartSemantics": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "range": { "type": "String" },
+      "days": { "type": "int" },
+      "total": { "type": "int" },
+      "mean": { "type": "String" }
+    }
+  }
 }
