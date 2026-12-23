@@ -23,7 +23,7 @@ Created: 2026-08-16
 - 现状:weightKg 仅 user-health-context 自读写,后端无业务消费,前端只展示/计数(半用)。
 - 改造方案:档案字段保留为当前基线,新增体重时间序列记录(手动 + 平台导入),入口放记录页快捷记录;时间序列与血糖、血压合并为「vital 时间序列」基建,进纵向洞察周/月单维趋势(带覆盖率标注)。
 - 前后端分工:后端提供 vital 时间序列读写与覆盖率标注;前端提供记录页入口与 Mine 展示改造。
-- 依赖:vital 时间序列基建(含 ObservedMetric 口径)归属 record 与 medicine 计划——基建方案见 [`2026-08-16-record-remediation-plan.md`](2026-08-16-record-remediation-plan.md) 的 vital 基建一节,ObservedMetric 口径见 [`2026-08-16-medicine-remediation-plan.md`](2026-08-16-medicine-remediation-plan.md) 的 F-5 一节,本文不重复展开。
+- 依赖:vital 时间序列基建(含 ObservedMetric 口径)归属 record 计划——基建方案见 [`2026-08-16-record-remediation-plan.md`](2026-08-16-record-remediation-plan.md) 的 vital 基建一节；医疗依从率的已到期槽位 ObservedMetric 口径已落到 Lucent `apps/monolith/src/modules/dose/README.md`，本文不重复展开。
 
 ### 3. C-1 `conditions` 进助手上下文 + 事件创建可选关联（0.1.0 后）
 
@@ -41,7 +41,7 @@ Created: 2026-08-16
 ## 二、跨计划引用与依赖
 
 - vital 时间序列基建(C-1 weightKg 依赖):见 [`2026-08-16-record-remediation-plan.md`](2026-08-16-record-remediation-plan.md) 的 vital 基建一节。
-- ObservedMetric 口径(vital 趋势数据口径):见 [`2026-08-16-medicine-remediation-plan.md`](2026-08-16-medicine-remediation-plan.md) 的 F-5 一节。
+- ObservedMetric 口径(vital 趋势数据口径):见 Lucent `apps/monolith/src/modules/dose/README.md` 的已到期槽位统计。
 - Review 职责改版为日/周/月洞察、事件成为专题视图(H-8 定位补充):归属 report 计划([`2026-08-16-report-remediation-plan.md`](2026-08-16-report-remediation-plan.md)),本计划只标注依赖、不承担该项;事件详情接线(H-6)已随改造项 2 落地,与 report 计划的 Review 信息架构改版不再有落地顺序耦合。
 - 本计划拥有并写全的横切资产:档案字段逐字段处置决策(改造项 1/2/3 与不排期清单;改造项 6 C-3 已处置,决策执行记录见迁移日志 2026-08-20)。
 - 桌面/Web 形态不再扩展 Flutter 产品面；独立 Next.js + Tauri MVP 在 0.1.0 后启动，不展开。
