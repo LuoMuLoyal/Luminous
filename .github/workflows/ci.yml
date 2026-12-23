@@ -18,6 +18,16 @@ permissions:
   contents: read
 
 jobs:
+  ohos-static:
+    name: HarmonyOS shell static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Check HarmonyOS shell scaffold
+        run: python3 scripts/ohos/check_static.py
+
   verify:
     name: Flutter CI
     runs-on: ubuntu-latest
