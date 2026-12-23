@@ -162,7 +162,6 @@ class LucentTodayRepository implements TodayRepository {
       },
     );
 
-    final waterCount = (recordCounts['water'] ?? 0).toInt();
     final completedMedicineIds = <String>{};
     TodayObservedMetric? medicationObservedMetric;
     final doseLogsResult = await doseLogRepository.fetchForDate(dateStr).run();
@@ -224,7 +223,6 @@ class LucentTodayRepository implements TodayRepository {
         updatedAtLabel: _formatTimeLabel(today),
       ),
       water: TodayWaterSummary(
-        completedCount: waterCount,
         targetCount: waterTargetCount,
         observedMetric: waterMetric,
       ),
@@ -278,34 +276,23 @@ class LucentTodayRepository implements TodayRepository {
                 ),
         ),
       ],
-      mealSuggestion: _staticMealSuggestion,
-      environment: _staticEnvironment,
-      lumiSuggestion: _staticLumiSuggestion,
+      mealSuggestion: _noMealSuggestion,
+      environment: _emptyEnvironment,
+      lumiSuggestion: _noLumiSuggestion,
     );
   }
 
-  static const _staticMealSuggestion = TodayMealSuggestion(
-    type: TodayMealSuggestionType.highProteinBalancedLunch,
+  // Environment data is not a Today primary card and cannot be invented from
+  // static pollen/UV profiles; keep the transport fields present but unknown
+  // until a real city-selected environment source is wired.
+  static const _noMealSuggestion = TodayMealSuggestion(
+    type: TodayMealSuggestionType.unknown,
   );
-
-  // Deferred by Product_Vision MVP: keep environment signals because Lucent has
-  // a useful reference-data contract, but do not surface it until a concrete
-  // Today or Mine product job is ready.
-  static const _staticEnvironment = TodayEnvironmentSummary(
-    signals: <TodayEnvironmentSignal>[
-      TodayEnvironmentSignal(
-        type: TodayEnvironmentSignalType.pollen,
-        level: TodayEnvironmentLevel.high,
-      ),
-      TodayEnvironmentSignal(
-        type: TodayEnvironmentSignalType.uv,
-        level: TodayEnvironmentLevel.medium,
-      ),
-    ],
+  static const _emptyEnvironment = TodayEnvironmentSummary(
+    signals: <TodayEnvironmentSignal>[],
   );
-
-  static const _staticLumiSuggestion = TodayLumiSuggestion(
-    type: TodayLumiSuggestionType.pollenProtection,
+  static const _noLumiSuggestion = TodayLumiSuggestion(
+    type: TodayLumiSuggestionType.unknown,
   );
 
   /// Returns a fully-degraded dashboard used when the health-context snapshot
@@ -324,7 +311,6 @@ class LucentTodayRepository implements TodayRepository {
         updatedAtLabel: _formatTimeLabel(today),
       ),
       water: TodayWaterSummary(
-        completedCount: 0,
         targetCount: TodayDashboard.defaultWaterTargetCount,
         observedMetric: degradedObservedMetric(dateStr),
       ),
@@ -356,9 +342,9 @@ class LucentTodayRepository implements TodayRepository {
           observedMetric: degradedObservedMetric(dateStr),
         ),
       ],
-      mealSuggestion: _staticMealSuggestion,
-      environment: _staticEnvironment,
-      lumiSuggestion: _staticLumiSuggestion,
+      mealSuggestion: _noMealSuggestion,
+      environment: _emptyEnvironment,
+      lumiSuggestion: _noLumiSuggestion,
     );
   }
 

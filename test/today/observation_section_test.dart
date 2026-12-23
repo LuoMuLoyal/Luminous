@@ -27,7 +27,7 @@ const _noSleepDashboard = TodayDashboard(
     hasUnreadNotifications: false,
     updatedAtLabel: '--:--',
   ),
-  water: TodayWaterSummary(completedCount: 3, targetCount: 8),
+  water: TodayWaterSummary(targetCount: 8),
   medication: TodayMedicationSummary(
     medicineCount: 2,
     pendingCount: 1,
@@ -52,7 +52,7 @@ const _hasSleepDashboard = TodayDashboard(
     hasUnreadNotifications: false,
     updatedAtLabel: '--:--',
   ),
-  water: TodayWaterSummary(completedCount: 3, targetCount: 8),
+  water: TodayWaterSummary(targetCount: 8),
   medication: TodayMedicationSummary(
     medicineCount: 2,
     pendingCount: 1,

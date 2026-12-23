@@ -344,7 +344,7 @@ void main() {
     expect(dashboard.water.targetCount, TodayDashboard.defaultWaterTargetCount);
     expect(dashboard.water.targetMl, 0);
     expect(dashboard.water.progress, 0.0);
-    expect(dashboard.water.completedCount, 3);
+    expect(dashboard.water.observedMetric, isNotNull);
     expect(dashboard.medication.medicineCount, 2);
     expect(dashboard.user.hasUnreadNotifications, isFalse);
   });

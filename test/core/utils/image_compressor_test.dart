@@ -6,6 +6,36 @@ void main() {
   group('ImageCompressor', () {
     final testBytes = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]);
 
+    test('data-saver lowers upload resolution and JPEG quality', () {
+      expect(ImageCompressor.resolveUploadParameters(), (
+        maxWidth: 1280,
+        maxHeight: 1280,
+        quality: 85,
+      ));
+      expect(ImageCompressor.resolveUploadParameters(dataSaver: true), (
+        maxWidth: 960,
+        maxHeight: 960,
+        quality: 65,
+      ));
+      expect(
+        ImageCompressor.resolveUploadParameters(dataSaver: true, quality: 80),
+        (maxWidth: 960, maxHeight: 960, quality: 80),
+      );
+    });
+
+    test('data-saver lower recognition params but preserves OCR detail', () {
+      expect(ImageCompressor.resolveRecognitionParameters(), (
+        maxWidth: 1920,
+        maxHeight: 1920,
+        quality: 90,
+      ));
+      expect(ImageCompressor.resolveRecognitionParameters(dataSaver: true), (
+        maxWidth: 1440,
+        maxHeight: 1440,
+        quality: 75,
+      ));
+    });
+
     group('compressForUpload', () {
       test('returns original bytes on compression failure (non-web)', () async {
         // In test environment, FlutterImageCompress.compressWithList will

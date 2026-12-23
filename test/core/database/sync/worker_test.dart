@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/database/daos/sync/pending_sync.dart';
 import 'package:luminous/core/database/sync/worker.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
+import 'package:luminous/core/storage/kv_store.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 
@@ -533,6 +536,59 @@ void main() {
 
       expect(dailyHandlerCalled, ['daily-001']);
       expect(medicineHandlerCalled, ['med-001']);
+    });
+  });
+
+  group('SyncWorker — Wi-Fi only sync preference', () {
+    late MemoryKvStore store;
+
+    setUp(() {
+      store = MemoryKvStore();
+      KvStore.installForTesting(store);
+    });
+
+    tearDown(KvStore.clearForTesting);
+
+    test('skips flush on cellular when wifiOnly is selected', () async {
+      await store.set(PrefKeys.settingsDataStorageSyncPreference, 'wifiOnly');
+      final wifiWorker = SyncWorker(
+        pendingSyncDao: mockDao,
+        dio: Dio(),
+        talker: talker,
+        checkConnectivity: () async => [ConnectivityResult.mobile],
+      );
+      final result = await wifiWorker.flush();
+      expect(result.synced, 0);
+      verifyNever(() => mockDao.fetchReady());
+    });
+
+    test('flushes on Wi-Fi when wifiOnly is selected', () async {
+      await store.set(PrefKeys.settingsDataStorageSyncPreference, 'wifiOnly');
+      when(() => mockDao.fetchReady()).thenAnswer((_) async => []);
+      final wifiWorker = SyncWorker(
+        pendingSyncDao: mockDao,
+        dio: Dio(),
+        talker: talker,
+        checkConnectivity: () async => [ConnectivityResult.wifi],
+      );
+      await wifiWorker.flush();
+      verify(() => mockDao.fetchReady()).called(1);
+    });
+
+    test('allows cellular when wifiAndMobile is selected', () async {
+      await store.set(
+        PrefKeys.settingsDataStorageSyncPreference,
+        'wifiAndMobile',
+      );
+      when(() => mockDao.fetchReady()).thenAnswer((_) async => []);
+      final worker = SyncWorker(
+        pendingSyncDao: mockDao,
+        dio: Dio(),
+        talker: talker,
+        checkConnectivity: () async => [ConnectivityResult.mobile],
+      );
+      await worker.flush();
+      verify(() => mockDao.fetchReady()).called(1);
     });
   });
 }

@@ -15,13 +15,13 @@ enum TodayDayMoment { morning, afternoon, evening }
 // mental-health module in Today.
 enum TodayVitalType { heartRate, bloodPressure, sleep, mood }
 
-enum TodayMealSuggestionType { highProteinBalancedLunch }
+enum TodayMealSuggestionType { unknown, highProteinBalancedLunch }
 
 enum TodayEnvironmentSignalType { pollen, uv }
 
 enum TodayEnvironmentLevel { low, medium, high }
 
-enum TodayLumiSuggestionType { pollenProtection }
+enum TodayLumiSuggestionType { unknown, pollenProtection }
 
 enum TodayObservedMetricState { observed, unknown, degraded }
 
@@ -82,10 +82,7 @@ abstract class TodayDashboard with _$TodayDashboard {
       hasUnreadNotifications: false,
       updatedAtLabel: '--',
     ),
-    water: const TodayWaterSummary(
-      completedCount: 0,
-      targetCount: defaultWaterTargetCount,
-    ),
+    water: const TodayWaterSummary(targetCount: defaultWaterTargetCount),
     medication: const TodayMedicationSummary(
       medicineCount: 0,
       pendingCount: 0,
@@ -93,13 +90,13 @@ abstract class TodayDashboard with _$TodayDashboard {
     ),
     vitals: <TodayVitalSummary>[],
     mealSuggestion: const TodayMealSuggestion(
-      type: TodayMealSuggestionType.highProteinBalancedLunch,
+      type: TodayMealSuggestionType.unknown,
     ),
     environment: const TodayEnvironmentSummary(
       signals: <TodayEnvironmentSignal>[],
     ),
     lumiSuggestion: const TodayLumiSuggestion(
-      type: TodayLumiSuggestionType.pollenProtection,
+      type: TodayLumiSuggestionType.unknown,
     ),
   );
 }
@@ -118,7 +115,6 @@ abstract class TodayWaterSummary with _$TodayWaterSummary {
   const TodayWaterSummary._();
 
   const factory TodayWaterSummary({
-    required int completedCount,
     required int targetCount,
     TodayObservedMetric? observedMetric,
   }) = _TodayWaterSummary;
@@ -133,21 +129,10 @@ abstract class TodayWaterSummary with _$TodayWaterSummary {
     return metric?.value;
   }
 
-  int get remainingCount {
-    final remaining = targetCount - completedCount;
-    return remaining < 0 ? 0 : remaining;
-  }
-
   double get progress {
-    if (observedMetric != null && observedMl == null) return 0.0;
     final ml = observedMl;
-    if (ml != null) {
-      if (targetMl <= 0) return 0.0;
-      return (ml / targetMl).clamp(0, 1).toDouble();
-    }
-    if (targetCount <= 0) return 0.0;
-    final ratio = completedCount / targetCount;
-    return ratio.clamp(0, 1).toDouble();
+    if (ml == null || targetMl <= 0) return 0.0;
+    return (ml / targetMl).clamp(0, 1).toDouble();
   }
 }
 

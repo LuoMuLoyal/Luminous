@@ -36,47 +36,35 @@ void main() {
     });
   });
 
-  group('TodayWaterSummary.remainingCount', () {
-    test('returns difference when target > completed', () {
-      const summary = TodayWaterSummary(completedCount: 3, targetCount: 8);
-      expect(summary.remainingCount, 5);
-    });
-
-    test('returns 0 when completed equals target', () {
-      const summary = TodayWaterSummary(completedCount: 8, targetCount: 8);
-      expect(summary.remainingCount, 0);
-    });
-
-    test('returns 0 when completed exceeds target', () {
-      const summary = TodayWaterSummary(completedCount: 10, targetCount: 8);
-      expect(summary.remainingCount, 0);
-    });
-
-    test('returns target when completed is 0', () {
-      const summary = TodayWaterSummary(completedCount: 0, targetCount: 8);
-      expect(summary.remainingCount, 8);
-    });
-
-    test('returns 0 when target is 0', () {
-      const summary = TodayWaterSummary(completedCount: 0, targetCount: 0);
-      expect(summary.remainingCount, 0);
-    });
-  });
-
   group('TodayWaterSummary.progress', () {
-    test('returns 0.0 when completed is 0', () {
-      const summary = TodayWaterSummary(completedCount: 0, targetCount: 8);
+    TodayObservedMetric observed(double value) => TodayObservedMetric(
+      value: value,
+      state: TodayObservedMetricState.observed,
+      coverage: TodayObservedMetricCoverage.sufficient,
+      sources: const [TodayObservedMetricSource.manual],
+      observedCount: 1,
+      expectedCount: null,
+      windowStart: '2026-08-11',
+      windowEnd: '2026-08-11',
+    );
+
+    test('returns 0.0 when no observed metric exists', () {
+      const summary = TodayWaterSummary(targetCount: 8);
       expect(summary.progress, 0.0);
     });
 
     test('returns 0.0 when target is 0', () {
-      const summary = TodayWaterSummary(completedCount: 0, targetCount: 0);
-      expect(summary.progress, 0.0);
+      expect(
+        TodayWaterSummary(
+          targetCount: 0,
+          observedMetric: observed(1000),
+        ).progress,
+        0.0,
+      );
     });
 
     test('does not infer progress from counts when metric is unknown', () {
       const summary = TodayWaterSummary(
-        completedCount: 3,
         targetCount: 8,
         observedMetric: TodayObservedMetric(
           value: null,
@@ -94,23 +82,43 @@ void main() {
     });
 
     test('returns 0.0 when target is negative', () {
-      const summary = TodayWaterSummary(completedCount: 3, targetCount: -1);
-      expect(summary.progress, 0.0);
+      expect(
+        TodayWaterSummary(
+          targetCount: -1,
+          observedMetric: observed(1000),
+        ).progress,
+        0.0,
+      );
     });
 
-    test('returns ratio when partially completed', () {
-      const summary = TodayWaterSummary(completedCount: 4, targetCount: 8);
-      expect(summary.progress, 0.5);
+    test('returns ratio from observed ml', () {
+      expect(
+        TodayWaterSummary(
+          targetCount: 8,
+          observedMetric: observed(1000),
+        ).progress,
+        0.5,
+      );
     });
 
-    test('returns 1.0 when completed equals target', () {
-      const summary = TodayWaterSummary(completedCount: 8, targetCount: 8);
-      expect(summary.progress, 1.0);
+    test('returns 1.0 when observed ml equals target', () {
+      expect(
+        TodayWaterSummary(
+          targetCount: 8,
+          observedMetric: observed(2000),
+        ).progress,
+        1.0,
+      );
     });
 
-    test('clamps to 1.0 when completed exceeds target', () {
-      const summary = TodayWaterSummary(completedCount: 10, targetCount: 8);
-      expect(summary.progress, 1.0);
+    test('clamps to 1.0 when observed ml exceeds target', () {
+      expect(
+        TodayWaterSummary(
+          targetCount: 8,
+          observedMetric: observed(2500),
+        ).progress,
+        1.0,
+      );
     });
   });
 
@@ -120,10 +128,11 @@ void main() {
       expect(TodayDashboard.signedOut().user.moment, expected);
     });
 
-    test('has zero water completed and no fake target', () {
+    test('has no fake target and no observed water metric', () {
       final dashboard = TodayDashboard.signedOut();
-      expect(dashboard.water.completedCount, 0);
+      expect(dashboard.water.observedMl, isNull);
       expect(dashboard.water.targetCount, 0);
+      expect(dashboard.water.progress, 0.0);
     });
 
     test('has zero medication', () {

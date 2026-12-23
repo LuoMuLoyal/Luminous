@@ -135,6 +135,10 @@
     }
   },
   "todayBriefingSummaryWaterDone": "Water check-ins complete. Keep taking small amounts often",
+  "todayBriefingSummaryWaterUnknown": "Water intake is unavailable today",
+  "@todayBriefingSummaryWaterUnknown": {
+    "description": "Briefing water bullet when observed metric is unavailable"
+  },
   "todayBriefingSummarySleepPlaceholder": "Record sleep to include it in today's summary",
   "todaySummaryFallbackNarrative": "Tap generate to summarize today's records.",
   "todayObservationSectionTitle": "Worth noting",

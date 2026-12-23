@@ -6,7 +6,9 @@ import 'package:flutter/foundation.dart' show BindingBase;
 import 'package:luminous/core/database/models/pending_sync_error_details.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
+import 'package:luminous/core/storage/kv_store.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 
@@ -30,12 +32,16 @@ class SyncWorker {
     required this.dio,
     required this.talker,
     Map<String, SyncHandler> handlers = const {},
-  }) : _handlers = Map.from(handlers);
+    Future<List<ConnectivityResult>> Function()? checkConnectivity,
+  }) : _handlers = Map.from(handlers),
+       _checkConnectivity =
+           checkConnectivity ?? Connectivity().checkConnectivity;
 
   final PendingSyncDao pendingSyncDao;
   final Dio dio;
   final talker_pkg.Talker talker;
   final Map<String, SyncHandler> _handlers;
+  final Future<List<ConnectivityResult>> Function() _checkConnectivity;
 
   StreamSubscription<List<ConnectivityResult>>? _subscription;
   bool _isFlushing = false;
@@ -101,6 +107,15 @@ class SyncWorker {
       return const SyncFlushResult();
     }
     if (_isFlushing) return const SyncFlushResult();
+
+    // User preference: "sync only on Wi-Fi" skips replay on cellular-only
+    // connections. Keep pending items queued for the next Wi-Fi/manual attempt;
+    // do not mark them failed.
+    if (_isWifiOnlyEnabled() && !await _hasUnmeteredConnection()) {
+      talker.info('SyncWorker.flush skipped: Wi-Fi-only sync preference');
+      return const SyncFlushResult();
+    }
+
     _isFlushing = true;
 
     var synced = 0;
@@ -145,6 +160,33 @@ class SyncWorker {
       );
     } finally {
       _isFlushing = false;
+    }
+  }
+
+  static bool _isWifiOnlyEnabled() {
+    final preferences = KvStore.tryInstance;
+    if (preferences == null) return false;
+    return preferences.getOrNull<String>(
+          PrefKeys.settingsDataStorageSyncPreference,
+        ) ==
+        'wifiOnly';
+  }
+
+  Future<bool> _hasUnmeteredConnection() async {
+    try {
+      final results = await _checkConnectivity();
+      return results.any(
+        (result) =>
+            result == ConnectivityResult.wifi ||
+            result == ConnectivityResult.ethernet,
+      );
+    } catch (error) {
+      // Platform channel unavailable (tests/headless): do not stall replay
+      // indefinitely; the preference can only be enforced when readable.
+      talker.debug(
+        'SyncWorker._hasUnmeteredConnection failed, allowing flush: $error',
+      );
+      return true;
     }
   }
 

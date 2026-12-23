@@ -56,7 +56,6 @@ TodayDashboard buildPopulatedDashboard() {
       updatedAtLabel: '08:42',
     ),
     water: TodayWaterSummary(
-      completedCount: 3,
       targetCount: 8,
       observedMetric: _observed(value: 750, observedCount: 3, expectedCount: 8),
     ),

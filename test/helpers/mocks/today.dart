@@ -21,7 +21,6 @@ class MockTodayRepository implements TodayRepository {
       updatedAtLabel: '--:--',
     ),
     water: TodayWaterSummary(
-      completedCount: 0,
       targetCount: TodayDashboard.defaultWaterTargetCount,
     ),
     medication: TodayMedicationSummary(
@@ -61,7 +60,7 @@ class MockTodayRepository implements TodayRepository {
       hasUnreadNotifications: true,
       updatedAtLabel: '--:--',
     ),
-    water: TodayWaterSummary(completedCount: 5, targetCount: 8),
+    water: TodayWaterSummary(targetCount: 8),
     medication: TodayMedicationSummary(
       medicineCount: 1,
       pendingCount: 1,

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:luminous/core/logger/log_level.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
+import 'package:luminous/core/storage/kv_store.dart';
 
 /// Image compression utility for upload scenarios.
 ///
@@ -17,15 +19,36 @@ class ImageCompressor {
   ///   the platform plugin may be unavailable).
   static Future<Uint8List> compressForUpload(
     Uint8List bytes, {
-    int maxWidth = 1280,
-    int maxHeight = 1280,
-    int quality = 85,
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
   }) async {
-    return _compress(
-      bytes,
+    final resolved = resolveUploadParameters(
+      dataSaver: _isDataSaverEnabled(),
       maxWidth: maxWidth,
       maxHeight: maxHeight,
       quality: quality,
+    );
+    return _compress(
+      bytes,
+      maxWidth: resolved.maxWidth,
+      maxHeight: resolved.maxHeight,
+      quality: resolved.quality,
+    );
+  }
+
+  /// Resolves the upload profile from the user's image-quality preference,
+  /// with explicit caller arguments always winning.
+  static ({int maxWidth, int maxHeight, int quality}) resolveUploadParameters({
+    bool dataSaver = false,
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  }) {
+    return (
+      maxWidth: maxWidth ?? (dataSaver ? 960 : 1280),
+      maxHeight: maxHeight ?? (dataSaver ? 960 : 1280),
+      quality: quality ?? (dataSaver ? 65 : 85),
     );
   }
 
@@ -37,16 +60,48 @@ class ImageCompressor {
   /// - JPEG quality 90 %.
   static Future<Uint8List> compressForAiRecognition(
     Uint8List bytes, {
-    int maxWidth = 1920,
-    int maxHeight = 1920,
-    int quality = 90,
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
   }) async {
-    return _compress(
-      bytes,
+    final resolved = resolveRecognitionParameters(
+      dataSaver: _isDataSaverEnabled(),
       maxWidth: maxWidth,
       maxHeight: maxHeight,
       quality: quality,
     );
+    return _compress(
+      bytes,
+      maxWidth: resolved.maxWidth,
+      maxHeight: resolved.maxHeight,
+      quality: resolved.quality,
+    );
+  }
+
+  /// Resolves the AI-recognition profile from the image-quality preference.
+  /// Data-saver keeps more resolution than normal uploads because OCR/AI still
+  /// needs readable text, but trims the bytes compared with the standard path.
+  static ({int maxWidth, int maxHeight, int quality})
+  resolveRecognitionParameters({
+    bool dataSaver = false,
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  }) {
+    return (
+      maxWidth: maxWidth ?? (dataSaver ? 1440 : 1920),
+      maxHeight: maxHeight ?? (dataSaver ? 1440 : 1920),
+      quality: quality ?? (dataSaver ? 75 : 90),
+    );
+  }
+
+  static bool _isDataSaverEnabled() {
+    final preferences = KvStore.tryInstance;
+    if (preferences == null) return false;
+    return preferences.getOrNull<String>(
+          PrefKeys.settingsDataStorageImageQuality,
+        ) ==
+        'dataSaver';
   }
 
   static Future<Uint8List> _compress(

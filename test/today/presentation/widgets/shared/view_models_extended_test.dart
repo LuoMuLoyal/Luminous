@@ -63,7 +63,6 @@ void main() {
             updatedAtLabel: '--',
           ),
           water: const TodayWaterSummary(
-            completedCount: 3,
             targetCount: 8,
             observedMetric: TodayObservedMetric(
               value: 500,
@@ -94,7 +93,6 @@ void main() {
             updatedAtLabel: '--',
           ),
           water: const TodayWaterSummary(
-            completedCount: 8,
             targetCount: 8,
             observedMetric: TodayObservedMetric(
               value: 2000,
@@ -125,7 +123,6 @@ void main() {
             updatedAtLabel: '--',
           ),
           water: const TodayWaterSummary(
-            completedCount: 0,
             targetCount: 8,
             observedMetric: TodayObservedMetric(
               value: null,
@@ -190,7 +187,6 @@ void main() {
       final l10n = await loadZh();
       final dashboard = TodayDashboard.signedOut().copyWith(
         water: const TodayWaterSummary(
-          completedCount: 3,
           targetCount: 8,
           observedMetric: TodayObservedMetric(
             value: 500,
@@ -213,7 +209,6 @@ void main() {
     final l10n = await loadZh();
     final dashboard = TodayDashboard.signedOut().copyWith(
       water: const TodayWaterSummary(
-        completedCount: 3,
         targetCount: 8,
         observedMetric: TodayObservedMetric(
           value: null,
@@ -248,7 +243,6 @@ void main() {
       final l10n = await loadZh();
       final dashboard = TodayDashboard.signedOut().copyWith(
         water: const TodayWaterSummary(
-          completedCount: 3,
           targetCount: 8,
           observedMetric: degradedMetric,
         ),
@@ -452,7 +446,19 @@ void main() {
       () async {
         final l10n = await loadZh();
         final dashboard = TodayDashboard.signedOut().copyWith(
-          water: const TodayWaterSummary(completedCount: 3, targetCount: 8),
+          water: const TodayWaterSummary(
+            targetCount: 8,
+            observedMetric: TodayObservedMetric(
+              value: 750,
+              state: TodayObservedMetricState.observed,
+              coverage: TodayObservedMetricCoverage.sufficient,
+              sources: [TodayObservedMetricSource.manual],
+              observedCount: 3,
+              expectedCount: null,
+              windowStart: '2026-08-11',
+              windowEnd: '2026-08-11',
+            ),
+          ),
         );
         final bullets = buildAiSummaryBullets(l10n, dashboard);
         expect(bullets[1].text, l10n.todayBriefingSummaryWaterRemaining(5));
@@ -464,10 +470,32 @@ void main() {
       () async {
         final l10n = await loadZh();
         final dashboard = TodayDashboard.signedOut().copyWith(
-          water: const TodayWaterSummary(completedCount: 8, targetCount: 8),
+          water: const TodayWaterSummary(
+            targetCount: 8,
+            observedMetric: TodayObservedMetric(
+              value: 2000,
+              state: TodayObservedMetricState.observed,
+              coverage: TodayObservedMetricCoverage.sufficient,
+              sources: [TodayObservedMetricSource.manual],
+              observedCount: 8,
+              expectedCount: null,
+              windowStart: '2026-08-11',
+              windowEnd: '2026-08-11',
+            ),
+          ),
         );
         final bullets = buildAiSummaryBullets(l10n, dashboard);
         expect(bullets[1].text, l10n.todayBriefingSummaryWaterDone);
+      },
+    );
+
+    test(
+      'hydration bullet reports unavailable when metric is absent',
+      () async {
+        final l10n = await loadZh();
+        final dashboard = TodayDashboard.signedOut();
+        final bullets = buildAiSummaryBullets(l10n, dashboard);
+        expect(bullets[1].text, l10n.todayBriefingSummaryWaterUnknown);
       },
     );
 

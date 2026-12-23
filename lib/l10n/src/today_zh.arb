@@ -135,6 +135,10 @@
     }
   },
   "todayBriefingSummaryWaterDone": "今日饮水已达标，保持少量多次",
+  "todayBriefingSummaryWaterUnknown": "今天饮水量暂不可用",
+  "@todayBriefingSummaryWaterUnknown": {
+    "description": "Briefing water bullet when observed metric is unavailable"
+  },
   "todayBriefingSummarySleepPlaceholder": "记录睡眠后会纳入今日总结",
   "todaySummaryFallbackNarrative": "点生成，用今天的记录整理总结",
   "todayObservationSectionTitle": "留意事项",

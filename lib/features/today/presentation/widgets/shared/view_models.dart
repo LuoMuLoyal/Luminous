@@ -237,17 +237,27 @@ String _waterOverviewValue(AppLocalizations l10n, TodayWaterSummary water) {
   if (observedMl != null) {
     return l10n.todayWaterOverviewMl(observedMl.round(), water.targetMl);
   }
-  if (water.observedMetric != null) {
-    return l10n.todayWaterOverviewUnknown(water.targetMl);
+  return l10n.todayWaterOverviewUnknown(water.targetMl);
+}
+
+String _waterBulletText(AppLocalizations l10n, TodayWaterSummary water) {
+  final observedMl = water.observedMl;
+  if (observedMl == null || water.targetMl <= 0) {
+    return l10n.todayBriefingSummaryWaterUnknown;
   }
-  return l10n.todayWaterOverviewCount(water.completedCount, water.targetCount);
+  final gapMl = water.targetMl - observedMl;
+  if (gapMl <= 0) {
+    return l10n.todayBriefingSummaryWaterDone;
+  }
+  final remaining = (gapMl / TodayWaterSummary.waterMlPerTargetCount).ceil();
+  return l10n.todayBriefingSummaryWaterRemaining(remaining);
 }
 
 List<TodayBriefingItem> buildAiSummaryBullets(
   AppLocalizations l10n,
   TodayDashboard dashboard,
 ) {
-  final waterRemaining = dashboard.water.remainingCount;
+  final waterBullet = _waterBulletText(l10n, dashboard.water);
   final hasMedicationRisk = dashboard.medication.pendingCount > 0;
 
   return [
@@ -263,9 +273,7 @@ List<TodayBriefingItem> buildAiSummaryBullets(
     TodayBriefingItem(
       icon: SemanticIcons.recordWater,
       color: SemanticColor.primary,
-      text: waterRemaining == 0
-          ? l10n.todayBriefingSummaryWaterDone
-          : l10n.todayBriefingSummaryWaterRemaining(waterRemaining),
+      text: waterBullet,
     ),
     TodayBriefingItem(
       icon: SemanticIcons.recordSleep,

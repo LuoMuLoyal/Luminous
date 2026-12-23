@@ -14,7 +14,6 @@ agent 按用户的文字指示**现场拼装**展示性界面。与 `features/cu
 catalog 里拼。
 
 协议：**A2UI 1.0**（`a2ui_flutter ^0.5.0` + `a2ui_core ^0.9.0`）。
-计划原文：`plans/2026-11-25-a2ui-1.0.md`。
 
 ## 职责与边界
 
@@ -177,4 +176,4 @@ basic catalog 的**格式**语言来自 `generativeCatalogLocaleProvider`（读
 
 A7a / A7b 已落地。本次迁移到 A2UI 1.0：换包、全量组件、双向交互、去掉准入规则。
 服务端侧（Lucent `layouts` 的 v1.0 产出与 `/turn` 端点）记在
-`Lucent/plans/2026-11-25-a2ui-1.0.md`。
+`Lucent` 合同与迁移日志。
