@@ -36,6 +36,8 @@ void main() {
     dataSource = _FakeDailyRecordRemoteDataSource();
     dao = _MockDailyRecordDao();
     summaryDao = _MockDailyRecordSummaryDao();
+    when(() => summaryDao.invalidate(any())).thenAnswer((_) async {});
+    when(() => summaryDao.invalidateAll()).thenAnswer((_) async {});
     pendingSyncDao = _MockPendingSyncDao();
     syncWorker = _FakeSyncWorker(pendingSyncDao: pendingSyncDao);
     repository = LucentDailyRecordRepository(
@@ -45,6 +47,27 @@ void main() {
       pendingSyncDao: pendingSyncDao,
       syncWorker: syncWorker,
     );
+  });
+
+  test('create invalidates cached summary for the affected day', () async {
+    when(
+      () => dao.insertOptimistic(any(), any()),
+    ).thenAnswer((_) async => 'local');
+    when(() => dao.confirmSync(any(), any())).thenAnswer((_) async {});
+
+    await expectTaskRight(repository.create(_dummyCreateInput));
+
+    verify(() => summaryDao.invalidate('2026-07-12')).called(2);
+  });
+
+  test('update and delete invalidate all cached summaries', () async {
+    when(() => dao.updateData(any(), any())).thenAnswer((_) async {});
+    when(() => dao.deleteById(any())).thenAnswer((_) async {});
+
+    await expectTaskRight(repository.update('remote-1', _dummyUpdateInput));
+    await expectTaskRight(repository.delete('remote-1'));
+
+    verify(() => summaryDao.invalidateAll()).called(2);
   });
 
   group('LucentDailyRecordRepository — fetchRecords', () {

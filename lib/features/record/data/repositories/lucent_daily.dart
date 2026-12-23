@@ -252,6 +252,7 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
         input.occurredAt.substring(0, 10),
         jsonEncode(optimisticItem.toJson()),
       );
+      await summaryDao.invalidate(input.occurredAt.substring(0, 10));
 
       try {
         // Attempt remote create
@@ -259,6 +260,7 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
 
         // Replace optimistic copy with confirmed server response
         await dao.confirmSync(tempId, jsonEncode(remote.toJson()));
+        await summaryDao.invalidate(input.occurredAt.substring(0, 10));
 
         return remote;
       } on DioException catch (e) {
@@ -280,6 +282,9 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
         final remote = await dataSource.update(id, input);
         // Update cache with the confirmed response
         await dao.updateData(id, jsonEncode(remote.toJson()));
+        // An edit may move the record to another day; clear summary caches so
+        // neither the old nor the new day serves a stale aggregate.
+        await summaryDao.invalidateAll();
         return remote;
       } on DioException catch (e) {
         await _enqueueWriteFailure(e, operation: 'update', entityId: id);
@@ -294,6 +299,7 @@ class LucentDailyRecordRepository implements DailyRecordRepository {
       try {
         await dataSource.delete(id);
         await dao.deleteById(id);
+        await summaryDao.invalidateAll();
       } on DioException catch (e) {
         await _enqueueWriteFailure(e, operation: 'delete', entityId: id);
         rethrow;

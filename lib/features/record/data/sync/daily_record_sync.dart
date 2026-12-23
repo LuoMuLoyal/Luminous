@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:luminous/core/database/daos/records/daily_record.dart';
+import 'package:luminous/core/database/daos/records/daily_record_summary.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/failure.dart';
@@ -50,6 +51,7 @@ void registerDailyRecordSyncHandler({
   required Dio dio,
   required DailyRecordRemoteDataSource dataSource,
   required DailyRecordDao dao,
+  DailyRecordSummaryDao? summaryDao,
 }) {
   syncWorker.registerHandler(dailyRecordSyncEntityType, (entry) async {
     final entityId = entry.entityId;
@@ -87,9 +89,11 @@ void registerDailyRecordSyncHandler({
       case 'create':
         final remote = dataSource.parseItemResponse(response.data);
         await dao.confirmSync(entityId, jsonEncode(remote.toJson()));
+        await summaryDao?.invalidateAll();
       case 'update':
         final remote = dataSource.parseItemResponse(response.data);
         await dao.updateData(entityId, jsonEncode(remote.toJson()));
+        await summaryDao?.invalidateAll();
       case 'delete':
         if (response.statusCode != 204) {
           appLog.error(
@@ -102,6 +106,7 @@ void registerDailyRecordSyncHandler({
           );
         }
         await dao.deleteById(entityId);
+        await summaryDao?.invalidateAll();
       default:
         throw FormatException(
           'daily_record pending entry has unknown operation: '

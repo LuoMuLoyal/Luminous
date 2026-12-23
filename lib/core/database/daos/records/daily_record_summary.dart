@@ -45,6 +45,13 @@ class DailyRecordSummaryDao extends DatabaseAccessor<AppDatabase>
     )..where((t) => t.recordDate.equals(date))).go();
   }
 
+  /// Drops every cached summary row after a mutation whose affected date is
+  /// not known locally (for example an edit that moved a record to another day
+  /// or a delete). The next reads refresh from the network.
+  Future<void> invalidateAll() async {
+    await delete(dailyRecordSummaryCacheEntries).go();
+  }
+
   /// Removes summaries cached before [cutoff].
   Future<int> cleanup(DateTime cutoff) async {
     return (delete(

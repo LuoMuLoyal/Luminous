@@ -35,6 +35,7 @@ DailyRecordRepository dailyRecordRepository(Ref ref) {
     dio: dataSource.dio,
     dataSource: dataSource,
     dao: dao,
+    summaryDao: summaryDao,
   );
 
   return LucentDailyRecordRepository(
