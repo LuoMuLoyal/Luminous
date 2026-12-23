@@ -635,6 +635,7 @@ const _healthKitRecordLayout = SurfaceLayout(
     ComponentPlacement(id: ComponentId('calendar.heatmap')),
     ComponentPlacement(id: ComponentId('trend.measurement_progress')),
     ComponentPlacement(id: ComponentId('water.hydration_tile')),
+    ComponentPlacement(id: ComponentId('water.drop_gauge')),
     ComponentPlacement(id: ComponentId('health.goal_ring')),
     ComponentPlacement(id: ComponentId('vitals.weight_trend')),
     ComponentPlacement(id: ComponentId('sleep.summary_card')),
@@ -1281,7 +1282,7 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     page: 'health-kit',
     route: '/record',
     note:
-        '健康趋势组件（luminous.health-kit）：热力图 / 指标进度 / 饮水 / 目标环 / 体重趋势 / 睡眠摘要 / 趋势图 / 睡眠分期',
+        '健康趋势组件（luminous.health-kit）：热力图 / 指标进度 / 饮水 / 水滴进度 / 目标环 / 体重趋势 / 睡眠摘要 / 趋势图 / 睡眠分期',
     recordLayout: _healthKitRecordLayout,
     longCapture: true,
     scrolledCapture: true,
