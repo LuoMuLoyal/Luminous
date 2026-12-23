@@ -13,7 +13,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Only recorded days with a numeric value are plotted; contiguous runs are
 /// drawn as separate lines so unrecorded days stay gaps instead of being
-/// interpolated as zero. Touching a point shows its date and value.
+/// interpolated as zero. The y-axis uses a small set of round ticks (units
+/// live in the header/mean copy) and axis labels stay at the readable xs size.
+/// Touching a point shows its full date and value.
 class MiniTrendChart extends StatelessWidget {
   const MiniTrendChart({
     super.key,
@@ -33,16 +35,11 @@ class MiniTrendChart extends StatelessWidget {
       for (final point in points)
         if (point.value != null) point.value!,
     ];
-    if (valued.isEmpty) return const SizedBox(height: 136);
+    if (valued.isEmpty) return const SizedBox(height: 144);
 
     final minValue = valued.reduce(math.min);
     final maxValue = valued.reduce(math.max);
-    final span = maxValue - minValue;
-    final pad = span.abs() < 1e-6
-        ? math.max(maxValue.abs() * 0.1, 1)
-        : span * 0.18;
-    final minY = math.max(0.0, minValue - pad);
-    final maxY = maxValue + pad;
+    final axis = _niceAxis(minValue, maxValue);
 
     final runs = <List<int>>[];
     List<int>? currentRun;
@@ -65,7 +62,12 @@ class MiniTrendChart extends StatelessWidget {
     final labelColor = SemanticColor.neutral.solid(context);
     final locale = Localizations.localeOf(context);
     final dateFormat = DateFormat.Md(locale.toString());
-    final tickIndexes = _tickIndexes(points.length);
+    final tooltipDateFormat = DateFormat.MMMd(locale.toString());
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+    final labelLimit = points.length <= 7
+        ? (largeText ? 4 : 7)
+        : (largeText ? 4 : 5);
+    final tickIndexes = _tickIndexes(points.length, labelLimit);
     final mean = aggregate.mean;
     final semanticsMean = mean == null
         ? '—'
@@ -77,6 +79,10 @@ class MiniTrendChart extends StatelessWidget {
       aggregate.totalDays,
       semanticsMean,
     );
+    final axisTextStyle = TextStyle(
+      fontSize: typography.body.xs.fontSize,
+      color: labelColor,
+    );
 
     final bars = <LineChartBarData>[
       for (final run in runs)
@@ -86,35 +92,33 @@ class MiniTrendChart extends StatelessWidget {
               FlSpot(index.toDouble(), points[index].value!),
           ],
           color: lineColor,
-          barWidth: 2,
+          barWidth: 2.5,
           isStrokeCapRound: true,
           isStrokeJoinRound: true,
           dotData: FlDotData(
             show: true,
-            getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
-              radius: 2.5,
-              color: lineColor,
-              strokeWidth: 0,
-            ),
+            getDotPainter: (spot, percent, bar, index) =>
+                FlDotCirclePainter(radius: 3, color: lineColor, strokeWidth: 0),
           ),
           belowBarData: BarAreaData(show: true, color: areaColor),
         ),
     ];
 
     return Semantics(
+      container: true,
       label: semanticsLabel,
       child: SizedBox(
-        height: 152,
+        height: 160,
         child: LineChart(
           LineChartData(
             minX: -0.5,
             maxX: points.length - 0.5,
-            minY: minY,
-            maxY: maxY,
+            minY: axis.min,
+            maxY: axis.max,
             gridData: FlGridData(
               show: true,
               drawVerticalLine: false,
-              horizontalInterval: (maxY - minY) / 2,
+              horizontalInterval: axis.step,
               getDrawingHorizontalLine: (_) =>
                   FlLine(color: gridColor, strokeWidth: 1),
             ),
@@ -129,27 +133,31 @@ class MiniTrendChart extends StatelessWidget {
               leftTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
-                  reservedSize: 44,
+                  reservedSize: 40,
+                  interval: axis.step,
                   minIncluded: true,
                   maxIncluded: true,
-                  getTitlesWidget: (value, meta) => Padding(
-                    padding: const EdgeInsets.only(right: Spacing.xs),
-                    child: Text(
-                      recordTrendValueLabel(l10n, aggregate.kind, value),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: typography.body.xs2.fontSize,
-                        color: labelColor,
+                  getTitlesWidget: (value, meta) {
+                    if (value < axis.min - axis.step * 0.01 ||
+                        value > axis.max + axis.step * 0.01) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(right: Spacing.sm),
+                      child: Text(
+                        recordTrendAxisLabel(value),
+                        maxLines: 1,
+                        textAlign: TextAlign.right,
+                        style: axisTextStyle,
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
-                  reservedSize: 22,
+                  reservedSize: 26,
                   interval: 1,
                   getTitlesWidget: (value, meta) {
                     final index = value.round();
@@ -157,7 +165,6 @@ class MiniTrendChart extends StatelessWidget {
                       return const SizedBox.shrink();
                     }
                     final point = points[index];
-                    final recorded = point.recorded;
                     return Padding(
                       padding: const EdgeInsets.only(top: Spacing.xs),
                       child: Column(
@@ -166,18 +173,18 @@ class MiniTrendChart extends StatelessWidget {
                           Text(
                             dateFormat.format(point.date),
                             maxLines: 1,
-                            style: TextStyle(
-                              fontSize: typography.body.xs2.fontSize,
-                              color: labelColor,
-                            ),
+                            style: axisTextStyle,
                           ),
-                          if (!recorded)
+                          if (!point.recorded)
                             Container(
-                              margin: const EdgeInsets.only(top: 1),
-                              width: 4,
-                              height: 1.5,
-                              color: SemanticColor.neutral.borderStrong(
-                                context,
+                              margin: const EdgeInsets.only(top: 2),
+                              width: 6,
+                              height: 2,
+                              decoration: BoxDecoration(
+                                color: SemanticColor.neutral.borderStrong(
+                                  context,
+                                ),
+                                borderRadius: BorderRadius.circular(1),
                               ),
                             ),
                         ],
@@ -198,12 +205,15 @@ class MiniTrendChart extends StatelessWidget {
                   vertical: Spacing.xs,
                 ),
                 tooltipBorderRadius: BorderRadius.circular(8),
-                getTooltipColor: (_) => colors.background,
+                tooltipBorder: BorderSide(
+                  color: SemanticColor.neutral.border(context),
+                ),
+                getTooltipColor: (_) => colors.card,
                 getTooltipItems: (spots) => [
                   for (final spot in spots)
                     if (_pointAt(points, spot.x) case final point?)
                       LineTooltipItem(
-                        '${dateFormat.format(point.date)}\n'
+                        '${tooltipDateFormat.format(point.date)}\n'
                         '${recordTrendValueLabel(l10n, aggregate.kind, point.value ?? 0)}',
                         TextStyle(
                           fontSize: typography.body.xs.fontSize,
@@ -230,14 +240,64 @@ class MiniTrendChart extends StatelessWidget {
     return point.value == null ? null : point;
   }
 
-  static Set<int> _tickIndexes(int length) {
-    if (length <= 7) return {for (var i = 0; i < length; i++) i};
-    return {
-      0,
-      (length * 0.25).floor(),
-      (length * 0.5).floor(),
-      (length * 0.75).floor(),
-      length - 1,
-    };
+  static Set<int> _tickIndexes(int length, int maxLabels) {
+    if (length <= 0) return const <int>{};
+    if (length <= maxLabels) {
+      return {for (var i = 0; i < length; i++) i};
+    }
+    final count = math.min(maxLabels, length);
+    final step = (length - 1) / (count - 1);
+    final indexes = <int>{0, length - 1};
+    for (var i = 1; i < count - 1; i++) {
+      indexes.add((i * step).round());
+    }
+    return indexes;
+  }
+
+  /// Round y-axis bounds with two intervals so gridline labels stay on
+  /// familiar steps (`1000 / 1500 / 2000`, `6 / 7 / 8`) instead of raw
+  /// data-extreme decimals.
+  static ({double min, double max, double step}) _niceAxis(
+    double rawMin,
+    double rawMax,
+  ) {
+    if (!rawMin.isFinite || !rawMax.isFinite) {
+      return (min: 0, max: 1, step: 0.5);
+    }
+    var lower = rawMin;
+    var upper = rawMax;
+    if ((upper - lower).abs() < 1e-6) {
+      final pad = math.max(upper.abs() * 0.1, 1.0);
+      lower -= pad;
+      upper += pad;
+    } else {
+      final pad = (upper - lower) * 0.12;
+      lower -= pad;
+      upper += pad;
+    }
+    lower = math.max(0.0, lower);
+    final rawStep = (upper - lower) / 2;
+    if (!rawStep.isFinite || rawStep <= 0) {
+      return (min: 0, max: 1, step: 0.5);
+    }
+    final magnitude = math
+        .pow(10, (math.log(rawStep) / math.ln10).floor())
+        .toDouble();
+    final normalized = rawStep / magnitude;
+    final factor = normalized <= 1
+        ? 1.0
+        : normalized <= 2
+        ? 2.0
+        : normalized <= 2.5
+        ? 2.5
+        : normalized <= 5
+        ? 5.0
+        : 10.0;
+    final step = factor * magnitude;
+    return (
+      min: (lower / step).floor() * step,
+      max: (upper / step).ceil() * step,
+      step: step,
+    );
   }
 }

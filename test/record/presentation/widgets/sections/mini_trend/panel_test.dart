@@ -131,6 +131,40 @@ void main() {
     expect(attempts, greaterThan(first));
   });
 
+  testWidgets('expanded chart fits narrow screen at large text scale', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 720);
+    addTearDown(() {
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetPhysicalSize();
+    });
+    await _pumpPanel(tester, report: _reportWithData(), textScale: 1.3);
+
+    await tester.tap(find.byKey(const Key('mini-trend-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(LineChart), findsOneWidget);
+    expect(find.byKey(const Key('mini-trend-period-week')), findsOneWidget);
+    expect(find.text('1000'), findsOneWidget);
+
+    final card = tester.getRect(find.byKey(const Key('mini-trend-card')));
+    final symptom = tester.getRect(
+      find.byKey(const Key('mini-trend-kind-symptom')),
+    );
+    expect(symptom.left, closeTo(card.left + Spacing.xl, 0.5));
+    expect(symptom.right, lessThanOrEqualTo(card.right));
+    expect(symptom.width, greaterThan(80));
+
+    final mean = tester.getRect(find.textContaining('日均'));
+    expect(mean.right, closeTo(card.right - Spacing.xl, 0.5));
+    final title = tester.getRect(find.textContaining('·'));
+    final topTick = tester.getRect(find.text('1000'));
+    expect(topTick.top, greaterThanOrEqualTo(title.bottom));
+  });
+
   testWidgets('signed-out preview hides the card without requesting trends', (
     tester,
   ) async {
@@ -154,6 +188,7 @@ Future<void> _pumpPanel(
   RecordTrendReport? report,
   Future<RecordTrendReport> Function(Ref ref)? builder,
   bool signedIn = true,
+  double textScale = 1.0,
 }) async {
   final override = builder ?? (Ref ref) async => report ?? _reportWithData();
   await tester.pumpWidget(
@@ -167,6 +202,7 @@ Future<void> _pumpPanel(
         miniTrendProvider.overrideWith(override),
       ],
       child: TestForuiApp(
+        textScale: textScale,
         home: Scaffold(
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(Spacing.md),

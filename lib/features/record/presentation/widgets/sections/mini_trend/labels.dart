@@ -53,6 +53,10 @@ String formatTrendNumber(double value) {
   return value.toStringAsFixed(1);
 }
 
+/// Axis tick label: numeric only; the metric unit is carried by the title and
+/// mean so ticks stay narrow and readable on compact cards.
+String recordTrendAxisLabel(double value) => formatTrendNumber(value);
+
 /// Localized delta against the previous window.
 String recordTrendDeltaLabel(
   AppLocalizations l10n,

@@ -219,33 +219,46 @@ class _MiniTrendPanelState extends ConsumerState<MiniTrendPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '$label · $rangeLabel',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w700,
+        LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '$label · $rangeLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-            if (mean != null) ...[
-              const SizedBox(width: Spacing.md),
-              Text(
-                l10n.recordMiniTrendMean(
-                  recordTrendValueLabel(l10n, selected.kind, mean),
+              if (mean != null) ...[
+                const SizedBox(width: Spacing.md),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.hasBoundedWidth
+                        ? constraints.maxWidth * 0.5
+                        : 160,
+                  ),
+                  child: Text(
+                    l10n.recordMiniTrendMean(
+                      recordTrendValueLabel(l10n, selected.kind, mean),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: context.theme.typography.body.xs.copyWith(
+                      color: SemanticColor.neutral.solid(context),
+                    ),
+                  ),
                 ),
-                maxLines: 1,
-                style: context.theme.typography.body.xs.copyWith(
-                  color: SemanticColor.neutral.solid(context),
-                ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
-        const SizedBox(height: Spacing.xs),
+        // Clearance for the top y-axis tick, which draws centered on the
+        // chart's top gridline and would otherwise touch the title row.
+        const SizedBox(height: Spacing.lg),
         MiniTrendChart(aggregate: selected, rangeLabel: rangeLabel, l10n: l10n),
         const SizedBox(height: Spacing.sm),
         Wrap(
@@ -270,14 +283,13 @@ class _MiniTrendPanelState extends ConsumerState<MiniTrendPanel> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+            Text(
+              l10n.recordMiniTrendGapNote,
+              style: context.theme.typography.body.xs.copyWith(
+                color: SemanticColor.neutral.solid(context),
+              ),
+            ),
           ],
-        ),
-        const SizedBox(height: Spacing.xs),
-        Text(
-          l10n.recordMiniTrendGapNote,
-          style: context.theme.typography.body.xs2.copyWith(
-            color: SemanticColor.neutral.solid(context),
-          ),
         ),
         const SizedBox(height: Spacing.sm),
         Align(
@@ -285,6 +297,7 @@ class _MiniTrendPanelState extends ConsumerState<MiniTrendPanel> {
           child: _TextActionButton(
             key: const Key('mini-trend-view-all'),
             label: l10n.recordMiniTrendViewAll,
+            showTrailingChevron: true,
             onPress: () => _viewAll(selected.kind),
           ),
         ),
@@ -353,12 +366,15 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: Spacing.sm),
         Expanded(
-          child: Text(
-            l10n.recordMiniTrendTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w700,
+          child: Semantics(
+            header: true,
+            child: Text(
+              l10n.recordMiniTrendTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -431,13 +447,17 @@ class _PeriodButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontSize = context.theme.typography.body.xs.fontSize;
-    return HitTarget(
-      child: FButton(
-        variant: selected ? FButtonVariant.primary : FButtonVariant.outline,
-        size: FButtonSizeVariant.xs,
-        mainAxisSize: MainAxisSize.min,
-        onPress: onPress,
-        child: Text(label, maxLines: 1, style: TextStyle(fontSize: fontSize)),
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: HitTarget(
+        child: FButton(
+          variant: selected ? FButtonVariant.primary : FButtonVariant.outline,
+          size: FButtonSizeVariant.xs,
+          mainAxisSize: MainAxisSize.min,
+          onPress: onPress,
+          child: Text(label, maxLines: 1, style: TextStyle(fontSize: fontSize)),
+        ),
       ),
     );
   }
@@ -463,6 +483,7 @@ class _CollapsedSummary extends StatelessWidget {
       );
     }
     return SingleChildScrollView(
+      key: const PageStorageKey<String>('mini-trend-collapsed-summary'),
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
@@ -617,24 +638,48 @@ class _TextActionButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPress,
+    this.showTrailingChevron = false,
   });
 
   final String label;
   final VoidCallback onPress;
+  final bool showTrailingChevron;
 
   @override
   Widget build(BuildContext context) {
+    final tint = SemanticColor.primary.solid(context);
     return HitTarget(
       child: FButton(
         variant: FButtonVariant.ghost,
         size: FButtonSizeVariant.xs,
         mainAxisSize: MainAxisSize.min,
         onPress: onPress,
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: context.theme.typography.body.sm.fontSize,
+                  fontWeight: FontWeight.w700,
+                  color: tint,
+                ),
+              ),
+            ),
+            if (showTrailingChevron) ...[
+              const SizedBox(width: Spacing.xs),
+              ExcludeSemantics(
+                child: Icon(
+                  SemanticIcons.actionNext,
+                  size: IconSizeTokens.xs,
+                  color: tint,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
