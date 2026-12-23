@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/presentation/providers/oss_licenses.dart';
-import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,9 +43,9 @@ class OssLicensesPage extends StatelessWidget {
                 ),
               ),
               suffix: const Icon(SemanticIcons.actionNext),
-              onPress: () => SettingsOssLicenseDetailRoute(
-                name: package.name,
-              ).push(context),
+              onPress: () => context.push(
+                '/settings/about/oss-licenses/${Uri.encodeComponent(package.name)}',
+              ),
             );
           },
         ),
