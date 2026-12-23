@@ -18,15 +18,7 @@
   "host": {
     "pluginApi": "^1",
     "minAppVersion": "0.1.0",
-    "platforms": [
-      "android",
-      "ios",
-      "ohos",
-      "windows",
-      "macos",
-      "linux",
-      "web"
-    ]
+    "platforms": ["android", "ios", "ohos", "windows", "macos", "linux", "web"]
   },
   "distribution": {
     "removable": true,
@@ -36,9 +28,7 @@
   "permissions": [
     {
       "scope": "record.read",
-      "resources": [
-        "daily_records"
-      ],
+      "resources": ["daily_records"],
       "reason": "读取当日记录展示趋势、饮水与睡眠图表"
     }
   ],
@@ -49,124 +39,58 @@
     "components": [
       {
         "id": "calendar.heatmap",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "trend.measurement_progress",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "water.hydration_tile",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "water.drop_gauge",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "health.goal_ring",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "health.trend_chart",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "water.week_bars",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "health.bar_chart",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "health.sleep_chart",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "vitals.weight_trend",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       },
       {
         "id": "sleep.summary_card",
-        "surfaces": [
-          "record"
-        ],
-        "sizes": [
-          "compact",
-          "regular",
-          "wide"
-        ]
+        "surfaces": ["record"],
+        "sizes": ["compact", "regular", "wide"]
       }
     ]
   },
