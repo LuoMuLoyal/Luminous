@@ -4,13 +4,13 @@ description: 延后项与缺口跟踪；完成即删行。
 status: stable
 generated:
   by: "team:frontend"
-  at: "2026-12-20T00:00:00Z"
+  at: "2026-12-23T00:00:00Z"
 x-luminous-owner: frontend
 ---
 
 # Luminous TODO
 
-Last updated: 2026-12-20
+Last updated: 2026-12-23
 
 本文件记录仍缺失或被故意门控的工作。当前实现状态以代码与 `flutter test` 为准；规划以 `plans/` 为准。
 
@@ -171,6 +171,7 @@ Product Loop Program 的延后项如下。
 健康组件与后端逻辑搬运计划（实施完毕，计划文件已删）未纳入本批的可选组件与数据
 模型，待产品按优先级决定后再搬运：
 
-- WaterPulse `water.drop_gauge`、mhabit `habit.progress_ring`、`day_arc.dart` / notice
-  内容卡、`trend_indicator.dart` / `vital_input_field.dart` 两个小 primitive；
+- mhabit `habit.progress_ring`、`day_arc.dart` / notice 内容卡待搬运；WaterPulse
+  `water.drop_gauge` 与 health_tracker_reports 的 `trend_indicator.dart` /
+  `vital_input_field.dart` 已搬运；
 - mhabit 式轻量习惯打卡模型需要 Lucent 表/接口与 Luminous 同步，未立项。

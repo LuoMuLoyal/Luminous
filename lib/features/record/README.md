@@ -100,7 +100,7 @@ owner: frontend
 - 月份日历/趋势区块在仓库内仍是静态 mock(待后端 API);新类型先看 `defaultQuickActions`。
 
 - 开源导入组件包按领域拆为六个官方 builtin 插件，均默认关闭、独立挂闸：
-  - `luminous.health-kit`：日历热力图、指标进度图、饮水进度卡/周柱、饮水目标环、趋势折线/柱图、体重趋势、睡眠摘要卡与睡眠分期图；
+  - `luminous.health-kit`：日历热力图、指标进度图、饮水进度卡/周柱、饮水水滴进度计、饮水目标环、趋势折线/柱图、体重趋势、睡眠摘要卡与睡眠分期图；
   - `luminous.meal-kit`：餐单计划摘要、餐食摘要、宏量营养环与三大营养素目标条；
   - `luminous.workout-kit`：肌群图、动作库与运动轨迹预览；
   - `luminous.labs-kit`：化验趋势带、结果行、文档行、报告时间线、指标卡、生命体征趋势图与跨报告对比表；
@@ -120,4 +120,4 @@ owner: frontend
   对话框动作按钮、情绪档位与周期 chip）同样经 `HitTarget` 获得 44dp 命中区。
   可空字段更新仍走生成客户端，通过请求对象的 `toJson` 覆写显式发送 `null`，不手写传输层。
 
-- 新增 vendored：FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（药品库存卡/泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期阶段卡/周期日历/症状与流量 chip，BSD-3）。`water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 接现有记录数据；`meal.plan_summary` 读 `/api/v1/plans`、化验组件读 `/api/v1/labs` 与 `/api/v1/labs/trends`、用药组件读 `/api/v1/meds/*`、周期组件读 `/api/v1/cycle`。新增数据层统一走生成客户端 + `HealthExtensionCacheDao`（`extensions/health_extension_cache_entries.dart`）cache-first 缓存与后台刷新，写操作成功时清理对应前缀；瞬时写失败（断连/超时或 408/429/5xx，且非服务端声明的不可重试）把原始 HTTP 请求序列化进 `pending_sync_queue`（`health_plan` / `health_lab` / `health_med` / `health_cycle`），由 `SyncWorker` 重放后清理对应缓存前缀，语义拒绝（4xx 校验、不存在等）不入队直接返回失败。入队与重放逻辑集中在 `data/sync/health_extension_sync.dart`，后台 isolate 经 `appSyncHandlerRegistrars` 同样注册；Mine 同步失败列表为四类条目展示本地化实体名。组件在有真实数据时渲染，缺失时隐藏，不伪造默认值。`cycle.symptom_chips` 与 `cycle.flow_picker` 的切换直接经 `/api/v1/cycle` 写回（无对应事件时当天新建），失败回滚并提示。
+- 新增 vendored：WaterPulse（水滴进度计）、FITNS（周目标柱/交互柱图/睡眠摘要/体重趋势）、health_tracker_reports（化验指标卡/生命体征趋势/对比表/趋势指示与生命体征输入原语）、Cura（化验趋势带/结果行/文档行/时间线，Apache-2.0 NOTICE）、medication-tracker（药品库存卡/泡罩板/减量时间线/剂量历史月历）、awesome-period-tracker（周期阶段卡/周期日历/症状与流量 chip，BSD-3）。`water.week_bars`、`health.bar_chart`、`vitals.weight_trend` 与 `sleep.summary_card` 接现有记录数据；`meal.plan_summary` 读 `/api/v1/plans`、化验组件读 `/api/v1/labs` 与 `/api/v1/labs/trends`、用药组件读 `/api/v1/meds/*`、周期组件读 `/api/v1/cycle`。新增数据层统一走生成客户端 + `HealthExtensionCacheDao`（`extensions/health_extension_cache_entries.dart`）cache-first 缓存与后台刷新，写操作成功时清理对应前缀；瞬时写失败（断连/超时或 408/429/5xx，且非服务端声明的不可重试）把原始 HTTP 请求序列化进 `pending_sync_queue`（`health_plan` / `health_lab` / `health_med` / `health_cycle`），由 `SyncWorker` 重放后清理对应缓存前缀，语义拒绝（4xx 校验、不存在等）不入队直接返回失败。入队与重放逻辑集中在 `data/sync/health_extension_sync.dart`，后台 isolate 经 `appSyncHandlerRegistrars` 同样注册；Mine 同步失败列表为四类条目展示本地化实体名。组件在有真实数据时渲染，缺失时隐藏，不伪造默认值。`cycle.symptom_chips` 与 `cycle.flow_picker` 的切换直接经 `/api/v1/cycle` 写回（无对应事件时当天新建），失败回滚并提示。

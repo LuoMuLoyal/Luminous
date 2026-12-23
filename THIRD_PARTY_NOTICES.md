@@ -158,9 +158,10 @@ Luminous host components. Each vendored file keeps its attribution header; the u
 | vitalyzer (`veysel-ozdemir/vitalyzer`) | `dbde3a5` | MIT — Copyright (c) 2025 Veysel Ozdemir | `imported/meal/meal_nutrient_target_bars.dart` |
 | Calories-Tracking (`qtuwn/Calories-Tracking`) | `2897c97` | MIT — Copyright (c) 2026 qtuwn | `imported/meal/{meal_plan_summary_card,meal_hydration_tile}.dart` |
 | HealthPi Move (`Protocentral/healthypi_move_flutter`) | `9871339` | MIT — Copyright (c) 2024-2026 ProtoCentral | `imported/health/{health_ring_gauge,health_sparkline,health_trend_charts}.dart` |
+| WaterPulse (`Yigtwxx/WaterPulse`) | `d0388ee` | MIT — Copyright (c) 2025 Yiğit ERDOĞAN | `imported/health/water/drop_gauge.dart` |
 | GenUI Personal Health Companion (`rebelappstudio/genui_personal_health_companion`) | `47786ae` | MIT — Copyright (c) 2026 Rebel App Studio | `imported/health/health_sleep_chart.dart` |
 | FITNS (`Parthmagdum/FITNS`) | `fed7119` | MIT — Copyright (c) 2026 Parth Magdum | `imported/activity/{week_bars,step_bars,sleep_summary_card}.dart`, `imported/vitals/{weight_trend_card,weight_insights}.dart` |
-| health_tracker_reports (`mandarnilange/health_tracker_reports`) | `146409e` | MIT — Copyright (c) 2025 Mandar Nilange | `imported/lab/{biomarker_card,comparison_table}.dart`, `imported/vitals/vital_trend_chart.dart` |
+| health_tracker_reports (`mandarnilange/health_tracker_reports`) | `146409e` | MIT — Copyright (c) 2025 Mandar Nilange | `imported/lab/{biomarker_card,comparison_table}.dart`, `imported/vitals/{vital_trend_chart,trend_indicator,vital_input_field}.dart` |
 | Cura (`Tarun-032/Cura`) — Apache-2.0 NOTICE preserved in vendored files | `b417455` | Apache-2.0 — Copyright 2026 Tarun-032 | `imported/lab/{cura_trend_chart,cura_result_rows,cura_document_row,cura_timeline}.dart` |
 | medication-tracker (`DevMostafaHegazy/medication-tracker`) | `9e8c23d` | MIT — Copyright (c) 2026 Mostafa Hegazy | `imported/medicine/{blister_strip,medicine_card,taper_timeline,dose_history_calendar}.dart` + `medicine/{blister,taper,history,common}/` |
 | awesome-period-tracker (`photosunthesis/awesome-period-tracker`) | `25a8692` | BSD-3-Clause — Copyright (c) 2025 Sun Adriann Envidiado | `imported/cycle/{cycle_calendar,cycle_chips,cycle_phase_cards}.dart` + `cycle/models/`, `lib/features/record/domain/cycle/cycle_phase.dart` |
