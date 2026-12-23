@@ -1293,9 +1293,12 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
       await _settle(tester);
       await tester.tap(toggle.first);
       await _settle(tester);
-      final viewAll = find.byKey(const Key('mini-trend-view-all'));
-      if (viewAll.evaluate().isNotEmpty) {
-        await tester.ensureVisible(viewAll.last);
+      final card = find.byKey(const Key('mini-trend-card'));
+      if (card.evaluate().isNotEmpty) {
+        await Scrollable.ensureVisible(
+          tester.element(card.first),
+          alignment: 0,
+        );
         await _settle(tester);
       }
     },
