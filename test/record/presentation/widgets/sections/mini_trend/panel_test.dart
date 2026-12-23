@@ -198,6 +198,8 @@ RecordTrendReport _reportWithData({
     period: RecordTrendPeriod.week,
     windowStart: start,
     windowEnd: DateTime(2026, 7, 7),
+    previousWindowStart: DateTime(2026, 6, 24),
+    previousWindowEnd: DateTime(2026, 6, 30),
     aggregates: [symptom, water],
   );
 }

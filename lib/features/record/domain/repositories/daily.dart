@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/features/record/domain/entities/candidates.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/record/domain/entities/trend_aggregate.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Domain interface for reading and writing daily records.
@@ -36,4 +37,16 @@ abstract class DailyRecordRepository {
     DailyRecordUpdateInput input,
   );
   TaskEither<LucentFailure, void> delete(String id);
+}
+
+/// Domain read port for the server-side daily-record trend aggregation.
+///
+/// Kept separate from [DailyRecordRepository] so existing record fakes and
+/// write-path tests do not need to implement trend reads. Recoverable failures
+/// are `TaskEither` Left via `LucentErrorMapper.fromObject`.
+abstract interface class DailyRecordTrendRepository {
+  TaskEither<LucentFailure, RecordTrendReport> fetchTrends({
+    required DateTime date,
+    required RecordTrendPeriod period,
+  });
 }

@@ -7,6 +7,7 @@ import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/features/record/data/datasources/record.dart';
 import 'package:luminous/features/record/data/repositories/lucent_daily.dart';
+import 'package:luminous/features/record/data/repositories/lucent_trend.dart';
 import 'package:luminous/features/record/data/sync/daily_record_sync.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
@@ -46,6 +47,16 @@ DailyRecordRepository dailyRecordRepository(Ref ref) {
     syncWorker: syncWorker,
   );
 }
+
+/// Server-backed trend reads reuse the same typed remote data source as the
+/// daily-record write path.
+final dailyRecordTrendRepositoryProvider = Provider<DailyRecordTrendRepository>(
+  (ref) {
+    return LucentRecordTrendRepository(
+      dataSource: ref.watch(dailyRecordRemoteDataSourceProvider),
+    );
+  },
+);
 
 @Riverpod(keepAlive: true)
 Future<DailyRecordItem> dailyRecordDetail(Ref ref, String id) async {

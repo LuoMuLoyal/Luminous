@@ -7,6 +7,7 @@ import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/features/record/data/datasources/record.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/record/domain/entities/trend_aggregate.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 void main() {
@@ -183,6 +184,44 @@ void main() {
     );
 
     test(
+      'fetchTrends sends date/period and maps server trend aggregates',
+      () async {
+        final report = await dataSource.fetchTrends(
+          date: '2026-07-07',
+          period: RecordTrendPeriod.week,
+        );
+
+        final request = adapter.requestAt('GET', '/api/v1/user/record/trends');
+        final query = Uri.parse(request.uri).queryParameters;
+        expect(query['date'], '2026-07-07');
+        expect(query['period'], 'week');
+        expect(report.period, RecordTrendPeriod.week);
+        expect(report.windowStart, DateTime(2026, 7, 1));
+        expect(report.windowEnd, DateTime(2026, 7, 7));
+        expect(report.previousWindowStart, DateTime(2026, 6, 24));
+        expect(report.previousWindowEnd, DateTime(2026, 6, 30));
+        expect(report.aggregates, hasLength(2));
+
+        final water = report.aggregates.first;
+        expect(water.kind, DailyRecordKind.water);
+        expect(water.recordedDays, 1);
+        expect(water.points, hasLength(2));
+        expect(water.points.first.date, DateTime(2026, 7, 1));
+        expect(water.points.first.recorded, isTrue);
+        expect(water.points.first.value, 250);
+        expect(water.points.last.recorded, isFalse);
+        expect(water.points.last.value, isNull);
+        expect(water.mean, 250);
+        expect(water.previousMean, isNull);
+        expect(water.delta, isNull);
+
+        final sleep = report.aggregates.last;
+        expect(sleep.kind, DailyRecordKind.sleep);
+        expect(sleep.mean, closeTo(7.25, 0.0001));
+      },
+    );
+
+    test(
       'generateCandidates forwards the yyyy-MM-dd day key as a plain string',
       () async {
         final result = await dataSource.generateCandidates(
@@ -327,6 +366,56 @@ class _FakeDailyRecordAdapter implements HttpClientAdapter {
         'publicUrl': 'https://cdn.example.test/photo.jpg',
         'expiresAt': '2026-06-06T00:10:00.000Z',
         'maxSizeBytes': 50000000,
+      });
+    }
+
+    if (options.path == '/api/v1/user/record/trends') {
+      return _jsonResponse(<String, Object?>{
+        'period': 'week',
+        'windowStart': '2026-07-01',
+        'windowEnd': '2026-07-07',
+        'previousWindowStart': '2026-06-24',
+        'previousWindowEnd': '2026-06-30',
+        'aggregates': <Object?>[
+          <String, Object?>{
+            'kind': 'water',
+            'points': <Object?>[
+              <String, Object?>{
+                'date': '2026-07-01',
+                'recorded': true,
+                'value': 250,
+              },
+              <String, Object?>{
+                'date': '2026-07-02',
+                'recorded': false,
+                'value': null,
+              },
+            ],
+            'recordedDays': 1,
+            'mean': 250,
+            'previousMean': null,
+            'delta': null,
+          },
+          <String, Object?>{
+            'kind': 'sleep',
+            'points': <Object?>[
+              <String, Object?>{
+                'date': '2026-07-01',
+                'recorded': true,
+                'value': 7.25,
+              },
+              <String, Object?>{
+                'date': '2026-07-02',
+                'recorded': false,
+                'value': null,
+              },
+            ],
+            'recordedDays': 1,
+            'mean': 7.25,
+            'previousMean': null,
+            'delta': null,
+          },
+        ],
       });
     }
 

@@ -7,9 +7,11 @@ import 'package:luminous/core/network/api.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/map_utils.dart';
+import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/record/domain/entities/candidates.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/record/domain/entities/trend_aggregate.dart';
 
 /// Remote data source for daily records.
 ///
@@ -68,6 +70,20 @@ class DailyRecordRemoteDataSource {
         );
       }).toList(),
     );
+  }
+
+  /// Fetches the server-side per-kind trend aggregate for the trailing window
+  /// ending on [date] (`YYYY-MM-DD`).
+  Future<RecordTrendReport> fetchTrends({
+    required String date,
+    required RecordTrendPeriod period,
+  }) async {
+    final response = await api.getDailyRecordTrends(
+      date: date,
+      period: period.name,
+    );
+    final dto = _requireData(response.data, operation: 'fetchTrends');
+    return _toTrendReport(dto);
   }
 
   Future<DailyRecordItem> get(String id) async {
@@ -268,6 +284,51 @@ class DailyRecordRemoteDataSource {
   /// resource into per-endpoint classes that share one JSON shape (see
   /// [lucent.DailyRecordListResponseItems]), so summary/detail payloads
   /// are normalized to it before mapping.
+  RecordTrendReport _toTrendReport(lucent.DailyRecordTrendsResponse dto) {
+    final period = switch (dto.period) {
+      lucent.DailyRecordTrendsResponsePeriodEnum.week => RecordTrendPeriod.week,
+      lucent.DailyRecordTrendsResponsePeriodEnum.month =>
+        RecordTrendPeriod.month,
+      lucent.DailyRecordTrendsResponsePeriodEnum.unknownDefaultOpenApi =>
+        throw const FormatException('Unknown daily record trend period'),
+    };
+    return RecordTrendReport(
+      period: period,
+      windowStart: _parseTrendDate(dto.windowStart),
+      windowEnd: _parseTrendDate(dto.windowEnd),
+      previousWindowStart: _parseTrendDate(dto.previousWindowStart),
+      previousWindowEnd: _parseTrendDate(dto.previousWindowEnd),
+      aggregates: dto.aggregates
+          .map(
+            (aggregate) => RecordTrendAggregate(
+              kind: _parseKind(aggregate.kind.value),
+              points: aggregate.points
+                  .map(
+                    (point) => RecordDailyPoint(
+                      date: _parseTrendDate(point.date),
+                      recorded: point.recorded,
+                      value: point.value?.toDouble(),
+                    ),
+                  )
+                  .toList(growable: false),
+              recordedDays: aggregate.recordedDays,
+              mean: aggregate.mean?.toDouble(),
+              previousMean: aggregate.previousMean?.toDouble(),
+              delta: aggregate.delta?.toDouble(),
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+
+  DateTime _parseTrendDate(String value) {
+    final parsed = parseDateTimeOrNull(value);
+    if (parsed == null) {
+      throw FormatException('Invalid daily record trend date: $value');
+    }
+    return DateTime(parsed.year, parsed.month, parsed.day);
+  }
+
   DailyRecordItem _toItem(lucent.DailyRecordListResponseItems item) {
     return DailyRecordItem(
       id: item.id,

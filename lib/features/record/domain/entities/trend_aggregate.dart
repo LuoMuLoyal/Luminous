@@ -69,6 +69,8 @@ final class RecordTrendReport {
     required this.period,
     required this.windowStart,
     required this.windowEnd,
+    required this.previousWindowStart,
+    required this.previousWindowEnd,
     required this.aggregates,
   });
 
@@ -79,10 +81,14 @@ final class RecordTrendReport {
   }) {
     final end = _dateOnly(anchor);
     final start = _addDays(end, -(period.days - 1));
+    final previousEnd = _addDays(start, -1);
+    final previousStart = _addDays(previousEnd, -(period.days - 1));
     return RecordTrendReport(
       period: period,
       windowStart: start,
       windowEnd: end,
+      previousWindowStart: previousStart,
+      previousWindowEnd: previousEnd,
       aggregates: const [],
     );
   }
@@ -90,6 +96,8 @@ final class RecordTrendReport {
   final RecordTrendPeriod period;
   final DateTime windowStart;
   final DateTime windowEnd;
+  final DateTime previousWindowStart;
+  final DateTime previousWindowEnd;
   final List<RecordTrendAggregate> aggregates;
 
   bool get allInsufficient =>

@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/auth_guarded.dart';
-import 'package:luminous/features/record/application/usecases/record_trend.dart';
 import 'package:luminous/features/record/domain/entities/trend_aggregate.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
@@ -30,30 +28,22 @@ final recordTrendPeriodProvider =
 ///
 /// Mirrors `recordDashboardProvider`: watches `dailyRecords` changes, guards
 /// auth, keeps the 5s timeout, and degrades signed-out preview to an empty
-/// report without firing any request.
+/// report without firing any request. Data comes from the server-side
+/// `/record/trends` aggregation through [DailyRecordTrendRepository].
 final miniTrendProvider = FutureProvider<RecordTrendReport>(
   retry: _noMiniTrendRetry,
   (ref) async {
     ref.watch(dataChangeVersionProvider(DataChangeTopic.dailyRecords));
     final anchor = ref.watch(selectedRecordDateProvider);
     final period = ref.watch(recordTrendPeriodProvider);
-    final repository = ref.watch(dailyRecordRepositoryProvider);
+    final repository = ref.watch(dailyRecordTrendRepositoryProvider);
 
     return authGuarded(
       ref: ref,
-      fetch: () {
-        final future = loadRecordTrendReport(
-          repository: repository,
-          anchor: anchor,
-          period: period,
-          onDayFailed: (date, failure) {
-            appTalker.warning(
-              'mini_trend: fetchRecords($date) failed: $failure',
-            );
-          },
-        );
-        return unwrapFailure(future, timeout: const Duration(seconds: 5));
-      },
+      fetch: () => unwrapFailure(
+        repository.fetchTrends(date: anchor, period: period).run(),
+        timeout: const Duration(seconds: 5),
+      ),
       signedOutFallback: () async =>
           RecordTrendReport.empty(period: period, anchor: anchor),
     );
