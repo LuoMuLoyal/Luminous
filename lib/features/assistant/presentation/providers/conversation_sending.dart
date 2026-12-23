@@ -9,7 +9,7 @@ import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
-import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
+import 'package:luminous/features/assistant/presentation/providers/assistant_state.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_local_runtime.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_streams.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';

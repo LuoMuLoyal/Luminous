@@ -5,7 +5,7 @@ import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/core/config/feature_flags.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
-import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
+import 'package:luminous/features/assistant/presentation/providers/assistant_state.dart';
 
 /// Optional on-device assistant turn.
 ///

@@ -19,7 +19,6 @@ import 'package:luminous/features/medicine/domain/entities/reminder/sound.dart';
 import 'package:luminous/features/medicine/presentation/controllers/reminder_calendar.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
 import 'package:luminous/features/medicine/presentation/providers/reminder/reminders.dart';
-import 'package:luminous/features/medicine/presentation/routes.dart';
 import 'package:luminous/features/medicine/presentation/utils/reminder_format.dart';
 import 'package:luminous/features/medicine/presentation/widgets/reminder/detail/delete_dialog.dart';
 import 'package:luminous/features/medicine/presentation/widgets/reminder/detail/detail_info_tiles.dart';
@@ -113,9 +112,9 @@ class MedicineReminderDetailPage extends ConsumerWidget {
       if (session.canAccessProtectedData)
         FButton(
           variant: FButtonVariant.ghost,
-          onPress: () => MedicineReminderEditRoute(
-            medicineId: currentMedicineId,
-          ).push(context),
+          onPress: () => context.push(
+            '/medicine/reminders/${Uri.encodeComponent(currentMedicineId)}/edit',
+          ),
           child: Text(l10n.recordEditAction),
         ),
     ];
@@ -287,10 +286,10 @@ class _ReminderDetailBody extends ConsumerWidget {
 
     final Widget topCard = canOpenDetail
         ? FTappable(
-            onPress: () => MedicineDetailRoute(
-              source: data.medicine.source,
-              id: data.medicine.sourceRefId!,
-            ).push(context),
+            onPress: () => context.push(
+              '/medicine/detail/${Uri.encodeComponent(data.medicine.source)}'
+              '/${Uri.encodeComponent(data.medicine.sourceRefId!)}',
+            ),
             child: medicineCard,
           )
         : medicineCard;

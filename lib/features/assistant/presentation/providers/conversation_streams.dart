@@ -3,7 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
-import 'package:luminous/features/assistant/presentation/providers/conversation.dart';
+import 'package:luminous/features/assistant/presentation/providers/assistant_state.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 
 mixin ConversationStreams on Notifier<AssistantState> {
