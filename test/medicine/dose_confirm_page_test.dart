@@ -7,6 +7,7 @@ import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/router/medicine/routes.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
+import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
 import 'package:luminous/features/medicine/domain/repositories/dose_log.dart';
 import 'package:luminous/features/medicine/presentation/pages/dose_confirm.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
@@ -71,6 +72,10 @@ class _FakeDoseLogRepository implements DoseLogRepository {
 
   @override
   TaskEither<LucentFailure, List<DoseLogItem>> fetchForDate(String date) =>
+      throw UnimplementedError();
+
+  @override
+  TaskEither<LucentFailure, DoseSlotStats> fetchSlotStats(String date) =>
       throw UnimplementedError();
 
   @override

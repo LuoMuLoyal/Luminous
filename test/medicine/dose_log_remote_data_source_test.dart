@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucent_api/lucent_api.dart' show MedicineDoseLogsApi;
 import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
+import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 void main() {
@@ -81,6 +82,36 @@ void main() {
 
       adapter.requestAt('DELETE', '/api/v1/user/dose/dose-1');
     });
+
+    test(
+      'fetchSlotStats requests the date and maps the server payload',
+      () async {
+        adapter.getBodyOverride = <String, Object?>{
+          'value': 50,
+          'state': 'observed',
+          'coverage': 'partial',
+          'sources': <String>['reminder_plan'],
+          'observedCount': 1,
+          'expectedCount': 2,
+          'takenCount': 1,
+          'skippedCount': 0,
+          'unconfirmedCount': 0,
+          'overdueUnconfirmedCount': 1,
+          'windowStart': '2026-06-08T00:00:00.000Z',
+          'windowEnd': '2026-06-09T00:00:00.000Z',
+        };
+
+        final stats = await dataSource.fetchSlotStats('2026-06-08');
+
+        final request = adapter.requestAt('GET', '/api/v1/user/dose/stats');
+        expect(request.queryParameters['date'], '2026-06-08');
+        expect(stats.value, 50);
+        expect(stats.state, DoseSlotStatsState.observed);
+        expect(stats.coverage, DoseSlotStatsCoverage.partial);
+        expect(stats.expectedCount, 2);
+        expect(stats.overdueUnconfirmedCount, 1);
+      },
+    );
 
     test(
       'fetchForDate reports a LucentFailure when items is not a list',

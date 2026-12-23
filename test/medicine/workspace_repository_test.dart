@@ -12,6 +12,7 @@ import 'package:luminous/features/health_context/domain/repositories/snapshot.da
 import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
 import 'package:luminous/features/medicine/data/datasources/reminder/remote.dart';
 import 'package:luminous/features/medicine/data/repositories/lucent_workspace.dart';
+import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
 import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
@@ -294,6 +295,54 @@ void main() {
     },
   );
 
+  test('uses server slot stats when available', () async {
+    final repository = _repository(
+      logs: [
+        _doseLog(
+          id: 'dose-1',
+          reminderId: 'reminder-1',
+          scheduledTime: '07:45',
+          status: DoseLogStatus.taken,
+        ),
+      ],
+      reminders: [
+        _reminder(
+          id: 'reminder-1',
+          currentMedicineId: 'med-1',
+          scheduledHour: 7,
+          scheduledMinute: 45,
+        ),
+        _reminder(
+          id: 'reminder-2',
+          currentMedicineId: 'med-1',
+          scheduledHour: 19,
+          scheduledMinute: 0,
+        ),
+      ],
+      stats: const DoseSlotStats(
+        value: 67,
+        state: DoseSlotStatsState.observed,
+        coverage: DoseSlotStatsCoverage.partial,
+        sources: <String>['reminder_plan'],
+        observedCount: 2,
+        expectedCount: 3,
+        takenCount: 2,
+        skippedCount: 0,
+        unconfirmedCount: 0,
+        overdueUnconfirmedCount: 1,
+        windowStart: '2026-06-04T00:00:00.000Z',
+        windowEnd: '2026-06-05T00:00:00.000Z',
+      ),
+    );
+
+    final workspace = await withClock(
+      Clock.fixed(DateTime(2026, 6, 4, 10, 0)),
+      () => expectTaskRight(repository.fetchWorkspace()),
+    );
+
+    expect(workspace.hero.metricAdherence, '67%');
+  });
+
   test(
     '_isSlotDue boundary: equal minute is overdue, one minute before is not',
     () async {
@@ -326,10 +375,11 @@ void main() {
 LucentMedicineWorkspaceRepository _repository({
   List<DoseLogItem> logs = const [],
   List<MedicineReminderItem> reminders = const [],
+  DoseSlotStats? stats,
 }) {
   return LucentMedicineWorkspaceRepository(
     healthRepo: _FakeHealthContextRepository(),
-    doseLogDs: _FakeDoseLogDataSource(logs),
+    doseLogDs: _FakeDoseLogDataSource(logs, stats),
     reminderDs: _FakeReminderDataSource(reminders),
     riskCheckRepository: _FakeRiskCheckRepository(),
     workspaceDao: _FakeWorkspaceDao(),
@@ -413,16 +463,24 @@ class _FakeHealthContextRepository implements HealthContextRepository {
 }
 
 class _FakeDoseLogDataSource extends DoseLogRemoteDataSource {
-  _FakeDoseLogDataSource([this._items = const []])
+  _FakeDoseLogDataSource([this._items = const [], this._stats])
     : super(
         api: MedicineDoseLogsApi(Dio(BaseOptions())),
         dio: Dio(BaseOptions()),
       );
 
   final List<DoseLogItem> _items;
+  final DoseSlotStats? _stats;
 
   @override
   Future<List<DoseLogItem>> fetchForDate(String date) async => _items;
+
+  @override
+  Future<DoseSlotStats> fetchSlotStats(String date) async {
+    final stats = _stats;
+    if (stats == null) throw StateError('slot stats not stubbed');
+    return stats;
+  }
 }
 
 class _FakeReminderDataSource extends MedicineReminderRemoteDataSource {

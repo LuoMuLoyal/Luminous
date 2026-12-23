@@ -14,6 +14,7 @@ import 'package:luminous/features/health_context/domain/repositories/snapshot.da
 import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart'
     show DoseLogItem, DoseLogRemoteDataSource, DoseLogStatus;
 import 'package:luminous/features/medicine/data/datasources/reminder/remote.dart';
+import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
 import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
@@ -220,11 +221,24 @@ class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
       (sum, item) => sum + _dueOverdueCount(item),
     );
     final dueTotalCount = dueTakenCount + dueSkippedCount + dueOverdueCount;
+    var metricAdherence = _formatAdherence(dueTakenCount, dueTotalCount);
+    try {
+      final stats = await doseLogDs.fetchSlotStats(dateStr);
+      metricAdherence =
+          stats.state == DoseSlotStatsState.observed && stats.value != null
+          ? '${stats.value!.round()}%'
+          : '--';
+    } catch (e) {
+      appLog.warning(
+        'LucentMedicineWorkspace.fetchWorkspace: slot stats failed, '
+        'keeping local adherence: $e',
+      );
+    }
 
     return MedicineWorkspace(
       hero: MedicineHero(
         metricDosesToday: '$totalDoseCount',
-        metricAdherence: _formatAdherence(dueTakenCount, dueTotalCount),
+        metricAdherence: metricAdherence,
         metricNextDose: _nextPendingSlotTime(planItems) ?? '--',
       ),
       quickActions: _defaultQuickActions(),

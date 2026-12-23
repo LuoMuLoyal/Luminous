@@ -12,6 +12,7 @@ import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
+import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
 import 'package:luminous/features/medicine/domain/repositories/dose_log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -72,6 +73,17 @@ class CachedDoseLogDataSource implements DoseLogRepository {
       await dao.replaceByDate(date, jsonItems);
       return remoteItems;
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, DoseSlotStats> fetchSlotStats(String date) {
+    // Intentionally not cached: due-slot statistics depend on the current wall
+    // clock and active reminder schedule, so a persisted snapshot would keep
+    // reporting stale future slots as due after the time passes.
+    return TaskEither.tryCatch(
+      () => remote.fetchSlotStats(date),
+      (error, stackTrace) => LucentErrorMapper.fromObject(error),
+    );
   }
 
   @override

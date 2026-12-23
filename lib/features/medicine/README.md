@@ -58,6 +58,9 @@ owner: frontend
   Right;provider 层 Left 投影为 `AsyncValue.error`(ADR-0005)。
 - 药箱单一事实源:列表派生自 health_context `currentMedicines(isCurrent)`,medicine 不
   本地存药箱;次级输入失败降级为空,不整体失败(`lucent_workspace.dart` 头注释)。
+- 依从率 (`hero.metricAdherence`) 以 Lucent `GET /api/v1/user/dose/stats?date=...` 的
+  已到期槽位统计为准；`DoseSlotStats` 只读接口不经持久化缓存（统计依赖当前墙钟与提醒计划），
+  请求失败时保留本地槽位计算降级值并记日志。
 - **Take/Skip 只对已排程槽位显示**:`plan.items` 覆盖全部 current 药品,无提醒药的
   `slots` 为空、`todayStatus` 由缺省 dose log 派生为 `pending`——`pending` 不等于
   「有待服用剂次」。`_TodayPlanRow` 的按钮门控是 `canMark && slots.isNotEmpty`,仅靠

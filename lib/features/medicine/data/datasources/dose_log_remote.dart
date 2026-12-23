@@ -4,6 +4,7 @@ import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/map_utils.dart';
 import 'package:luminous/features/medicine/domain/entities/dose_log.dart';
+import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:luminous/features/medicine/domain/entities/dose_log.dart'
@@ -42,6 +43,43 @@ class DoseLogRemoteDataSource {
     return items
         .map<DoseLogItem>((d) => _fromJson(_requireItemMap(d)))
         .toList();
+  }
+
+  Future<DoseSlotStats> fetchSlotStats(String date) async {
+    final response = await api.getDoseSlotStats(date: date);
+    final data = response.data;
+    if (data == null) {
+      throw _protocolFailure('Empty dose slot stats response body');
+    }
+    return DoseSlotStats(
+      value: data.value?.toDouble(),
+      state: switch (data.state) {
+        DoseSlotStatsResponseStateEnum.observed => DoseSlotStatsState.observed,
+        DoseSlotStatsResponseStateEnum.unknown => DoseSlotStatsState.unknown,
+        DoseSlotStatsResponseStateEnum.unknownDefaultOpenApi =>
+          DoseSlotStatsState.unknown,
+      },
+      coverage: switch (data.coverage) {
+        DoseSlotStatsResponseCoverageEnum.sufficient =>
+          DoseSlotStatsCoverage.sufficient,
+        DoseSlotStatsResponseCoverageEnum.partial =>
+          DoseSlotStatsCoverage.partial,
+        DoseSlotStatsResponseCoverageEnum.none => DoseSlotStatsCoverage.none,
+        DoseSlotStatsResponseCoverageEnum.unknownDefaultOpenApi =>
+          DoseSlotStatsCoverage.none,
+      },
+      sources: data.sources
+          .map((source) => source.value)
+          .toList(growable: false),
+      observedCount: data.observedCount,
+      expectedCount: data.expectedCount,
+      takenCount: data.takenCount,
+      skippedCount: data.skippedCount,
+      unconfirmedCount: data.unconfirmedCount,
+      overdueUnconfirmedCount: data.overdueUnconfirmedCount,
+      windowStart: data.windowStart,
+      windowEnd: data.windowEnd,
+    );
   }
 
   Future<DoseLogItem> create(
