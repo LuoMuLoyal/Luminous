@@ -26,6 +26,8 @@ owner: frontend
   经 `record_routes.$appRoutes` 注册进 lib/app/router.dart。
 - 导出(相对本目录):
   - `domain/entities/record.dart` — `DailyRecordKind` / `DailyRecordItem`
+  - `domain/entities/trend_aggregate.dart` — 内嵌迷你趋势的周期、逐日点与窗口聚合报告
+  - `application/usecases/record_trend.dart` — 逐日取数与客户端范围聚合
   - `domain/repositories/daily.dart`(`DailyRecordRepository`)、`domain/repositories/record.dart`
     (`RecordRepository`)
   - `data/providers/record_access.dart` — `dailyRecordRepositoryProvider` /
@@ -97,7 +99,13 @@ owner: frontend
   把 record 表面换成快记模板(`calendar.strip` → `quick_entry.daily` →
   `timeline.daily`);启用后由设置页写 `SurfaceLayout`,关闭不回写用户布局,模板
   资产随 `plugins/luminous.record-quick-layout/layouts/record-quick.json` 下发。
-- 月份日历/趋势区块在仓库内仍是静态 mock(待后端 API);新类型先看 `defaultQuickActions`。
+- 月份日历仍是静态占位(待后端 API);内嵌迷你趋势卡(`trend.mini`,挂在快速录入与类型筛选之间)
+  走 Wave 1 客户端聚合:以选中日期为锚点,逐日复用 `DailyRecordRepository.fetchRecords`
+  取当前与上一等长窗口(周 7 天/月 30 天),按 `DailyRecordKind` 聚合日值。空档天不画 0、
+  覆盖率只计有记录天;记录不足 2 天的类别保持灰态,全部类别不足时整卡显示引导。单日读取
+  失败降级为未记录并记日志,只有全窗口失败才进入卡片错误态;未登录预览不请求趋势数据。
+  `trends` 静态字段仍保留给旧看板模型,不再驱动任何趋势 UI;Wave 2 接入后端聚合契约后替换
+  客户端聚合。
 
 - 开源导入组件包按领域拆为六个官方 builtin 插件，均默认关闭、独立挂闸：
   - `luminous.health-kit`：日历热力图、指标进度图、饮水进度卡/周柱、饮水水滴进度计、习惯进度环、饮水目标环、趋势折线/柱图、体重趋势、睡眠摘要卡与睡眠分期图；
