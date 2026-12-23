@@ -168,10 +168,8 @@ Product Loop Program 的延后项如下。
 
 ## 2026-12-20 健康搬运计划的可选组件（未立项）
 
-健康组件与后端逻辑搬运计划（实施完毕，计划文件已删）未纳入本批的可选组件与数据
-模型，待产品按优先级决定后再搬运：
+健康组件与后端逻辑搬运计划（实施完毕，计划文件已删）的可搬运可选组件均已搬运
+（WaterPulse 水滴进度计、mhabit 进度环、medication-tracker 剂量日弧与 notice 内容卡、
+health_tracker_reports 趋势指示与生命体征输入原语）；仅剩：
 
-- mhabit `habit.progress_ring`、`day_arc.dart` / notice 内容卡待搬运；WaterPulse
-  `water.drop_gauge` 与 health_tracker_reports 的 `trend_indicator.dart` /
-  `vital_input_field.dart` 已搬运；
 - mhabit 式轻量习惯打卡模型需要 Lucent 表/接口与 Luminous 同步，未立项。
