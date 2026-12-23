@@ -70,6 +70,7 @@ Future<void> bootstrapGeneratedSources(
 
   if (!skipClient) {
     futures.add(_buildClient(context, openApiPath: openApiPath));
+    futures.add(_buildGraphqlTypes(context));
   }
 
   if (!skipAppCodegen) {
@@ -79,6 +80,16 @@ Future<void> bootstrapGeneratedSources(
   if (futures.isNotEmpty) {
     await Future.wait(futures);
   }
+}
+
+Future<void> _buildGraphqlTypes(ToolContext context) async {
+  await runLoggedCommand(
+    'dart',
+    ['run', 'scripts/contract/generate_graphql.dart'],
+    workingDirectory: context.repoRoot,
+    stepName: 'dart run scripts/contract/generate_graphql.dart',
+  );
+  stdout.writeln('');
 }
 
 Future<void> _buildClient(ToolContext context, {String? openApiPath}) async {
