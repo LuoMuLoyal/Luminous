@@ -1,8 +1,6 @@
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/network/graphql/gateway.dart';
 import 'package:luminous/core/network/graphql/schema.g.dart' as gql;
-import 'package:luminous/core/providers/channel.dart';
-import 'package:luminous/shared/domain/failure.dart';
 
 /// Thin remote transport for Lucent plugin directory / installs.
 ///
@@ -75,12 +73,7 @@ class PluginsRemoteDataSource {
 
   T _require<T>(T? data, String operation) {
     if (data == null) {
-      throw LucentFailureException(
-        LucentFailure.network(
-          message: '$operation returned null body',
-          networkErrorCode: NetworkErrorCode.emptyResponse,
-        ),
-      );
+      throw malformedGraphqlPayload('$operation response body');
     }
     return data;
   }
