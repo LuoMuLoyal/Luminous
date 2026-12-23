@@ -42,6 +42,7 @@ String _entityLabel(
     'health_lab' => l10n.mineSyncFailedEntityHealthLab,
     'health_med' => l10n.mineSyncFailedEntityHealthMed,
     'health_cycle' => l10n.mineSyncFailedEntityHealthCycle,
+    'health_habit' => l10n.mineSyncFailedEntityHealthHabit,
     'user_profile' => l10n.mineSyncFailedEntityUserProfile,
     _ => l10n.mineSyncFailedEntityOther,
   };

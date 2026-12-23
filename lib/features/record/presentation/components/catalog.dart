@@ -9,6 +9,7 @@ import 'package:luminous/features/record/presentation/widgets/imported/cycle/sec
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/flow_picker_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/phase_cards_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/symptom_chips_section.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/health/habit/progress_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_goal_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_sleep_chart_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_trend_chart_section.dart';
@@ -73,6 +74,7 @@ const recordMealNutritionId = ComponentId('meal.nutrition_card');
 const recordMeasurementProgressId = ComponentId('trend.measurement_progress');
 const recordHydrationId = ComponentId('water.hydration_tile');
 const recordWaterDropGaugeId = ComponentId('water.drop_gauge');
+const recordHabitProgressRingId = ComponentId('habit.progress_ring');
 const recordGoalRingId = ComponentId('health.goal_ring');
 const recordHealthTrendId = ComponentId('health.trend_chart');
 const recordWeekBarsId = ComponentId('water.week_bars');
@@ -122,6 +124,7 @@ const recordSurfaceDefinition = SurfaceDefinition(
     recordMeasurementProgressId,
     recordHydrationId,
     recordWaterDropGaugeId,
+    recordHabitProgressRingId,
     recordGoalRingId,
     recordHealthTrendId,
     recordWeekBarsId,
@@ -191,6 +194,7 @@ void registerRecordComponents(
     registry.registerDescriptor(const _MeasurementProgressComponent());
     registry.registerDescriptor(const _HydrationComponent());
     registry.registerDescriptor(const _WaterDropGaugeComponent());
+    registry.registerDescriptor(const _HabitProgressRingComponent());
     registry.registerDescriptor(const _GoalRingComponent());
     registry.registerDescriptor(const _HealthTrendComponent());
     registry.registerDescriptor(const _WeekBarsComponent());
@@ -281,6 +285,32 @@ class _WaterDropGaugeComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const WaterDropGaugeSection();
+}
+
+class _HabitProgressRingComponent
+    extends ComponentDescriptor<NoComponentConfig> {
+  const _HabitProgressRingComponent();
+
+  @override
+  ComponentId get id => recordHabitProgressRingId;
+
+  @override
+  NoComponentConfig get defaultConfig => const NoComponentConfig();
+
+  @override
+  Set<ComponentSize> get supportedSizes => {
+    ComponentSize.compact,
+    ComponentSize.regular,
+    ComponentSize.wide,
+  };
+
+  @override
+  Widget? build(
+    BuildContext context,
+    WidgetRef ref,
+    ComponentRenderContext render,
+    NoComponentConfig config,
+  ) => const HabitProgressRingSection();
 }
 
 class _BodyMapComponent extends ComponentDescriptor<NoComponentConfig> {

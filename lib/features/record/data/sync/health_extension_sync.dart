@@ -9,7 +9,7 @@ import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Offline-write plumbing shared by the health-extension repositories
-/// (`plan` / `labs` / `meds` / `cycle`).
+/// (`plan` / `labs` / `meds` / `cycle` / `habit`).
 ///
 /// Writes go straight to the generated Lucent client. When a request fails
 /// for a transient reason the original HTTP request is serialized into the
@@ -21,17 +21,20 @@ abstract final class HealthExtensionSync {
   static const labEntityType = 'health_lab';
   static const medEntityType = 'health_med';
   static const cycleEntityType = 'health_cycle';
+  static const habitEntityType = 'health_habit';
 
   static const planCachePrefix = 'plans:';
   static const labCachePrefix = 'labs:';
   static const medCachePrefix = 'meds:';
   static const cycleCachePrefix = 'cycle:';
+  static const habitCachePrefix = 'habits:';
 
   static const Map<String, String> _cachePrefixes = <String, String>{
     planEntityType: planCachePrefix,
     labEntityType: labCachePrefix,
     medEntityType: medCachePrefix,
     cycleEntityType: cycleCachePrefix,
+    habitEntityType: habitCachePrefix,
   };
 
   static String? cachePrefixFor(String entityType) =>

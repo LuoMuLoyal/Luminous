@@ -908,5 +908,14 @@
       }
     }
   },
-  "recordCyclePhaseFertileLabel": "易孕期"
+  "recordCyclePhaseFertileLabel": "易孕期",
+  "recordHabitTitle": "今日习惯",
+  "recordHabitProgress": "{count} / {target}",
+  "@recordHabitProgress": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "recordHabitCheckInAction": "打卡 +1"
 }

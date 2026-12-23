@@ -210,6 +210,7 @@ import 'package:lucent_api/src/model/create_daily_record_request_attachments.dar
 import 'package:lucent_api/src/model/create_dose_log_request.dart';
 import 'package:lucent_api/src/model/create_file_upload_response.dart';
 import 'package:lucent_api/src/model/create_google_authorize_url_request.dart';
+import 'package:lucent_api/src/model/create_habit_request.dart';
 import 'package:lucent_api/src/model/create_health_event_request.dart';
 import 'package:lucent_api/src/model/create_image_upload_request.dart';
 import 'package:lucent_api/src/model/create_lab_request.dart';
@@ -325,6 +326,12 @@ import 'package:lucent_api/src/model/generate_request.dart';
 import 'package:lucent_api/src/model/generate_stream_request.dart';
 import 'package:lucent_api/src/model/generate_summary_request.dart';
 import 'package:lucent_api/src/model/generate_summary_stream_request.dart';
+import 'package:lucent_api/src/model/habit_checkin_list_response.dart';
+import 'package:lucent_api/src/model/habit_checkin_list_response_items.dart';
+import 'package:lucent_api/src/model/habit_checkin_response.dart';
+import 'package:lucent_api/src/model/habit_list_response.dart';
+import 'package:lucent_api/src/model/habit_list_response_items.dart';
+import 'package:lucent_api/src/model/habit_response.dart';
 import 'package:lucent_api/src/model/health_event_list_response.dart';
 import 'package:lucent_api/src/model/health_event_list_response_items.dart';
 import 'package:lucent_api/src/model/health_event_list_response_items_check_in.dart';
@@ -559,6 +566,7 @@ import 'package:lucent_api/src/model/runner_device_list_response_items.dart';
 import 'package:lucent_api/src/model/runner_device_response.dart';
 import 'package:lucent_api/src/model/runner_pairing_code_response.dart';
 import 'package:lucent_api/src/model/save_channel_bot_request.dart';
+import 'package:lucent_api/src/model/save_habit_checkin_request.dart';
 import 'package:lucent_api/src/model/save_layout_request.dart';
 import 'package:lucent_api/src/model/save_plugin_install_request.dart';
 import 'package:lucent_api/src/model/save_stock_request.dart';
@@ -644,6 +652,7 @@ import 'package:lucent_api/src/model/update_cycle_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request.dart';
 import 'package:lucent_api/src/model/update_daily_record_request_attachments.dart';
 import 'package:lucent_api/src/model/update_dose_log_request.dart';
+import 'package:lucent_api/src/model/update_habit_request.dart';
 import 'package:lucent_api/src/model/update_lab_request.dart';
 import 'package:lucent_api/src/model/update_lab_request_results.dart';
 import 'package:lucent_api/src/model/update_medicine_reminder_request.dart';
@@ -1576,6 +1585,9 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'CreateHabitRequest':
+      return CreateHabitRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CreateHealthEventRequest':
       return CreateHealthEventRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2047,6 +2059,26 @@ ReturnType deserialize<ReturnType, BaseType>(
       return GenerateSummaryStreamRequest.fromJson(
             value as Map<String, dynamic>,
           )
+          as ReturnType;
+    case 'HabitCheckinListResponse':
+      return HabitCheckinListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'HabitCheckinListResponseItems':
+      return HabitCheckinListResponseItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'HabitCheckinResponse':
+      return HabitCheckinResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'HabitListResponse':
+      return HabitListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'HabitListResponseItems':
+      return HabitListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'HabitResponse':
+      return HabitResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'HealthEventListResponse':
       return HealthEventListResponse.fromJson(value as Map<String, dynamic>)
@@ -3006,6 +3038,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'SaveChannelBotRequest':
       return SaveChannelBotRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'SaveHabitCheckinRequest':
+      return SaveHabitCheckinRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'SaveLayoutRequest':
       return SaveLayoutRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -3325,6 +3360,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'UpdateDoseLogRequest':
       return UpdateDoseLogRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UpdateHabitRequest':
+      return UpdateHabitRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'UpdateLabRequest':
       return UpdateLabRequest.fromJson(value as Map<String, dynamic>)

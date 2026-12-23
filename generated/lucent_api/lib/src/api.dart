@@ -20,6 +20,7 @@ import 'package:lucent_api/src/api/data_export_api.dart';
 import 'package:lucent_api/src/api/data_portability_api.dart';
 import 'package:lucent_api/src/api/environment_api.dart';
 import 'package:lucent_api/src/api/files_api.dart';
+import 'package:lucent_api/src/api/habit_api.dart';
 import 'package:lucent_api/src/api/health_api.dart';
 import 'package:lucent_api/src/api/health_events_api.dart';
 import 'package:lucent_api/src/api/labs_api.dart';
@@ -244,6 +245,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   FilesApi getFilesApi() {
     return FilesApi(dio);
+  }
+
+  /// Get HabitApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  HabitApi getHabitApi() {
+    return HabitApi(dio);
   }
 
   /// Get HealthApi instance, base route and serializer can be overridden by a given but be careful,

@@ -289,6 +289,7 @@
   "mineSyncFailedEntityHealthLab": "化验报告",
   "mineSyncFailedEntityHealthMed": "用药库存",
   "mineSyncFailedEntityHealthCycle": "周期记录",
+  "mineSyncFailedEntityHealthHabit": "习惯打卡",
   "mineSyncFailedEntityUserProfile": "个人资料",
   "mineSyncFailedEntityOther": "其他数据",
   "mineSyncFailedKindBloodPressure": "血压",

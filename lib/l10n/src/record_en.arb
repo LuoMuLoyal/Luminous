@@ -908,5 +908,14 @@
       }
     }
   },
-  "recordCyclePhaseFertileLabel": "Fertile window"
+  "recordCyclePhaseFertileLabel": "Fertile window",
+  "recordHabitTitle": "Today habits",
+  "recordHabitProgress": "{count} / {target}",
+  "@recordHabitProgress": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "recordHabitCheckInAction": "Check in +1"
 }

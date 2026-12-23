@@ -1,11 +1,78 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:luminous/features/record/domain/entities/extensions/habit.dart';
+import 'package:luminous/features/record/domain/repositories/habit.dart';
+import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/habit/progress_ring.dart';
+import 'package:luminous/features/record/presentation/widgets/imported/health/habit/progress_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/day_arc/day_arc.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/day_arc/math.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/notice_content_card.dart';
+import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_forui_app.dart';
+
+class _FakeHabitRepository implements HabitRepository {
+  _FakeHabitRepository({required this.habit});
+
+  final HabitEntry habit;
+  int checkinCount = 1;
+  ({String habitId, DateTime date, int count})? saved;
+
+  @override
+  TaskEither<LucentFailure, HabitListData> listHabits({
+    bool? active,
+    int? limit,
+  }) => TaskEither.right(HabitListData(items: [habit], total: 1));
+
+  @override
+  TaskEither<LucentFailure, HabitCheckinListData> listHabitCheckins({
+    required DateTime from,
+    required DateTime to,
+    int? limit,
+  }) => TaskEither.right(
+    HabitCheckinListData(
+      items: [
+        HabitCheckinEntry(habitId: habit.id, date: from, count: checkinCount),
+      ],
+      total: 1,
+    ),
+  );
+
+  @override
+  TaskEither<LucentFailure, HabitCheckinEntry> saveHabitCheckin({
+    required String habitId,
+    required DateTime date,
+    required int count,
+  }) {
+    saved = (habitId: habitId, date: date, count: count);
+    return TaskEither.right(
+      HabitCheckinEntry(habitId: habitId, date: date, count: count),
+    );
+  }
+
+  @override
+  TaskEither<LucentFailure, HabitEntry> createHabit(CreateHabitInput input) =>
+      TaskEither.right(habit);
+
+  @override
+  TaskEither<LucentFailure, HabitEntry> updateHabit(
+    String id,
+    UpdateHabitInput input,
+  ) => TaskEither.right(habit);
+
+  @override
+  TaskEither<LucentFailure, void> deleteHabit(String id) =>
+      TaskEither.right(null);
+
+  @override
+  TaskEither<LucentFailure, void> deleteHabitCheckin({
+    required String habitId,
+    required DateTime date,
+  }) => TaskEither.right(null);
+}
 
 void main() {
   test('DayArcMath clamps, sorts and stacks overlapping doses', () {
@@ -50,6 +117,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Drink water habit'), findsOneWidget);
+  });
+
+  testWidgets('habit section shows progress and saves one more check-in', (
+    tester,
+  ) async {
+    final repository = _FakeHabitRepository(
+      habit: HabitEntry(
+        id: 'h1',
+        name: 'Drink water',
+        targetPerDay: 3,
+        active: true,
+        createdAt: DateTime(2026, 6, 1),
+        updatedAt: DateTime(2026, 6, 1),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [habitRepositoryProvider.overrideWithValue(repository)],
+        child: const TestForuiApp(
+          home: Scaffold(
+            body: SingleChildScrollView(child: HabitProgressRingSection()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('habit-progress-ring-card')), findsOneWidget);
+    expect(find.text('Drink water'), findsOneWidget);
+    expect(find.text('1 / 3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('habit-check-in-h1')));
+    await tester.pumpAndSettle();
+    expect(repository.saved?.habitId, 'h1');
+    expect(repository.saved?.count, 2);
   });
 
   testWidgets('DayArc renders scheduled doses and reports taps', (

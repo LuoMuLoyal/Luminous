@@ -165,11 +165,3 @@ Product Loop Program 的延后项如下。
   ⑤ drift_dev 的 `databases:` 选项（仅 CLI 迁移工具用，无独立库输出能力）。真要解开只能
   放宽「不得改生成物」并调整 drift 生成布局。
 - 新引入循环由 `scripts/arch/guard.dart` 直接拦截；修完一组后 `dart run arch_guard --update-baseline` 收窄冻结清单
-
-## 2026-12-20 健康搬运计划的可选组件（未立项）
-
-健康组件与后端逻辑搬运计划（实施完毕，计划文件已删）的可搬运可选组件均已搬运
-（WaterPulse 水滴进度计、mhabit 进度环、medication-tracker 剂量日弧与 notice 内容卡、
-health_tracker_reports 趋势指示与生命体征输入原语）；仅剩：
-
-- mhabit 式轻量习惯打卡模型需要 Lucent 表/接口与 Luminous 同步，未立项。

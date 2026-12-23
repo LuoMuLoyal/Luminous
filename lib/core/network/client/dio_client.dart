@@ -26,6 +26,7 @@ class LucentClient {
   AuthApi get auth => _api.getAuthApi();
   ConnectorsApi get connectors => _api.getConnectorsApi();
   CycleApi get cycle => _api.getCycleApi();
+  HabitApi get habit => _api.getHabitApi();
   LabsApi get labs => _api.getLabsApi();
   MedsApi get meds => _api.getMedsApi();
   PlansApi get plans => _api.getPlansApi();
