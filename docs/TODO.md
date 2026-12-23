@@ -62,7 +62,3 @@ Last updated: 2026-12-23
   ⑤ drift_dev 的 `databases:` 选项（仅 CLI 迁移工具用，无独立库输出能力）。真要解开只能
   放宽「不得改生成物」并调整 drift 生成布局。
 - 新引入循环由 `scripts/arch/guard.dart` 直接拦截；修完一组后 `dart run arch_guard --update-baseline` 收窄冻结清单
-
-## 2026-12-23 迷你趋势 Wave 2 后端聚合
-
-- record 内嵌迷你趋势仍是 Wave 1 客户端逐日聚合（选中日期锚点、周 7 天/月 30 天 + 上一等长窗口逐日 `fetchRecords`，无后端契约变更）；待与 review 共用的后端范围聚合契约落地（覆盖 record 活跃 `DailyRecordKind`、逐日 presence、窗口与较上期 Δ）后切换为服务端语义并退役客户端聚合
