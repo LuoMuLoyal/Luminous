@@ -5,10 +5,10 @@ import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
-import 'package:luminous/features/assistant/presentation/providers/assistant_state.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_sending.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_streams.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/assistant/presentation/providers/state/assistant_state.dart';
 import 'package:luminous/features/assistant/presentation/utils/message_id.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 
