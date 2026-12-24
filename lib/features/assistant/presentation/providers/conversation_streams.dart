@@ -3,8 +3,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
-import 'package:luminous/features/assistant/presentation/providers/assistant_state.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/assistant/presentation/providers/state/assistant_state.dart';
 
 mixin ConversationStreams on Notifier<AssistantState> {
   Future<void> loadLatestConversation() async {

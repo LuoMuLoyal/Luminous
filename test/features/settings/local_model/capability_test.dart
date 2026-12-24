@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/features/settings/domain/local_model/catalog.dart';
 import 'package:luminous/features/settings/domain/local_model/context_budget.dart';
@@ -23,23 +21,23 @@ void main() {
       expect(
         supportsLocalInferenceOn(
           operatingSystem: 'android',
-          abi: Abi.androidArm64,
+          abi: 'android_arm64',
         ),
         isTrue,
       );
       expect(
         supportsLocalInferenceOn(
           operatingSystem: 'windows',
-          abi: Abi.windowsX64,
+          abi: 'windows_x64',
         ),
         isTrue,
       );
       expect(
-        supportsLocalInferenceOn(operatingSystem: 'macos', abi: Abi.macosArm64),
+        supportsLocalInferenceOn(operatingSystem: 'macos', abi: 'macos_arm64'),
         isTrue,
       );
       expect(
-        supportsLocalInferenceOn(operatingSystem: 'linux', abi: Abi.linuxX64),
+        supportsLocalInferenceOn(operatingSystem: 'linux', abi: 'linux_x64'),
         isTrue,
       );
     });
@@ -48,26 +46,26 @@ void main() {
       expect(
         supportsLocalInferenceOn(
           operatingSystem: 'android',
-          abi: Abi.androidRiscv64,
+          abi: 'android_riscv64',
         ),
         isFalse,
       );
       expect(
         supportsLocalInferenceOn(
           operatingSystem: 'windows',
-          abi: Abi.windowsArm64,
+          abi: 'windows_arm64',
         ),
         isFalse,
       );
       expect(
         supportsLocalInferenceOn(
           operatingSystem: 'fuchsia',
-          abi: Abi.fuchsiaX64,
+          abi: 'fuchsia_x64',
         ),
         isFalse,
       );
       expect(
-        supportsLocalInferenceOn(operatingSystem: 'ios', abi: Abi.iosArm),
+        supportsLocalInferenceOn(operatingSystem: 'ios', abi: 'ios_arm'),
         isFalse,
       );
     });

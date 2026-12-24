@@ -120,6 +120,8 @@ is the machine projection; the interpretive contract lives in
 | `recordSymptom` | `` | `FLucideIcons.thermometer` |  |
 | `recordMood` | `` | `FLucideIcons.smile` |  |
 | `recordNote` | `` | `FLucideIcons.fileText` |  |
+| `recordVital` | `` | `FLucideIcons.stethoscope` |  |
+| `recordMiniTrend` | `` | `FLucideIcons.chartSpline` | 记录页内嵌迷你趋势卡的入口图标。 |
 | `recordActivity` | `` | `FLucideIcons.activity` |  |
 | `recordWeight` | `` | `FLucideIcons.scale` |  |
 | `recordClipboard` | `` | `FLucideIcons.clipboardList` |  |
