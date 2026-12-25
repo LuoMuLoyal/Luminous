@@ -156,7 +156,7 @@ Luminous host components. Each vendored file keeps its attribution header; the u
 | Mobile Nutrition (`vincentkims49/mobile-nutrition-app`) | `601d7c3` | MIT — Copyright (c) 2023 Vincent Kimanzi | `imported/meal/meal_nutrition_card.dart` |
 | Cal-AI (`ovishkh/Cal-AI`) | `76f3062` | MIT — Copyright (c) 2024 Ovi Shekh | `imported/meal/meal_macro_breakdown_card.dart` |
 | vitalyzer (`veysel-ozdemir/vitalyzer`) | `dbde3a5` | MIT — Copyright (c) 2025 Veysel Ozdemir | `imported/meal/meal_nutrient_target_bars.dart` |
-| Calories-Tracking (`qtuwn/Calories-Tracking`) | `2897c97` | MIT — Copyright (c) 2026 qtuwn | `imported/meal/{meal_plan_summary_card,meal_hydration_tile}.dart` |
+| Calories-Tracking (`qtuwn/Calories-Tracking`) | `2897c97` | MIT — Copyright (c) 2026 qtuwn | `lib/features/plan/presentation/widgets/meal_plan_summary_card.dart`, `imported/meal/meal_hydration_tile.dart` |
 | HealthPi Move (`Protocentral/healthypi_move_flutter`) | `9871339` | MIT — Copyright (c) 2024-2026 ProtoCentral | `imported/health/{health_ring_gauge,health_sparkline,health_trend_charts}.dart` |
 | WaterPulse (`Yigtwxx/WaterPulse`) | `d0388ee` | MIT — Copyright (c) 2025 Yiğit ERDOĞAN | `imported/health/water/drop_gauge.dart` |
 | GenUI Personal Health Companion (`rebelappstudio/genui_personal_health_companion`) | `47786ae` | MIT — Copyright (c) 2026 Rebel App Studio | `imported/health/health_sleep_chart.dart` |

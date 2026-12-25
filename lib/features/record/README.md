@@ -17,7 +17,7 @@ owner: frontend
   记录图片附件上传。
 - 不管:服药记录本身(medicine 的 DoseLog;`RecordEntryType.medication` 经
   `domain/entities/type_mapping.dart` 映射为 null,medication 永不落 daily record)、健康档案
-  (health_context)、报告分析(review)、化验报告与化验组件(labs)、周期事件与周期组件(cycle)。
+  (health_context)、报告分析(review)、化验报告与化验组件(labs)、周期事件与周期组件(cycle)、餐单计划与计划摘要(plan)。
 
 ## 对外契约
 
@@ -109,7 +109,7 @@ owner: frontend
 
 - 开源导入组件包按领域拆为六个官方 builtin 插件，均默认关闭、独立挂闸：
   - `luminous.health-kit`：日历热力图、指标进度图、饮水进度卡/周柱、饮水水滴进度计、习惯进度环、饮水目标环、趋势折线/柱图、体重趋势、睡眠摘要卡与睡眠分期图；
-  - `luminous.meal-kit`：餐单计划摘要、餐食摘要、宏量营养环与三大营养素目标条；
+  - `luminous.meal-kit`：餐食摘要、宏量营养环与三大营养素目标条；计划摘要由 plan 注册，record 表面仍把该 id 列在 owned 里；
   - `luminous.workout-kit`：肌群图、动作库与运动轨迹预览；
   - `luminous.labs-kit`：化验组件由 labs 注册，record 表面仍把这些 id 列在 owned 里；
   - `luminous.meds-kit`：药品库存卡（`drug.stock_card`，点按打开库存编辑器）、药品泡罩板、减量计划时间线与月度服药历史日历；
