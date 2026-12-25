@@ -1,0 +1,32 @@
+---
+id: luminous-feature-plugins
+type: module-design
+title: 插件 plugins
+parent: luminous-architecture
+status: active
+owner: frontend
+---
+# lib/features/plugins — 官方插件目录
+
+一句话：浏览官方插件目录、读写安装启用状态，并在启用时同步技能、连接器、布局与规则贡献。
+
+## 职责与边界
+
+- 管：插件目录与安装状态、启用确认与权限披露、离线本地目录回退、启用后的 contributes 同步。
+- 不管：连接器 CRUD（connectors）、技能 CRUD（skills）、表面布局编辑（customizer）。
+
+## 对外契约
+
+- 路由（presentation/routes.dart）：`/settings/ai/plugins`，由 `lib/app/router.dart` 注册；设置隐私区提供入口。
+- 导出：`presentation/providers/list.dart` 的 `pluginEnabledProvider`；`domain/entities/plugin.dart` 的 `OfficialPluginIds`。
+- 被依赖：scan 读 OCR 插件开关；`app/composition/components/registry.dart` 按插件开关注册组件。
+
+## 不变量
+
+- Lucent 目录失败时回退 `PluginsLocalCatalog`；安装列表失败时视为空，沿用 `defaultEnabled`。
+- 启用带权限的插件先确认；取消则失效列表以恢复开关。成功切换不弹 toast。
+- 启用技能 / 连接器贡献时：缺失则安装或创建，已存在则只打开启用；禁用只关启用，不删用户凭证或技能正文。
+
+## 依赖禁区
+
+- presentation 不 import 其他 feature 的 data / 普通 presentation；同步连接器与技能时走对方 repository 接口与 providers。

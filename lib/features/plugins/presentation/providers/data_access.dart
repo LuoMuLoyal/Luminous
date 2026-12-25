@@ -1,0 +1,7 @@
+/// plugins feature 展示层的数据接缝。
+///
+/// 展示层不直接 import `plugins/data/`，这里转出标准接缝。
+library;
+
+export 'package:luminous/features/plugins/data/datasources/plugins_local_catalog.dart';
+export 'package:luminous/features/plugins/data/repositories/plugins.dart';
