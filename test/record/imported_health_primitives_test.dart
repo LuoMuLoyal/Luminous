@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/reports/biomarker_models.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/reports/vital_models.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/vitals/trend_indicator.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/vitals/vital_input_field.dart';
+import 'package:luminous/features/labs/presentation/widgets/reports/biomarker_models.dart';
+import 'package:luminous/features/labs/presentation/widgets/reports/vital_models.dart';
+import 'package:luminous/features/labs/presentation/widgets/vitals/trend_indicator.dart';
+import 'package:luminous/features/labs/presentation/widgets/vitals/vital_input_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_forui_app.dart';

@@ -15,13 +15,6 @@ import 'package:luminous/features/record/presentation/widgets/imported/health/he
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_trend_chart_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/trend_bar_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/water/drop_gauge_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/biomarker_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/comparison_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/document_row_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/result_rows_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/timeline_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/trend_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/vital_trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/hydration_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrition_card.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/plan_summary_section.dart';
@@ -182,7 +175,6 @@ void registerRecordComponents(
   bool registerHealthKit = true,
   bool registerMealKit = true,
   bool registerWorkoutKit = true,
-  bool registerLabsKit = true,
   bool registerMedsKit = true,
   bool registerCycleKit = true,
 }) {
@@ -218,15 +210,6 @@ void registerRecordComponents(
     registry.registerDescriptor(const _BodyMapComponent());
     registry.registerDescriptor(const _ExerciseLibraryComponent());
     registry.registerDescriptor(const _TrailPreviewComponent());
-  }
-  if (registerLabsKit) {
-    registry.registerDescriptor(const _LabTrendComponent());
-    registry.registerDescriptor(const _LabResultRowsComponent());
-    registry.registerDescriptor(const _LabDocumentRowComponent());
-    registry.registerDescriptor(const _LabTimelineComponent());
-    registry.registerDescriptor(const _LabBiomarkerComponent());
-    registry.registerDescriptor(const _LabComparisonComponent());
-    registry.registerDescriptor(const _LabVitalTrendComponent());
   }
   if (registerMedsKit) {
     registry.registerDescriptor(const _BlisterStripComponent());
@@ -666,181 +649,6 @@ class _SleepSummaryComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const SleepSummarySection();
-}
-
-class _LabTrendComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _LabTrendComponent();
-
-  @override
-  ComponentId get id => recordLabTrendId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const LabTrendSection();
-}
-
-class _LabResultRowsComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _LabResultRowsComponent();
-
-  @override
-  ComponentId get id => recordLabResultRowsId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const LabResultRowsSection();
-}
-
-class _LabDocumentRowComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _LabDocumentRowComponent();
-
-  @override
-  ComponentId get id => recordLabDocumentRowId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const LabDocumentRowSection();
-}
-
-class _LabTimelineComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _LabTimelineComponent();
-
-  @override
-  ComponentId get id => recordLabTimelineId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const LabTimelineSection();
-}
-
-class _LabBiomarkerComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _LabBiomarkerComponent();
-
-  @override
-  ComponentId get id => recordLabBiomarkerId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const LabBiomarkerSection();
-}
-
-class _LabComparisonComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _LabComparisonComponent();
-
-  @override
-  ComponentId get id => recordLabComparisonId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const LabComparisonSection();
-}
-
-class _LabVitalTrendComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _LabVitalTrendComponent();
-
-  @override
-  ComponentId get id => recordLabVitalTrendId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const LabVitalTrendSection();
 }
 
 class _BlisterStripComponent extends ComponentDescriptor<NoComponentConfig> {

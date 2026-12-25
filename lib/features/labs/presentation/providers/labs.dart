@@ -1,5 +1,5 @@
-import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
-import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/labs/domain/entities/report.dart';
+import 'package:luminous/features/labs/presentation/providers/data_access.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'labs.g.dart';

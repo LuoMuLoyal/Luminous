@@ -7,15 +7,15 @@ import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/core/database/cache_constants.dart';
 import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
 import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/sync/health_extension_sync.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
-import 'package:luminous/features/record/data/datasources/labs_remote.dart';
-import 'package:luminous/features/record/data/sync/health_extension_sync.dart';
-import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
-import 'package:luminous/features/record/domain/repositories/labs.dart';
+import 'package:luminous/features/labs/data/datasources/remote.dart';
+import 'package:luminous/features/labs/domain/entities/report.dart';
+import 'package:luminous/features/labs/domain/repositories/labs.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Cache-first implementation of [LabsRepository].

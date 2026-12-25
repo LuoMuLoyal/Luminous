@@ -3,11 +3,11 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
-import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_result_rows.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/editors/lab_report_editor.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
+import 'package:luminous/features/labs/domain/entities/report.dart';
+import 'package:luminous/features/labs/presentation/providers/labs.dart';
+import 'package:luminous/features/labs/presentation/widgets/cura_result_rows.dart';
+import 'package:luminous/features/labs/presentation/widgets/editors/lab_report_editor.dart';
+import 'package:luminous/features/labs/presentation/widgets/sections/mapping.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `lab.result_rows` component.

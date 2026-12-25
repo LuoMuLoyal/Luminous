@@ -7,11 +7,11 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/control/date_picker.dart';
+import 'package:luminous/core/widgets/common/editor_sheet.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/editor_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the taper-plan editor for any medicine in [stock].

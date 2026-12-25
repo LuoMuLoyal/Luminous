@@ -3,12 +3,12 @@
 // Every list is authored non-empty so the plugin showcase pages render their
 // populated state instead of hidden/empty components.
 import 'package:fpdart/fpdart.dart';
+import 'package:luminous/features/labs/domain/entities/report.dart';
+import 'package:luminous/features/labs/domain/repositories/labs.dart';
 import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
-import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
 import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/domain/repositories/cycle.dart';
-import 'package:luminous/features/record/domain/repositories/labs.dart';
 import 'package:luminous/features/record/domain/repositories/meds.dart';
 import 'package:luminous/features/record/domain/repositories/plan.dart';
 import 'package:luminous/shared/domain/failure.dart';

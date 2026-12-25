@@ -1,8 +1,8 @@
-import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_document_row.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_trend_chart.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/reports/biomarker_models.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/reports/vital_models.dart';
+import 'package:luminous/features/labs/domain/entities/report.dart';
+import 'package:luminous/features/labs/presentation/widgets/cura_document_row.dart';
+import 'package:luminous/features/labs/presentation/widgets/cura_trend_chart.dart';
+import 'package:luminous/features/labs/presentation/widgets/reports/biomarker_models.dart';
+import 'package:luminous/features/labs/presentation/widgets/reports/vital_models.dart';
 
 /// Trims a double's trailing `.0` for display in vendored string-based rows.
 String formatLabNumber(double value) {

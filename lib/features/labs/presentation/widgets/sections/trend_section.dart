@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_trend_chart.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
+import 'package:luminous/features/labs/presentation/providers/labs.dart';
+import 'package:luminous/features/labs/presentation/widgets/cura_trend_chart.dart';
+import 'package:luminous/features/labs/presentation/widgets/sections/mapping.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `lab.trend_band` component.

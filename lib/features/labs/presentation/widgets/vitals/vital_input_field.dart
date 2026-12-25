@@ -32,7 +32,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../lab/reports/vital_models.dart';
+import '../reports/vital_models.dart';
 
 /// Input control for one vital sign measurement.
 class VitalInputField extends StatefulWidget {

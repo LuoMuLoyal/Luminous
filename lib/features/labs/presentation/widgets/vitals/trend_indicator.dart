@@ -32,7 +32,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../lab/reports/biomarker_models.dart';
+import '../reports/biomarker_models.dart';
 
 /// Compact inline indicator for a percentage change with a direction arrow.
 class TrendIndicator extends StatelessWidget {

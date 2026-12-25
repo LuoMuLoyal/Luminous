@@ -5,8 +5,6 @@ export 'package:luminous/app/composition/record/habit/health_habit.dart'
     show habitRepositoryProvider;
 export 'package:luminous/app/composition/record/health_cycle.dart'
     show cycleRepositoryProvider;
-export 'package:luminous/app/composition/record/health_labs.dart'
-    show labsRepositoryProvider;
 export 'package:luminous/app/composition/record/health_meds.dart'
     show medsRepositoryProvider;
 export 'package:luminous/app/composition/record/health_plan.dart'

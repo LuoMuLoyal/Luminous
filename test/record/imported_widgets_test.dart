@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
+import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
@@ -337,6 +338,7 @@ void main() {
 
     final allEnabled = ComponentRegistry();
     registerRecordComponents(allEnabled);
+    registerLabsComponents(allEnabled);
     for (final id in allPluginIds) {
       expect(allEnabled.contains(id), isTrue, reason: '${id.value} 应默认注册');
     }
@@ -347,10 +349,10 @@ void main() {
       registerHealthKit: false,
       registerMealKit: false,
       registerWorkoutKit: false,
-      registerLabsKit: false,
       registerMedsKit: false,
       registerCycleKit: false,
     );
+    registerLabsComponents(allDisabled, registerLabsKit: false);
     for (final id in allPluginIds) {
       expect(allDisabled.contains(id), isFalse, reason: '${id.value} 不应注册');
     }
@@ -361,10 +363,10 @@ void main() {
       healthOnly,
       registerMealKit: false,
       registerWorkoutKit: false,
-      registerLabsKit: false,
       registerMedsKit: false,
       registerCycleKit: false,
     );
+    registerLabsComponents(healthOnly, registerLabsKit: false);
     expect(healthOnly.contains(recordTimelineId), isTrue);
     for (final id in healthKitIds) {
       expect(healthOnly.contains(id), isTrue, reason: '${id.value} 应注册');
@@ -384,10 +386,10 @@ void main() {
       mealOnly,
       registerHealthKit: false,
       registerWorkoutKit: false,
-      registerLabsKit: false,
       registerMedsKit: false,
       registerCycleKit: false,
     );
+    registerLabsComponents(mealOnly, registerLabsKit: false);
     for (final id in mealKitIds) {
       expect(mealOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }
@@ -406,10 +408,10 @@ void main() {
       workoutOnly,
       registerHealthKit: false,
       registerMealKit: false,
-      registerLabsKit: false,
       registerMedsKit: false,
       registerCycleKit: false,
     );
+    registerLabsComponents(workoutOnly, registerLabsKit: false);
     for (final id in workoutKitIds) {
       expect(workoutOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }
@@ -432,6 +434,7 @@ void main() {
       registerMedsKit: false,
       registerCycleKit: false,
     );
+    registerLabsComponents(labsOnly);
     for (final id in labsKitIds) {
       expect(labsOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }
@@ -451,9 +454,9 @@ void main() {
       registerHealthKit: false,
       registerMealKit: false,
       registerWorkoutKit: false,
-      registerLabsKit: false,
       registerCycleKit: false,
     );
+    registerLabsComponents(medsOnly, registerLabsKit: false);
     for (final id in medsKitIds) {
       expect(medsOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }
@@ -473,9 +476,9 @@ void main() {
       registerHealthKit: false,
       registerMealKit: false,
       registerWorkoutKit: false,
-      registerLabsKit: false,
       registerMedsKit: false,
     );
+    registerLabsComponents(cycleOnly, registerLabsKit: false);
     for (final id in cycleKitIds) {
       expect(cycleOnly.contains(id), isTrue, reason: '${id.value} 应注册');
     }

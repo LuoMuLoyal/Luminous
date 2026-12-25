@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/features/record/domain/entities/extensions/lab_report.dart';
-import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/cura_document_row.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/editors/lab_report_editor.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/editors/lab_report_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
+import 'package:luminous/features/labs/domain/entities/report.dart';
+import 'package:luminous/features/labs/presentation/providers/labs.dart';
+import 'package:luminous/features/labs/presentation/widgets/cura_document_row.dart';
+import 'package:luminous/features/labs/presentation/widgets/editors/lab_report_editor.dart';
+import 'package:luminous/features/labs/presentation/widgets/editors/lab_report_sheet.dart';
+import 'package:luminous/features/labs/presentation/widgets/sections/mapping.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for `records.document_row`.

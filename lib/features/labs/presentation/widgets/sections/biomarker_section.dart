@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/features/record/presentation/providers/imported/labs.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/biomarker_card.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/lab/sections/mapping.dart';
+import 'package:luminous/features/labs/presentation/providers/labs.dart';
+import 'package:luminous/features/labs/presentation/widgets/biomarker_card.dart';
+import 'package:luminous/features/labs/presentation/widgets/sections/mapping.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `lab.biomarker_card` component.

@@ -1,9 +1,9 @@
 import 'package:luminous/core/database/connection_providers.dart';
+import 'package:luminous/core/database/sync/health_extension_sync.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/features/record/data/datasources/cycle_remote.dart';
 import 'package:luminous/features/record/data/repositories/lucent_cycle.dart';
-import 'package:luminous/features/record/data/sync/health_extension_sync.dart';
 import 'package:luminous/features/record/domain/repositories/cycle.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

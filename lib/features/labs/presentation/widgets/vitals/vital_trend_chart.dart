@@ -34,7 +34,7 @@ import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../lab/reports/vital_models.dart';
+import '../reports/vital_models.dart';
 
 /// A chart widget that displays vital sign trends over time.
 ///
