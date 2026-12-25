@@ -1,5 +1,5 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
+import 'package:luminous/features/meds/domain/entities/stock.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Domain boundary for Lucent medicine stock/taper/history (`/api/v1/meds`).

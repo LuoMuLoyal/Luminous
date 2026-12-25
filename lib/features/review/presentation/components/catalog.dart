@@ -7,7 +7,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
-import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
+import 'package:luminous/features/meds/presentation/providers/meds.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
 import 'package:luminous/features/review/domain/entities/review.dart';
 import 'package:luminous/features/review/domain/services/dose_adherence.dart';

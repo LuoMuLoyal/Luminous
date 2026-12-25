@@ -15,10 +15,6 @@ import 'package:luminous/features/record/presentation/widgets/imported/meal/hydr
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrition_card.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/blister_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/history_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/medicine_card_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/taper_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/body_map_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_library.dart';
@@ -170,7 +166,6 @@ void registerRecordComponents(
   bool registerHealthKit = true,
   bool registerMealKit = true,
   bool registerWorkoutKit = true,
-  bool registerMedsKit = true,
 }) {
   registry.registerDescriptor(const _DateComponent());
   registry.registerDescriptor(const _QuickEntryComponent());
@@ -203,12 +198,6 @@ void registerRecordComponents(
     registry.registerDescriptor(const _BodyMapComponent());
     registry.registerDescriptor(const _ExerciseLibraryComponent());
     registry.registerDescriptor(const _TrailPreviewComponent());
-  }
-  if (registerMedsKit) {
-    registry.registerDescriptor(const _BlisterStripComponent());
-    registry.registerDescriptor(const _MedicineCardComponent());
-    registry.registerDescriptor(const _TaperTimelineComponent());
-    registry.registerDescriptor(const _DoseHistoryCalendarComponent());
   }
 }
 
@@ -611,107 +600,6 @@ class _SleepSummaryComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const SleepSummarySection();
-}
-
-class _BlisterStripComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _BlisterStripComponent();
-
-  @override
-  ComponentId get id => recordBlisterStripId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const BlisterStripSection();
-}
-
-class _MedicineCardComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _MedicineCardComponent();
-
-  @override
-  ComponentId get id => recordDrugStockCardId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const MedicineCardSection();
-}
-
-class _TaperTimelineComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _TaperTimelineComponent();
-
-  @override
-  ComponentId get id => recordTaperTimelineId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const TaperTimelineSection();
-}
-
-class _DoseHistoryCalendarComponent
-    extends ComponentDescriptor<NoComponentConfig> {
-  const _DoseHistoryCalendarComponent();
-
-  @override
-  ComponentId get id => recordDoseHistoryCalendarId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const DoseHistoryCalendarSection();
 }
 
 class _TrailPreviewComponent extends ComponentDescriptor<NoComponentConfig> {

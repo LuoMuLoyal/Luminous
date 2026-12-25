@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
-import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/editors/stock_editor.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/medicine_card.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/taper/accent_palette.dart';
+import 'package:luminous/features/meds/domain/entities/stock.dart';
+import 'package:luminous/features/meds/presentation/providers/meds.dart';
+import 'package:luminous/features/meds/presentation/widgets/editors/stock_editor.dart';
+import 'package:luminous/features/meds/presentation/widgets/medicine_card.dart';
+import 'package:luminous/features/meds/presentation/widgets/taper/accent_palette.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

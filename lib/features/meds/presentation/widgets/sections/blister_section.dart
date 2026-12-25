@@ -6,10 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/blister_strip.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/editors/stock_editor.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/taper/accent_palette.dart';
+import 'package:luminous/features/meds/presentation/providers/meds.dart';
+import 'package:luminous/features/meds/presentation/widgets/blister_strip.dart';
+import 'package:luminous/features/meds/presentation/widgets/editors/stock_editor.dart';
+import 'package:luminous/features/meds/presentation/widgets/taper/accent_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `drug.blister_strip` component.

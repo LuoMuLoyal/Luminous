@@ -19,17 +19,17 @@ import 'package:luminous/features/labs/presentation/widgets/sections/document_ro
 import 'package:luminous/features/labs/presentation/widgets/sections/result_rows_section.dart';
 import 'package:luminous/features/labs/presentation/widgets/sections/timeline_section.dart';
 import 'package:luminous/features/labs/presentation/widgets/sections/trend_section.dart';
+import 'package:luminous/features/meds/domain/entities/stock.dart';
+import 'package:luminous/features/meds/domain/repositories/meds.dart';
+import 'package:luminous/features/meds/presentation/providers/data_access.dart';
+import 'package:luminous/features/meds/presentation/widgets/sections/blister_section.dart';
+import 'package:luminous/features/meds/presentation/widgets/sections/history_section.dart';
+import 'package:luminous/features/meds/presentation/widgets/sections/medicine_card_section.dart';
+import 'package:luminous/features/meds/presentation/widgets/sections/taper_section.dart';
 import 'package:luminous/features/plan/domain/entities/plan.dart';
 import 'package:luminous/features/plan/domain/repositories/plan.dart';
 import 'package:luminous/features/plan/presentation/providers/data_access.dart';
 import 'package:luminous/features/plan/presentation/widgets/plan_summary_section.dart';
-import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
-import 'package:luminous/features/record/domain/repositories/meds.dart';
-import 'package:luminous/features/record/presentation/providers/data_access.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/blister_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/history_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/medicine_card_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/taper_section.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 

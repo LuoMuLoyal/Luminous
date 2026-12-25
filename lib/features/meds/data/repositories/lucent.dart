@@ -13,9 +13,9 @@ import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
-import 'package:luminous/features/record/data/datasources/meds_remote.dart';
-import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
-import 'package:luminous/features/record/domain/repositories/meds.dart';
+import 'package:luminous/features/meds/data/datasources/remote.dart';
+import 'package:luminous/features/meds/domain/entities/stock.dart';
+import 'package:luminous/features/meds/domain/repositories/meds.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Cache-first implementation of [MedsRepository].

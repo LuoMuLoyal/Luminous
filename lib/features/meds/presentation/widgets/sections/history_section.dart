@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
-import 'package:luminous/features/record/presentation/providers/imported/meds.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/medicine/dose_history_calendar.dart';
+import 'package:luminous/features/meds/domain/entities/stock.dart';
+import 'package:luminous/features/meds/presentation/providers/meds.dart';
+import 'package:luminous/features/meds/presentation/widgets/dose_history_calendar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for `dose.history_calendar`.
