@@ -78,7 +78,7 @@ lib/
 │   ├── domain/            # failure 词汇（failure.dart）、语义枚举（semantic.dart）
 │   └── design/            # 跨 feature 共用的视图令牌（medicine workspace / review dashboard）
 │
-├── features/              # Business feature modules (35)
+├── features/              # Business feature modules (36)
 │   ├── assistant/         # AI health assistant chat
 │   ├── auth/              # Login, register, OAuth (WeChat, Apple, QQ, Google)
 │   ├── channels/          # IM channel bind, pairing, bot credentials, outbound send
@@ -88,6 +88,7 @@ lib/
 │   ├── cycle/             # Cycle events, phase forecast, and cycle surface components
 │   ├── dose/              # Dose logs, slot stats, and dose-confirm after a reminder
 │   ├── generative/        # Experimental A2UI generative surface slot (off by default)
+│   ├── habit/             # Habit check-ins and the habit progress ring component
 │   ├── health_context/    # User health profile (onboarding, allergies, conditions)
 │   ├── health_data/       # Health platform data import and sync
 │   ├── health_event/      # User-confirmed health observation lifecycle and daily outcomes
@@ -169,7 +170,7 @@ lib/features/<feature>/
 `settings`、`today`
 
 **标准**（data + domain + presentation）：`assistant`、`auth`、`channels`、
-`connectors`、`cycle`、`dose`、`health_data`、`health_event`、`labs`、`legal`、`medicine`、`meds`、`mine`、`notification`、
+`connectors`、`cycle`、`dose`、`habit`、`health_data`、`health_event`、`labs`、`legal`、`medicine`、`meds`、`mine`、`notification`、
 `plan`、`plugins`、`reminder`、`review`、`runners`、`safety`、`scan`、`search`、`shell`、`skills`
 
 **data + presentation**：`clinic`（就诊摘要预览、PDF 与可撤销分享）
