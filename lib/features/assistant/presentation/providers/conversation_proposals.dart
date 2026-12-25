@@ -10,7 +10,7 @@ import 'package:luminous/features/assistant/presentation/providers/conversation_
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/features/assistant/presentation/providers/state/assistant_state.dart';
 import 'package:luminous/features/assistant/presentation/utils/message_id.dart';
-import 'package:luminous/features/settings/presentation/providers/data_access.dart';
+import 'package:luminous/features/runners/presentation/providers/data_access.dart';
 
 /// Developer-facing diagnostic for a proposal the client refused to confirm
 /// because the thread is not persisted. It only reaches logs and the

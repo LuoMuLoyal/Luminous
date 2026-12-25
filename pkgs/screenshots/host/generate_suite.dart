@@ -129,23 +129,23 @@ import 'package:luminous/features/scan/presentation/providers/entry.dart'
     show showMedicineBoxScanSheet;
 import 'package:luminous/features/scan/presentation/widgets/dialogs/recognize_dialog.dart'
     show MedicineRecognizeDialog;
+import 'package:luminous/features/connectors/data/repositories/connectors.dart'
+    show connectorsRepositoryProvider;
+import 'package:luminous/features/plugins/data/repositories/plugins.dart'
+    show pluginsRepositoryProvider;
 import 'package:luminous/features/search/presentation/providers/data_access.dart'
     show medicineSearchRepositoryProvider;
 import 'package:luminous/features/search/presentation/providers/medicine_search.dart'
     show medicineSearchNotifierProvider;
-import 'package:luminous/features/settings/data/repositories/connectors.dart'
-    show connectorsRepositoryProvider;
 import 'package:luminous/features/settings/data/repositories/lucent.dart'
     show userSettingsRepositoryProvider;
-import 'package:luminous/features/settings/data/repositories/plugins.dart'
-    show pluginsRepositoryProvider;
-import 'package:luminous/features/settings/data/repositories/skills.dart'
-    show skillsRepositoryProvider;
 import 'package:luminous/features/settings/presentation/providers/package_info.dart'
     show packageInfoProvider;
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:luminous/features/skills/data/repositories/skills.dart'
+    show skillsRepositoryProvider;
 import 'package:luminous/features/support/data/repositories/lucent.dart'
     show supportRepositoryProvider;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
 import 'package:luminous/shared/domain/composition/id.dart';
 import 'package:luminous/shared/domain/composition/layout.dart';

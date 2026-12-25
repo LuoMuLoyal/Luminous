@@ -11,7 +11,6 @@ import 'package:luminous/core/widgets/common/control/settings/label.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/health_data/presentation/providers/health_auto_sync.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
-import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/features/settings/presentation/widgets/navigation_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,40 +70,35 @@ class PrivacySection extends ConsumerWidget {
                 icon: SemanticIcons.assistantKnowledge,
                 title: l10n.settingsConnectorsTitle,
                 subtitle: l10n.settingsConnectorsSubtitle,
-                onTap: () =>
-                    unawaited(const SettingsConnectorsRoute().push(context)),
+                onTap: () => unawaited(context.push(Routes.settingsConnectors)),
               ),
               SettingsNavigationTile(
                 tileKey: const Key('settings-row-skills'),
                 icon: SemanticIcons.assistantEntry,
                 title: l10n.settingsSkillsTitle,
                 subtitle: l10n.settingsSkillsSubtitle,
-                onTap: () =>
-                    unawaited(const SettingsSkillsRoute().push(context)),
+                onTap: () => unawaited(context.push(Routes.settingsSkills)),
               ),
               SettingsNavigationTile(
                 tileKey: const Key('settings-row-runners'),
                 icon: SemanticIcons.settingsRunner,
                 title: l10n.settingsRunnersTitle,
                 subtitle: l10n.settingsRunnersSubtitle,
-                onTap: () =>
-                    unawaited(const SettingsRunnersRoute().push(context)),
+                onTap: () => unawaited(context.push(Routes.settingsRunners)),
               ),
               SettingsNavigationTile(
                 tileKey: const Key('settings-row-channels'),
                 icon: SemanticIcons.settingsChannel,
                 title: l10n.settingsChannelsTitle,
                 subtitle: l10n.settingsChannelsSubtitle,
-                onTap: () =>
-                    unawaited(const SettingsChannelsRoute().push(context)),
+                onTap: () => unawaited(context.push(Routes.settingsChannels)),
               ),
               SettingsNavigationTile(
                 tileKey: const Key('settings-row-plugins'),
                 icon: SemanticIcons.settingsPlugin,
                 title: l10n.settingsPluginsTitle,
                 subtitle: l10n.settingsPluginsSubtitle,
-                onTap: () =>
-                    unawaited(const SettingsPluginsRoute().push(context)),
+                onTap: () => unawaited(context.push(Routes.settingsPlugins)),
               ),
             ],
             FTile(

@@ -14,13 +14,13 @@
         "lib/features/onboarding/presentation/routes.dart",
         "lib/features/settings/presentation/pages/advanced/advanced.dart",
         "lib/features/settings/presentation/pages/advanced/assistant_backend.dart",
-        "lib/features/settings/presentation/pages/channels/list.dart",
-        "lib/features/settings/presentation/pages/connectors/list.dart",
+        "lib/features/channels/presentation/pages/list.dart",
+        "lib/features/connectors/presentation/pages/list.dart",
         "lib/features/settings/presentation/pages/page.dart",
         "lib/features/settings/presentation/pages/profile.dart",
-        "lib/features/settings/presentation/pages/runners/detail.dart",
-        "lib/features/settings/presentation/pages/runners/list.dart",
-        "lib/features/settings/presentation/pages/skills/list.dart",
+        "lib/features/runners/presentation/pages/detail.dart",
+        "lib/features/runners/presentation/pages/list.dart",
+        "lib/features/skills/presentation/pages/list.dart",
         "lib/features/settings/presentation/routes.dart",
         "lib/features/settings/presentation/widgets/privacy_section.dart"
       ]
@@ -588,7 +588,7 @@
       "targetFile": "lib/app/composition/support/resources.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/pages/plugins/list.dart",
+      "sourceFile": "lib/features/plugins/presentation/pages/list.dart",
       "targetFile": "lib/app/composition/customizer/layout_repository.dart"
     },
     {
@@ -612,48 +612,48 @@
       "targetFile": "lib/app/composition/settings/profile.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/datasources/plugins_local_catalog.dart"
+      "sourceFile": "lib/features/plugins/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/plugins/data/datasources/plugins_local_catalog.dart"
     },
     {
       "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
       "targetFile": "lib/features/settings/data/repositories/assistant_memory.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/repositories/channels.dart"
+      "sourceFile": "lib/features/channels/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/channels/data/repositories/channels.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/repositories/connectors.dart"
+      "sourceFile": "lib/features/connectors/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/connectors/data/repositories/connectors.dart"
     },
     {
       "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
       "targetFile": "lib/features/settings/data/repositories/lucent.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/repositories/plugins.dart"
+      "sourceFile": "lib/features/plugins/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/plugins/data/repositories/plugins.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/repositories/runners.dart"
+      "sourceFile": "lib/features/runners/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/runners/data/repositories/runners.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/repositories/skills.dart"
+      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/skills/data/repositories/skills.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/services/plugin_layout_sync.dart"
+      "sourceFile": "lib/features/plugins/presentation/pages/list.dart",
+      "targetFile": "lib/features/plugins/presentation/utils/plugin_layout_sync.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/services/skill_package_loader.dart"
+      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/skills/data/services/skill_package_loader.dart"
     },
     {
-      "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/settings/data/services/skill_roots.dart"
+      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/skills/data/services/skill_roots.dart"
     },
     {
       "sourceFile": "lib/features/settings/presentation/providers/local_model/picker.dart",
@@ -826,7 +826,7 @@
       "package": "flutter_local_notifications"
     },
     {
-      "sourceFile": "lib/features/settings/data/datasources/plugins_local_catalog.dart",
+      "sourceFile": "lib/features/plugins/data/datasources/plugins_local_catalog.dart",
       "package": "flutter"
     },
     {
@@ -842,39 +842,39 @@
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/data/services/plugin_layout_sync.dart",
+      "sourceFile": "lib/features/plugins/presentation/utils/plugin_layout_sync.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/entities/channel.dart",
+      "sourceFile": "lib/features/channels/domain/entities/channel.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/entities/connector.dart",
+      "sourceFile": "lib/features/connectors/domain/entities/connector.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/entities/plugin.dart",
+      "sourceFile": "lib/features/plugins/domain/entities/plugin.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/entities/runner.dart",
+      "sourceFile": "lib/features/runners/domain/entities/runner.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/entities/skill.dart",
+      "sourceFile": "lib/features/skills/domain/entities/skill.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/services/plugin_connector_sync.dart",
+      "sourceFile": "lib/features/plugins/presentation/utils/plugin_connector_sync.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/services/plugin_rules_sync.dart",
+      "sourceFile": "lib/features/plugins/domain/services/plugin_rules_sync.dart",
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/settings/domain/services/plugin_skill_sync.dart",
+      "sourceFile": "lib/features/plugins/presentation/utils/plugin_skill_sync.dart",
       "package": "flutter"
     }
   ],

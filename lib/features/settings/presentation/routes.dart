@@ -10,21 +10,11 @@ import 'package:luminous/features/settings/presentation/pages/advanced/local_mod
 import 'package:luminous/features/settings/presentation/pages/appearance/accessibility.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/language.dart';
 import 'package:luminous/features/settings/presentation/pages/appearance/theme.dart';
-import 'package:luminous/features/settings/presentation/pages/channels/detail.dart';
-import 'package:luminous/features/settings/presentation/pages/channels/list.dart';
-import 'package:luminous/features/settings/presentation/pages/connectors/detail.dart';
-import 'package:luminous/features/settings/presentation/pages/connectors/list.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/dnd.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/notification.dart';
 import 'package:luminous/features/settings/presentation/pages/notification/sleep_reminder.dart';
 import 'package:luminous/features/settings/presentation/pages/page.dart';
-import 'package:luminous/features/settings/presentation/pages/plugins/list.dart';
 import 'package:luminous/features/settings/presentation/pages/profile.dart';
-import 'package:luminous/features/settings/presentation/pages/runners/detail.dart';
-import 'package:luminous/features/settings/presentation/pages/runners/files.dart';
-import 'package:luminous/features/settings/presentation/pages/runners/list.dart';
-import 'package:luminous/features/settings/presentation/pages/skills/detail.dart';
-import 'package:luminous/features/settings/presentation/pages/skills/list.dart';
 import 'package:luminous/features/settings/presentation/pages/storage/data_export.dart';
 import 'package:luminous/features/settings/presentation/pages/storage/data_storage.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,31 +40,7 @@ part 'routes.g.dart';
     TypedGoRoute<SettingsAccessibilityRoute>(path: 'accessibility'),
     TypedGoRoute<SettingsAssistantBackendRoute>(
       path: 'ai',
-      routes: [
-        TypedGoRoute<SettingsLocalModelRoute>(path: 'local-model'),
-        TypedGoRoute<SettingsConnectorsRoute>(
-          path: 'connectors',
-          routes: [TypedGoRoute<SettingsConnectorDetailRoute>(path: ':id')],
-        ),
-        TypedGoRoute<SettingsSkillsRoute>(
-          path: 'skills',
-          routes: [TypedGoRoute<SettingsSkillDetailRoute>(path: ':id')],
-        ),
-        TypedGoRoute<SettingsRunnersRoute>(
-          path: 'runners',
-          routes: [
-            TypedGoRoute<SettingsRunnerDetailRoute>(
-              path: ':id',
-              routes: [TypedGoRoute<SettingsRunnerFilesRoute>(path: 'files')],
-            ),
-          ],
-        ),
-        TypedGoRoute<SettingsChannelsRoute>(
-          path: 'channels',
-          routes: [TypedGoRoute<SettingsChannelDetailRoute>(path: ':id')],
-        ),
-        TypedGoRoute<SettingsPluginsRoute>(path: 'plugins'),
-      ],
+      routes: [TypedGoRoute<SettingsLocalModelRoute>(path: 'local-model')],
     ),
     TypedGoRoute<SettingsExportRoute>(path: 'export'),
     TypedGoRoute<SettingsHelpRoute>(path: 'help'),
@@ -208,127 +174,6 @@ class SettingsLocalModelRoute extends GoRouteData
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return slidePage(key: state.pageKey, child: const LocalModelPage());
-  }
-}
-
-class SettingsConnectorsRoute extends GoRouteData
-    with $SettingsConnectorsRoute {
-  const SettingsConnectorsRoute();
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const ConnectorsSettingsPage());
-  }
-}
-
-class SettingsConnectorDetailRoute extends GoRouteData
-    with $SettingsConnectorDetailRoute {
-  const SettingsConnectorDetailRoute({required this.id});
-
-  final String id;
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(
-      key: state.pageKey,
-      child: ConnectorDetailPage(id: id),
-    );
-  }
-}
-
-class SettingsSkillsRoute extends GoRouteData with $SettingsSkillsRoute {
-  const SettingsSkillsRoute();
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const SkillsSettingsPage());
-  }
-}
-
-class SettingsSkillDetailRoute extends GoRouteData
-    with $SettingsSkillDetailRoute {
-  const SettingsSkillDetailRoute({required this.id});
-
-  final String id;
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(
-      key: state.pageKey,
-      child: SkillDetailPage(id: id),
-    );
-  }
-}
-
-class SettingsRunnersRoute extends GoRouteData with $SettingsRunnersRoute {
-  const SettingsRunnersRoute();
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const RunnersSettingsPage());
-  }
-}
-
-class SettingsPluginsRoute extends GoRouteData with $SettingsPluginsRoute {
-  const SettingsPluginsRoute();
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const PluginsSettingsPage());
-  }
-}
-
-class SettingsChannelsRoute extends GoRouteData with $SettingsChannelsRoute {
-  const SettingsChannelsRoute();
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(key: state.pageKey, child: const ChannelsSettingsPage());
-  }
-}
-
-class SettingsChannelDetailRoute extends GoRouteData
-    with $SettingsChannelDetailRoute {
-  const SettingsChannelDetailRoute({required this.id});
-
-  final String id;
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(
-      key: state.pageKey,
-      child: ChannelDetailPage(id: id),
-    );
-  }
-}
-
-class SettingsRunnerDetailRoute extends GoRouteData
-    with $SettingsRunnerDetailRoute {
-  const SettingsRunnerDetailRoute({required this.id});
-
-  final String id;
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(
-      key: state.pageKey,
-      child: RunnerDetailPage(id: id),
-    );
-  }
-}
-
-class SettingsRunnerFilesRoute extends GoRouteData
-    with $SettingsRunnerFilesRoute {
-  const SettingsRunnerFilesRoute({required this.id});
-
-  final String id;
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(
-      key: state.pageKey,
-      child: RunnerFilesPage(id: id),
-    );
   }
 }
 

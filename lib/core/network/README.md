@@ -42,7 +42,7 @@ owner: frontend
 - GraphQL 客户端位于 `graphql/`：`gateway.dart` 是薄传输（`POST /api/v1/graphql`），把
   GraphQL `errors[].extensions` 映射到同一 `LucentFailure` 词汇；`schema.g.dart` 由
   `scripts/contract/generate_graphql.dart` 从 Lucent 导出的 `schema.graphql` 生成，禁手改。
-  插件桥（`features/settings/data/datasources/plugins_remote.dart`）通过该网关读取目录/安装
+  插件桥（`features/plugins/data/datasources/plugins_remote.dart`）通过该网关读取目录/安装
   并提交安装状态；REST 生成客户端继续保留。
 
 - 本层**不持有用户文案**:任何失败只携带 `NetworkErrorCode` / Problem Details 字段,

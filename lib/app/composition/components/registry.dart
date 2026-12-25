@@ -16,12 +16,12 @@ import 'package:luminous/features/generative/presentation/providers/surface_stat
     show generativeCatalogLocaleProvider, generativeCatalogProvider;
 import 'package:luminous/features/medicine/presentation/components/catalog.dart';
 import 'package:luminous/features/mine/presentation/components/catalog.dart';
+import 'package:luminous/features/plugins/domain/entities/plugin.dart'
+    show OfficialPluginIds;
+import 'package:luminous/features/plugins/presentation/providers/list.dart'
+    show pluginEnabledProvider;
 import 'package:luminous/features/record/presentation/components/catalog.dart';
 import 'package:luminous/features/review/presentation/components/catalog.dart';
-import 'package:luminous/features/settings/domain/entities/plugin.dart'
-    show OfficialPluginIds;
-import 'package:luminous/features/settings/presentation/providers/plugins/list.dart'
-    show pluginEnabledProvider;
 import 'package:luminous/features/today/presentation/components/catalog.dart';
 
 /// Composition root for the component system.

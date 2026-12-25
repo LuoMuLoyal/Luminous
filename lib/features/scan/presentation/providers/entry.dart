@@ -11,15 +11,15 @@ import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
+import 'package:luminous/features/plugins/domain/entities/plugin.dart'
+    show OfficialPluginIds;
+import 'package:luminous/features/plugins/presentation/providers/list.dart'
+    show pluginEnabledProvider;
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';
 import 'package:luminous/features/scan/presentation/utils/box_scan_handlers.dart';
 import 'package:luminous/features/scan/presentation/widgets/box_scan_preview.dart';
 import 'package:luminous/features/scan/presentation/widgets/dialogs/recognize_dialog.dart';
-import 'package:luminous/features/settings/domain/entities/plugin.dart'
-    show OfficialPluginIds;
-import 'package:luminous/features/settings/presentation/providers/plugins/list.dart'
-    show pluginEnabledProvider;
 import 'package:material_ui/material_ui.dart';
 
 /// Shows a bottom sheet for medicine box recognition method selection,

@@ -7,6 +7,10 @@ import 'package:luminous/core/widgets/common/feedback/route_not_found.dart';
 import 'package:luminous/features/assistant/presentation/pages/page.dart'
     as assistant_page;
 import 'package:luminous/features/auth/presentation/routes.dart' as auth_routes;
+import 'package:luminous/features/channels/presentation/routes.dart'
+    as channels_routes;
+import 'package:luminous/features/connectors/presentation/routes.dart'
+    as connectors_routes;
 import 'package:luminous/features/customizer/presentation/routes.dart'
     as customizer_routes;
 import 'package:luminous/features/health_data/presentation/routes.dart'
@@ -25,12 +29,16 @@ import 'package:luminous/features/notification/presentation/routes.dart'
 import 'package:luminous/features/onboarding/presentation/providers/data_access.dart';
 import 'package:luminous/features/onboarding/presentation/routes.dart'
     as onboarding_routes;
+import 'package:luminous/features/plugins/presentation/routes.dart'
+    as plugins_routes;
 import 'package:luminous/features/record/presentation/pages/page.dart';
 import 'package:luminous/features/record/presentation/routes.dart'
     as record_routes;
 import 'package:luminous/features/review/presentation/pages/clinic_summary_shared.dart';
 import 'package:luminous/features/review/presentation/pages/detail.dart';
 import 'package:luminous/features/review/presentation/pages/page.dart';
+import 'package:luminous/features/runners/presentation/routes.dart'
+    as runners_routes;
 import 'package:luminous/features/scan/presentation/routes.dart' as scan_routes;
 import 'package:luminous/features/search/presentation/providers/search_routes.dart'
     as search_routes;
@@ -40,6 +48,8 @@ import 'package:luminous/features/shell/presentation/page.dart';
 import 'package:luminous/features/shell/presentation/routes.dart'
     as shell_routes;
 import 'package:luminous/features/shell/presentation/tab_branch_container.dart';
+import 'package:luminous/features/skills/presentation/routes.dart'
+    as skills_routes;
 import 'package:luminous/features/today/presentation/pages/page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -282,6 +292,11 @@ GoRouter appRouter(Ref ref) => GoRouter(
     ...search_routes.$appRoutes,
     ...mine_routes.$appRoutes,
     ...settings_routes.$appRoutes,
+    ...connectors_routes.$appRoutes,
+    ...skills_routes.$appRoutes,
+    ...plugins_routes.$appRoutes,
+    ...runners_routes.$appRoutes,
+    ...channels_routes.$appRoutes,
     ...models_routes.$appRoutes,
     ...notification_routes.$appRoutes,
     ...onboarding_routes.$appRoutes,

@@ -13,12 +13,12 @@ owner: frontend
 
 ## 职责与边界
 
-- 管:user settings 的读/patch(ADR-0003 authGuarded)、本地通知偏好与权限状态、数据导出请求与原始健康数据 JSON 导出、离线保留期/图片质量偏好、睡眠提醒本地通知协调(application/)、语言/时区/单位偏好经 health-context profile 回写后端、semver 比较服务、MCP 连接器(目录 / 远程 URL / mcpServers 导入、启停、工具白/黑名单、probe、OAuth 粘贴码)、助手技能增删改启停(settings → 连接器 / 技能)。
-- 不管:药品提醒排程(medicine)、账号资料字段编辑(mine)、推送通道与消息展示(notification)。
+- 管:user settings 的读/patch(ADR-0003 authGuarded)、本地通知偏好与权限状态、数据导出请求与原始健康数据 JSON 导出、离线保留期/图片质量偏好、睡眠提醒本地通知协调(application/)、语言/时区/单位偏好经 health-context profile 回写后端、semver 比较服务、设置首页入口。
+- 不管:药品提醒排程(medicine)、账号资料字段编辑(mine)、推送通道与消息展示(notification)、MCP 连接器(connectors)、助手技能(skills)、官方插件(plugins)、本机 Runner(runners)、IM 渠道(channels)、模型设置(models)。
 
 ## 对外契约
 
-- 路由(presentation/routes.dart):`Routes.settings` 与 language / theme / more(含 /more/feature-flags) / notifications(含 /sleep、/dnd) / accessibility / ai(含 /ai/local-model、/ai/connectors、/ai/connectors/:id、/ai/skills、/ai/skills/:id；模型设置 /ai/models 归 `models` feature) / export / help / about(含 /about/oss-licenses 与 /about/oss-licenses/:name) / data-storage 子路由。连接器与技能入口仅登录可见(`privacy_section`)。连接器 OAuth 走系统浏览器 + 粘贴授权码(callbackUri 用 loopback `http://127.0.0.1:8765/oauth/connector`)。
+- 路由(presentation/routes.dart):`Routes.settings` 与 language / theme / more(含 /more/feature-flags) / notifications(含 /sleep、/dnd) / accessibility / ai(含 /ai/local-model) / export / help / about(含 /about/oss-licenses 与 /about/oss-licenses/:name) / data-storage 子路由。连接器、技能、插件、Runner、渠道入口仅登录可见(`privacy_section`)，分别跳转 `Routes.settingsConnectors` / `settingsSkills` / `settingsPlugins` / `settingsRunners` / `settingsChannels`。模型设置 `/settings/ai/models` 归 `models` feature。
 - 导出(被跨 feature import):presentation/providers/user_settings.dart、data_export.dart、data_storage.dart、notification.dart,data/providers/notification_permission.dart。
 - 被依赖:today/review 读 user_settings(review 另读 data_export);mine 读 notification;core 读 user_settings(sensitive_action_password_resolver)、notification_permission(push/lifecycle)、data_storage(database/cache_cleanup);app/bootstrap.dart 启动睡眠提醒协调器。
 
