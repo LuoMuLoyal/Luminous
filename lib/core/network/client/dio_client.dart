@@ -37,7 +37,9 @@ class LucentClient {
   EnvironmentApi get environment => _api.getEnvironmentApi();
   FilesApi get files => _api.getFilesApi();
   HealthApi get health => _api.getHealthApi();
-  HealthEventsApi get healthEvents => _api.getHealthEventsApi();
+  EventsApi get events => _api.getEventsApi();
+  SafetyApi get safety => _api.getSafetyApi();
+  ClinicApi get clinic => _api.getClinicApi();
   LayoutsApi get layouts => _api.getLayoutsApi();
   LegalDocumentsApi get legalDocuments => _api.getLegalDocumentsApi();
   MedicineDoseLogsApi get medicineDoseLogs => _api.getMedicineDoseLogsApi();

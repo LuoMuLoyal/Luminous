@@ -74,6 +74,9 @@ void main() {
       final client = container.read(lucentClientProvider);
       expect(client.auth, isA<AuthApi>());
       expect(client.medicines, isA<MedicinesApi>());
+      expect(client.events, isA<EventsApi>());
+      expect(client.safety, isA<SafetyApi>());
+      expect(client.clinic, isA<ClinicApi>());
       expect(client.notifications, isA<NotificationsApi>());
       expect(client.reports, isA<ReportsApi>());
       expect(client.assistant, isA<AssistantApi>());
