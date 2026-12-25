@@ -2,17 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
+import 'package:luminous/features/health_data/presentation/widgets/activity/step_bars.dart';
 import 'package:luminous/features/record/presentation/providers/labels/copy.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/health_trend_charts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Section adapter for the `health.trend_chart` component.
+/// Section adapter for the `health.bar_chart` component.
 ///
-/// Plots the first available record trend with the vendored HealthPi line
-/// chart (MIT); empty trends return null so the host removes the card.
-class HealthTrendChartSection extends ConsumerWidget {
-  const HealthTrendChartSection({super.key});
+/// Maps the first available record trend points to the vendored FITNS
+/// [StepBars] chart (MIT); empty trends return null.
+class TrendBarSection extends ConsumerWidget {
+  const TrendBarSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,16 +22,12 @@ class HealthTrendChartSection extends ConsumerWidget {
     }
     final trend = dashboard.trends.first;
     if (trend.points.isEmpty) return const SizedBox.shrink();
-
     final l10n = context.l10n;
     final theme = context.theme;
-    final values = trend.points;
-    final minValue = values.reduce((a, b) => a < b ? a : b);
-    final maxValue = values.reduce((a, b) => a > b ? a : b);
-    final pad = (maxValue - minValue).abs() * 0.15 + 0.1;
+    final values = [for (final value in trend.points) value.round()];
 
     return FCard(
-      key: const Key('health-trend-chart-card'),
+      key: const Key('trend-bar-card'),
       child: Padding(
         padding: const EdgeInsets.all(Spacing.xl),
         child: Column(
@@ -44,15 +40,11 @@ class HealthTrendChartSection extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: Spacing.md),
-            SizedBox(
-              height: 140,
-              width: double.infinity,
-              child: HealthLineChart(
-                values: values,
-                color: trend.color.solid(context),
-                yRange: (minValue - pad, maxValue + pad),
-                yLabel: (value) => value.toStringAsFixed(1),
-              ),
+            StepBars(
+              values: values,
+              labelFor: (_) => null,
+              describe: (index) => '${values[index]}',
+              height: 130,
             ),
           ],
         ),

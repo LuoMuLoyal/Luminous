@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
+import 'package:luminous/features/health_data/presentation/widgets/activity/week_bars.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/activity/week_bars.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `water.week_bars` component.

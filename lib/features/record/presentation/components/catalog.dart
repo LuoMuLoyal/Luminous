@@ -2,19 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/activity/sleep_summary_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/activity/week_bars_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/health_goal_ring_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/health_sleep_chart_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/health_trend_chart_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/trend_bar_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/water/drop_gauge_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/meal/hydration_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrition_card.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/calendar/section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/date_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/filter/panel_section.dart';
@@ -48,6 +38,8 @@ const recordFilterPanelId = ComponentId('filter.panel');
 /// Imported open-source widgets, gated per official builtin plugin:
 /// `luminous.health-kit`, `luminous.meal-kit`, `luminous.workout-kit`.
 /// They stay out of the default layout and appear as opt-in catalog choices.
+/// health-kit ids stay owned here; registration lives in health_data, habit,
+/// and workout catalogs.
 const recordHeatmapId = ComponentId('calendar.heatmap');
 const recordBodyMapId = ComponentId('body.anatomy_map');
 const recordExerciseLibraryId = ComponentId('workout.exercise_library');
@@ -152,12 +144,10 @@ const recordSurfaceDefinition = SurfaceDefinition(
 
 /// 把 record 的每个组件注册进 [registry]。
 ///
-/// [registerHealthKit] / [registerMealKit] 分别对应官方内置导入组件包
-/// `luminous.health-kit` / `luminous.meal-kit`。为 false 时跳过对应描述符，
-/// 布局里仍引用它们的条目会按未知 id 降级跳过。
+/// [registerMealKit] 对应官方内置导入组件包 `luminous.meal-kit`。
+/// 为 false 时跳过对应描述符，布局里仍引用它们的条目会按未知 id 降级跳过。
 void registerRecordComponents(
   ComponentRegistry registry, {
-  bool registerHealthKit = true,
   bool registerMealKit = true,
 }) {
   registry.registerDescriptor(const _DateComponent());
@@ -168,73 +158,11 @@ void registerRecordComponents(
   registry.registerDescriptor(const _CalendarComponent());
   registry.registerDescriptor(const _NewEntryComponent());
   registry.registerDescriptor(const _FilterPanelComponent());
-  if (registerHealthKit) {
-    registry.registerDescriptor(const _HeatmapComponent());
-    registry.registerDescriptor(const _HydrationComponent());
-    registry.registerDescriptor(const _WaterDropGaugeComponent());
-    registry.registerDescriptor(const _GoalRingComponent());
-    registry.registerDescriptor(const _HealthTrendComponent());
-    registry.registerDescriptor(const _WeekBarsComponent());
-    registry.registerDescriptor(const _TrendBarComponent());
-    registry.registerDescriptor(const _SleepChartComponent());
-    registry.registerDescriptor(const _WeightTrendComponent());
-    registry.registerDescriptor(const _SleepSummaryComponent());
-  }
   if (registerMealKit) {
     registry.registerDescriptor(const _MealNutritionComponent());
     registry.registerDescriptor(const _MealMacroComponent());
     registry.registerDescriptor(const _NutrientTargetComponent());
   }
-}
-
-class _HeatmapComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _HeatmapComponent();
-
-  @override
-  ComponentId get id => recordHeatmapId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const RecordHeatmapSection();
-}
-
-class _WaterDropGaugeComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _WaterDropGaugeComponent();
-
-  @override
-  ComponentId get id => recordWaterDropGaugeId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const WaterDropGaugeSection();
 }
 
 class _MealNutritionComponent extends ComponentDescriptor<NoComponentConfig> {
@@ -260,131 +188,6 @@ class _MealNutritionComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const MealNutritionCardSection();
-}
-
-class _HydrationComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _HydrationComponent();
-
-  @override
-  ComponentId get id => recordHydrationId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const HydrationSection();
-}
-
-class _GoalRingComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _GoalRingComponent();
-
-  @override
-  ComponentId get id => recordGoalRingId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const HealthGoalRingSection();
-}
-
-class _HealthTrendComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _HealthTrendComponent();
-
-  @override
-  ComponentId get id => recordHealthTrendId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const HealthTrendChartSection();
-}
-
-class _WeekBarsComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _WeekBarsComponent();
-
-  @override
-  ComponentId get id => recordWeekBarsId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const WeekBarsSection();
-}
-
-class _TrendBarComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _TrendBarComponent();
-
-  @override
-  ComponentId get id => recordTrendBarId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const TrendBarSection();
 }
 
 class _MealMacroComponent extends ComponentDescriptor<NoComponentConfig> {
@@ -435,81 +238,6 @@ class _NutrientTargetComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const MealNutrientTargetSection();
-}
-
-class _SleepChartComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _SleepChartComponent();
-
-  @override
-  ComponentId get id => recordSleepChartId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const HealthSleepChartSection();
-}
-
-class _WeightTrendComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _WeightTrendComponent();
-
-  @override
-  ComponentId get id => recordWeightTrendId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const WeightTrendSection();
-}
-
-class _SleepSummaryComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _SleepSummaryComponent();
-
-  @override
-  ComponentId get id => recordSleepSummaryId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const SleepSummarySection();
 }
 
 class _FilterPanelComponent extends ComponentDescriptor<NoComponentConfig> {

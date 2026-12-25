@@ -4,12 +4,12 @@ import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
+import 'package:luminous/features/health_data/presentation/widgets/hydration/meal_hydration_tile.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_hydration_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `water.hydration_tile` component.

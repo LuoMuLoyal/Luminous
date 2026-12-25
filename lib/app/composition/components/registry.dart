@@ -16,6 +16,7 @@ import 'package:luminous/features/generative/presentation/components/catalog.dar
 import 'package:luminous/features/generative/presentation/providers/surface_state.dart'
     show generativeCatalogLocaleProvider, generativeCatalogProvider;
 import 'package:luminous/features/habit/presentation/components/catalog.dart';
+import 'package:luminous/features/health_data/presentation/components/catalog.dart';
 import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/medicine/presentation/components/catalog.dart';
 import 'package:luminous/features/meds/presentation/components/catalog.dart';
@@ -64,17 +65,14 @@ ComponentRegistry buildComponentRegistry({
 }) {
   final registry = ComponentRegistry();
   registerTodayComponents(registry);
-  registerRecordComponents(
-    registry,
-    registerHealthKit: registerHealthKit,
-    registerMealKit: registerMealKit,
-  );
+  registerRecordComponents(registry, registerMealKit: registerMealKit);
   registerWorkoutComponents(
     registry,
     registerWorkoutKit: registerWorkoutKit,
     registerHealthKit: registerHealthKit,
   );
   registerHabitComponents(registry, registerHealthKit: registerHealthKit);
+  registerHealthDataComponents(registry, registerHealthKit: registerHealthKit);
   registerLabsComponents(registry, registerLabsKit: registerLabsKit);
   registerCycleComponents(registry, registerCycleKit: registerCycleKit);
   registerPlanComponents(registry, registerMealKit: registerMealKit);

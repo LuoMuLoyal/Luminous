@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/cycle/presentation/components/catalog.dart';
 import 'package:luminous/features/habit/presentation/components/catalog.dart';
+import 'package:luminous/features/health_data/presentation/components/catalog.dart';
+import 'package:luminous/features/health_data/presentation/widgets/activity/sleep_summary_section.dart';
+import 'package:luminous/features/health_data/presentation/widgets/calendar/record_heatmap.dart';
+import 'package:luminous/features/health_data/presentation/widgets/vitals/weight_trend_section.dart';
 import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/meds/presentation/components/catalog.dart';
 import 'package:luminous/features/plan/presentation/components/catalog.dart';
@@ -11,9 +15,6 @@ import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/imported/data.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/activity/sleep_summary_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
 import 'package:luminous/features/workout/presentation/components/catalog.dart';
 import 'package:luminous/features/workout/presentation/widgets/body_map_section.dart';
 import 'package:luminous/features/workout/presentation/widgets/exercise_library.dart';
@@ -345,6 +346,7 @@ void main() {
     final allEnabled = ComponentRegistry();
     registerRecordComponents(allEnabled);
     registerHabitComponents(allEnabled);
+    registerHealthDataComponents(allEnabled);
     registerLabsComponents(allEnabled);
     registerCycleComponents(allEnabled);
     registerPlanComponents(allEnabled);
@@ -355,12 +357,9 @@ void main() {
     }
 
     final allDisabled = ComponentRegistry();
-    registerRecordComponents(
-      allDisabled,
-      registerHealthKit: false,
-      registerMealKit: false,
-    );
+    registerRecordComponents(allDisabled, registerMealKit: false);
     registerHabitComponents(allDisabled, registerHealthKit: false);
+    registerHealthDataComponents(allDisabled, registerHealthKit: false);
     registerLabsComponents(allDisabled, registerLabsKit: false);
     registerCycleComponents(allDisabled, registerCycleKit: false);
     registerPlanComponents(allDisabled, registerMealKit: false);
@@ -378,6 +377,7 @@ void main() {
     final healthOnly = ComponentRegistry();
     registerRecordComponents(healthOnly, registerMealKit: false);
     registerHabitComponents(healthOnly);
+    registerHealthDataComponents(healthOnly);
     registerLabsComponents(healthOnly, registerLabsKit: false);
     registerCycleComponents(healthOnly, registerCycleKit: false);
     registerPlanComponents(healthOnly, registerMealKit: false);
@@ -398,8 +398,9 @@ void main() {
     }
 
     final mealOnly = ComponentRegistry();
-    registerRecordComponents(mealOnly, registerHealthKit: false);
+    registerRecordComponents(mealOnly);
     registerHabitComponents(mealOnly, registerHealthKit: false);
+    registerHealthDataComponents(mealOnly, registerHealthKit: false);
     registerLabsComponents(mealOnly, registerLabsKit: false);
     registerCycleComponents(mealOnly, registerCycleKit: false);
     registerPlanComponents(mealOnly);
@@ -423,12 +424,9 @@ void main() {
     }
 
     final workoutOnly = ComponentRegistry();
-    registerRecordComponents(
-      workoutOnly,
-      registerHealthKit: false,
-      registerMealKit: false,
-    );
+    registerRecordComponents(workoutOnly, registerMealKit: false);
     registerHabitComponents(workoutOnly, registerHealthKit: false);
+    registerHealthDataComponents(workoutOnly, registerHealthKit: false);
     registerLabsComponents(workoutOnly, registerLabsKit: false);
     registerCycleComponents(workoutOnly, registerCycleKit: false);
     registerPlanComponents(workoutOnly, registerMealKit: false);
@@ -448,12 +446,9 @@ void main() {
     }
 
     final labsOnly = ComponentRegistry();
-    registerRecordComponents(
-      labsOnly,
-      registerHealthKit: false,
-      registerMealKit: false,
-    );
+    registerRecordComponents(labsOnly, registerMealKit: false);
     registerHabitComponents(labsOnly, registerHealthKit: false);
+    registerHealthDataComponents(labsOnly, registerHealthKit: false);
     registerLabsComponents(labsOnly);
     registerCycleComponents(labsOnly, registerCycleKit: false);
     registerPlanComponents(labsOnly, registerMealKit: false);
@@ -477,12 +472,9 @@ void main() {
     }
 
     final medsOnly = ComponentRegistry();
-    registerRecordComponents(
-      medsOnly,
-      registerHealthKit: false,
-      registerMealKit: false,
-    );
+    registerRecordComponents(medsOnly, registerMealKit: false);
     registerHabitComponents(medsOnly, registerHealthKit: false);
+    registerHealthDataComponents(medsOnly, registerHealthKit: false);
     registerLabsComponents(medsOnly, registerLabsKit: false);
     registerCycleComponents(medsOnly, registerCycleKit: false);
     registerPlanComponents(medsOnly, registerMealKit: false);
@@ -506,12 +498,9 @@ void main() {
     }
 
     final cycleOnly = ComponentRegistry();
-    registerRecordComponents(
-      cycleOnly,
-      registerHealthKit: false,
-      registerMealKit: false,
-    );
+    registerRecordComponents(cycleOnly, registerMealKit: false);
     registerHabitComponents(cycleOnly, registerHealthKit: false);
+    registerHealthDataComponents(cycleOnly, registerHealthKit: false);
     registerLabsComponents(cycleOnly, registerLabsKit: false);
     registerCycleComponents(cycleOnly);
     registerPlanComponents(cycleOnly, registerMealKit: false);

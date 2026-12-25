@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/cycle/presentation/components/catalog.dart';
 import 'package:luminous/features/habit/presentation/components/catalog.dart';
+import 'package:luminous/features/health_data/presentation/components/catalog.dart';
 import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/meds/presentation/components/catalog.dart';
 import 'package:luminous/features/plan/presentation/components/catalog.dart';
@@ -24,6 +25,7 @@ ComponentRegistry _recordRegistry() {
   final registry = ComponentRegistry();
   registerRecordComponents(registry);
   registerHabitComponents(registry);
+  registerHealthDataComponents(registry);
   registerLabsComponents(registry);
   registerCycleComponents(registry);
   registerPlanComponents(registry);
