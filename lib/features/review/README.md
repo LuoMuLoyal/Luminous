@@ -36,7 +36,7 @@ owner: frontend
 - 冷启动判定：无 active/ended 事件 且 dashboard metrics 为空或全部 insufficient（或 trends 全空）→ 记录引导区；否则降级轻量解释卡 + 记录后预览预告卡。
 - 四段 `ReviewSections` 各自独立 available/unknown，单段缺失不得锁整页。
 - 契约外枚举/原因码折叠为 `unknown` 并保留原文；`ReviewEventStatus.unknown` 不得发给后端；时间戳保持契约原文，本地化格式化只在 presentation。
-- 就诊摘要分享可撤销：`ClinicSummaryShareList.revoke`（DELETE `/user/reports/clinic-summary/shares/{shareId}`）；token 分享页免登录、只渲染 PDF 下载。
+- 就诊摘要分享可撤销：`ClinicSummaryShareList.revoke`（DELETE `/user/clinic/shares/{shareId}`）；token 分享页免登录、只渲染 PDF 下载。
 
 ## 面向 agent 的长期记忆
 

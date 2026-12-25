@@ -132,7 +132,7 @@ owner: frontend
   - 缺失字段不占位(不渲染空标签);全字段皆空等同无数据,分区整体不出现。
 - **药理关系图组件的三态契约**(`presentation/widgets/sections/graph/`,
   `presentation/providers/relations/graph.dart`)。十个组件接通后端
-  `relations/*` 九个端点 + `medication-overview`,id 为 `dose.*`:
+  `relations/*` 九个端点 + `GET /api/v1/safety/overview`,id 为 `dose.*`:
   - 信封是 `{ status, <数据键?> }`。`status: ok` 且数组为空 = **图上确实没有**;
     `notConfigured` / `unavailable` / `timeout` = **我们无法回答**。两者在
     `GraphQueryResult` 上是 `isEmptyAnswer` 与 `!isAnswerable`,渲染成两张
