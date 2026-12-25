@@ -64,17 +64,21 @@ now represent direct resources, nullable reads, arrays, and OpenAPI `oneOf` unio
   Today AI analysis, report AI summary, public support resources/app info, data export requests,
   notifications, legal documents, and assistant streaming REST DTOs, and medicine risk check
   (static + LLM) DTOs.
-- 餐食分析 v2（区间 + 排序结论 + facets）与建议规则码不进生成物形状:列表项的餐食字段是
-  `mealAnalysisStatus` / `mealHeadline` / `mealCalorieMin|Max|Bucket` / `mealAnalysisFailureReason`,
-  完整 `items` / `dishes` 只在详情 `payload`;建议卡的 `ruleId` / `subtype` / `icon` 在 DTO 里是自由
+- 餐食分析 v2（区间 + 排序结论 + facets）走生成的 `MealApi`：
+  `GET /api/v1/user/meal/:recordId` 与 `POST /api/v1/user/meal/:recordId/analyze`。
+  列表项的餐食字段是
+  `mealAnalysisStatus` / `mealHeadline` / `mealCalorieMin|Max|Bucket` / `mealAnalysisFailureReason`；
+  详情 `payload` 只带 `{ dishes }`。建议卡的 `ruleId` / `subtype` / `icon` 在 DTO 里是自由
   字符串,规则码白名单由客户端 `kAllowlistedSuggestionRuleCodes` 与服务端 `SUGGESTION_RULE_CODE_ALLOWLIST`
   成对维护。助手工具名是枚举(含 `unknownDefaultOpenApi` 回落),新增工具要重生成客户端。
-- Event review endpoints live in the generated `ReportsApi`:
-  `getCurrentReview` (no event → `EventReviewNullableResponse` with null
-  `data`, not a 404), `listReviews` (status/cursor/limit, opaque
-  `startedAtISO|id` cursor), `getEventReview` (foreign/missing → 404). The
-  generated `EventReview*` models mirror Lucent's read-model shape; domain mapping preserves
-  section state / reasonCode / coverage / sources instead of collapsing unknown values.
+- Event review endpoints live in the generated `ReviewsApi`:
+  `getCurrentReview` (`GET /api/v1/user/reviews/current`, no event → null, not a 404),
+  `listReviews` (`GET /api/v1/user/reviews`, status/cursor/limit, opaque
+  `startedAtISO|id` cursor), `getEventReview` (`GET /api/v1/user/reviews/{eventId}`,
+  foreign/missing → 404). The generated `EventReview*` models mirror Lucent's read-model shape;
+  domain mapping preserves section state / reasonCode / coverage / sources instead of collapsing
+  unknown values. Report dashboard stays on `ReportsApi`. AI summary uses `SummaryApi`
+  (`POST /api/v1/user/summary/generate`, stream `/api/v1/user/summary/generate/stream`).
 - `scripts/contract/bootstrap.dart` regenerates the filtered client as two
   openapi-generator passes (TodayAnalysis and Reports) because the 7.x CLI accepts only a single
   `apis` value per run; outputs are merged into `generated/lucent_api/` and formatted.
@@ -82,7 +86,7 @@ now represent direct resources, nullable reads, arrays, and OpenAPI `oneOf` unio
   under `/api/v1/account/*`.
 - Notification preferences are generated in `NotificationPreferencesApi` with
   `NotificationPreferencesResponse`; the notification enum
-  includes `ai_weekly_insight`. Event review routes remain in `ReportsApi` and weekly insight
+  includes `ai_weekly_insight`. Event review routes live in `ReviewsApi` and weekly insight
   actions navigate through the existing `report` route token.
 - Application metadata is generated in `AppInfoApi`; the retired `SupportResourcesApi` and
   support-resource models are no longer part of the client.
