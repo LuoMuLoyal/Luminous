@@ -4,6 +4,7 @@ import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/providers/dashboard.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/record/presentation/utils/meal_analysis_view_data.dart';
 
 export 'package:luminous/app/composition/record/health_trails.dart'
     show importedTrailProvider;
@@ -26,6 +27,21 @@ final importedDayRecordsProvider =
           .fetchRecords(formatRecordDate(selectedDate), pageSize: 200)
           .run();
       return result.fold((failure) => throw failure, (data) => data.items);
+    });
+
+/// Full meal analyses for the selected day's meal records.
+final importedDayMealAnalysesProvider =
+    FutureProvider.autoDispose<List<MealAnalysisViewData>>((ref) async {
+      final records = await ref.watch(importedDayRecordsProvider.future);
+      final analyses = <MealAnalysisViewData>[];
+      for (final record in records) {
+        if (record.kind != DailyRecordKind.meal) continue;
+        final analysis = await ref.watch(
+          mealAnalysisProvider(record.id).future,
+        );
+        if (analysis != null) analyses.add(analysis);
+      }
+      return analyses;
     });
 
 /// Loads the selected day plus the previous seven calendar days.

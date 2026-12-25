@@ -1,13 +1,16 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucent_api/lucent_api.dart' as lucent;
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
+import 'package:luminous/features/record/data/datasources/meal_remote.dart';
 import 'package:luminous/features/record/domain/entities/candidates.dart';
 import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
@@ -24,12 +27,12 @@ import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
 
 class _FakeRepo extends DailyRecordRepository {
-  /// Analysis status returned by [get]; starts failed so the detail page can
-  /// offer 「重新分析」, then flips to analyzing after a successful [update].
-  String _analysisStatus = 'analysis_failed';
+  /// Analysis status returned by meal GET; starts failed so the detail page can
+  /// offer 「重新分析」, then flips to analyzing after a successful analyze.
+  String analysisStatus = 'analysis_failed';
 
-  /// When true, [update] throws so tests can pin the failure contract.
-  bool updateThrows = false;
+  /// When true, meal analyze throws so tests can pin the failure contract.
+  bool analyzeThrows = false;
 
   String? lastUpdateId;
   DailyRecordUpdateInput? lastUpdateInput;
@@ -41,43 +44,16 @@ class _FakeRepo extends DailyRecordRepository {
       occurredAt: '2026-06-10',
       title: '午餐',
       payload: {
-        'mealAnalysis': {
-          'version': 2,
-          'analysisStatus': _analysisStatus,
-          'analyzedAt': _analysisStatus == 'analyzed'
-              ? '2026-06-10T08:00:00.000Z'
-              : null,
-          'sourceRevision': 1,
-          'model': _analysisStatus == 'analyzed' ? 'vision-model' : null,
-          'promptVersion': 'meal-analysis.v2',
-          'locale': 'zh-CN',
-          'failureReason': _analysisStatus == 'analysis_failed'
-              ? 'model_timeout'
-              : null,
-          'calorieRange': _analysisStatus == 'analyzed'
-              ? {'min': 520, 'max': 780, 'unit': 'kcal', 'bucket': 'medium'}
-              : null,
-          'dishes': [
-            {'name': '西红柿炒鸡蛋', 'source': 'model'},
-            {'name': '米饭', 'source': 'model'},
-          ],
-          'items': [
-            {
-              'rank': 1,
-              'kind': 'protein',
-              'polarity': 'good',
-              'headline': '蛋白充足',
-              'detail': '这一餐的蛋白质摄入充足',
-            },
-          ],
-          'facets': {'protein': 'ok'},
-        },
+        'dishes': [
+          {'name': '西红柿炒鸡蛋', 'source': 'model'},
+          {'name': '米饭', 'source': 'model'},
+        ],
       },
-      mealAnalysisStatus: _analysisStatus,
-      mealHeadline: _analysisStatus == 'analyzed' ? '蛋白充足' : null,
-      mealCalorieMin: _analysisStatus == 'analyzed' ? 520 : null,
-      mealCalorieMax: _analysisStatus == 'analyzed' ? 780 : null,
-      mealCalorieBucket: _analysisStatus == 'analyzed' ? 'medium' : null,
+      mealAnalysisStatus: analysisStatus,
+      mealHeadline: analysisStatus == 'analyzed' ? '蛋白充足' : null,
+      mealCalorieMin: analysisStatus == 'analyzed' ? 520 : null,
+      mealCalorieMax: analysisStatus == 'analyzed' ? 780 : null,
+      mealCalorieBucket: analysisStatus == 'analyzed' ? 'medium' : null,
       attachments: const <DailyRecordAttachment>[
         DailyRecordAttachment(
           id: 'att-1',
@@ -131,15 +107,71 @@ class _FakeRepo extends DailyRecordRepository {
   ) {
     lastUpdateId = id;
     lastUpdateInput = input;
-    if (updateThrows) {
-      return TaskEither.left(LucentFailure.unknown(message: 'update failed'));
-    }
-    _analysisStatus = 'analyzing';
     return TaskEither.right(_mealItem(id));
   }
 
   @override
   TaskEither<LucentFailure, void> delete(String id) => TaskEither.right(null);
+}
+
+class _FakeMealRemote extends MealRemoteDataSource {
+  _FakeMealRemote(this.repo) : super(api: lucent.MealApi(Dio(BaseOptions())));
+
+  final _FakeRepo repo;
+  String? lastAnalyzeId;
+
+  Map<String, dynamic> _analysisJson() {
+    final failed = repo.analysisStatus == 'analysis_failed';
+    final analyzed = repo.analysisStatus == 'analyzed';
+    return <String, dynamic>{
+      'version': 2,
+      'analysisStatus': repo.analysisStatus,
+      'analyzedAt': analyzed ? '2026-06-10T08:00:00.000Z' : null,
+      'sourceRevision': 1,
+      'model': analyzed ? 'vision-model' : null,
+      'promptVersion': 'meal-analysis.v2',
+      'locale': 'zh-CN',
+      'failureReason': failed ? 'model_timeout' : null,
+      'calorieRange': analyzed
+          ? {'min': 520, 'max': 780, 'unit': 'kcal', 'bucket': 'medium'}
+          : null,
+      'macros': null,
+      'dishes': [
+        {'name': '西红柿炒鸡蛋', 'source': 'model'},
+        {'name': '米饭', 'source': 'model'},
+      ],
+      'items': analyzed
+          ? [
+              {
+                'rank': 1,
+                'kind': 'protein',
+                'polarity': 'good',
+                'headline': '蛋白充足',
+                'detail': '这一餐的蛋白质摄入充足',
+              },
+            ]
+          : <Map<String, dynamic>>[],
+      'facets': <String, dynamic>{},
+    };
+  }
+
+  @override
+  Future<lucent.MealAnalysisResponse> get(String recordId) async {
+    return lucent.MealAnalysisResponse.fromJson(<String, dynamic>{
+      'recordId': recordId,
+      'analysis': _analysisJson(),
+    });
+  }
+
+  @override
+  Future<lucent.MealAnalysisResponse> analyze(String recordId) async {
+    lastAnalyzeId = recordId;
+    if (repo.analyzeThrows) {
+      throw Exception('analyze failed');
+    }
+    repo.analysisStatus = 'analyzing';
+    return get(recordId);
+  }
 }
 
 /// Fake repository that returns same-day water records plus the viewed record.
@@ -265,12 +297,14 @@ void main() {
     tester,
   ) async {
     KvTestStore.install(seed: const <String, Object>{});
+    final repo = _FakeRepo();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
-          dailyRecordRepositoryProvider.overrideWithValue(_FakeRepo()),
+          dailyRecordRepositoryProvider.overrideWithValue(repo),
+          mealRemoteDataSourceProvider.overrideWithValue(_FakeMealRemote(repo)),
         ],
         child: TestAuthApp(
           router: GoRouter(
@@ -553,88 +587,87 @@ void main() {
     expect(find.textContaining('fl oz'), findsNothing);
   });
 
-  testWidgets('meal detail retries a failed analysis by re-submitting the '
-      'existing image', (tester) async {
-    KvTestStore.install(seed: const <String, Object>{});
-    final repo = _FakeRepo();
-    final container = ProviderContainer(
-      overrides: [
-        authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
-        dailyRecordRepositoryProvider.overrideWithValue(repo),
-      ],
-    );
-    addTearDown(container.dispose);
+  testWidgets(
+    'meal detail retries a failed analysis by queueing meal analyze',
+    (tester) async {
+      KvTestStore.install(seed: const <String, Object>{});
+      final repo = _FakeRepo();
+      final meal = _FakeMealRemote(repo);
+      final container = ProviderContainer(
+        overrides: [
+          authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
+          dailyRecordRepositoryProvider.overrideWithValue(repo),
+          mealRemoteDataSourceProvider.overrideWithValue(meal),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: TestForuiRouterApp(
-          showToaster: true,
-          routerConfig: GoRouter(
-            initialLocation: '/',
-            routes: [
-              GoRoute(
-                path: '/',
-                builder: (_, _) => const RecordDetailPage(recordId: 'test-id'),
-              ),
-              GoRoute(
-                path: '/home',
-                builder: (_, _) => const Scaffold(body: Text('Home')),
-              ),
-            ],
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestForuiRouterApp(
+            showToaster: true,
+            routerConfig: GoRouter(
+              initialLocation: '/',
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) =>
+                      const RecordDetailPage(recordId: 'test-id'),
+                ),
+                GoRoute(
+                  path: '/home',
+                  builder: (_, _) => const Scaffold(body: Text('Home')),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump();
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
 
-    final retryAction = find.byKey(const Key('meal-analysis-retry-action'));
-    expect(retryAction, findsOneWidget);
-    expect(find.textContaining('分析超时'), findsOneWidget);
+      final retryAction = find.byKey(const Key('meal-analysis-retry-action'));
+      expect(retryAction, findsOneWidget);
+      expect(find.textContaining('分析超时'), findsOneWidget);
 
-    // The retry action sits below the fold inside the page's scroll view.
-    await tester.ensureVisible(retryAction);
-    await tester.pump();
-    await tester.tap(retryAction);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump();
+      // The retry action sits below the fold inside the page's scroll view.
+      await tester.ensureVisible(retryAction);
+      await tester.pump();
+      await tester.tap(retryAction);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
 
-    // 重试 = 把已有那张图重新提交,服务端据此递增 revision 后重新入队。
-    expect(repo.lastUpdateId, 'test-id');
-    final attachments = repo.lastUpdateInput!.attachments as List<dynamic>;
-    expect(attachments, hasLength(1));
-    expect(
-      (attachments.single as DailyRecordAttachmentInput).objectKey,
-      'daily-records/u1/lunch.jpg',
-    );
+      expect(meal.lastAnalyzeId, 'test-id');
 
-    // 重新加载后状态变成分析中,重试入口消失。
-    expect(retryAction, findsNothing);
-    expect(find.textContaining('分析中'), findsWidgets);
+      // 重新加载后状态变成分析中,重试入口消失。
+      expect(retryAction, findsNothing);
+      expect(find.textContaining('分析中'), findsWidgets);
 
-    // DataChangeBus emitted dailyRecords so the keepAlive recordDashboard
-    // refreshes the timeline badge on return to the record page.
-    final busState = container.read(dataChangeBusProvider);
-    expect(busState[DataChangeTopic.dailyRecords], isNotNull);
-    expect(busState[DataChangeTopic.dailyRecords], greaterThan(0));
+      // DataChangeBus emitted dailyRecords so the keepAlive recordDashboard
+      // refreshes the timeline badge on return to the record page.
+      final busState = container.read(dataChangeBusProvider);
+      expect(busState[DataChangeTopic.dailyRecords], isNotNull);
+      expect(busState[DataChangeTopic.dailyRecords], greaterThan(0));
 
-    // Drain the success toast auto-dismiss timer.
-    await tester.pump(const Duration(milliseconds: 2000));
-  });
+      // Drain the success toast auto-dismiss timer.
+      await tester.pump(const Duration(milliseconds: 2000));
+    },
+  );
 
   testWidgets('meal detail retry failure keeps the retry action and shows '
       'an error toast', (tester) async {
     KvTestStore.install(seed: const <String, Object>{});
-    final repo = _FakeRepo()..updateThrows = true;
+    final repo = _FakeRepo()..analyzeThrows = true;
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
           dailyRecordRepositoryProvider.overrideWithValue(repo),
+          mealRemoteDataSourceProvider.overrideWithValue(_FakeMealRemote(repo)),
         ],
         child: TestForuiRouterApp(
           showToaster: true,

@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/features/record/domain/entities/record.dart';
-import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_macro_breakdown_card.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,14 +14,11 @@ class MealMacroBreakdownSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final records =
-        ref.watch(importedDayRecordsProvider).asData?.value ??
-        const <DailyRecordItem>[];
-    for (final record in records) {
-      if (record.kind != DailyRecordKind.meal) continue;
-      final analysis = parseMealAnalysisViewData(record.payload);
-      final macros = analysis?.macros;
-      if (analysis == null || macros == null || macros.isEmpty) continue;
+    final analyses =
+        ref.watch(importedDayMealAnalysesProvider).asData?.value ?? const [];
+    for (final analysis in analyses) {
+      final macros = analysis.macros;
+      if (macros == null || macros.isEmpty) continue;
       final l10n = context.l10n;
       final slices = <MealMacroSlice>[
         if (macros.carbsG != null)
@@ -55,14 +50,16 @@ class MealMacroBreakdownSection extends ConsumerWidget {
       final calories = range == null
           ? 0
           : ((range.min + range.max) / 2).round();
-      final title = record.title?.trim();
+      final dishName = analysis.dishes.isEmpty
+          ? null
+          : analysis.dishes.first.name.trim();
       return Padding(
         padding: const EdgeInsets.only(bottom: Spacing.md),
         child: MealMacroBreakdownCard(
           key: const Key('meal-macro-card'),
-          foodName: title == null || title.isEmpty
+          foodName: dishName == null || dishName.isEmpty
               ? l10n.recordMealMacroTitle
-              : title,
+              : dishName,
           calories: calories,
           slices: slices,
           healthLabel: l10n.recordMealMacroHealth,

@@ -6,7 +6,6 @@ import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/entities/type_mapping.dart';
 import 'package:luminous/features/record/presentation/mappers/dashboard_static_data.dart';
 import 'package:luminous/features/record/presentation/utils/detail_labels.dart';
-import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 
 /// Maps backend daily-record summaries into the dashboard summary grid.
 ///
@@ -142,9 +141,6 @@ RecordTimelineEntry toTimelineEntry(DailyRecordItem record) {
   // Mood records created through the fast-entry dialog store the level in
   // the payload, so expose a readable subtitle such as "情绪 · 不错".
   final moodValueKey = moodValueKeyFor(kind, record.payload);
-  final mealView = kind == DailyRecordKind.meal
-      ? parseMealAnalysisViewData(record.payload)
-      : null;
 
   final metricTitleKey = metricTitleKeyFor(record);
   final titleKey =
@@ -179,13 +175,10 @@ RecordTimelineEntry toTimelineEntry(DailyRecordItem record) {
     rawTitle = '${kind.name} ${record.value ?? ''}'.trim();
   }
 
-  // 餐食条目:第二行给完整一点的那条结论,右侧角标给粗化后的热量区间
-  // (数据层只给数字,文案由视图层本地化)。
-  final mealInsight = kind == DailyRecordKind.meal
-      ? mealView?.items.firstOrNull
-      : null;
+  // 餐食条目:第二行用列表投影 headline,右侧角标给粗化后的热量区间
+  // (数据层只给数字,文案由视图层本地化)。完整结论走 GET /meal/:id。
   final mealValue = kind == DailyRecordKind.meal
-      ? (mealInsight?.detail ?? record.value ?? record.note)
+      ? (record.value ?? record.note)
       : null;
   final mealCalorieLabel = kind == DailyRecordKind.meal
       ? _mealCalorieLabel(record)

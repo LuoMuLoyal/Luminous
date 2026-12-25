@@ -5,6 +5,7 @@ import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/contract/failure.dart';
+import 'package:luminous/features/record/data/datasources/meal_remote.dart';
 import 'package:luminous/features/record/data/datasources/record.dart';
 import 'package:luminous/features/record/data/repositories/lucent_daily.dart';
 import 'package:luminous/features/record/data/repositories/lucent_trend.dart';
@@ -21,6 +22,10 @@ DailyRecordRemoteDataSource dailyRecordRemoteDataSource(Ref ref) {
   final dio = ref.watch(lucentDioClientProvider).dio;
   return DailyRecordRemoteDataSource(api: api, dio: dio);
 }
+
+final mealRemoteDataSourceProvider = Provider<MealRemoteDataSource>((ref) {
+  return MealRemoteDataSource(api: ref.watch(lucentClientProvider).meal);
+});
 
 @riverpod
 DailyRecordRepository dailyRecordRepository(Ref ref) {

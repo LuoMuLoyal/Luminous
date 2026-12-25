@@ -28,3 +28,5 @@ export 'package:luminous/features/record/data/datasources/quick_entry_preference
 /// application 层后，本文件可以收窄成只导出读模型 provider。
 
 export 'package:luminous/features/record/domain/entities/quick_entry_preferences.dart';
+export 'package:luminous/features/record/presentation/providers/meal_analysis.dart'
+    show mealAnalysisProvider;

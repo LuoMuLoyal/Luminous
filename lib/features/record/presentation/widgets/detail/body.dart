@@ -13,7 +13,6 @@ import 'package:luminous/features/record/presentation/controllers/meal_analysis_
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/quick_entry/sheets/detail_actions.dart';
 import 'package:luminous/features/record/presentation/utils/detail_labels.dart';
-import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 import 'package:luminous/features/record/presentation/utils/sleep_formatters.dart';
 import 'package:luminous/features/record/presentation/widgets/detail/hero_avatar.dart';
 import 'package:luminous/features/record/presentation/widgets/detail/image.dart';
@@ -62,7 +61,7 @@ class _RecordDetailBodyState extends ConsumerState<RecordDetailBody> {
         .where((item) => item.kind == DailyRecordAttachmentKind.image)
         .firstOrNull;
     final mealAnalysis = record.kind == DailyRecordKind.meal
-        ? parseMealAnalysisViewData(record.payload)
+        ? ref.watch(mealAnalysisProvider(record.id)).asData?.value
         : null;
 
     // Same-day records drive adjacent navigation and the water progress card.
@@ -118,7 +117,8 @@ class _RecordDetailBodyState extends ConsumerState<RecordDetailBody> {
 
     // Sync the analysis poller with the current status.
     final isAnalyzing =
-        mealAnalysis != null && mealAnalysis.status == 'analyzing';
+        (mealAnalysis != null && mealAnalysis.status == 'analyzing') ||
+        record.mealAnalysisStatus == 'analyzing';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _poller.sync(isAnalyzing);
     });

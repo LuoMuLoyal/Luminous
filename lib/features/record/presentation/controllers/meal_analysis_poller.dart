@@ -60,7 +60,9 @@ class MealAnalysisPoller {
         // Invalidate + read triggers a fresh load; awaiting its future lets
         // the lock cover the whole request instead of just the tick.
         ref.invalidate(dailyRecordDetailProvider(recordId));
+        ref.invalidate(mealAnalysisProvider(recordId));
         await ref.read(dailyRecordDetailProvider(recordId).future);
+        await ref.read(mealAnalysisProvider(recordId).future);
         // Successful refresh: reset to the base interval (analysis is
         // presumably still running while this poller is active).
         _pollInterval = _initialPollInterval;

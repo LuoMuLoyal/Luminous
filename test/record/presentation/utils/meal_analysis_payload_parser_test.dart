@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 
-/// v2 分析结果的 payload 形状(服务端 `mealAnalysis` 全字段)。
-Map<String, dynamic> mealPayload({
+/// v2 分析结果形状（`GET /api/v1/user/meal/:recordId` 的 `analysis`）。
+Map<String, dynamic> mealAnalysis({
   String status = 'analyzed',
   Map<String, dynamic>? calorieRange = const {
     'min': 520,
@@ -26,39 +26,32 @@ Map<String, dynamic> mealPayload({
   String? failureReason,
 }) {
   return <String, dynamic>{
-    'mealAnalysis': <String, dynamic>{
-      'version': 2,
-      'analysisStatus': status,
-      'analyzedAt': '2026-09-15T12:31:04.000Z',
-      'sourceRevision': 3,
-      'model': 'vision-model',
-      'promptVersion': 'meal-analysis.v2',
-      'locale': 'zh-CN',
-      'failureReason': failureReason,
-      'calorieRange': calorieRange,
-      'dishes': dishes,
-      'items': items,
-      'facets': <String, dynamic>{'fried': 'high'},
-    },
+    'version': 2,
+    'analysisStatus': status,
+    'analyzedAt': '2026-09-15T12:31:04.000Z',
+    'sourceRevision': 3,
+    'model': 'vision-model',
+    'promptVersion': 'meal-analysis.v2',
+    'locale': 'zh-CN',
+    'failureReason': failureReason,
+    'calorieRange': calorieRange,
+    'dishes': dishes,
+    'items': items,
+    'facets': <String, dynamic>{'fried': 'high'},
   };
 }
 
 void main() {
   group('parseMealAnalysisViewData', () {
-    test('returns null without a mealAnalysis object', () {
+    test('returns null without an analysis object', () {
       expect(parseMealAnalysisViewData(null), isNull);
       expect(parseMealAnalysisViewData(const {}), isNull);
       expect(parseMealAnalysisViewData(const {'mealInput': {}}), isNull);
-      expect(
-        parseMealAnalysisViewData(const {
-          'mealAnalysis': {'analysisStatus': null},
-        }),
-        isNull,
-      );
+      expect(parseMealAnalysisViewData(const {'analysisStatus': null}), isNull);
     });
 
     test('parses status, failure reason, range, dishes and findings', () {
-      final data = parseMealAnalysisViewData(mealPayload())!;
+      final data = parseMealAnalysisViewData(mealAnalysis())!;
 
       expect(data.status, 'analyzed');
       expect(data.isAnalyzed, isTrue);
@@ -79,7 +72,7 @@ void main() {
 
     test('sorts findings by rank', () {
       final data = parseMealAnalysisViewData(
-        mealPayload(
+        mealAnalysis(
           items: const [
             {
               'rank': 3,
@@ -107,7 +100,7 @@ void main() {
 
     test('keeps the failure state and its reason code', () {
       final data = parseMealAnalysisViewData(
-        mealPayload(
+        mealAnalysis(
           status: 'analysis_failed',
           calorieRange: null,
           dishes: const [],
@@ -125,7 +118,7 @@ void main() {
 
     test('drops findings without both headline and detail', () {
       final data = parseMealAnalysisViewData(
-        mealPayload(
+        mealAnalysis(
           items: const [
             {
               'rank': 1,
@@ -151,7 +144,7 @@ void main() {
 
     test('drops dish entries without a usable name', () {
       final data = parseMealAnalysisViewData(
-        mealPayload(
+        mealAnalysis(
           dishes: const [
             {'name': '  ', 'source': 'model'},
             {'source': 'model'},
@@ -166,15 +159,13 @@ void main() {
 
     test('ignores a malformed range and non-map array entries', () {
       final data = parseMealAnalysisViewData(<String, dynamic>{
-        'mealAnalysis': <String, dynamic>{
-          'analysisStatus': 'analyzed',
-          'calorieRange': <String, dynamic>{'min': 520},
-          'dishes': <dynamic>[
-            'nonsense',
-            <String, dynamic>{'name': '红烧肉'},
-          ],
-          'items': <dynamic>['nonsense'],
-        },
+        'analysisStatus': 'analyzed',
+        'calorieRange': <String, dynamic>{'min': 520},
+        'dishes': <dynamic>[
+          'nonsense',
+          <String, dynamic>{'name': '红烧肉'},
+        ],
+        'items': <dynamic>['nonsense'],
       })!;
 
       expect(data.calorieRange, isNull);
@@ -184,7 +175,7 @@ void main() {
 
     test('reads the analyzing placeholder as an empty result', () {
       final data = parseMealAnalysisViewData(
-        mealPayload(
+        mealAnalysis(
           status: 'analyzing',
           calorieRange: null,
           dishes: const [],
@@ -200,10 +191,18 @@ void main() {
 
   group('parseMealDishNames', () {
     test('returns the dish names in order', () {
-      expect(parseMealDishNames(mealPayload()), ['红烧肉', '青菜']);
+      expect(
+        parseMealDishNames(const {
+          'dishes': [
+            {'name': '红烧肉', 'source': 'model'},
+            {'name': '青菜', 'source': 'user'},
+          ],
+        }),
+        ['红烧肉', '青菜'],
+      );
     });
 
-    test('returns an empty list without an analysis', () {
+    test('returns an empty list without dishes', () {
       expect(parseMealDishNames(null), isEmpty);
       expect(parseMealDishNames(const {}), isEmpty);
     });

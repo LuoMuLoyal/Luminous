@@ -2,10 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/nutrition/goal_calculator.dart';
 import 'package:luminous/features/record/domain/nutrition/goal_models.dart';
-import 'package:luminous/features/record/presentation/utils/meal_analysis_payload.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrient_target_bars.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,16 +39,14 @@ class MealNutrientTargetSection extends ConsumerWidget {
     };
     if (gender == null) return const SizedBox.shrink();
 
-    final records =
-        ref.watch(importedDayRecordsProvider).asData?.value ??
-        const <DailyRecordItem>[];
+    final analyses =
+        ref.watch(importedDayMealAnalysesProvider).asData?.value ?? const [];
     var carbs = 0.0;
     var protein = 0.0;
     var fat = 0.0;
     var hasMacros = false;
-    for (final record in records) {
-      if (record.kind != DailyRecordKind.meal) continue;
-      final macros = parseMealAnalysisViewData(record.payload)?.macros;
+    for (final analysis in analyses) {
+      final macros = analysis.macros;
       if (macros == null || macros.isEmpty) continue;
       hasMacros = true;
       carbs += macros.carbsG ?? 0;

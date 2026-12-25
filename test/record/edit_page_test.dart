@@ -32,23 +32,10 @@ class _FakeRecordRepo extends DailyRecordRepository {
         occurredAt: '2026-06-10',
         title: 'Test Meal',
         payload: const {
-          'mealAnalysis': {
-            'version': 2,
-            'analysisStatus': 'analyzed',
-            'analyzedAt': '2026-06-10T08:00:00.000Z',
-            'sourceRevision': 1,
-            'model': 'vision-model',
-            'promptVersion': 'meal-analysis.v2',
-            'locale': 'zh-CN',
-            'failureReason': null,
-            'calorieRange': null,
-            'dishes': [
-              {'name': '西红柿炒鸡蛋', 'source': 'model'},
-              {'name': '米饭', 'source': 'model'},
-            ],
-            'items': [],
-            'facets': {},
-          },
+          'dishes': [
+            {'name': '西红柿炒鸡蛋', 'source': 'model'},
+            {'name': '米饭', 'source': 'model'},
+          ],
         },
         attachments: const <DailyRecordAttachment>[],
         createdAt: '2026-06-10T08:00:00.000Z',

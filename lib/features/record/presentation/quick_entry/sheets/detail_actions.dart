@@ -13,6 +13,7 @@ import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/record/presentation/providers/meal_analysis.dart';
 import 'package:luminous/features/record/presentation/quick_entry/core/quick_entry_providers.dart';
 import 'package:luminous/features/record/presentation/quick_entry/sheets/actions/record_detail_actions.dart';
 import 'package:luminous/features/record/presentation/utils/detail_labels.dart';
@@ -124,7 +125,9 @@ Future<void> retryMealAnalysis({
 }) async {
   final l10n = context.l10n;
   final outcome = await RetryMealAnalysisUseCase(
-    repository: ref.read(quickEntryDailyRecordWriterProvider),
+    analyze: (recordId) async {
+      await ref.read(mealRemoteDataSourceProvider).analyze(recordId);
+    },
     emitDataChange: ref.read(emitQuickEntryDataChangeProvider),
   )(record);
 
@@ -138,6 +141,7 @@ Future<void> retryMealAnalysis({
       await Toast.show(context, l10n.recordMealAnalysisRetryFailedToast);
     case RetryMealAnalysisQueued():
       ref.invalidate(dailyRecordDetailProvider(record.id));
+      ref.invalidate(mealAnalysisProvider(record.id));
       if (!context.mounted) return;
       await Toast.show(context, l10n.recordMealAnalysisRetryingToast);
   }

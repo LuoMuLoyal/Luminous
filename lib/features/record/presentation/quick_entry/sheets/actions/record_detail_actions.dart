@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:luminous/features/record/domain/entities/inputs.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/services/quick_entry.dart';
 import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
@@ -70,47 +69,29 @@ final class RetryMealAnalysisFailed extends RetryMealAnalysisOutcome {
 
 /// Re-runs AI analysis for a failed / stale meal record.
 ///
-/// The server treats "a patch carrying exactly one image" as a new analysis
-/// request (sourceRevision bumps and the job is re-queued), so re-submitting the
-/// record's existing image is the whole retry — no dedicated endpoint.
+/// Calls `POST /api/v1/user/meal/:recordId/analyze`. Without exactly one image
+/// the server cannot analyze, so the use case reports that instead of faking
+/// success.
 class RetryMealAnalysisUseCase {
   const RetryMealAnalysisUseCase({
-    required this.repository,
+    required this.analyze,
     required this.emitDataChange,
   });
 
-  final DailyRecordWriter repository;
+  final Future<void> Function(String recordId) analyze;
   final EmitDataChangeTopic emitDataChange;
 
   Future<RetryMealAnalysisOutcome> call(DailyRecordItem record) async {
-    final attachments = record.attachments
+    final imageCount = record.attachments
         .where((item) => item.kind == DailyRecordAttachmentKind.image)
-        .map(
-          (item) => DailyRecordAttachmentInput(
-            objectKey: item.objectKey,
-            bucket: item.bucket,
-            provider: item.provider,
-            fileName: item.fileName,
-            contentType: item.contentType,
-            sizeBytes: item.sizeBytes,
-            width: item.width,
-            height: item.height,
-            publicUrl: item.publicUrl,
-          ),
-        )
-        .toList(growable: false);
+        .length;
 
-    // Without exactly one image the server does not re-queue; report that
-    // instead of faking success.
-    if (attachments.length != 1) {
+    if (imageCount != 1) {
       return const RetryMealAnalysisNoImage();
     }
 
     try {
-      await repository.update(
-        record.id,
-        DailyRecordUpdateInput(attachments: attachments),
-      );
+      await analyze(record.id);
     } catch (error) {
       return RetryMealAnalysisFailed(error);
     }

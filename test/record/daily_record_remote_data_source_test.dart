@@ -488,28 +488,10 @@ class _FakeDailyRecordAdapter implements HttpClientAdapter {
       'note': null,
       'source': 'manual',
       'payload': <String, Object?>{
-        'mealAnalysis': <String, Object?>{
-          'analysisStatus': 'analyzed',
-          'calorieRange': <String, Object?>{
-            'min': 520,
-            'max': 780,
-            'unit': 'kcal',
-            'bucket': 'medium',
-          },
-          'dishes': <Object?>[
-            <String, Object?>{'name': '米饭', 'source': 'model'},
-            <String, Object?>{'name': '鸡胸肉', 'source': 'model'},
-          ],
-          'items': <Object?>[
-            <String, Object?>{
-              'rank': 1,
-              'kind': 'protein',
-              'polarity': 'good',
-              'headline': '蛋白充足',
-              'detail': '这一餐的蛋白质摄入充足',
-            },
-          ],
-        },
+        'dishes': <Object?>[
+          <String, Object?>{'name': '米饭', 'source': 'model'},
+          <String, Object?>{'name': '鸡胸肉', 'source': 'model'},
+        ],
       },
       'mealAnalysisStatus': 'analyzed',
       'mealAnalysisUpdatedAt': '2026-07-01T10:00:00.000Z',

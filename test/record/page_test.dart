@@ -1963,28 +1963,10 @@ void main() {
         itemUnit: null,
         itemNote: null,
         itemPayload: const {
-          'mealAnalysis': {
-            'analysisStatus': 'analyzed',
-            'calorieRange': {
-              'min': 520,
-              'max': 780,
-              'unit': 'kcal',
-              'bucket': 'medium',
-            },
-            'dishes': [
-              {'name': '米饭', 'source': 'model'},
-              {'name': '鸡胸肉', 'source': 'model'},
-            ],
-            'items': [
-              {
-                'rank': 1,
-                'kind': 'protein',
-                'polarity': 'good',
-                'headline': '蛋白充足',
-                'detail': '这一餐的蛋白质摄入充足',
-              },
-            ],
-          },
+          'dishes': [
+            {'name': '米饭', 'source': 'model'},
+            {'name': '鸡胸肉', 'source': 'model'},
+          ],
         },
         itemMealAnalysisStatus: 'analyzed',
         itemMealHeadline: '蛋白充足',
@@ -1999,9 +1981,9 @@ void main() {
 
       final dashboard = await fetchDashboard(repo, DateTime(2026, 6, 6));
 
-      // 标题行 = 最重要的一条结论;第二行 = 那句话本身;区间走右侧角标位。
+      // 标题行 = 列表投影 headline;完整结论走 GET /meal/:id;区间走右侧角标位。
       expect(dashboard.timeline.single.rawTitle, '蛋白充足');
-      expect(dashboard.timeline.single.value, '这一餐的蛋白质摄入充足');
+      expect(dashboard.timeline.single.value, isNull);
       expect(dashboard.timeline.single.badgeKey, isNull);
       expect(dashboard.timeline.single.mealCalorieLabel, '500–800');
     },
