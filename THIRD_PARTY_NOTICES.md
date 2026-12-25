@@ -151,16 +151,16 @@ Luminous host components. Each vendored file keeps its attribution header; the u
 
 | Source project | Upstream commit | Licence / copyright | Vendored into |
 | --- | --- | --- | --- |
-| DoseWise (`MalicKAbdullah/dosewise`) | `cc9ac1e` | MIT — Copyright (c) 2026 Abdullah Malik | `imported/calendar/record_heatmap.dart` |
+| DoseWise (`MalicKAbdullah/dosewise`) | `cc9ac1e` | MIT — Copyright (c) 2026 Abdullah Malik | `lib/features/health_data/presentation/widgets/calendar/record_heatmap.dart` |
 | My-Workouts (`chathushkaimasara/My-Workouts`) | `32ea39b` | MIT — Copyright (c) 2026 Chathushka Imasara | `lib/features/workout/presentation/widgets/{body_anatomy_map,exercise_database,workout_progress_chart,workout_route_preview}.dart` |
 | Mobile Nutrition (`vincentkims49/mobile-nutrition-app`) | `601d7c3` | MIT — Copyright (c) 2023 Vincent Kimanzi | `imported/meal/meal_nutrition_card.dart` |
 | Cal-AI (`ovishkh/Cal-AI`) | `76f3062` | MIT — Copyright (c) 2024 Ovi Shekh | `imported/meal/meal_macro_breakdown_card.dart` |
 | vitalyzer (`veysel-ozdemir/vitalyzer`) | `dbde3a5` | MIT — Copyright (c) 2025 Veysel Ozdemir | `imported/meal/meal_nutrient_target_bars.dart` |
-| Calories-Tracking (`qtuwn/Calories-Tracking`) | `2897c97` | MIT — Copyright (c) 2026 qtuwn | `lib/features/plan/presentation/widgets/meal_plan_summary_card.dart`, `imported/meal/meal_hydration_tile.dart` |
-| HealthPi Move (`Protocentral/healthypi_move_flutter`) | `9871339` | MIT — Copyright (c) 2024-2026 ProtoCentral | `imported/health/{health_ring_gauge,health_sparkline,health_trend_charts}.dart` |
-| WaterPulse (`Yigtwxx/WaterPulse`) | `d0388ee` | MIT — Copyright (c) 2025 Yiğit ERDOĞAN | `imported/health/water/drop_gauge.dart` |
-| GenUI Personal Health Companion (`rebelappstudio/genui_personal_health_companion`) | `47786ae` | MIT — Copyright (c) 2026 Rebel App Studio | `imported/health/health_sleep_chart.dart` |
-| FITNS (`Parthmagdum/FITNS`) | `fed7119` | MIT — Copyright (c) 2026 Parth Magdum | `imported/activity/{week_bars,step_bars,sleep_summary_card}.dart`, `imported/vitals/{weight_trend_card,weight_insights}.dart` |
+| Calories-Tracking (`qtuwn/Calories-Tracking`) | `2897c97` | MIT — Copyright (c) 2026 qtuwn | `lib/features/plan/presentation/widgets/meal_plan_summary_card.dart`, `lib/features/health_data/presentation/widgets/hydration/meal_hydration_tile.dart` |
+| HealthPi Move (`Protocentral/healthypi_move_flutter`) | `9871339` | MIT — Copyright (c) 2024-2026 ProtoCentral | `lib/features/health_data/presentation/widgets/health/{health_ring_gauge,health_sparkline,health_trend_charts}.dart` |
+| WaterPulse (`Yigtwxx/WaterPulse`) | `d0388ee` | MIT — Copyright (c) 2025 Yiğit ERDOĞAN | `lib/features/health_data/presentation/widgets/health/water/drop_gauge.dart` |
+| GenUI Personal Health Companion (`rebelappstudio/genui_personal_health_companion`) | `47786ae` | MIT — Copyright (c) 2026 Rebel App Studio | `lib/features/health_data/presentation/widgets/health/health_sleep_chart.dart` |
+| FITNS (`Parthmagdum/FITNS`) | `fed7119` | MIT — Copyright (c) 2026 Parth Magdum | `lib/features/health_data/presentation/widgets/activity/{week_bars,step_bars,sleep_summary_card}.dart`, `lib/features/health_data/presentation/widgets/vitals/{weight_trend_card,weight_insights}.dart` |
 | health_tracker_reports (`mandarnilange/health_tracker_reports`) | `146409e` | MIT — Copyright (c) 2025 Mandar Nilange | `lib/features/labs/presentation/widgets/{biomarker_card,comparison_table}.dart`, `lib/features/labs/presentation/widgets/vitals/{vital_trend_chart,trend_indicator,vital_input_field}.dart` |
 | Cura (`Tarun-032/Cura`) — Apache-2.0 NOTICE preserved in vendored files | `b417455` | Apache-2.0 — Copyright 2026 Tarun-032 | `lib/features/labs/presentation/widgets/{cura_trend_chart,cura_result_rows,cura_document_row,cura_timeline}.dart` |
 | medication-tracker (`DevMostafaHegazy/medication-tracker`) | `9e8c23d` | MIT — Copyright (c) 2026 Mostafa Hegazy | `lib/features/meds/presentation/widgets/{blister_strip,medicine_card,taper_timeline,dose_history_calendar}.dart` + `{blister,taper,history,common,day_arc}/` + `imported/shared/notice_content_card.dart` |

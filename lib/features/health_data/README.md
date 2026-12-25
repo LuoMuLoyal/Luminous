@@ -7,18 +7,23 @@ status: active
 owner: frontend
 ---
 
-# lib/features/health_data — 健康平台同步
+# lib/features/health_data — 健康平台同步与 health-kit 组件
 
-读取 iOS HealthKit 与 Android Health Connect 的健康指标并写入 daily record，提供统一指标实体、权限以及手动和前台自动同步能力。
+读取 iOS HealthKit 与 Android Health Connect 的健康指标并写入 daily record，提供统一指标实体、权限以及手动和前台自动同步能力。`presentation/` 同时承接 record 表面上的日历热力图、饮水、趋势、睡眠与体重趋势组件。
 
 ## 职责与边界
 
 - 管:`HealthMetric`(13 类指标)/`HealthPermissionStatus`/`HealthSyncResult` 实体;
   `HealthSyncRepository`(平台可用性/权限/读取/syncToRecords);手动同步页
-  `/health-sync`;自动同步偏好(本地 SharedPreferences)。
-- 不管:daily record 的存储、展示与业务口径在 record feature(经
-  `dailyRecordRepositoryProvider` 写入);健康档案(过敏/疾病/当前用药)在
-  health_context;后台自动同步执行器尚未接入(见 health_auto_sync.dart)。
+  `/health-sync`;自动同步偏好(本地 SharedPreferences);以及
+  `calendar.heatmap`、`water.hydration_tile`、`water.drop_gauge`、
+  `health.goal_ring`、`health.trend_chart`、`water.week_bars`、
+  `health.bar_chart`、`health.sleep_chart`、`vitals.weight_trend`、
+  `sleep.summary_card`。
+- 不管:daily record 的存储、录入与时间线在 record feature(经
+  `dailyRecordRepositoryProvider` 写入);习惯进度环在 habit;测量进度图在
+  workout;健康档案(过敏/疾病/当前用药)在 health_context;后台自动同步执行器
+  尚未接入(见 health_auto_sync.dart)。
 
 ## 对外契约
 
@@ -26,9 +31,11 @@ owner: frontend
   (`/health-sync`)。
 - 导出:`domain/entities/health_metric.dart`(`HealthMetricType`/`HealthMetric`)、
   `domain/entities/health_permission.dart`、`domain/repositories/health_sync.dart`
-  (`HealthSyncRepository`)。
-- 被依赖:当前无其他 feature 直接 import(仅 `lib/app/router.dart` 引 routes);
-  写入口经 record 的 `dailyRecordRepositoryProvider`。
+  (`HealthSyncRepository`);health-kit 组件经 `presentation/components/catalog.dart`
+  注册，由 `lib/app/composition/components/registry.dart` 装配。
+- 被依赖:record 表面仍把上述 health-kit id 列在 owned 里;写入口经 record 的
+  `dailyRecordRepositoryProvider`。health-kit 组件读取 record 的
+  `presentation/providers/` 接缝。
 
 ## 不变量
 
@@ -58,7 +65,7 @@ owner: frontend
 
 ## 依赖禁区
 
-- 跨 feature 只依赖 domain 接口/实体;不 import 其他 feature 的 presentation。
+- 跨 feature 只依赖 domain 接口/实体，或对方已发布的 `presentation/providers/` 接缝；不 import 其他 feature 的普通 presentation。
 - 平台能力(health 插件)只进 `data/datasources/`;测试一律注入 fake datasource。
 
 ## 陷阱与决策

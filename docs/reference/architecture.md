@@ -90,7 +90,7 @@ lib/
 │   ├── generative/        # Experimental A2UI generative surface slot (off by default)
 │   ├── habit/             # Habit check-ins and the habit progress ring component
 │   ├── health_context/    # User health profile (onboarding, allergies, conditions)
-│   ├── health_data/       # Health platform data import and sync
+│   ├── health_data/       # Health platform sync and imported health-kit surface components
 │   ├── health_event/      # User-confirmed health observation lifecycle and daily outcomes
 │   ├── labs/              # Lab reports, trends, and lab surface components
 │   ├── legal/             # Legal document list and detail (terms/privacy)
