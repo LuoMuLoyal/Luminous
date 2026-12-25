@@ -108,13 +108,13 @@ owner: frontend
   聚合口径已退役;`trends` 静态字段仍保留给旧看板模型,不再驱动任何趋势 UI。
 
 - 开源导入组件包按领域拆为六个官方 builtin 插件，均默认关闭、独立挂闸：
-  - `luminous.health-kit`：日历热力图、指标进度图、饮水进度卡/周柱、饮水水滴进度计、饮水目标环、趋势折线/柱图、体重趋势、睡眠摘要卡与睡眠分期图；习惯进度环由 habit 注册，record 表面仍把该 id 列在 owned 里；
+  - `luminous.health-kit`：日历热力图、饮水进度卡/周柱、饮水水滴进度计、饮水目标环、趋势折线/柱图、体重趋势、睡眠摘要卡与睡眠分期图；习惯进度环由 habit 注册，测量进度图由 workout 注册，record 表面仍把这些 id 列在 owned 里；
   - `luminous.meal-kit`：餐食摘要、宏量营养环与三大营养素目标条；计划摘要由 plan 注册，record 表面仍把该 id 列在 owned 里；
-  - `luminous.workout-kit`：肌群图、动作库与运动轨迹预览；
+  - `luminous.workout-kit`：运动组件由 workout 注册，record 表面仍把这些 id 列在 owned 里；
   - `luminous.labs-kit`：化验组件由 labs 注册，record 表面仍把这些 id 列在 owned 里；
   - `luminous.meds-kit`：用药组件由 meds 注册，record 表面仍把这些 id 列在 owned 里；
   - `luminous.cycle-kit`：周期组件由 cycle 注册，record 表面仍把这些 id 列在 owned 里。
-  vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health}/`；关闭的插件对应组件不注册、
+  vendored 源码放在 `presentation/widgets/imported/{calendar,meal,health}/`；关闭的插件对应组件不注册、
   不进默认布局，启用后可在对应 surface 的组件目录中可选挂载（record 全部；labs 组件可在 review；
   `drug.blister_strip` / `drug.stock_card` 可在 medicine/today；`dose.taper_timeline` 可在 medicine；
   `dose.history_calendar` 可在 medicine/review）。`cycle.phase_cards` 由 cycle 的 `domain/phase.dart`

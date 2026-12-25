@@ -7,23 +7,25 @@ status: active
 owner: frontend
 ---
 
-# lib/features/workout — 运动分析纯领域
+# lib/features/workout — 运动分析与运动组件
 
 从 My-Workouts（MIT，`32ea39b`）与 PulseFit（MIT，`3b4282f`）移植的运动分析纯规则：
 Epley 1RM / PR、按周几排程、打卡日统计，以及训练量、7 日容量、动作历史与训练摘要。
-只包含 `domain/`，不依赖 Flutter / Riverpod / 本地存储或 Firebase 等胶水。
+`presentation/` 承接 record 表面上的肌群图、动作库、轨迹预览与测量进度图。
 
 ## 职责与边界
 
 - 管:`domain/entities/workout.dart`（`WorkoutExercise` / `WorkoutDay` /
   `WorkoutSession` / `WeightRecord`）、`domain/strength/one_rep_max.dart`、
   `domain/schedule/weekly_schedule.dart`、`domain/attendance/gym_attendance.dart`、
-  `domain/sessions/workout_analytics.dart`。
-- 不管:UI 展示、持久化与同步、健康平台读取（归 `health_data`）。
+  `domain/sessions/workout_analytics.dart`，以及 `body.anatomy_map`、
+  `workout.exercise_library`、`workout.route_preview`、`trend.measurement_progress`。
+- 不管:日常记录录入与时间线（record）、健康平台读取（归 `health_data`）。
 
 ## 对外契约
 
-- 由 `record` / 未来的运动页面在 application 层组合调用；当前无 presentation 层。
+- 无独立路由；组件经 `presentation/components/catalog.dart` 注册，由 `lib/app/composition/components/registry.dart` 装配。
+- 被依赖：record 表面仍把这些组件 id 列在 owned 里。
 - 所有结果均为一般健身估算，**不是医疗建议**。
 
 ## 不变量

@@ -114,7 +114,7 @@ lib/
 │   ├── skills/            # Assistant skill install, local import, enablement
 │   ├── support/           # Support resources (data + domain only)
 │   ├── today/             # Today dashboard + AI analysis
-│   └── workout/           # Workout records and related surfaces
+│   └── workout/           # Workout rules and imported workout surface components
 │
 ├── theme/                 # Forui CLI 生成的样式（hand-edit 禁止）
 │
@@ -172,6 +172,8 @@ lib/features/<feature>/
 **标准**（data + domain + presentation）：`assistant`、`auth`、`channels`、
 `connectors`、`cycle`、`dose`、`habit`、`health_data`、`health_event`、`labs`、`legal`、`medicine`、`meds`、`mine`、`notification`、
 `plan`、`plugins`、`reminder`、`review`、`runners`、`safety`、`scan`、`search`、`shell`、`skills`
+
+**domain + presentation**：`workout`（运动规则与 record 表面上的运动组件）
 
 **data + presentation**：`clinic`（就诊摘要预览、PDF 与可撤销分享）
 

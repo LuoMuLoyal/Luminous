@@ -152,7 +152,7 @@ Luminous host components. Each vendored file keeps its attribution header; the u
 | Source project | Upstream commit | Licence / copyright | Vendored into |
 | --- | --- | --- | --- |
 | DoseWise (`MalicKAbdullah/dosewise`) | `cc9ac1e` | MIT — Copyright (c) 2026 Abdullah Malik | `imported/calendar/record_heatmap.dart` |
-| My-Workouts (`chathushkaimasara/My-Workouts`) | `32ea39b` | MIT — Copyright (c) 2026 Chathushka Imasara | `imported/workout/{body_anatomy_map,exercise_database,workout_progress_chart,workout_route_preview}.dart` |
+| My-Workouts (`chathushkaimasara/My-Workouts`) | `32ea39b` | MIT — Copyright (c) 2026 Chathushka Imasara | `lib/features/workout/presentation/widgets/{body_anatomy_map,exercise_database,workout_progress_chart,workout_route_preview}.dart` |
 | Mobile Nutrition (`vincentkims49/mobile-nutrition-app`) | `601d7c3` | MIT — Copyright (c) 2023 Vincent Kimanzi | `imported/meal/meal_nutrition_card.dart` |
 | Cal-AI (`ovishkh/Cal-AI`) | `76f3062` | MIT — Copyright (c) 2024 Ovi Shekh | `imported/meal/meal_macro_breakdown_card.dart` |
 | vitalyzer (`veysel-ozdemir/vitalyzer`) | `dbde3a5` | MIT — Copyright (c) 2025 Veysel Ozdemir | `imported/meal/meal_nutrient_target_bars.dart` |
