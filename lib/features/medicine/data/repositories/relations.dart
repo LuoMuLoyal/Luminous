@@ -94,6 +94,9 @@ class LucentMedicineRelationsRepository implements MedicineRelationsRepository {
 MedicineRelationsRepository medicineRelationsRepository(Ref ref) {
   final client = ref.watch(lucentClientProvider);
   return LucentMedicineRelationsRepository(
-    remote: MedicineRelationsRemoteDataSource(api: client.medicines),
+    remote: MedicineRelationsRemoteDataSource(
+      api: client.medicines,
+      safetyApi: client.safety,
+    ),
   );
 }

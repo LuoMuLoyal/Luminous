@@ -16,10 +16,12 @@ import 'package:luminous/shared/domain/failure.dart';
 class MedicineRelationsRemoteDataSource {
   const MedicineRelationsRemoteDataSource({
     required this.api,
+    required this.safetyApi,
     this.mapper = const MedicineRelationsMapper(),
   });
 
   final MedicinesApi api;
+  final SafetyApi safetyApi;
   final MedicineRelationsMapper mapper;
 
   Future<GraphQueryResult<MechanismPath>> mechanismPaths(
@@ -96,7 +98,7 @@ class MedicineRelationsRemoteDataSource {
   }
 
   Future<MedicationOverview> medicationOverview() async {
-    final response = await api.getMedicationOverview();
+    final response = await safetyApi.getMedicationOverview();
     return mapper.medicationOverview(
       _require(response.data, 'medication overview'),
     );

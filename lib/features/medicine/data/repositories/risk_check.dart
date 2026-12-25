@@ -60,7 +60,7 @@ class LucentMedicineRiskCheckRepository implements MedicineRiskCheckRepository {
 MedicineRiskCheckRepository medicineRiskCheckRepository(Ref ref) {
   final client = ref.watch(lucentClientProvider);
   final remoteDataSource = MedicineRiskCheckRemoteDataSource(
-    api: client.medicines,
+    api: client.safety,
     mapper: const MedicineRiskCheckMapper(),
   );
   return LucentMedicineRiskCheckRepository(remoteDataSource: remoteDataSource);

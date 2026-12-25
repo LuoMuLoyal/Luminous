@@ -5,8 +5,8 @@ import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 
 /// Remote data source for medicine risk check records.
 ///
-/// Calls the generated [MedicinesApi] to interact with
-/// GET/POST `/api/v1/medicines/risk-check` and maps the response DTOs to
+/// Calls the generated [SafetyApi] to interact with
+/// GET/POST `/api/v1/safety` and maps the response DTOs to
 /// domain entities via [MedicineRiskCheckMapper].
 ///
 /// Transport only: returns a plain `Future` and throws — an empty success
@@ -18,7 +18,7 @@ class MedicineRiskCheckRemoteDataSource {
     required this.mapper,
   });
 
-  final MedicinesApi api;
+  final SafetyApi api;
   final MedicineRiskCheckMapper mapper;
 
   /// GET — reads existing records from the database (static + llm).

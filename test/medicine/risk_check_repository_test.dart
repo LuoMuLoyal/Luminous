@@ -10,7 +10,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../helpers/task_either.dart';
 
-class _MockMedicinesApi extends Mock implements MedicinesApi {}
+class _MockSafetyApi extends Mock implements SafetyApi {}
 
 MedicineRiskCheckRecordResponseResult _recordResult() {
   return MedicineRiskCheckRecordResponseResult(
@@ -40,7 +40,7 @@ MedicineRiskCheckRecordResponse _record() {
 Response<T> _apiResponse<T>(T data) {
   return Response<T>(
     data: data,
-    requestOptions: RequestOptions(path: '/api/v1/medicines/risk-check'),
+    requestOptions: RequestOptions(path: '/api/v1/safety'),
     statusCode: 200,
   );
 }
@@ -49,10 +49,10 @@ Response<T> _apiResponse<T>(T data) {
 /// `application/problem+json` (server business failure).
 DioException _problemDetails404({String code = 'RISK_CHECK_NOT_FOUND'}) {
   return DioException(
-    requestOptions: RequestOptions(path: '/api/v1/medicines/risk-check'),
+    requestOptions: RequestOptions(path: '/api/v1/safety'),
     type: DioExceptionType.badResponse,
     response: Response(
-      requestOptions: RequestOptions(path: '/api/v1/medicines/risk-check'),
+      requestOptions: RequestOptions(path: '/api/v1/safety'),
       statusCode: 404,
       headers: Headers.fromMap({
         Headers.contentTypeHeader: ['application/problem+json'],
@@ -70,10 +70,10 @@ DioException _problemDetails404({String code = 'RISK_CHECK_NOT_FOUND'}) {
 /// A 400 body that is not Problem Details (protocol invariant violation).
 DioException _nonProblemBody400() {
   return DioException(
-    requestOptions: RequestOptions(path: '/api/v1/medicines/risk-check'),
+    requestOptions: RequestOptions(path: '/api/v1/safety'),
     type: DioExceptionType.badResponse,
     response: Response(
-      requestOptions: RequestOptions(path: '/api/v1/medicines/risk-check'),
+      requestOptions: RequestOptions(path: '/api/v1/safety'),
       statusCode: 400,
       headers: Headers.fromMap({
         Headers.contentTypeHeader: ['application/json'],
@@ -84,12 +84,12 @@ DioException _nonProblemBody400() {
 }
 
 void main() {
-  late _MockMedicinesApi api;
+  late _MockSafetyApi api;
   late MedicineRiskCheckRemoteDataSource dataSource;
   late LucentMedicineRiskCheckRepository repository;
 
   setUp(() {
-    api = _MockMedicinesApi();
+    api = _MockSafetyApi();
     dataSource = MedicineRiskCheckRemoteDataSource(
       api: api,
       mapper: const MedicineRiskCheckMapper(),
