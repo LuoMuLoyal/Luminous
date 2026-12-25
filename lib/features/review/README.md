@@ -9,18 +9,18 @@ owner: frontend
 
 # review
 
-一句话：五 tab shell 中的「回顾」tab（`Routes.review`）。面向用户，它按周、月展示覆盖率、趋势与值得注意的变化，并保留事件回顾；面向 agent，它把周报、月报摘要持久化为长期记忆，由报告摘要工具按区间或最近若干份读取。事件动作已收口 Today；就诊摘要预览、PDF 导出与可撤销分享放在「更多」入口。
+一句话：五 tab shell 中的「回顾」tab（`Routes.review`）。面向用户，它按周、月展示覆盖率、趋势与值得注意的变化，并保留事件回顾；面向 agent，它把周报、月报摘要持久化为长期记忆，由报告摘要工具按区间或最近若干份读取。事件动作已收口 Today；「更多」入口经 composition 打开 clinic 的就诊摘要预览与分享管理。
 
 ## 职责与边界
 
-- 管：纵向洞察主路径装配（`widgets/views/review_view.dart` + `presentation/pages/page.dart`），数据来自 `reviewDashboardProvider`（metrics/trends/findings + observedMetric 覆盖率语义）；event review 读模型与 provider（`domain/entities/review.dart`、`presentation/providers/review.dart`）；周期切换状态（`reviewDashboardSelectedQueryProvider`）与单维趋势维度（`reviewTrendDimensionProvider`）；冷启动记录引导；event review 详情页 `/review/:eventId`；就诊摘要预览/PDF/分享；周期 AI 摘要的生成与状态。
-- 不管：健康事件创建/check-in/结束动作归 `health_event` 与 Today；导出任务状态归 `settings`；建议历史数据归 `today`；每日记录本体归 `record`；报告摘要的持久化与 agent 侧读取在 Lucent。
+- 管：纵向洞察主路径装配（`widgets/views/review_view.dart` + `presentation/pages/page.dart`），数据来自 `reviewDashboardProvider`（metrics/trends/findings + observedMetric 覆盖率语义）；event review 读模型与 provider（`domain/entities/review.dart`、`presentation/providers/review.dart`）；周期切换状态（`reviewDashboardSelectedQueryProvider`）与单维趋势维度（`reviewTrendDimensionProvider`）；冷启动记录引导；event review 详情页 `/review/:eventId`；周期 AI 摘要的生成与状态。
+- 不管：健康事件创建/check-in/结束动作归 `health_event` 与 Today；就诊摘要预览/PDF/分享归 `clinic`；导出任务状态归 `settings`；建议历史数据归 `today`；每日记录本体归 `record`；报告摘要的持久化与 agent 侧读取在 Lucent。
 - **没有 legacy 兼容页**：AI 摘要（`ai_summary.event` / `ai_summary.period`）、建议历史（`history.suggestion`）、周期视图（`readiness.period` / `findings.period` / `patterns.period`）都是组件系统里的可编排组件，**默认不上屏**，用户从编排页自行添加。周期与事件是并列的产品视角，不是新旧替代。
 - 桌面端与手机端渲染同一份表面布局（`ComponentHostGridSliver`，`SurfaceId.review`）：桌面 ≥1200 走两列，单列条目按竖向流动分配，卡片等宽、不出现占满整列的组件；骨架镜像新区块顺序。
 
 ## 对外契约
 
-- 路由：`Routes.review` = `/review`（第 4 shell branch，tab key 兼容保留 `shell-tab-report`）；`Routes.reviewClinicSummaryShared` = `/review/clinic-summary/:token`（免登录 deep link）；`Routes.reviewDetail` = `/review/review/:eventId`。legacy dashboard 路由已移除。
+- 路由：`Routes.review` = `/review`（第 4 shell branch，tab key 兼容保留 `shell-tab-report`）；`Routes.reviewDetail` = `/review/review/:eventId`。公开分享页 `/review/clinic-summary/:token` 归 `clinic`。legacy dashboard 路由已移除。
 - 组件：`presentation/components/catalog.dart` 定义 review surface 的组件目录与默认布局（`period.switch`、`coverage.strip`、`overview.noteworthy`、`overview.record_guide`、`event.*`、`trend.single`、`trend.multi`、`history.review` 等）；`period.dart` 注册周期视角组件（`readiness.period`、`findings.period`、`ai_summary.period`、`patterns.period`、`history.suggestion`）；`dose.adherence` 为 `luminous.adherence` 插件闸控的可选用药依从卡（近 7 天 / 本月，按已到期剂次统计，不进默认布局）。
 - 导出：`reviewCurrentProvider` / `reviewLastCurrentProvider` / `reviewHistoryProvider` / `reviewHistoryStatusProvider` / `reviewDetailProvider`、`reviewRepositoryProvider` / `reviewDashboardRepositoryProvider`、`reviewDashboardProvider` / `reviewDashboardSelectedQueryProvider` / `reviewLastDashboardProvider` / `reviewTrendDimensionProvider`、`EventReview` / `ReviewDashboard` 等 entity。
 - AI 摘要：`presentation/providers/ai_summary.dart` 调 Lucent `POST /user/summary/generate`（流式 / 异步），周期摘要按 `last7Days` / `last30Days` 生成，支持状态机与重试。
@@ -36,7 +36,7 @@ owner: frontend
 - 冷启动判定：无 active/ended 事件 且 dashboard metrics 为空或全部 insufficient（或 trends 全空）→ 记录引导区；否则降级轻量解释卡 + 记录后预览预告卡。
 - 四段 `ReviewSections` 各自独立 available/unknown，单段缺失不得锁整页。
 - 契约外枚举/原因码折叠为 `unknown` 并保留原文；`ReviewEventStatus.unknown` 不得发给后端；时间戳保持契约原文，本地化格式化只在 presentation。
-- 就诊摘要分享可撤销：`ClinicSummaryShareList.revoke`（DELETE `/user/clinic/shares/{shareId}`）；token 分享页免登录、只渲染 PDF 下载。
+- 「更多」里的就诊摘要与分享管理只负责入口，具体预览/分享由 `clinic` 完成。
 
 ## 面向 agent 的长期记忆
 

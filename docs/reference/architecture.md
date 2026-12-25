@@ -78,10 +78,11 @@ lib/
 │   ├── domain/            # failure 词汇（failure.dart）、语义枚举（semantic.dart）
 │   └── design/            # 跨 feature 共用的视图令牌（medicine workspace / review dashboard）
 │
-├── features/              # Business feature modules (27)
+├── features/              # Business feature modules (28)
 │   ├── assistant/         # AI health assistant chat
 │   ├── auth/              # Login, register, OAuth (WeChat, Apple, QQ, Google)
 │   ├── channels/          # IM channel bind, pairing, bot credentials, outbound send
+│   ├── clinic/            # Clinic summary preview, PDF, and revocable shares
 │   ├── connectors/        # MCP connector catalog, install, probe, OAuth
 │   ├── customizer/        # Surface customizer: layout draft, reorder, width tier
 │   ├── generative/        # Experimental A2UI generative surface slot (off by default)
@@ -160,9 +161,11 @@ lib/features/<feature>/
 **四层齐全**（application + data + domain + presentation）：`customizer`、`generative`、`record`、
 `settings`、`today`
 
-**标准**（data + domain + presentation）：`assistant`、`auth`、`channels`、`connectors`、
-`health_data`、`health_event`、`legal`、`medicine`、`mine`、`notification`、`plugins`、
-`review`、`runners`、`scan`、`search`、`shell`、`skills`
+**标准**（data + domain + presentation）：`assistant`、`auth`、`channels`、
+`connectors`、`health_data`、`health_event`、`legal`、`medicine`、`mine`、`notification`、
+`plugins`、`review`、`runners`、`scan`、`search`、`shell`、`skills`
+
+**data + presentation**：`clinic`（就诊摘要预览、PDF 与可撤销分享）
 
 **无 presentation**（只对外提供数据与领域接口，由 `lib/app/composition/` 装配）：`health_context`、
 `support`
