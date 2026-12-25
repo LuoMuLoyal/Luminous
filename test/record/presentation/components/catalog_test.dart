@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/cycle/presentation/components/catalog.dart';
 import 'package:luminous/features/labs/presentation/components/catalog.dart';
+import 'package:luminous/features/plan/presentation/components/catalog.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
 
 /// record 表面的组件目录契约。
@@ -21,6 +22,7 @@ ComponentRegistry _recordRegistry() {
   registerRecordComponents(registry);
   registerLabsComponents(registry);
   registerCycleComponents(registry);
+  registerPlanComponents(registry);
   return registry;
 }
 

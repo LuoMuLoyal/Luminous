@@ -13,9 +13,9 @@ import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
-import 'package:luminous/features/record/data/datasources/plans_remote.dart';
-import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
-import 'package:luminous/features/record/domain/repositories/plan.dart';
+import 'package:luminous/features/plan/data/datasources/remote.dart';
+import 'package:luminous/features/plan/domain/entities/plan.dart';
+import 'package:luminous/features/plan/domain/repositories/plan.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Cache-first implementation of [PlanRepository].

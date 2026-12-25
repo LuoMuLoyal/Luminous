@@ -1,6 +1,6 @@
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
-import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
-import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/plan/domain/entities/plan.dart';
+import 'package:luminous/features/plan/presentation/providers/data_access.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'plan.g.dart';

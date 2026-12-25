@@ -1,5 +1,5 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
+import 'package:luminous/features/plan/domain/entities/plan.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Domain boundary for Lucent meal plans (`/api/v1/plans`).

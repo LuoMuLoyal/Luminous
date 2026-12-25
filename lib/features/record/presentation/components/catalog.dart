@@ -13,7 +13,6 @@ import 'package:luminous/features/record/presentation/widgets/imported/health/tr
 import 'package:luminous/features/record/presentation/widgets/imported/health/water/drop_gauge_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/hydration_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_nutrition_card.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/meal/plan_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/medicine/sections/blister_section.dart';
@@ -199,7 +198,6 @@ void registerRecordComponents(
     registry.registerDescriptor(const _MealNutritionComponent());
     registry.registerDescriptor(const _MealMacroComponent());
     registry.registerDescriptor(const _NutrientTargetComponent());
-    registry.registerDescriptor(const _MealPlanSummaryComponent());
   }
   if (registerWorkoutKit) {
     registry.registerDescriptor(const _BodyMapComponent());
@@ -538,31 +536,6 @@ class _NutrientTargetComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const MealNutrientTargetSection();
-}
-
-class _MealPlanSummaryComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _MealPlanSummaryComponent();
-
-  @override
-  ComponentId get id => recordMealPlanSummaryId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const MealPlanSummarySection();
 }
 
 class _SleepChartComponent extends ComponentDescriptor<NoComponentConfig> {

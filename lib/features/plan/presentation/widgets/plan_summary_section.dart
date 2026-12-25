@@ -3,10 +3,10 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
-import 'package:luminous/features/record/presentation/providers/imported/plan.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/meal/editors/plan_editor.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/meal/meal_plan_summary_card.dart';
+import 'package:luminous/features/plan/domain/entities/plan.dart';
+import 'package:luminous/features/plan/presentation/providers/plan.dart';
+import 'package:luminous/features/plan/presentation/widgets/editors/plan_editor.dart';
+import 'package:luminous/features/plan/presentation/widgets/meal_plan_summary_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `meal.plan_summary` component.

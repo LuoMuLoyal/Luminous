@@ -7,10 +7,10 @@ import 'package:luminous/features/cycle/domain/entities/entry.dart';
 import 'package:luminous/features/cycle/domain/repositories/cycle.dart';
 import 'package:luminous/features/labs/domain/entities/report.dart';
 import 'package:luminous/features/labs/domain/repositories/labs.dart';
-import 'package:luminous/features/record/domain/entities/extensions/meal_plan.dart';
+import 'package:luminous/features/plan/domain/entities/plan.dart';
+import 'package:luminous/features/plan/domain/repositories/plan.dart';
 import 'package:luminous/features/record/domain/entities/extensions/med_stock.dart';
 import 'package:luminous/features/record/domain/repositories/meds.dart';
-import 'package:luminous/features/record/domain/repositories/plan.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 final _createdAt = DateTime(2026, 6, 1);
