@@ -9,10 +9,9 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/task_either.dart';
 
-class _MockHealthEventsApi extends Mock implements api.HealthEventsApi {}
+class _MockEventsApi extends Mock implements api.EventsApi {}
 
-class _CreateHealthEventRequestFake extends Fake
-    implements api.CreateHealthEventRequest {}
+class _CreateEventRequestFake extends Fake implements api.CreateEventRequest {}
 
 class _UpsertCheckInRequestFake extends Fake
     implements api.UpsertCheckInRequest {}
@@ -20,17 +19,17 @@ class _UpsertCheckInRequestFake extends Fake
 class _EndRequestFake extends Fake implements api.EndRequest {}
 
 void main() {
-  late _MockHealthEventsApi healthEventsApi;
+  late _MockEventsApi healthEventsApi;
   late LucentHealthEventRepository repository;
 
   setUpAll(() {
-    registerFallbackValue(_CreateHealthEventRequestFake());
+    registerFallbackValue(_CreateEventRequestFake());
     registerFallbackValue(_UpsertCheckInRequestFake());
     registerFallbackValue(_EndRequestFake());
   });
 
   setUp(() {
-    healthEventsApi = _MockHealthEventsApi();
+    healthEventsApi = _MockEventsApi();
     repository = LucentHealthEventRepository(apiClient: healthEventsApi);
   });
 
@@ -87,9 +86,8 @@ void main() {
         'cause (protocol invariant)', () async {
       final malformed = _eventJson()..['endedAt'] = 123;
       when(() => healthEventsApi.active()).thenAnswer(
-        (_) async => _activeResponse(
-          api.HealthEventNullableResponse.fromJson(malformed),
-        ),
+        (_) async =>
+            _activeResponse(api.EventNullableResponse.fromJson(malformed)),
       );
 
       final failure = await expectTaskLeft(repository.fetchActive());
@@ -101,7 +99,7 @@ void main() {
   group('fetchById', () {
     test('maps detail response into domain data', () async {
       when(
-        () => healthEventsApi.getHealthEvent(id: 'event-1'),
+        () => healthEventsApi.getEvent(id: 'event-1'),
       ).thenAnswer((_) async => _eventResponse(_responseEvent(_eventJson())));
 
       final detail = await expectTaskRight(repository.fetchById('event-1'));
@@ -111,7 +109,7 @@ void main() {
 
     test('maps a detail 404 to Right(null)', () async {
       when(
-        () => healthEventsApi.getHealthEvent(id: 'event-1'),
+        () => healthEventsApi.getEvent(id: 'event-1'),
       ).thenThrow(_dioException(404));
 
       expect(await expectTaskRight(repository.fetchById('event-1')), isNull);
@@ -121,7 +119,7 @@ void main() {
   group('fetchHistory', () {
     test('maps history response into domain data', () async {
       when(
-        () => healthEventsApi.listHealthEvents(),
+        () => healthEventsApi.listEvents(),
       ).thenAnswer((_) async => _listResponse([_listEvent(_eventJson())]));
 
       final history = await expectTaskRight(repository.fetchHistory());
@@ -130,7 +128,7 @@ void main() {
 
     test('keeps a legal empty history as Right', () async {
       when(
-        () => healthEventsApi.listHealthEvents(),
+        () => healthEventsApi.listEvents(),
       ).thenAnswer((_) async => _listResponse(const []));
 
       expect(await expectTaskRight(repository.fetchHistory()), isEmpty);
@@ -140,7 +138,7 @@ void main() {
       'maps empty history success body to Left(network, emptyResponse)',
       () async {
         when(
-          () => healthEventsApi.listHealthEvents(),
+          () => healthEventsApi.listEvents(),
         ).thenAnswer((_) async => _emptyListResponse());
 
         final failure = await expectTaskLeft(repository.fetchHistory());
@@ -151,7 +149,7 @@ void main() {
 
     test('404 Problem Details keeps code and status as a Left', () async {
       when(
-        () => healthEventsApi.listHealthEvents(),
+        () => healthEventsApi.listEvents(),
       ).thenThrow(_problemDetails(404, code: 'EVENT_NOT_FOUND'));
 
       final failure = await expectTaskLeft(repository.fetchHistory());
@@ -161,9 +159,7 @@ void main() {
     });
 
     test('maps history network failure to Left(network)', () async {
-      when(
-        () => healthEventsApi.listHealthEvents(),
-      ).thenThrow(_connectionTimeout());
+      when(() => healthEventsApi.listEvents()).thenThrow(_connectionTimeout());
 
       final failure = await expectTaskLeft(repository.fetchHistory());
       expect(failure.kind, LucentFailureKind.network);
@@ -173,8 +169,8 @@ void main() {
   group('writes', () {
     test('maps successful writes, detail, and history responses', () async {
       when(
-        () => healthEventsApi.createHealthEvent(
-          createHealthEventRequest: any(named: 'createHealthEventRequest'),
+        () => healthEventsApi.createEvent(
+          createEventRequest: any(named: 'createEventRequest'),
         ),
       ).thenAnswer((_) async => _eventResponse(_responseEvent(_eventJson())));
       when(
@@ -218,13 +214,11 @@ void main() {
 
       final createCall =
           verify(
-                () => healthEventsApi.createHealthEvent(
-                  createHealthEventRequest: captureAny(
-                    named: 'createHealthEventRequest',
-                  ),
+                () => healthEventsApi.createEvent(
+                  createEventRequest: captureAny(named: 'createEventRequest'),
                 ),
               ).captured.single
-              as api.CreateHealthEventRequest;
+              as api.CreateEventRequest;
       expect(createCall.title, 'Cold observation');
       expect(createCall.reasonRecordId, 'record-1');
       expect(createCall.currentMedicineIds, ['medicine-1']);
@@ -256,8 +250,8 @@ void main() {
     test('rejects missing write response data as an emptyResponse Left '
         '(protocol invariant)', () async {
       when(
-        () => healthEventsApi.createHealthEvent(
-          createHealthEventRequest: any(named: 'createHealthEventRequest'),
+        () => healthEventsApi.createEvent(
+          createEventRequest: any(named: 'createEventRequest'),
         ),
       ).thenAnswer((_) async => _emptyEventResponse());
       when(
@@ -345,8 +339,8 @@ void main() {
       () async {
         final problem = _problemDetails(404, code: 'EVENT_NOT_FOUND');
         when(
-          () => healthEventsApi.createHealthEvent(
-            createHealthEventRequest: any(named: 'createHealthEventRequest'),
+          () => healthEventsApi.createEvent(
+            createEventRequest: any(named: 'createEventRequest'),
           ),
         ).thenThrow(problem);
         when(
@@ -385,8 +379,8 @@ void main() {
 
     test('network failure on writes maps to Left(network)', () async {
       when(
-        () => healthEventsApi.createHealthEvent(
-          createHealthEventRequest: any(named: 'createHealthEventRequest'),
+        () => healthEventsApi.createEvent(
+          createEventRequest: any(named: 'createEventRequest'),
         ),
       ).thenThrow(_connectionTimeout());
 
@@ -401,8 +395,8 @@ void main() {
       'non-Problem Details error body propagates FormatException from run()',
       () async {
         when(
-          () => healthEventsApi.createHealthEvent(
-            createHealthEventRequest: any(named: 'createHealthEventRequest'),
+          () => healthEventsApi.createEvent(
+            createEventRequest: any(named: 'createEventRequest'),
           ),
         ).thenThrow(_nonProblemBody400());
 
@@ -415,58 +409,58 @@ void main() {
   });
 }
 
-Response<api.HealthEventNullableResponse> _activeResponse(
-  api.HealthEventNullableResponse? data,
+Response<api.EventNullableResponse> _activeResponse(
+  api.EventNullableResponse? data,
 ) {
-  return Response<api.HealthEventNullableResponse>(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events/active'),
+  return Response<api.EventNullableResponse>(
+    requestOptions: RequestOptions(path: '/api/v1/user/events/active'),
     statusCode: 200,
     data: data,
   );
 }
 
-Response<api.HealthEventResponse> _eventResponse(api.HealthEventResponse data) {
-  return Response<api.HealthEventResponse>(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+Response<api.EventResponse> _eventResponse(api.EventResponse data) {
+  return Response<api.EventResponse>(
+    requestOptions: RequestOptions(path: '/api/v1/user/events'),
     statusCode: 200,
     data: data,
   );
 }
 
-Response<api.HealthEventResponse> _emptyEventResponse() {
-  return Response<api.HealthEventResponse>(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+Response<api.EventResponse> _emptyEventResponse() {
+  return Response<api.EventResponse>(
+    requestOptions: RequestOptions(path: '/api/v1/user/events'),
     statusCode: 200,
   );
 }
 
-Response<api.HealthEventListResponse> _listResponse(
-  List<api.HealthEventListResponseItems> items,
+Response<api.EventListResponse> _listResponse(
+  List<api.EventListResponseItems> items,
 ) {
-  return Response<api.HealthEventListResponse>(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+  return Response<api.EventListResponse>(
+    requestOptions: RequestOptions(path: '/api/v1/user/events'),
     statusCode: 200,
-    data: api.HealthEventListResponse(items: items, total: items.length),
+    data: api.EventListResponse(items: items, total: items.length),
   );
 }
 
-Response<api.HealthEventListResponse> _emptyListResponse() {
-  return Response<api.HealthEventListResponse>(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+Response<api.EventListResponse> _emptyListResponse() {
+  return Response<api.EventListResponse>(
+    requestOptions: RequestOptions(path: '/api/v1/user/events'),
     statusCode: 200,
   );
 }
 
-api.HealthEventNullableResponse _nullableEvent(Map<String, Object?> json) {
-  return api.HealthEventNullableResponse.fromJson(json);
+api.EventNullableResponse _nullableEvent(Map<String, Object?> json) {
+  return api.EventNullableResponse.fromJson(json);
 }
 
-api.HealthEventResponse _responseEvent(Map<String, Object?> json) {
-  return api.HealthEventResponse.fromJson(json);
+api.EventResponse _responseEvent(Map<String, Object?> json) {
+  return api.EventResponse.fromJson(json);
 }
 
-api.HealthEventListResponseItems _listEvent(Map<String, Object?> json) {
-  return api.HealthEventListResponseItems.fromJson(json);
+api.EventListResponseItems _listEvent(Map<String, Object?> json) {
+  return api.EventListResponseItems.fromJson(json);
 }
 
 Map<String, Object?> _eventJson({
@@ -502,7 +496,7 @@ Map<String, Object?> _eventJson({
 }
 
 DioException _dioException(int statusCode) {
-  final request = RequestOptions(path: '/api/v1/user/health-events/active');
+  final request = RequestOptions(path: '/api/v1/user/events/active');
   return DioException(
     requestOptions: request,
     response: Response<void>(requestOptions: request, statusCode: statusCode),
@@ -512,10 +506,10 @@ DioException _dioException(int statusCode) {
 /// A Problem Details error body served with `application/problem+json`.
 DioException _problemDetails(int statusCode, {required String code}) {
   return DioException(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+    requestOptions: RequestOptions(path: '/api/v1/user/events'),
     type: DioExceptionType.badResponse,
     response: Response(
-      requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+      requestOptions: RequestOptions(path: '/api/v1/user/events'),
       statusCode: statusCode,
       headers: Headers.fromMap({
         Headers.contentTypeHeader: ['application/problem+json'],
@@ -533,7 +527,7 @@ DioException _problemDetails(int statusCode, {required String code}) {
 /// A network timeout with no HTTP response.
 DioException _connectionTimeout() {
   return DioException(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+    requestOptions: RequestOptions(path: '/api/v1/user/events'),
     type: DioExceptionType.connectionTimeout,
   );
 }
@@ -541,10 +535,10 @@ DioException _connectionTimeout() {
 /// A 400 body that is not Problem Details (protocol invariant violation).
 DioException _nonProblemBody400() {
   return DioException(
-    requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+    requestOptions: RequestOptions(path: '/api/v1/user/events'),
     type: DioExceptionType.badResponse,
     response: Response(
-      requestOptions: RequestOptions(path: '/api/v1/user/health-events'),
+      requestOptions: RequestOptions(path: '/api/v1/user/events'),
       statusCode: 400,
       headers: Headers.fromMap({
         Headers.contentTypeHeader: ['application/json'],

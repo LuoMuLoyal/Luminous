@@ -23,7 +23,7 @@ import 'package:luminous/shared/domain/failure.dart';
 /// not a catch-all — other 4xx/5xx and network errors are rethrown into the
 /// mapper and become a Left.
 ///
-/// Transport goes through the typed generated [api.HealthEventsApi] again
+/// Transport goes through the typed generated [api.EventsApi] again
 /// after the Lucent contract fix. The history list item DTO is the canonical
 /// event shape; the per-endpoint detail/active DTOs share its JSON shape and
 /// are normalized into it before mapping (same pattern as the record
@@ -39,10 +39,10 @@ import 'package:luminous/shared/domain/failure.dart';
 /// keeping the cause. Protocol violations on error bodies (non `problem+json`)
 /// keep the mapper's `FormatException` which propagates from `.run()`.
 class LucentHealthEventRepository implements HealthEventRepository {
-  LucentHealthEventRepository({required api.HealthEventsApi apiClient})
+  LucentHealthEventRepository({required api.EventsApi apiClient})
     : _api = apiClient;
 
-  final api.HealthEventsApi _api;
+  final api.EventsApi _api;
 
   @override
   TaskEither<LucentFailure, HealthEvent?> fetchActive() {
@@ -69,7 +69,7 @@ class LucentHealthEventRepository implements HealthEventRepository {
   TaskEither<LucentFailure, HealthEvent?> fetchById(String eventId) {
     return TaskEither.tryCatch(() async {
       try {
-        final response = await _api.getHealthEvent(id: eventId);
+        final response = await _api.getEvent(id: eventId);
         final dto = response.data;
         return dto == null ? null : _map(_canonical(dto));
       } on DioException catch (error) {
@@ -86,7 +86,7 @@ class LucentHealthEventRepository implements HealthEventRepository {
   @override
   TaskEither<LucentFailure, List<HealthEvent>> fetchHistory() {
     return TaskEither.tryCatch(() async {
-      final response = await _api.listHealthEvents();
+      final response = await _api.listEvents();
       final dto = _requireData(response.data, operation: 'fetchHistory');
       return dto.items.map(_map).toList(growable: false);
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
@@ -99,8 +99,8 @@ class LucentHealthEventRepository implements HealthEventRepository {
     List<String> currentMedicineIds = const [],
   }) {
     return TaskEither.tryCatch(() async {
-      final response = await _api.createHealthEvent(
-        createHealthEventRequest: api.CreateHealthEventRequest(
+      final response = await _api.createEvent(
+        createEventRequest: api.CreateEventRequest(
           title: title,
           reasonRecordId: reasonRecordId,
           currentMedicineIds: currentMedicineIds.isEmpty
@@ -163,7 +163,7 @@ class LucentHealthEventRepository implements HealthEventRepository {
 
   /// Protocol invariant: a write/detail response without event data is not a
   /// valid success. Reported as the failure value the repository returns.
-  HealthEvent _mapRequired(api.HealthEventResponse? dto) {
+  HealthEvent _mapRequired(api.EventResponse? dto) {
     if (dto == null) {
       appLog.error('LucentHealthEventRepository: 响应缺少事件数据（协议不变量）');
       throw _protocolFailure(
@@ -186,19 +186,17 @@ class LucentHealthEventRepository implements HealthEventRepository {
 
   /// Normalizes a per-endpoint event DTO to the canonical list-item DTO
   /// (identical JSON shape).
-  api.HealthEventListResponseItems _canonical(api.HealthEventResponse dto) {
-    return api.HealthEventListResponseItems.fromJson(dto.toJson());
+  api.EventListResponseItems _canonical(api.EventResponse dto) {
+    return api.EventListResponseItems.fromJson(dto.toJson());
   }
 
   /// Normalizes the nullable active-event DTO to the canonical list-item DTO
   /// (identical JSON shape).
-  api.HealthEventListResponseItems _canonicalNullable(
-    api.HealthEventNullableResponse dto,
-  ) {
-    return api.HealthEventListResponseItems.fromJson(dto.toJson());
+  api.EventListResponseItems _canonicalNullable(api.EventNullableResponse dto) {
+    return api.EventListResponseItems.fromJson(dto.toJson());
   }
 
-  HealthEvent _map(api.HealthEventListResponseItems dto) {
+  HealthEvent _map(api.EventListResponseItems dto) {
     final outcome = dto.outcome;
     final checkIn = dto.checkIn;
     return HealthEvent(
@@ -219,7 +217,7 @@ class LucentHealthEventRepository implements HealthEventRepository {
     );
   }
 
-  HealthEventCheckIn _mapCheckIn(api.HealthEventListResponseItemsCheckIn dto) {
+  HealthEventCheckIn _mapCheckIn(api.EventListResponseItemsCheckIn dto) {
     return HealthEventCheckIn(
       id: dto.id,
       eventId: dto.eventId,
@@ -230,15 +228,11 @@ class LucentHealthEventRepository implements HealthEventRepository {
     );
   }
 
-  HealthEventStatus _mapStatus(
-    api.HealthEventListResponseItemsStatusEnum value,
-  ) {
+  HealthEventStatus _mapStatus(api.EventListResponseItemsStatusEnum value) {
     return switch (value) {
-      api.HealthEventListResponseItemsStatusEnum.active =>
-        HealthEventStatus.active,
-      api.HealthEventListResponseItemsStatusEnum.ended =>
-        HealthEventStatus.ended,
-      api.HealthEventListResponseItemsStatusEnum.unknownDefaultOpenApi =>
+      api.EventListResponseItemsStatusEnum.active => HealthEventStatus.active,
+      api.EventListResponseItemsStatusEnum.ended => HealthEventStatus.ended,
+      api.EventListResponseItemsStatusEnum.unknownDefaultOpenApi =>
         _unknownStatus(value.value),
     };
   }
@@ -250,17 +244,15 @@ class LucentHealthEventRepository implements HealthEventRepository {
     throw _protocolFailure('Unknown health event status: $value', cause: value);
   }
 
-  HealthEventOutcome _mapOutcome(
-    api.HealthEventListResponseItemsOutcomeEnum value,
-  ) {
+  HealthEventOutcome _mapOutcome(api.EventListResponseItemsOutcomeEnum value) {
     return switch (value) {
-      api.HealthEventListResponseItemsOutcomeEnum.improved =>
+      api.EventListResponseItemsOutcomeEnum.improved =>
         HealthEventOutcome.improved,
-      api.HealthEventListResponseItemsOutcomeEnum.unchanged =>
+      api.EventListResponseItemsOutcomeEnum.unchanged =>
         HealthEventOutcome.unchanged,
-      api.HealthEventListResponseItemsOutcomeEnum.worsened =>
+      api.EventListResponseItemsOutcomeEnum.worsened =>
         HealthEventOutcome.worsened,
-      api.HealthEventListResponseItemsOutcomeEnum.unknownDefaultOpenApi =>
+      api.EventListResponseItemsOutcomeEnum.unknownDefaultOpenApi =>
         _unknownOutcome(value.value),
     };
   }
@@ -276,18 +268,16 @@ class LucentHealthEventRepository implements HealthEventRepository {
   }
 
   HealthEventOutcome _mapCheckInOutcome(
-    api.HealthEventListResponseItemsCheckInOutcomeEnum value,
+    api.EventListResponseItemsCheckInOutcomeEnum value,
   ) {
     return switch (value) {
-      api.HealthEventListResponseItemsCheckInOutcomeEnum.improved =>
+      api.EventListResponseItemsCheckInOutcomeEnum.improved =>
         HealthEventOutcome.improved,
-      api.HealthEventListResponseItemsCheckInOutcomeEnum.unchanged =>
+      api.EventListResponseItemsCheckInOutcomeEnum.unchanged =>
         HealthEventOutcome.unchanged,
-      api.HealthEventListResponseItemsCheckInOutcomeEnum.worsened =>
+      api.EventListResponseItemsCheckInOutcomeEnum.worsened =>
         HealthEventOutcome.worsened,
-      api
-          .HealthEventListResponseItemsCheckInOutcomeEnum
-          .unknownDefaultOpenApi =>
+      api.EventListResponseItemsCheckInOutcomeEnum.unknownDefaultOpenApi =>
         _unknownOutcome(value.value),
     };
   }

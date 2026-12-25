@@ -8,6 +8,6 @@ part 'health_event.g.dart';
 @riverpod
 HealthEventRepository healthEventRepository(Ref ref) {
   return LucentHealthEventRepository(
-    apiClient: ref.watch(lucentClientProvider).healthEvents,
+    apiClient: ref.watch(lucentClientProvider).events,
   );
 }
