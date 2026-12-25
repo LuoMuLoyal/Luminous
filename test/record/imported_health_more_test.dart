@@ -6,9 +6,9 @@ import 'package:luminous/features/habit/domain/repositories/habit.dart';
 import 'package:luminous/features/habit/presentation/providers/data_access.dart';
 import 'package:luminous/features/habit/presentation/widgets/progress_ring.dart';
 import 'package:luminous/features/habit/presentation/widgets/progress_ring_section.dart';
+import 'package:luminous/features/meds/presentation/widgets/common/notice_content_card.dart';
 import 'package:luminous/features/meds/presentation/widgets/day_arc/day_arc.dart';
 import 'package:luminous/features/meds/presentation/widgets/day_arc/math.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/notice_content_card.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 
