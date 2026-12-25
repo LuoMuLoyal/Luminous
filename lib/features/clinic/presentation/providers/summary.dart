@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucent_api/lucent_api.dart';
-import 'package:luminous/core/providers/network/network_client.dart';
 import 'package:luminous/core/providers/session/auth_guarded.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/features/clinic/presentation/providers/data_access.dart';
 
 /// All six selectable clinic summary fields, in display order.
 const kClinicSummaryAllFields = <PreviewClinicSummaryRequestSelectedFieldsEnum>[
@@ -40,23 +40,11 @@ final clinicSummaryPreviewProvider = FutureProvider.autoDispose
     >((ref, selectedFields) async {
       return authGuarded(
         ref: ref,
-        fetch: () => _fetchPreview(ref, selectedFields),
+        fetch: () =>
+            ref.watch(clinicRepositoryProvider).preview(selectedFields),
         signedOutFallback: () => pendingAuthSessionResolution(),
       );
     });
-
-Future<ClinicSummaryResponse> _fetchPreview(
-  Ref ref,
-  List<PreviewClinicSummaryRequestSelectedFieldsEnum> selectedFields,
-) async {
-  final api = ref.watch(lucentClientProvider).clinic;
-  final response = await api.previewClinicSummary(
-    previewClinicSummaryRequest: PreviewClinicSummaryRequest(
-      selectedFields: selectedFields,
-    ),
-  );
-  return response.data!;
-}
 
 /// Fetches a shared clinic summary by its public token.
 ///
@@ -64,12 +52,7 @@ Future<ClinicSummaryResponse> _fetchPreview(
 /// authentication required. Used by the public deep-link share page.
 final clinicSummarySharedProvider = FutureProvider.autoDispose
     .family<ClinicSummaryResponse, String>((ref, token) async {
-      final api = ref.watch(lucentClientProvider).clinic;
-      final response = await api.getSharedClinicSummary(
-        token: token,
-        extra: const {'skipAuthorization': true},
-      );
-      return response.data!;
+      return ref.watch(clinicRepositoryProvider).shared(token);
     });
 
 /// The current user's clinic summary shares, newest first.
@@ -88,11 +71,7 @@ class ClinicSummaryShareList
   Future<List<ClinicSummaryShareListResponseItems>> build() {
     return authGuarded(
       ref: ref,
-      fetch: () async {
-        final api = ref.watch(lucentClientProvider).clinic;
-        final response = await api.listClinicSummaryShares();
-        return response.data?.items ?? const [];
-      },
+      fetch: () => ref.watch(clinicRepositoryProvider).listShares(),
       signedOutFallback: () => pendingAuthSessionResolution(),
     );
   }
@@ -100,8 +79,7 @@ class ClinicSummaryShareList
   /// Revokes [shareId] (`DELETE /user/clinic/shares/{shareId}`)
   /// and refreshes the list so the revoked state is reflected immediately.
   Future<void> revoke(String shareId) async {
-    final api = ref.read(lucentClientProvider).clinic;
-    await api.revokeClinicSummaryShare(shareId: shareId);
+    await ref.read(clinicRepositoryProvider).revoke(shareId);
     ref.invalidateSelf();
   }
 }

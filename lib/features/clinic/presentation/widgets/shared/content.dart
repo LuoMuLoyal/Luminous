@@ -5,7 +5,7 @@ import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
-import 'package:luminous/features/review/presentation/widgets/shared/components.dart';
+import 'package:luminous/features/clinic/presentation/widgets/shared/meta_row.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -6,9 +6,9 @@ import 'package:luminous/core/network/contract/api_paths.dart';
 import 'package:luminous/core/providers/network/network_client.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
-import 'package:luminous/features/review/presentation/providers/clinic_summary.dart';
-import 'package:luminous/features/review/presentation/utils/pdf_download.dart';
-import 'package:luminous/features/review/presentation/widgets/shared/clinic_summary_content.dart';
+import 'package:luminous/features/clinic/presentation/providers/summary.dart';
+import 'package:luminous/features/clinic/presentation/utils/pdf_download.dart';
+import 'package:luminous/features/clinic/presentation/widgets/shared/content.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
 

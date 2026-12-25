@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:luminous/app/composition/clinic/actions.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
@@ -22,7 +23,6 @@ import 'package:luminous/features/review/presentation/providers/review.dart';
 import 'package:luminous/features/review/presentation/providers/surface.dart';
 import 'package:luminous/features/review/presentation/utils/export_actions.dart';
 import 'package:luminous/features/review/presentation/widgets/sheets/more_actions.dart';
-import 'package:luminous/features/review/presentation/widgets/sheets/share_management.dart';
 import 'package:luminous/features/review/presentation/widgets/views/review_view.dart';
 import 'package:luminous/features/shell/presentation/deferred_content.dart';
 import 'package:luminous/features/shell/presentation/desktop_tab_shell.dart';
@@ -91,7 +91,7 @@ class ReviewPage extends ConsumerWidget {
               unawaited(pushAuthRequiredRoute(context, '/review'));
               return;
             }
-            await showShareManagementSheet(context);
+            await showClinicShares(context);
           },
           onPdf: () =>
               handleReviewExportAction(context, ref, ReviewExportKind.monthly),

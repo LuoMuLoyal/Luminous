@@ -13,14 +13,15 @@ import 'package:luminous/core/providers/instrumentation/instrumentation.dart';
 import 'package:luminous/core/providers/network/network_client.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
-import 'package:luminous/features/review/presentation/providers/clinic_summary.dart';
-import 'package:luminous/features/review/presentation/providers/dashboard.dart';
-import 'package:luminous/features/review/presentation/utils/clinic_summary_field_mapping.dart';
-import 'package:luminous/features/review/presentation/utils/pdf_download.dart';
-import 'package:luminous/features/review/presentation/widgets/dialogs/clinic_summary_error_state.dart';
-import 'package:luminous/features/review/presentation/widgets/dialogs/clinic_summary_field_selection.dart';
-import 'package:luminous/features/review/presentation/widgets/dialogs/clinic_summary_share_flow.dart';
-import 'package:luminous/features/review/presentation/widgets/shared/clinic_summary_content.dart';
+import 'package:luminous/features/clinic/presentation/providers/data_access.dart';
+import 'package:luminous/features/clinic/presentation/providers/share.dart';
+import 'package:luminous/features/clinic/presentation/providers/summary.dart';
+import 'package:luminous/features/clinic/presentation/utils/field_mapping.dart';
+import 'package:luminous/features/clinic/presentation/utils/pdf_download.dart';
+import 'package:luminous/features/clinic/presentation/widgets/dialogs/error.dart';
+import 'package:luminous/features/clinic/presentation/widgets/dialogs/fields.dart';
+import 'package:luminous/features/clinic/presentation/widgets/dialogs/share_flow.dart';
+import 'package:luminous/features/clinic/presentation/widgets/shared/content.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -270,16 +271,11 @@ class _ClinicSummaryPreviewContentState
       // 请求体携带当前字段选择，未选择字段不会进入分享内容。
       // 创建失败（网络 / 服务端业务失败；空响应体的协议异常逃逸）统一
       // 提示失败，字段选择保持可重试（widget 不读 code/status）。
-      final api = ref.read(lucentClientProvider).clinic;
       // share 与 preview 请求在 per-op 化改造后是各自独立生成的枚举，成员
       // 与 wire 值一一对应，这里按 wire value 互转（UI 状态仍用 preview 枚举）。
-      final body = ShareClinicSummaryRequest(
-        selectedFields: mapPreviewFieldsToShare(_selectedFields),
-      );
-      final response = await api.shareClinicSummary(
-        shareClinicSummaryRequest: body,
-      );
-      final value = response.data!;
+      final value = await ref
+          .read(clinicRepositoryProvider)
+          .share(mapPreviewFieldsToShare(_selectedFields));
       // The share list is cached (keepAlive) — invalidate it so the
       // management sheet shows the newly created share on next open.
       ref.invalidate(clinicSummaryShareListProvider);
@@ -329,8 +325,7 @@ class _ClinicSummaryPreviewContentState
     try {
       // 撤销失败（网络 / 服务端业务失败 / 协议异常逃逸）统一提示失败，
       // created 步骤保持可重试（widget 不读 code/status）。
-      final api = ref.read(lucentClientProvider).clinic;
-      await api.revokeClinicSummaryShare(shareId: shareId);
+      await ref.read(clinicRepositoryProvider).revoke(shareId);
       if (mounted) {
         setState(() => _shareStep = ClinicSummaryShareStep.revoked);
       }

@@ -3,7 +3,7 @@ import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/utils/date_format.dart';
-import 'package:luminous/features/review/presentation/widgets/shared/components.dart';
+import 'package:luminous/features/clinic/presentation/widgets/shared/meta_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Share flow step shown inside the dialog after tapping [Share summary].

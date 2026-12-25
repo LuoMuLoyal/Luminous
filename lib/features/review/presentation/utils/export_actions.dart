@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucent_api/lucent_api.dart';
+import 'package:luminous/app/composition/clinic/actions.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
@@ -11,7 +12,6 @@ import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/features/review/domain/entities/dashboard.dart';
-import 'package:luminous/features/review/presentation/widgets/dialogs/clinic_summary_preview_dialog.dart';
 import 'package:luminous/features/review/presentation/widgets/shared/section_models.dart';
 import 'package:luminous/features/settings/presentation/providers/data_export.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +38,7 @@ Future<void> handleReviewExportAction(
 
   // 就诊摘要（旧 clinicShare）：先弹预览，分享在预览内触发。
   if (kind == ReviewExportKind.clinicShare) {
-    await showClinicSummaryPreviewDialog(context);
+    await showClinicPreview(context);
     return;
   }
 

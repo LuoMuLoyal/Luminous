@@ -8,8 +8,8 @@ import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/utils/date_format.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
-import 'package:luminous/features/review/presentation/providers/clinic_summary.dart';
-import 'package:luminous/features/review/presentation/widgets/shared/components.dart';
+import 'package:luminous/features/clinic/presentation/providers/summary.dart';
+import 'package:luminous/features/clinic/presentation/widgets/shared/meta_row.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

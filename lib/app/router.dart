@@ -9,6 +9,8 @@ import 'package:luminous/features/assistant/presentation/pages/page.dart'
 import 'package:luminous/features/auth/presentation/routes.dart' as auth_routes;
 import 'package:luminous/features/channels/presentation/routes.dart'
     as channels_routes;
+import 'package:luminous/features/clinic/presentation/routes.dart'
+    as clinic_routes;
 import 'package:luminous/features/connectors/presentation/routes.dart'
     as connectors_routes;
 import 'package:luminous/features/customizer/presentation/routes.dart'
@@ -34,7 +36,6 @@ import 'package:luminous/features/plugins/presentation/routes.dart'
 import 'package:luminous/features/record/presentation/pages/page.dart';
 import 'package:luminous/features/record/presentation/routes.dart'
     as record_routes;
-import 'package:luminous/features/review/presentation/pages/clinic_summary_shared.dart';
 import 'package:luminous/features/review/presentation/pages/detail.dart';
 import 'package:luminous/features/review/presentation/pages/page.dart';
 import 'package:luminous/features/runners/presentation/routes.dart'
@@ -304,26 +305,7 @@ GoRouter appRouter(Ref ref) => GoRouter(
     ...health_data_routes.$appRoutes,
     ...legal_routes.$appRoutes,
     // -- public shared clinic summary (deep link, no auth required) --
-    GoRoute(
-      path: Routes.reviewClinicSummaryShared,
-      pageBuilder: (context, state) {
-        final token = state.pathParameters['token'];
-        if (token == null) {
-          return slidePage(
-            key: state.pageKey,
-            child: Scaffold(
-              body: Center(
-                child: Text(context.l10n.commonInvalidLinkMissingToken),
-              ),
-            ),
-          );
-        }
-        return slidePage(
-          key: state.pageKey,
-          child: ClinicSummarySharedPage(token: token),
-        );
-      },
-    ),
+    ...clinic_routes.$appRoutes,
     // -- event review detail page (history row tap, requires auth) --
     GoRoute(
       path: Routes.reviewDetail,
