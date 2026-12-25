@@ -164,7 +164,7 @@ Luminous host components. Each vendored file keeps its attribution header; the u
 | health_tracker_reports (`mandarnilange/health_tracker_reports`) | `146409e` | MIT — Copyright (c) 2025 Mandar Nilange | `lib/features/labs/presentation/widgets/{biomarker_card,comparison_table}.dart`, `lib/features/labs/presentation/widgets/vitals/{vital_trend_chart,trend_indicator,vital_input_field}.dart` |
 | Cura (`Tarun-032/Cura`) — Apache-2.0 NOTICE preserved in vendored files | `b417455` | Apache-2.0 — Copyright 2026 Tarun-032 | `lib/features/labs/presentation/widgets/{cura_trend_chart,cura_result_rows,cura_document_row,cura_timeline}.dart` |
 | medication-tracker (`DevMostafaHegazy/medication-tracker`) | `9e8c23d` | MIT — Copyright (c) 2026 Mostafa Hegazy | `imported/medicine/{blister_strip,medicine_card,taper_timeline,dose_history_calendar}.dart` + `medicine/{blister,taper,history,common,day_arc}/` + `imported/shared/notice_content_card.dart` |
-| awesome-period-tracker (`photosunthesis/awesome-period-tracker`) | `25a8692` | BSD-3-Clause — Copyright (c) 2025 Sun Adriann Envidiado | `imported/cycle/{cycle_calendar,cycle_chips,cycle_phase_cards}.dart` + `cycle/models/`, `lib/features/record/domain/cycle/cycle_phase.dart` |
+| awesome-period-tracker (`photosunthesis/awesome-period-tracker`) | `25a8692` | BSD-3-Clause — Copyright (c) 2025 Sun Adriann Envidiado | `lib/features/cycle/presentation/widgets/{cycle_calendar,cycle_chips,cycle_phase_cards}.dart` + `models/`, `lib/features/cycle/domain/phase.dart` |
 | mhabit (`FriesI23/mhabit`) | `4fa1ec3` | Apache-2.0 — Copyright 2023 Fries_I23 | `imported/health/habit/progress_ring.dart` |
 
 ### Ported / adapted pure logic

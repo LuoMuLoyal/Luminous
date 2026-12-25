@@ -17,7 +17,7 @@ owner: frontend
   记录图片附件上传。
 - 不管:服药记录本身(medicine 的 DoseLog;`RecordEntryType.medication` 经
   `domain/entities/type_mapping.dart` 映射为 null,medication 永不落 daily record)、健康档案
-  (health_context)、报告分析(review)、化验报告与化验组件(labs)。
+  (health_context)、报告分析(review)、化验报告与化验组件(labs)、周期事件与周期组件(cycle)。
 
 ## 对外契约
 
@@ -113,11 +113,11 @@ owner: frontend
   - `luminous.workout-kit`：肌群图、动作库与运动轨迹预览；
   - `luminous.labs-kit`：化验组件由 labs 注册，record 表面仍把这些 id 列在 owned 里；
   - `luminous.meds-kit`：药品库存卡（`drug.stock_card`，点按打开库存编辑器）、药品泡罩板、减量计划时间线与月度服药历史日历；
-  - `luminous.cycle-kit`：周期阶段卡、周期日历、症状标签与经期流量选择器。
-  vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health,lab,medicine,cycle}/`；关闭的插件对应组件不注册、
+  - `luminous.cycle-kit`：周期组件由 cycle 注册，record 表面仍把这些 id 列在 owned 里。
+  vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health,medicine}/`；关闭的插件对应组件不注册、
   不进默认布局，启用后可在对应 surface 的组件目录中可选挂载（record 全部；labs 组件可在 review；
   `drug.blister_strip` / `drug.stock_card` 可在 medicine/today；`dose.taper_timeline` 可在 medicine；
-  `dose.history_calendar` 可在 medicine/review）。`cycle.phase_cards` 由 `domain/cycle/cycle_phase.dart`
+  `dose.history_calendar` 可在 medicine/review）。`cycle.phase_cards` 由 cycle 的 `domain/phase.dart`
   从实际周期事件本地推导周期日/阶段/下次经期/易孕期（不调用上游 RapidAPI/Gemini 预测，无实际经期事件时隐藏），
   与 `drug.stock_card` 都以紧凑视觉 + `HitTarget` 44dp 命中区呈现。来源与完整许可见 `THIRD_PARTY_NOTICES.md`，截图页为 `plugins/health-kit`、
   `plugins/meal-kit`、`plugins/workout-kit`、`plugins/labs-kit`、`plugins/meds-kit`、`plugins/cycle-kit`。
