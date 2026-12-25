@@ -8,9 +8,9 @@ import 'package:luminous/core/widgets/common/control/date_picker.dart';
 import 'package:luminous/core/widgets/common/control/pill_chip.dart';
 import 'package:luminous/core/widgets/common/editor_sheet.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
-import 'package:luminous/features/record/presentation/providers/data_access.dart';
-import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
+import 'package:luminous/features/cycle/domain/entities/entry.dart';
+import 'package:luminous/features/cycle/presentation/providers/cycle.dart';
+import 'package:luminous/features/cycle/presentation/providers/data_access.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

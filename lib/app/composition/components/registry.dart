@@ -8,6 +8,7 @@ import 'package:luminous/features/customizer/presentation/providers/layout_store
     show storedSurfaceLayoutProvider;
 import 'package:luminous/features/customizer/presentation/widgets/title/entry.dart'
     show openSurfaceCustomizer;
+import 'package:luminous/features/cycle/presentation/components/catalog.dart';
 import 'package:luminous/features/generative/design/ids.dart'
     show generativeSurfaceComponentId;
 import 'package:luminous/features/generative/presentation/components/catalog.dart'
@@ -65,9 +66,9 @@ ComponentRegistry buildComponentRegistry({
     registerMealKit: registerMealKit,
     registerWorkoutKit: registerWorkoutKit,
     registerMedsKit: registerMedsKit,
-    registerCycleKit: registerCycleKit,
   );
   registerLabsComponents(registry, registerLabsKit: registerLabsKit);
+  registerCycleComponents(registry, registerCycleKit: registerCycleKit);
   registerMedicineComponents(registry);
   registerSafetyComponents(
     registry,

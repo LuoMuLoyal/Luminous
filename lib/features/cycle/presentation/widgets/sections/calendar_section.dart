@@ -3,10 +3,10 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
-import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/cycle/cycle_calendar.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/cycle/editors/cycle_event_editor.dart';
+import 'package:luminous/features/cycle/domain/entities/entry.dart';
+import 'package:luminous/features/cycle/presentation/providers/cycle.dart';
+import 'package:luminous/features/cycle/presentation/widgets/cycle_calendar.dart';
+import 'package:luminous/features/cycle/presentation/widgets/editors/cycle_event_editor.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

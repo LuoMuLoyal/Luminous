@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/features/record/domain/cycle/cycle_phase.dart';
-import 'package:luminous/features/record/presentation/providers/imported/cycle.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/cycle/cycle_phase_cards.dart';
+import 'package:luminous/features/cycle/domain/phase.dart';
+import 'package:luminous/features/cycle/presentation/providers/cycle.dart';
+import 'package:luminous/features/cycle/presentation/widgets/cycle_phase_cards.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for `cycle.phase_cards`.

@@ -5,10 +5,6 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/activity/sleep_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/activity/week_bars_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/calendar_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/flow_picker_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/phase_cards_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/cycle/sections/symptom_chips_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/habit/progress_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_goal_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_sleep_chart_section.dart';
@@ -176,7 +172,6 @@ void registerRecordComponents(
   bool registerMealKit = true,
   bool registerWorkoutKit = true,
   bool registerMedsKit = true,
-  bool registerCycleKit = true,
 }) {
   registry.registerDescriptor(const _DateComponent());
   registry.registerDescriptor(const _QuickEntryComponent());
@@ -216,12 +211,6 @@ void registerRecordComponents(
     registry.registerDescriptor(const _MedicineCardComponent());
     registry.registerDescriptor(const _TaperTimelineComponent());
     registry.registerDescriptor(const _DoseHistoryCalendarComponent());
-  }
-  if (registerCycleKit) {
-    registry.registerDescriptor(const _CycleCalendarComponent());
-    registry.registerDescriptor(const _CycleSymptomChipsComponent());
-    registry.registerDescriptor(const _CycleFlowPickerComponent());
-    registry.registerDescriptor(const _CyclePhaseCardsComponent());
   }
 }
 
@@ -750,107 +739,6 @@ class _DoseHistoryCalendarComponent
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const DoseHistoryCalendarSection();
-}
-
-class _CycleCalendarComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _CycleCalendarComponent();
-
-  @override
-  ComponentId get id => recordCycleCalendarId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const CycleCalendarSection();
-}
-
-class _CycleSymptomChipsComponent
-    extends ComponentDescriptor<NoComponentConfig> {
-  const _CycleSymptomChipsComponent();
-
-  @override
-  ComponentId get id => recordCycleSymptomChipsId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const CycleSymptomChipsSection();
-}
-
-class _CycleFlowPickerComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _CycleFlowPickerComponent();
-
-  @override
-  ComponentId get id => recordCycleFlowPickerId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const CycleFlowPickerSection();
-}
-
-class _CyclePhaseCardsComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _CyclePhaseCardsComponent();
-
-  @override
-  ComponentId get id => recordCyclePhaseCardsId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const CyclePhaseCardsSection();
 }
 
 class _TrailPreviewComponent extends ComponentDescriptor<NoComponentConfig> {

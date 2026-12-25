@@ -1,6 +1,6 @@
-import 'package:luminous/features/record/domain/cycle/cycle_phase.dart';
-import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
-import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/cycle/domain/entities/entry.dart';
+import 'package:luminous/features/cycle/domain/phase.dart';
+import 'package:luminous/features/cycle/presentation/providers/data_access.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'cycle.g.dart';

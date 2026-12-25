@@ -38,7 +38,7 @@
 // phase rules. Prediction-only or uncertain entries never drive the forecast.
 // Wellness estimate only; not medical advice.
 
-import '../entities/extensions/cycle_entry.dart';
+import 'entities/entry.dart';
 
 /// One of the four cycle phases shown by the phase cards.
 enum CyclePhase { menstruation, follicular, ovulation, luteal }

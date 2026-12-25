@@ -13,9 +13,9 @@ import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
 import 'package:luminous/core/network/wire_time.dart';
-import 'package:luminous/features/record/data/datasources/cycle_remote.dart';
-import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
-import 'package:luminous/features/record/domain/repositories/cycle.dart';
+import 'package:luminous/features/cycle/data/datasources/remote.dart';
+import 'package:luminous/features/cycle/domain/entities/entry.dart';
+import 'package:luminous/features/cycle/domain/repositories/cycle.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Cache-first implementation of [CycleRepository].

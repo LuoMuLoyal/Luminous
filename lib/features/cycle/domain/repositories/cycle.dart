@@ -1,5 +1,5 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:luminous/features/record/domain/entities/extensions/cycle_entry.dart';
+import 'package:luminous/features/cycle/domain/entities/entry.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Domain boundary for Lucent cycle events (`/api/v1/cycle`).

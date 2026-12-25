@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
+import 'package:luminous/features/cycle/presentation/components/catalog.dart';
 import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
 
@@ -19,6 +20,7 @@ ComponentRegistry _recordRegistry() {
   final registry = ComponentRegistry();
   registerRecordComponents(registry);
   registerLabsComponents(registry);
+  registerCycleComponents(registry);
   return registry;
 }
 
