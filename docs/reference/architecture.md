@@ -78,9 +78,11 @@ lib/
 │   ├── domain/            # failure 词汇（failure.dart）、语义枚举（semantic.dart）
 │   └── design/            # 跨 feature 共用的视图令牌（medicine workspace / review dashboard）
 │
-├── features/              # Business feature modules (19)
+├── features/              # Business feature modules (27)
 │   ├── assistant/         # AI health assistant chat
 │   ├── auth/              # Login, register, OAuth (WeChat, Apple, QQ, Google)
+│   ├── channels/          # IM channel bind, pairing, bot credentials, outbound send
+│   ├── connectors/        # MCP connector catalog, install, probe, OAuth
 │   ├── customizer/        # Surface customizer: layout draft, reorder, width tier
 │   ├── generative/        # Experimental A2UI generative surface slot (off by default)
 │   ├── health_context/    # User health profile (onboarding, allergies, conditions)
@@ -89,15 +91,21 @@ lib/
 │   ├── legal/             # Legal document list and detail (terms/privacy)
 │   ├── medicine/          # Medicine box, dose logs, reminders, medicine detail
 │   ├── mine/              # User profile dashboard, health context summary
+│   ├── models/            # User-configured model providers and assistant model selection
 │   ├── notification/      # In-app notification list
+│   ├── onboarding/        # First-run onboarding flow
+│   ├── plugins/           # Official plugin catalog, enablement, contribution sync
 │   ├── record/            # Daily record logging (symptoms, water, sleep, quick entry, NLP intake)
 │   ├── review/            # Review tab: 纵向洞察 + agent 报告摘要（事件与周期组件并存）
+│   ├── runners/           # Paired local Runner status, memory, workspace browse
 │   ├── scan/              # Barcode/QR medicine scanning and box photo recognition
 │   ├── search/            # Global medicine search
 │   ├── settings/          # App settings (preferences, account, help, sleep reminder)
 │   ├── shell/             # 主 tab 外壳（底部导航、桌面侧栏），presentation-only
+│   ├── skills/            # Assistant skill install, local import, enablement
 │   ├── support/           # Support resources (data + domain only)
-│   └── today/             # Today dashboard + AI analysis
+│   ├── today/             # Today dashboard + AI analysis
+│   └── workout/           # Workout records and related surfaces
 │
 ├── theme/                 # Forui CLI 生成的样式（hand-edit 禁止）
 │
@@ -152,8 +160,9 @@ lib/features/<feature>/
 **四层齐全**（application + data + domain + presentation）：`customizer`、`generative`、`record`、
 `settings`、`today`
 
-**标准**（data + domain + presentation）：`assistant`、`auth`、`health_data`、`health_event`、
-`legal`、`medicine`、`mine`、`notification`、`review`、`scan`、`search`、`shell`
+**标准**（data + domain + presentation）：`assistant`、`auth`、`channels`、`connectors`、
+`health_data`、`health_event`、`legal`、`medicine`、`mine`、`notification`、`plugins`、
+`review`、`runners`、`scan`、`search`、`shell`、`skills`
 
 **无 presentation**（只对外提供数据与领域接口，由 `lib/app/composition/` 装配）：`health_context`、
 `support`
