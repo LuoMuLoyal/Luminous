@@ -78,7 +78,7 @@ class _ReplayAdapter implements HttpClientAdapter {
     final record = <String, dynamic>{
       'id': id,
       'kind': map['kind'] ?? 'water',
-      'healthEventId': null,
+      'eventId': null,
       'occurredAt': map['occurredAt'] ?? '2026-07-12',
       'occurredTime': map['occurredTime'],
       'title': map['title'],
