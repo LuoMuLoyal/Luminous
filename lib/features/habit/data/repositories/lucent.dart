@@ -12,9 +12,9 @@ import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/wire_time.dart';
-import 'package:luminous/features/record/data/datasources/habit_remote.dart';
-import 'package:luminous/features/record/domain/entities/extensions/habit.dart';
-import 'package:luminous/features/record/domain/repositories/habit.dart';
+import 'package:luminous/features/habit/data/datasources/remote.dart';
+import 'package:luminous/features/habit/domain/entities/habit.dart';
+import 'package:luminous/features/habit/domain/repositories/habit.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Cache-first implementation of [HabitRepository].

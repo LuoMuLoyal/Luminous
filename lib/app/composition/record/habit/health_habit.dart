@@ -2,9 +2,9 @@ import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/sync/health_extension_sync.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
-import 'package:luminous/features/record/data/datasources/habit_remote.dart';
-import 'package:luminous/features/record/data/repositories/lucent_habit.dart';
-import 'package:luminous/features/record/domain/repositories/habit.dart';
+import 'package:luminous/features/habit/data/datasources/remote.dart';
+import 'package:luminous/features/habit/data/repositories/lucent.dart';
+import 'package:luminous/features/habit/domain/repositories/habit.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'health_habit.g.dart';

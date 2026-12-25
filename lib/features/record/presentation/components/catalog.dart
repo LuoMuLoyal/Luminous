@@ -5,7 +5,6 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/activity/sleep_summary_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/activity/week_bars_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/calendar/record_heatmap.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/habit/progress_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_goal_ring_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_sleep_chart_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_trend_chart_section.dart';
@@ -180,7 +179,6 @@ void registerRecordComponents(
     registry.registerDescriptor(const _MeasurementProgressComponent());
     registry.registerDescriptor(const _HydrationComponent());
     registry.registerDescriptor(const _WaterDropGaugeComponent());
-    registry.registerDescriptor(const _HabitProgressRingComponent());
     registry.registerDescriptor(const _GoalRingComponent());
     registry.registerDescriptor(const _HealthTrendComponent());
     registry.registerDescriptor(const _WeekBarsComponent());
@@ -249,32 +247,6 @@ class _WaterDropGaugeComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const WaterDropGaugeSection();
-}
-
-class _HabitProgressRingComponent
-    extends ComponentDescriptor<NoComponentConfig> {
-  const _HabitProgressRingComponent();
-
-  @override
-  ComponentId get id => recordHabitProgressRingId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const HabitProgressRingSection();
 }
 
 class _BodyMapComponent extends ComponentDescriptor<NoComponentConfig> {

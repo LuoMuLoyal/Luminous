@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/cycle/presentation/components/catalog.dart';
+import 'package:luminous/features/habit/presentation/components/catalog.dart';
 import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/meds/presentation/components/catalog.dart';
 import 'package:luminous/features/plan/presentation/components/catalog.dart';
@@ -21,6 +22,7 @@ List<Override> _recordOnlyOverrides() => [
 ComponentRegistry _recordRegistry() {
   final registry = ComponentRegistry();
   registerRecordComponents(registry);
+  registerHabitComponents(registry);
   registerLabsComponents(registry);
   registerCycleComponents(registry);
   registerPlanComponents(registry);

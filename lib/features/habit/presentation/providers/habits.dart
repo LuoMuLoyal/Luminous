@@ -1,6 +1,6 @@
 import 'package:clock/clock.dart';
-import 'package:luminous/features/record/domain/entities/extensions/habit.dart';
-import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/habit/domain/entities/habit.dart';
+import 'package:luminous/features/habit/presentation/providers/data_access.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'habits.g.dart';

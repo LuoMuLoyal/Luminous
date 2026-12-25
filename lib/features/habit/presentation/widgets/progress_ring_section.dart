@@ -7,10 +7,10 @@ import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/features/record/domain/entities/extensions/habit.dart';
-import 'package:luminous/features/record/presentation/providers/data_access.dart';
-import 'package:luminous/features/record/presentation/providers/imported/habits.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/health/habit/progress_ring.dart';
+import 'package:luminous/features/habit/domain/entities/habit.dart';
+import 'package:luminous/features/habit/presentation/providers/data_access.dart';
+import 'package:luminous/features/habit/presentation/providers/habits.dart';
+import 'package:luminous/features/habit/presentation/widgets/progress_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `habit.progress_ring` component.

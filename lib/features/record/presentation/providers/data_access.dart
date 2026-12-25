@@ -1,8 +1,6 @@
 /// record feature 展示层的数据接缝。
 library;
 
-export 'package:luminous/app/composition/record/habit/health_habit.dart'
-    show habitRepositoryProvider;
 export 'package:luminous/app/composition/record/record_access.dart';
 export 'package:luminous/app/composition/record/symptom_catalog.dart'
     show symptomCatalogProvider;

@@ -1,5 +1,5 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:luminous/features/record/domain/entities/extensions/habit.dart';
+import 'package:luminous/features/habit/domain/entities/habit.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// Domain boundary for Lucent habits and check-ins (`/api/v1/habits`).

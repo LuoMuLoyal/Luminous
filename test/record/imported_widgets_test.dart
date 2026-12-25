@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/cycle/presentation/components/catalog.dart';
+import 'package:luminous/features/habit/presentation/components/catalog.dart';
 import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/meds/presentation/components/catalog.dart';
 import 'package:luminous/features/plan/presentation/components/catalog.dart';
@@ -299,6 +300,7 @@ void main() {
       recordSleepChartId,
       recordWeightTrendId,
       recordSleepSummaryId,
+      recordHabitProgressRingId,
     ];
     const mealKitIds = [
       recordMealNutritionId,
@@ -341,6 +343,7 @@ void main() {
 
     final allEnabled = ComponentRegistry();
     registerRecordComponents(allEnabled);
+    registerHabitComponents(allEnabled);
     registerLabsComponents(allEnabled);
     registerCycleComponents(allEnabled);
     registerPlanComponents(allEnabled);
@@ -356,6 +359,7 @@ void main() {
       registerMealKit: false,
       registerWorkoutKit: false,
     );
+    registerHabitComponents(allDisabled, registerHealthKit: false);
     registerLabsComponents(allDisabled, registerLabsKit: false);
     registerCycleComponents(allDisabled, registerCycleKit: false);
     registerPlanComponents(allDisabled, registerMealKit: false);
@@ -371,6 +375,7 @@ void main() {
       registerMealKit: false,
       registerWorkoutKit: false,
     );
+    registerHabitComponents(healthOnly);
     registerLabsComponents(healthOnly, registerLabsKit: false);
     registerCycleComponents(healthOnly, registerCycleKit: false);
     registerPlanComponents(healthOnly, registerMealKit: false);
@@ -395,6 +400,7 @@ void main() {
       registerHealthKit: false,
       registerWorkoutKit: false,
     );
+    registerHabitComponents(mealOnly, registerHealthKit: false);
     registerLabsComponents(mealOnly, registerLabsKit: false);
     registerCycleComponents(mealOnly, registerCycleKit: false);
     registerPlanComponents(mealOnly);
@@ -418,6 +424,7 @@ void main() {
       registerHealthKit: false,
       registerMealKit: false,
     );
+    registerHabitComponents(workoutOnly, registerHealthKit: false);
     registerLabsComponents(workoutOnly, registerLabsKit: false);
     registerCycleComponents(workoutOnly, registerCycleKit: false);
     registerPlanComponents(workoutOnly, registerMealKit: false);
@@ -442,6 +449,7 @@ void main() {
       registerMealKit: false,
       registerWorkoutKit: false,
     );
+    registerHabitComponents(labsOnly, registerHealthKit: false);
     registerLabsComponents(labsOnly);
     registerCycleComponents(labsOnly, registerCycleKit: false);
     registerPlanComponents(labsOnly, registerMealKit: false);
@@ -466,6 +474,7 @@ void main() {
       registerMealKit: false,
       registerWorkoutKit: false,
     );
+    registerHabitComponents(medsOnly, registerHealthKit: false);
     registerLabsComponents(medsOnly, registerLabsKit: false);
     registerCycleComponents(medsOnly, registerCycleKit: false);
     registerPlanComponents(medsOnly, registerMealKit: false);
@@ -490,6 +499,7 @@ void main() {
       registerMealKit: false,
       registerWorkoutKit: false,
     );
+    registerHabitComponents(cycleOnly, registerHealthKit: false);
     registerLabsComponents(cycleOnly, registerLabsKit: false);
     registerCycleComponents(cycleOnly);
     registerPlanComponents(cycleOnly, registerMealKit: false);
