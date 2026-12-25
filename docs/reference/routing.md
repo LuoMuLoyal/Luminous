@@ -65,9 +65,11 @@ lib/app/
 ```
 
 各 feature 在 `presentation/routes.dart` 用 `@TypedGoRoute` 声明 typed routes，生成 `$appRoutes`
-列表常量，由 `router.dart` 以 `...spread` 汇入（auth、clinic、record、medicine、mine、settings、
-notification、assistant、scan、health_data、legal）。另有一条手写 `GoRoute`：
+列表常量，由 `router.dart` 以 `...spread` 汇入（auth、clinic、record、medicine、safety、reminder、
+dose、mine、settings、notification、assistant、scan、health_data、legal）。另有一条手写 `GoRoute`：
 `/review/review/:eventId`。公开分享页 `/review/clinic-summary/:token` 由 clinic 的 typed route 注册。
+风险检查 `/medicine/risk-check`、提醒 `/medicine/reminders/...`、打卡确认 `/medicine/dose-confirm`
+仍挂在 `/medicine` 路径下，分别由 safety、reminder、dose 的 typed route 注册。
 
 ### Route Constants
 

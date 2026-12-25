@@ -78,27 +78,30 @@ lib/
 │   ├── domain/            # failure 词汇（failure.dart）、语义枚举（semantic.dart）
 │   └── design/            # 跨 feature 共用的视图令牌（medicine workspace / review dashboard）
 │
-├── features/              # Business feature modules (28)
+├── features/              # Business feature modules (31)
 │   ├── assistant/         # AI health assistant chat
 │   ├── auth/              # Login, register, OAuth (WeChat, Apple, QQ, Google)
 │   ├── channels/          # IM channel bind, pairing, bot credentials, outbound send
 │   ├── clinic/            # Clinic summary preview, PDF, and revocable shares
 │   ├── connectors/        # MCP connector catalog, install, probe, OAuth
 │   ├── customizer/        # Surface customizer: layout draft, reorder, width tier
+│   ├── dose/              # Dose logs, slot stats, and dose-confirm after a reminder
 │   ├── generative/        # Experimental A2UI generative surface slot (off by default)
 │   ├── health_context/    # User health profile (onboarding, allergies, conditions)
 │   ├── health_data/       # Health platform data import and sync
 │   ├── health_event/      # User-confirmed health observation lifecycle and daily outcomes
 │   ├── legal/             # Legal document list and detail (terms/privacy)
-│   ├── medicine/          # Medicine box, dose logs, reminders, medicine detail
+│   ├── medicine/          # Medicine box workspace and medicine detail
 │   ├── mine/              # User profile dashboard, health context summary
 │   ├── models/            # User-configured model providers and assistant model selection
 │   ├── notification/      # In-app notification list
 │   ├── onboarding/        # First-run onboarding flow
 │   ├── plugins/           # Official plugin catalog, enablement, contribution sync
 │   ├── record/            # Daily record logging (symptoms, water, sleep, quick entry, NLP intake)
+│   ├── reminder/          # Medicine reminders, local notification schedule, calendar export
 │   ├── review/            # Review tab: 纵向洞察 + agent 报告摘要（事件与周期组件并存）
 │   ├── runners/           # Paired local Runner status, memory, workspace browse
+│   ├── safety/            # Risk check, safety tips, and pharmacology relation graphs
 │   ├── scan/              # Barcode/QR medicine scanning and box photo recognition
 │   ├── search/            # Global medicine search
 │   ├── settings/          # App settings (preferences, account, help, sleep reminder)
@@ -162,8 +165,8 @@ lib/features/<feature>/
 `settings`、`today`
 
 **标准**（data + domain + presentation）：`assistant`、`auth`、`channels`、
-`connectors`、`health_data`、`health_event`、`legal`、`medicine`、`mine`、`notification`、
-`plugins`、`review`、`runners`、`scan`、`search`、`shell`、`skills`
+`connectors`、`dose`、`health_data`、`health_event`、`legal`、`medicine`、`mine`、`notification`、
+`plugins`、`reminder`、`review`、`runners`、`safety`、`scan`、`search`、`shell`、`skills`
 
 **data + presentation**：`clinic`（就诊摘要预览、PDF 与可撤销分享）
 
