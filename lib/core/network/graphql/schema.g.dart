@@ -3,20 +3,20 @@
 // Generator: scripts/contract/generate_graphql.dart
 // ignore_for_file: lines_longer_than_80_chars, prefer_single_quotes, require_trailing_commas, type_annotate_public_apis, sort_constructors_first
 
-enum Kind20 {
+enum Kind18 {
   builtin('BUILTIN'),
   declarative('DECLARATIVE'),
   server('SERVER');
 
-  const Kind20(this.wire);
+  const Kind18(this.wire);
   final String wire;
 
-  static Kind20 fromJson(Object? value) {
+  static Kind18 fromJson(Object? value) {
     return switch (value) {
-      'BUILTIN' => Kind20.builtin,
-      'DECLARATIVE' => Kind20.declarative,
-      'SERVER' => Kind20.server,
-      _ => throw FormatException('Unknown Kind20: $value'),
+      'BUILTIN' => Kind18.builtin,
+      'DECLARATIVE' => Kind18.declarative,
+      'SERVER' => Kind18.server,
+      _ => throw FormatException('Unknown Kind18: $value'),
     };
   }
 }
@@ -110,7 +110,7 @@ class PluginDirectoryResponseItems {
   final bool defaultEnabled;
   final Object? description;
   final String id;
-  final Kind20 kind;
+  final Kind18 kind;
   final String minAppVersion;
   final Object name;
   final String path;
@@ -129,7 +129,7 @@ class PluginDirectoryResponseItems {
         defaultEnabled: json['defaultEnabled'] as bool,
         description: json['description'],
         id: json['id'] as String,
-        kind: Kind20.fromJson(json['kind']),
+        kind: Kind18.fromJson(json['kind']),
         minAppVersion: json['minAppVersion'] as String,
         name: json['name'],
         path: json['path'] as String,

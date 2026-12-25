@@ -1814,7 +1814,7 @@ class AdminApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/admin/content/qa-chunks';
+    final _path = r'/api/v1/admin/corpus/qa-chunks';
     final _options = Options(
       method: r'GET',
       headers: <String, dynamic>{...?headers},
@@ -3264,7 +3264,7 @@ class AdminApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/admin/content/qa-chunks/{id}'.replaceAll(
+    final _path = r'/api/v1/admin/corpus/qa-chunks/{id}'.replaceAll(
       '{'
       r'id'
       '}',

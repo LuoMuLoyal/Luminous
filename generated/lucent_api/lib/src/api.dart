@@ -27,6 +27,7 @@ import 'package:lucent_api/src/api/health_api.dart';
 import 'package:lucent_api/src/api/labs_api.dart';
 import 'package:lucent_api/src/api/layouts_api.dart';
 import 'package:lucent_api/src/api/legal_documents_api.dart';
+import 'package:lucent_api/src/api/meal_api.dart';
 import 'package:lucent_api/src/api/medicine_dose_logs_api.dart';
 import 'package:lucent_api/src/api/medicine_reminders_api.dart';
 import 'package:lucent_api/src/api/medicines_api.dart';
@@ -38,9 +39,11 @@ import 'package:lucent_api/src/api/plugins_api.dart';
 import 'package:lucent_api/src/api/product_events_api.dart';
 import 'package:lucent_api/src/api/reminder_deliveries_api.dart';
 import 'package:lucent_api/src/api/reports_api.dart';
+import 'package:lucent_api/src/api/reviews_api.dart';
 import 'package:lucent_api/src/api/runners_api.dart';
 import 'package:lucent_api/src/api/safety_api.dart';
 import 'package:lucent_api/src/api/skills_api.dart';
+import 'package:lucent_api/src/api/summary_api.dart';
 import 'package:lucent_api/src/api/today_analysis_api.dart';
 import 'package:lucent_api/src/api/today_suggestion_api.dart';
 import 'package:lucent_api/src/api/trails_api.dart';
@@ -291,6 +294,12 @@ class LucentApi {
     return LegalDocumentsApi(dio);
   }
 
+  /// Get MealApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  MealApi getMealApi() {
+    return MealApi(dio);
+  }
+
   /// Get MedicineDoseLogsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   MedicineDoseLogsApi getMedicineDoseLogsApi() {
@@ -357,6 +366,12 @@ class LucentApi {
     return ReportsApi(dio);
   }
 
+  /// Get ReviewsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ReviewsApi getReviewsApi() {
+    return ReviewsApi(dio);
+  }
+
   /// Get RunnersApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   RunnersApi getRunnersApi() {
@@ -373,6 +388,12 @@ class LucentApi {
   /// by doing that all interceptors will not be executed
   SkillsApi getSkillsApi() {
     return SkillsApi(dio);
+  }
+
+  /// Get SummaryApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  SummaryApi getSummaryApi() {
+    return SummaryApi(dio);
   }
 
   /// Get TodayAnalysisApi instance, base route and serializer can be overridden by a given but be careful,

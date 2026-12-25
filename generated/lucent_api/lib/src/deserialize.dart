@@ -383,6 +383,13 @@ import 'package:lucent_api/src/model/login_with_wechat_mobile_request.dart';
 import 'package:lucent_api/src/model/login_with_wechat_web_request.dart';
 import 'package:lucent_api/src/model/logout_request.dart';
 import 'package:lucent_api/src/model/mark_request.dart';
+import 'package:lucent_api/src/model/meal_analysis_response.dart';
+import 'package:lucent_api/src/model/meal_analysis_response_analysis.dart';
+import 'package:lucent_api/src/model/meal_analysis_response_analysis_calorie_range.dart';
+import 'package:lucent_api/src/model/meal_analysis_response_analysis_dishes.dart';
+import 'package:lucent_api/src/model/meal_analysis_response_analysis_facets.dart';
+import 'package:lucent_api/src/model/meal_analysis_response_analysis_items.dart';
+import 'package:lucent_api/src/model/meal_analysis_response_analysis_macros.dart';
 import 'package:lucent_api/src/model/medication_overview_response.dart';
 import 'package:lucent_api/src/model/medication_overview_response_duplicates.dart';
 import 'package:lucent_api/src/model/medication_overview_response_source_overlaps.dart';
@@ -2261,6 +2268,39 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'MarkRequest':
       return MarkRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'MealAnalysisResponse':
+      return MealAnalysisResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'MealAnalysisResponseAnalysis':
+      return MealAnalysisResponseAnalysis.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'MealAnalysisResponseAnalysisCalorieRange':
+      return MealAnalysisResponseAnalysisCalorieRange.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'MealAnalysisResponseAnalysisDishes':
+      return MealAnalysisResponseAnalysisDishes.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'MealAnalysisResponseAnalysisFacets':
+      return MealAnalysisResponseAnalysisFacets.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'MealAnalysisResponseAnalysisItems':
+      return MealAnalysisResponseAnalysisItems.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'MealAnalysisResponseAnalysisMacros':
+      return MealAnalysisResponseAnalysisMacros.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'MedicationOverviewResponse':
       return MedicationOverviewResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
