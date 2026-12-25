@@ -20,7 +20,7 @@ class DoseLogListResponseItems {
   DoseLogListResponseItems({
     required this.id,
 
-    required this.healthEventId,
+    required this.eventId,
 
     required this.currentMedicineId,
 
@@ -48,8 +48,8 @@ class DoseLogListResponseItems {
   final String id;
 
   /// Linked health event id.
-  @JsonKey(name: r'healthEventId', required: true, includeIfNull: true)
-  final String? healthEventId;
+  @JsonKey(name: r'eventId', required: true, includeIfNull: true)
+  final String? eventId;
 
   /// Linked current medicine id.
   @JsonKey(name: r'currentMedicineId', required: true, includeIfNull: true)
@@ -101,7 +101,7 @@ class DoseLogListResponseItems {
       identical(this, other) ||
       other is DoseLogListResponseItems &&
           other.id == id &&
-          other.healthEventId == healthEventId &&
+          other.eventId == eventId &&
           other.currentMedicineId == currentMedicineId &&
           other.reminderId == reminderId &&
           other.status == status &&
@@ -116,7 +116,7 @@ class DoseLogListResponseItems {
   @override
   int get hashCode =>
       id.hashCode +
-      (healthEventId == null ? 0 : healthEventId.hashCode) +
+      (eventId == null ? 0 : eventId.hashCode) +
       (currentMedicineId == null ? 0 : currentMedicineId.hashCode) +
       (reminderId == null ? 0 : reminderId.hashCode) +
       status.hashCode +

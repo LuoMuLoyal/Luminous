@@ -22,7 +22,7 @@ class CreateDoseLogRequest {
 
     this.reminderId,
 
-    this.healthEventId,
+    this.eventId,
 
     required this.status,
 
@@ -44,8 +44,8 @@ class CreateDoseLogRequest {
   final String? reminderId;
 
   /// Linked active health event id.
-  @JsonKey(name: r'healthEventId', required: false, includeIfNull: false)
-  final String? healthEventId;
+  @JsonKey(name: r'eventId', required: false, includeIfNull: false)
+  final String? eventId;
 
   @JsonKey(
     name: r'status',
@@ -77,7 +77,7 @@ class CreateDoseLogRequest {
       other is CreateDoseLogRequest &&
           other.currentMedicineId == currentMedicineId &&
           other.reminderId == reminderId &&
-          other.healthEventId == healthEventId &&
+          other.eventId == eventId &&
           other.status == status &&
           other.scheduledFor == scheduledFor &&
           other.scheduledTime == scheduledTime &&
@@ -88,7 +88,7 @@ class CreateDoseLogRequest {
   int get hashCode =>
       currentMedicineId.hashCode +
       reminderId.hashCode +
-      (healthEventId == null ? 0 : healthEventId.hashCode) +
+      (eventId == null ? 0 : eventId.hashCode) +
       status.hashCode +
       scheduledFor.hashCode +
       scheduledTime.hashCode +

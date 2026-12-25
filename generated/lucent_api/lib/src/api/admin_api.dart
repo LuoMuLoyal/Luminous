@@ -1408,7 +1408,7 @@ class AdminApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/admin/shares/clinic-summary';
+    final _path = r'/api/v1/admin/shares/clinic';
     final _options = Options(
       method: r'GET',
       headers: <String, dynamic>{...?headers},

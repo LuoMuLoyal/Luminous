@@ -208,10 +208,10 @@ import 'package:lucent_api/src/model/create_cycle_request.dart';
 import 'package:lucent_api/src/model/create_daily_record_request.dart';
 import 'package:lucent_api/src/model/create_daily_record_request_attachments.dart';
 import 'package:lucent_api/src/model/create_dose_log_request.dart';
+import 'package:lucent_api/src/model/create_event_request.dart';
 import 'package:lucent_api/src/model/create_file_upload_response.dart';
 import 'package:lucent_api/src/model/create_google_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_habit_request.dart';
-import 'package:lucent_api/src/model/create_health_event_request.dart';
 import 'package:lucent_api/src/model/create_image_upload_request.dart';
 import 'package:lucent_api/src/model/create_lab_request.dart';
 import 'package:lucent_api/src/model/create_lab_request_results.dart';
@@ -278,6 +278,16 @@ import 'package:lucent_api/src/model/environment_snapshot_response_humidity.dart
 import 'package:lucent_api/src/model/environment_snapshot_response_pollen.dart';
 import 'package:lucent_api/src/model/environment_snapshot_response_temperature.dart';
 import 'package:lucent_api/src/model/environment_snapshot_response_uv.dart';
+import 'package:lucent_api/src/model/event_list_response.dart';
+import 'package:lucent_api/src/model/event_list_response_items.dart';
+import 'package:lucent_api/src/model/event_list_response_items_check_in.dart';
+import 'package:lucent_api/src/model/event_list_response_items_coverage.dart';
+import 'package:lucent_api/src/model/event_nullable_response.dart';
+import 'package:lucent_api/src/model/event_nullable_response_check_in.dart';
+import 'package:lucent_api/src/model/event_nullable_response_coverage.dart';
+import 'package:lucent_api/src/model/event_response.dart';
+import 'package:lucent_api/src/model/event_response_check_in.dart';
+import 'package:lucent_api/src/model/event_response_coverage.dart';
 import 'package:lucent_api/src/model/event_review_data.dart';
 import 'package:lucent_api/src/model/event_review_data_coverage.dart';
 import 'package:lucent_api/src/model/event_review_data_coverage_check_ins.dart';
@@ -336,16 +346,6 @@ import 'package:lucent_api/src/model/habit_checkin_response.dart';
 import 'package:lucent_api/src/model/habit_list_response.dart';
 import 'package:lucent_api/src/model/habit_list_response_items.dart';
 import 'package:lucent_api/src/model/habit_response.dart';
-import 'package:lucent_api/src/model/health_event_list_response.dart';
-import 'package:lucent_api/src/model/health_event_list_response_items.dart';
-import 'package:lucent_api/src/model/health_event_list_response_items_check_in.dart';
-import 'package:lucent_api/src/model/health_event_list_response_items_coverage.dart';
-import 'package:lucent_api/src/model/health_event_nullable_response.dart';
-import 'package:lucent_api/src/model/health_event_nullable_response_check_in.dart';
-import 'package:lucent_api/src/model/health_event_nullable_response_coverage.dart';
-import 'package:lucent_api/src/model/health_event_response.dart';
-import 'package:lucent_api/src/model/health_event_response_check_in.dart';
-import 'package:lucent_api/src/model/health_event_response_coverage.dart';
 import 'package:lucent_api/src/model/health_response.dart';
 import 'package:lucent_api/src/model/health_response_info_value.dart';
 import 'package:lucent_api/src/model/import_connectors_request.dart';
@@ -678,6 +678,8 @@ import 'package:lucent_api/src/model/user_data_export_response_account.dart';
 import 'package:lucent_api/src/model/user_data_export_response_daily_records.dart';
 import 'package:lucent_api/src/model/user_data_export_response_daily_records_attachments.dart';
 import 'package:lucent_api/src/model/user_data_export_response_dose_logs.dart';
+import 'package:lucent_api/src/model/user_data_export_response_events.dart';
+import 'package:lucent_api/src/model/user_data_export_response_events_check_ins.dart';
 import 'package:lucent_api/src/model/user_data_export_response_health_context.dart';
 import 'package:lucent_api/src/model/user_data_export_response_health_context_allergies.dart';
 import 'package:lucent_api/src/model/user_data_export_response_health_context_archived_medicines.dart';
@@ -685,8 +687,6 @@ import 'package:lucent_api/src/model/user_data_export_response_health_context_co
 import 'package:lucent_api/src/model/user_data_export_response_health_context_current_medicines.dart';
 import 'package:lucent_api/src/model/user_data_export_response_health_context_profile.dart';
 import 'package:lucent_api/src/model/user_data_export_response_health_context_summary.dart';
-import 'package:lucent_api/src/model/user_data_export_response_health_events.dart';
-import 'package:lucent_api/src/model/user_data_export_response_health_events_check_ins.dart';
 import 'package:lucent_api/src/model/user_data_export_response_reminders.dart';
 import 'package:lucent_api/src/model/user_data_export_response_settings.dart';
 import 'package:lucent_api/src/model/user_data_export_response_settings_assistant_context.dart';
@@ -1581,6 +1581,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateDoseLogRequest':
       return CreateDoseLogRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CreateEventRequest':
+      return CreateEventRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CreateFileUploadResponse':
       return CreateFileUploadResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1591,9 +1594,6 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CreateHabitRequest':
       return CreateHabitRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'CreateHealthEventRequest':
-      return CreateHealthEventRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CreateImageUploadRequest':
       return CreateImageUploadRequest.fromJson(value as Map<String, dynamic>)
@@ -1866,6 +1866,44 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'EventListResponse':
+      return EventListResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EventListResponseItems':
+      return EventListResponseItems.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EventListResponseItemsCheckIn':
+      return EventListResponseItemsCheckIn.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'EventListResponseItemsCoverage':
+      return EventListResponseItemsCoverage.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'EventNullableResponse':
+      return EventNullableResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EventNullableResponseCheckIn':
+      return EventNullableResponseCheckIn.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'EventNullableResponseCoverage':
+      return EventNullableResponseCoverage.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'EventResponse':
+      return EventResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EventResponseCheckIn':
+      return EventResponseCheckIn.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EventResponseCoverage':
+      return EventResponseCoverage.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'EventReviewData':
       return EventReviewData.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2099,46 +2137,6 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'HabitResponse':
       return HabitResponse.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'HealthEventListResponse':
-      return HealthEventListResponse.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'HealthEventListResponseItems':
-      return HealthEventListResponseItems.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'HealthEventListResponseItemsCheckIn':
-      return HealthEventListResponseItemsCheckIn.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'HealthEventListResponseItemsCoverage':
-      return HealthEventListResponseItemsCoverage.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'HealthEventNullableResponse':
-      return HealthEventNullableResponse.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'HealthEventNullableResponseCheckIn':
-      return HealthEventNullableResponseCheckIn.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'HealthEventNullableResponseCoverage':
-      return HealthEventNullableResponseCoverage.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'HealthEventResponse':
-      return HealthEventResponse.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'HealthEventResponseCheckIn':
-      return HealthEventResponseCheckIn.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'HealthEventResponseCoverage':
-      return HealthEventResponseCoverage.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'HealthResponse':
       return HealthResponse.fromJson(value as Map<String, dynamic>)
@@ -3469,6 +3467,16 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'UserDataExportResponseEvents':
+      return UserDataExportResponseEvents.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'UserDataExportResponseEventsCheckIns':
+      return UserDataExportResponseEventsCheckIns.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'UserDataExportResponseHealthContext':
       return UserDataExportResponseHealthContext.fromJson(
             value as Map<String, dynamic>,
@@ -3501,16 +3509,6 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'UserDataExportResponseHealthContextSummary':
       return UserDataExportResponseHealthContextSummary.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'UserDataExportResponseHealthEvents':
-      return UserDataExportResponseHealthEvents.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'UserDataExportResponseHealthEventsCheckIns':
-      return UserDataExportResponseHealthEventsCheckIns.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;

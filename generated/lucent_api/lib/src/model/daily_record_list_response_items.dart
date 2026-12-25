@@ -23,7 +23,7 @@ class DailyRecordListResponseItems {
 
     required this.kind,
 
-    required this.healthEventId,
+    required this.eventId,
 
     required this.occurredAt,
 
@@ -76,8 +76,8 @@ class DailyRecordListResponseItems {
   final DailyRecordListResponseItemsKindEnum kind;
 
   /// Linked health event id.
-  @JsonKey(name: r'healthEventId', required: true, includeIfNull: true)
-  final String? healthEventId;
+  @JsonKey(name: r'eventId', required: true, includeIfNull: true)
+  final String? eventId;
 
   /// Date in YYYY-MM-DD format.
   @JsonKey(name: r'occurredAt', required: true, includeIfNull: false)
@@ -166,7 +166,7 @@ class DailyRecordListResponseItems {
       other is DailyRecordListResponseItems &&
           other.id == id &&
           other.kind == kind &&
-          other.healthEventId == healthEventId &&
+          other.eventId == eventId &&
           other.occurredAt == occurredAt &&
           other.occurredTime == occurredTime &&
           other.title == title &&
@@ -190,7 +190,7 @@ class DailyRecordListResponseItems {
   int get hashCode =>
       id.hashCode +
       kind.hashCode +
-      (healthEventId == null ? 0 : healthEventId.hashCode) +
+      (eventId == null ? 0 : eventId.hashCode) +
       occurredAt.hashCode +
       (occurredTime == null ? 0 : occurredTime.hashCode) +
       (title == null ? 0 : title.hashCode) +

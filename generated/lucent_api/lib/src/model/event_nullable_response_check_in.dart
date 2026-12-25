@@ -6,7 +6,7 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'health_event_list_response_items_check_in.g.dart';
+part 'event_nullable_response_check_in.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -15,9 +15,9 @@ part 'health_event_list_response_items_check_in.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class HealthEventListResponseItemsCheckIn {
-  /// Returns a new [HealthEventListResponseItemsCheckIn] instance.
-  HealthEventListResponseItemsCheckIn({
+class EventNullableResponseCheckIn {
+  /// Returns a new [EventNullableResponseCheckIn] instance.
+  EventNullableResponseCheckIn({
     required this.id,
 
     required this.eventId,
@@ -46,9 +46,9 @@ class HealthEventListResponseItemsCheckIn {
     required: true,
     includeIfNull: false,
     unknownEnumValue:
-        HealthEventListResponseItemsCheckInOutcomeEnum.unknownDefaultOpenApi,
+        EventNullableResponseCheckInOutcomeEnum.unknownDefaultOpenApi,
   )
-  final HealthEventListResponseItemsCheckInOutcomeEnum outcome;
+  final EventNullableResponseCheckInOutcomeEnum outcome;
 
   /// Creation time in ISO 8601 format.
   @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
@@ -61,7 +61,7 @@ class HealthEventListResponseItemsCheckIn {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is HealthEventListResponseItemsCheckIn &&
+      other is EventNullableResponseCheckIn &&
           other.id == id &&
           other.eventId == eventId &&
           other.date == date &&
@@ -78,12 +78,10 @@ class HealthEventListResponseItemsCheckIn {
       createdAt.hashCode +
       updatedAt.hashCode;
 
-  factory HealthEventListResponseItemsCheckIn.fromJson(
-    Map<String, dynamic> json,
-  ) => _$HealthEventListResponseItemsCheckInFromJson(json);
+  factory EventNullableResponseCheckIn.fromJson(Map<String, dynamic> json) =>
+      _$EventNullableResponseCheckInFromJson(json);
 
-  Map<String, dynamic> toJson() =>
-      _$HealthEventListResponseItemsCheckInToJson(this);
+  Map<String, dynamic> toJson() => _$EventNullableResponseCheckInToJson(this);
 
   @override
   String toString() {
@@ -91,7 +89,7 @@ class HealthEventListResponseItemsCheckIn {
   }
 }
 
-enum HealthEventListResponseItemsCheckInOutcomeEnum {
+enum EventNullableResponseCheckInOutcomeEnum {
   @JsonValue(r'improved')
   improved(r'improved'),
   @JsonValue(r'unchanged')
@@ -101,7 +99,7 @@ enum HealthEventListResponseItemsCheckInOutcomeEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const HealthEventListResponseItemsCheckInOutcomeEnum(this.value);
+  const EventNullableResponseCheckInOutcomeEnum(this.value);
 
   final String value;
 

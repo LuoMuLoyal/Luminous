@@ -3,12 +3,12 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:lucent_api/src/model/health_event_list_response_items_check_in.dart';
-import 'package:lucent_api/src/model/health_event_list_response_items_coverage.dart';
+import 'package:lucent_api/src/model/event_list_response_items_coverage.dart';
+import 'package:lucent_api/src/model/event_list_response_items_check_in.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'health_event_list_response_items.g.dart';
+part 'event_list_response_items.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -17,9 +17,9 @@ part 'health_event_list_response_items.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class HealthEventListResponseItems {
-  /// Returns a new [HealthEventListResponseItems] instance.
-  HealthEventListResponseItems({
+class EventListResponseItems {
+  /// Returns a new [EventListResponseItems] instance.
+  EventListResponseItems({
     required this.kind,
 
     required this.id,
@@ -47,10 +47,9 @@ class HealthEventListResponseItems {
     name: r'kind',
     required: true,
     includeIfNull: false,
-    unknownEnumValue:
-        HealthEventListResponseItemsKindEnum.unknownDefaultOpenApi,
+    unknownEnumValue: EventListResponseItemsKindEnum.unknownDefaultOpenApi,
   )
-  final HealthEventListResponseItemsKindEnum kind;
+  final EventListResponseItemsKindEnum kind;
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
@@ -62,10 +61,9 @@ class HealthEventListResponseItems {
     name: r'status',
     required: true,
     includeIfNull: false,
-    unknownEnumValue:
-        HealthEventListResponseItemsStatusEnum.unknownDefaultOpenApi,
+    unknownEnumValue: EventListResponseItemsStatusEnum.unknownDefaultOpenApi,
   )
-  final HealthEventListResponseItemsStatusEnum status;
+  final EventListResponseItemsStatusEnum status;
 
   /// Start time in ISO 8601 format.
   @JsonKey(name: r'startedAt', required: true, includeIfNull: false)
@@ -79,10 +77,9 @@ class HealthEventListResponseItems {
     name: r'outcome',
     required: true,
     includeIfNull: true,
-    unknownEnumValue:
-        HealthEventListResponseItemsOutcomeEnum.unknownDefaultOpenApi,
+    unknownEnumValue: EventListResponseItemsOutcomeEnum.unknownDefaultOpenApi,
   )
-  final HealthEventListResponseItemsOutcomeEnum? outcome;
+  final EventListResponseItemsOutcomeEnum? outcome;
 
   @JsonKey(name: r'reasonRecordId', required: true, includeIfNull: true)
   final String? reasonRecordId;
@@ -91,15 +88,15 @@ class HealthEventListResponseItems {
   final List<String> currentMedicineIds;
 
   @JsonKey(name: r'checkIn', required: true, includeIfNull: true)
-  final HealthEventListResponseItemsCheckIn? checkIn;
+  final EventListResponseItemsCheckIn? checkIn;
 
   @JsonKey(name: r'coverage', required: true, includeIfNull: false)
-  final HealthEventListResponseItemsCoverage coverage;
+  final EventListResponseItemsCoverage coverage;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is HealthEventListResponseItems &&
+      other is EventListResponseItems &&
           other.kind == kind &&
           other.id == id &&
           other.title == title &&
@@ -126,10 +123,10 @@ class HealthEventListResponseItems {
       (checkIn == null ? 0 : checkIn.hashCode) +
       coverage.hashCode;
 
-  factory HealthEventListResponseItems.fromJson(Map<String, dynamic> json) =>
-      _$HealthEventListResponseItemsFromJson(json);
+  factory EventListResponseItems.fromJson(Map<String, dynamic> json) =>
+      _$EventListResponseItemsFromJson(json);
 
-  Map<String, dynamic> toJson() => _$HealthEventListResponseItemsToJson(this);
+  Map<String, dynamic> toJson() => _$EventListResponseItemsToJson(this);
 
   @override
   String toString() {
@@ -137,7 +134,7 @@ class HealthEventListResponseItems {
   }
 }
 
-enum HealthEventListResponseItemsKindEnum {
+enum EventListResponseItemsKindEnum {
   @JsonValue(r'symptom')
   symptom(r'symptom'),
   @JsonValue(r'other')
@@ -145,7 +142,7 @@ enum HealthEventListResponseItemsKindEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const HealthEventListResponseItemsKindEnum(this.value);
+  const EventListResponseItemsKindEnum(this.value);
 
   final String value;
 
@@ -153,7 +150,7 @@ enum HealthEventListResponseItemsKindEnum {
   String toString() => value;
 }
 
-enum HealthEventListResponseItemsStatusEnum {
+enum EventListResponseItemsStatusEnum {
   @JsonValue(r'active')
   active(r'active'),
   @JsonValue(r'ended')
@@ -161,7 +158,7 @@ enum HealthEventListResponseItemsStatusEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const HealthEventListResponseItemsStatusEnum(this.value);
+  const EventListResponseItemsStatusEnum(this.value);
 
   final String value;
 
@@ -169,7 +166,7 @@ enum HealthEventListResponseItemsStatusEnum {
   String toString() => value;
 }
 
-enum HealthEventListResponseItemsOutcomeEnum {
+enum EventListResponseItemsOutcomeEnum {
   @JsonValue(r'improved')
   improved(r'improved'),
   @JsonValue(r'unchanged')
@@ -179,7 +176,7 @@ enum HealthEventListResponseItemsOutcomeEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const HealthEventListResponseItemsOutcomeEnum(this.value);
+  const EventListResponseItemsOutcomeEnum(this.value);
 
   final String value;
 

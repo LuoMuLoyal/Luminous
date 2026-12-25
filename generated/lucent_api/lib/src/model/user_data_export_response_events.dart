@@ -3,11 +3,11 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:lucent_api/src/model/user_data_export_response_health_events_check_ins.dart';
+import 'package:lucent_api/src/model/user_data_export_response_events_check_ins.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'user_data_export_response_health_events.g.dart';
+part 'user_data_export_response_events.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -16,9 +16,9 @@ part 'user_data_export_response_health_events.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class UserDataExportResponseHealthEvents {
-  /// Returns a new [UserDataExportResponseHealthEvents] instance.
-  UserDataExportResponseHealthEvents({
+class UserDataExportResponseEvents {
+  /// Returns a new [UserDataExportResponseEvents] instance.
+  UserDataExportResponseEvents({
     required this.id,
 
     required this.title,
@@ -78,12 +78,12 @@ class UserDataExportResponseHealthEvents {
 
   /// Daily check-in history.
   @JsonKey(name: r'checkIns', required: true, includeIfNull: false)
-  final List<UserDataExportResponseHealthEventsCheckIns> checkIns;
+  final List<UserDataExportResponseEventsCheckIns> checkIns;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is UserDataExportResponseHealthEvents &&
+      other is UserDataExportResponseEvents &&
           other.id == id &&
           other.title == title &&
           other.kind == kind &&
@@ -108,12 +108,10 @@ class UserDataExportResponseHealthEvents {
       currentMedicineIds.hashCode +
       checkIns.hashCode;
 
-  factory UserDataExportResponseHealthEvents.fromJson(
-    Map<String, dynamic> json,
-  ) => _$UserDataExportResponseHealthEventsFromJson(json);
+  factory UserDataExportResponseEvents.fromJson(Map<String, dynamic> json) =>
+      _$UserDataExportResponseEventsFromJson(json);
 
-  Map<String, dynamic> toJson() =>
-      _$UserDataExportResponseHealthEventsToJson(this);
+  Map<String, dynamic> toJson() => _$UserDataExportResponseEventsToJson(this);
 
   @override
   String toString() {

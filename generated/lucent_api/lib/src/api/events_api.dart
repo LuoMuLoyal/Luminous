@@ -9,18 +9,18 @@ import 'dart:convert';
 import 'package:lucent_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
-import 'package:lucent_api/src/model/create_health_event_request.dart';
+import 'package:lucent_api/src/model/create_event_request.dart';
 import 'package:lucent_api/src/model/end_request.dart';
-import 'package:lucent_api/src/model/health_event_list_response.dart';
-import 'package:lucent_api/src/model/health_event_nullable_response.dart';
-import 'package:lucent_api/src/model/health_event_response.dart';
+import 'package:lucent_api/src/model/event_list_response.dart';
+import 'package:lucent_api/src/model/event_nullable_response.dart';
+import 'package:lucent_api/src/model/event_response.dart';
 import 'package:lucent_api/src/model/problem_details_dto.dart';
 import 'package:lucent_api/src/model/upsert_check_in_request.dart';
 
-class HealthEventsApi {
+class EventsApi {
   final Dio _dio;
 
-  const HealthEventsApi(this._dio);
+  const EventsApi(this._dio);
 
   /// Get the current active health event
   ///
@@ -34,9 +34,9 @@ class HealthEventsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [HealthEventNullableResponse] as data
+  /// Returns a [Future] containing a [Response] with a [EventNullableResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<HealthEventNullableResponse>> active({
+  Future<Response<EventNullableResponse>> active({
     String? date,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -45,7 +45,7 @@ class HealthEventsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/user/health-events/active';
+    final _path = r'/api/v1/user/events/active';
     final _options = Options(
       method: r'GET',
       headers: <String, dynamic>{...?headers},
@@ -64,16 +64,17 @@ class HealthEventsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    HealthEventNullableResponse? _responseData;
+    EventNullableResponse? _responseData;
 
     try {
       final rawData = _response.data;
       _responseData = rawData == null
           ? null
-          : deserialize<
-              HealthEventNullableResponse,
-              HealthEventNullableResponse
-            >(rawData, 'HealthEventNullableResponse', growable: true);
+          : deserialize<EventNullableResponse, EventNullableResponse>(
+              rawData,
+              'EventNullableResponse',
+              growable: true,
+            );
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -84,7 +85,7 @@ class HealthEventsApi {
       );
     }
 
-    return Response<HealthEventNullableResponse>(
+    return Response<EventNullableResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -100,7 +101,7 @@ class HealthEventsApi {
   ///
   ///
   /// Parameters:
-  /// * [createHealthEventRequest]
+  /// * [createEventRequest]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -108,10 +109,10 @@ class HealthEventsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [HealthEventResponse] as data
+  /// Returns a [Future] containing a [Response] with a [EventResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<HealthEventResponse>> createHealthEvent({
-    required CreateHealthEventRequest createHealthEventRequest,
+  Future<Response<EventResponse>> createEvent({
+    required CreateEventRequest createEventRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -119,7 +120,7 @@ class HealthEventsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/user/health-events';
+    final _path = r'/api/v1/user/events';
     final _options = Options(
       method: r'POST',
       headers: <String, dynamic>{...?headers},
@@ -131,7 +132,7 @@ class HealthEventsApi {
     dynamic _bodyData;
 
     try {
-      _bodyData = jsonEncode(createHealthEventRequest);
+      _bodyData = jsonEncode(createEventRequest);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _options.compose(_dio.options, _path),
@@ -150,15 +151,15 @@ class HealthEventsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    HealthEventResponse? _responseData;
+    EventResponse? _responseData;
 
     try {
       final rawData = _response.data;
       _responseData = rawData == null
           ? null
-          : deserialize<HealthEventResponse, HealthEventResponse>(
+          : deserialize<EventResponse, EventResponse>(
               rawData,
-              'HealthEventResponse',
+              'EventResponse',
               growable: true,
             );
     } catch (error, stackTrace) {
@@ -171,7 +172,7 @@ class HealthEventsApi {
       );
     }
 
-    return Response<HealthEventResponse>(
+    return Response<EventResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -196,9 +197,9 @@ class HealthEventsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [HealthEventResponse] as data
+  /// Returns a [Future] containing a [Response] with a [EventResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<HealthEventResponse>> end({
+  Future<Response<EventResponse>> end({
     required String id,
     required EndRequest endRequest,
     CancelToken? cancelToken,
@@ -208,7 +209,7 @@ class HealthEventsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/user/health-events/{id}/end'.replaceAll(
+    final _path = r'/api/v1/user/events/{id}/end'.replaceAll(
       '{'
       r'id'
       '}',
@@ -244,15 +245,15 @@ class HealthEventsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    HealthEventResponse? _responseData;
+    EventResponse? _responseData;
 
     try {
       final rawData = _response.data;
       _responseData = rawData == null
           ? null
-          : deserialize<HealthEventResponse, HealthEventResponse>(
+          : deserialize<EventResponse, EventResponse>(
               rawData,
-              'HealthEventResponse',
+              'EventResponse',
               growable: true,
             );
     } catch (error, stackTrace) {
@@ -265,7 +266,7 @@ class HealthEventsApi {
       );
     }
 
-    return Response<HealthEventResponse>(
+    return Response<EventResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -290,9 +291,9 @@ class HealthEventsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [HealthEventResponse] as data
+  /// Returns a [Future] containing a [Response] with a [EventResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<HealthEventResponse>> getHealthEvent({
+  Future<Response<EventResponse>> getEvent({
     required String id,
     String? date,
     CancelToken? cancelToken,
@@ -302,7 +303,7 @@ class HealthEventsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/user/health-events/{id}'.replaceAll(
+    final _path = r'/api/v1/user/events/{id}'.replaceAll(
       '{'
       r'id'
       '}',
@@ -326,15 +327,15 @@ class HealthEventsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    HealthEventResponse? _responseData;
+    EventResponse? _responseData;
 
     try {
       final rawData = _response.data;
       _responseData = rawData == null
           ? null
-          : deserialize<HealthEventResponse, HealthEventResponse>(
+          : deserialize<EventResponse, EventResponse>(
               rawData,
-              'HealthEventResponse',
+              'EventResponse',
               growable: true,
             );
     } catch (error, stackTrace) {
@@ -347,7 +348,7 @@ class HealthEventsApi {
       );
     }
 
-    return Response<HealthEventResponse>(
+    return Response<EventResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -371,9 +372,9 @@ class HealthEventsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [HealthEventListResponse] as data
+  /// Returns a [Future] containing a [Response] with a [EventListResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<HealthEventListResponse>> listHealthEvents({
+  Future<Response<EventListResponse>> listEvents({
     String? date,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -382,7 +383,7 @@ class HealthEventsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/user/health-events';
+    final _path = r'/api/v1/user/events';
     final _options = Options(
       method: r'GET',
       headers: <String, dynamic>{...?headers},
@@ -401,15 +402,15 @@ class HealthEventsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    HealthEventListResponse? _responseData;
+    EventListResponse? _responseData;
 
     try {
       final rawData = _response.data;
       _responseData = rawData == null
           ? null
-          : deserialize<HealthEventListResponse, HealthEventListResponse>(
+          : deserialize<EventListResponse, EventListResponse>(
               rawData,
-              'HealthEventListResponse',
+              'EventListResponse',
               growable: true,
             );
     } catch (error, stackTrace) {
@@ -422,7 +423,7 @@ class HealthEventsApi {
       );
     }
 
-    return Response<HealthEventListResponse>(
+    return Response<EventListResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -448,9 +449,9 @@ class HealthEventsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [HealthEventResponse] as data
+  /// Returns a [Future] containing a [Response] with a [EventResponse] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<HealthEventResponse>> upsertCheckIn({
+  Future<Response<EventResponse>> upsertCheckIn({
     required String id,
     required String date,
     required UpsertCheckInRequest upsertCheckInRequest,
@@ -461,7 +462,7 @@ class HealthEventsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/user/health-events/{id}/check-ins/{date}'
+    final _path = r'/api/v1/user/events/{id}/check-ins/{date}'
         .replaceAll(
           '{'
           r'id'
@@ -504,15 +505,15 @@ class HealthEventsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    HealthEventResponse? _responseData;
+    EventResponse? _responseData;
 
     try {
       final rawData = _response.data;
       _responseData = rawData == null
           ? null
-          : deserialize<HealthEventResponse, HealthEventResponse>(
+          : deserialize<EventResponse, EventResponse>(
               rawData,
-              'HealthEventResponse',
+              'EventResponse',
               growable: true,
             );
     } catch (error, stackTrace) {
@@ -525,7 +526,7 @@ class HealthEventsApi {
       );
     }
 
-    return Response<HealthEventResponse>(
+    return Response<EventResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

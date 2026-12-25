@@ -6,7 +6,7 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'user_data_export_response_health_events_check_ins.g.dart';
+part 'user_data_export_response_events_check_ins.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -15,9 +15,9 @@ part 'user_data_export_response_health_events_check_ins.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class UserDataExportResponseHealthEventsCheckIns {
-  /// Returns a new [UserDataExportResponseHealthEventsCheckIns] instance.
-  UserDataExportResponseHealthEventsCheckIns({
+class UserDataExportResponseEventsCheckIns {
+  /// Returns a new [UserDataExportResponseEventsCheckIns] instance.
+  UserDataExportResponseEventsCheckIns({
     required this.id,
 
     required this.date,
@@ -52,7 +52,7 @@ class UserDataExportResponseHealthEventsCheckIns {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is UserDataExportResponseHealthEventsCheckIns &&
+      other is UserDataExportResponseEventsCheckIns &&
           other.id == id &&
           other.date == date &&
           other.outcome == outcome &&
@@ -67,12 +67,12 @@ class UserDataExportResponseHealthEventsCheckIns {
       createdAt.hashCode +
       updatedAt.hashCode;
 
-  factory UserDataExportResponseHealthEventsCheckIns.fromJson(
+  factory UserDataExportResponseEventsCheckIns.fromJson(
     Map<String, dynamic> json,
-  ) => _$UserDataExportResponseHealthEventsCheckInsFromJson(json);
+  ) => _$UserDataExportResponseEventsCheckInsFromJson(json);
 
   Map<String, dynamic> toJson() =>
-      _$UserDataExportResponseHealthEventsCheckInsToJson(this);
+      _$UserDataExportResponseEventsCheckInsToJson(this);
 
   @override
   String toString() {

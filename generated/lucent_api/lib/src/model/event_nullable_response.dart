@@ -3,12 +3,12 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:lucent_api/src/model/health_event_nullable_response_coverage.dart';
-import 'package:lucent_api/src/model/health_event_nullable_response_check_in.dart';
+import 'package:lucent_api/src/model/event_nullable_response_check_in.dart';
+import 'package:lucent_api/src/model/event_nullable_response_coverage.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'health_event_nullable_response.g.dart';
+part 'event_nullable_response.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -17,9 +17,9 @@ part 'health_event_nullable_response.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class HealthEventNullableResponse {
-  /// Returns a new [HealthEventNullableResponse] instance.
-  HealthEventNullableResponse({
+class EventNullableResponse {
+  /// Returns a new [EventNullableResponse] instance.
+  EventNullableResponse({
     required this.kind,
 
     required this.id,
@@ -47,9 +47,9 @@ class HealthEventNullableResponse {
     name: r'kind',
     required: true,
     includeIfNull: false,
-    unknownEnumValue: HealthEventNullableResponseKindEnum.unknownDefaultOpenApi,
+    unknownEnumValue: EventNullableResponseKindEnum.unknownDefaultOpenApi,
   )
-  final HealthEventNullableResponseKindEnum kind;
+  final EventNullableResponseKindEnum kind;
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
@@ -61,10 +61,9 @@ class HealthEventNullableResponse {
     name: r'status',
     required: true,
     includeIfNull: false,
-    unknownEnumValue:
-        HealthEventNullableResponseStatusEnum.unknownDefaultOpenApi,
+    unknownEnumValue: EventNullableResponseStatusEnum.unknownDefaultOpenApi,
   )
-  final HealthEventNullableResponseStatusEnum status;
+  final EventNullableResponseStatusEnum status;
 
   /// Start time in ISO 8601 format.
   @JsonKey(name: r'startedAt', required: true, includeIfNull: false)
@@ -78,10 +77,9 @@ class HealthEventNullableResponse {
     name: r'outcome',
     required: true,
     includeIfNull: true,
-    unknownEnumValue:
-        HealthEventNullableResponseOutcomeEnum.unknownDefaultOpenApi,
+    unknownEnumValue: EventNullableResponseOutcomeEnum.unknownDefaultOpenApi,
   )
-  final HealthEventNullableResponseOutcomeEnum? outcome;
+  final EventNullableResponseOutcomeEnum? outcome;
 
   @JsonKey(name: r'reasonRecordId', required: true, includeIfNull: true)
   final String? reasonRecordId;
@@ -90,15 +88,15 @@ class HealthEventNullableResponse {
   final List<String> currentMedicineIds;
 
   @JsonKey(name: r'checkIn', required: true, includeIfNull: true)
-  final HealthEventNullableResponseCheckIn? checkIn;
+  final EventNullableResponseCheckIn? checkIn;
 
   @JsonKey(name: r'coverage', required: true, includeIfNull: false)
-  final HealthEventNullableResponseCoverage coverage;
+  final EventNullableResponseCoverage coverage;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is HealthEventNullableResponse &&
+      other is EventNullableResponse &&
           other.kind == kind &&
           other.id == id &&
           other.title == title &&
@@ -125,10 +123,10 @@ class HealthEventNullableResponse {
       (checkIn == null ? 0 : checkIn.hashCode) +
       coverage.hashCode;
 
-  factory HealthEventNullableResponse.fromJson(Map<String, dynamic> json) =>
-      _$HealthEventNullableResponseFromJson(json);
+  factory EventNullableResponse.fromJson(Map<String, dynamic> json) =>
+      _$EventNullableResponseFromJson(json);
 
-  Map<String, dynamic> toJson() => _$HealthEventNullableResponseToJson(this);
+  Map<String, dynamic> toJson() => _$EventNullableResponseToJson(this);
 
   @override
   String toString() {
@@ -136,7 +134,7 @@ class HealthEventNullableResponse {
   }
 }
 
-enum HealthEventNullableResponseKindEnum {
+enum EventNullableResponseKindEnum {
   @JsonValue(r'symptom')
   symptom(r'symptom'),
   @JsonValue(r'other')
@@ -144,7 +142,7 @@ enum HealthEventNullableResponseKindEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const HealthEventNullableResponseKindEnum(this.value);
+  const EventNullableResponseKindEnum(this.value);
 
   final String value;
 
@@ -152,7 +150,7 @@ enum HealthEventNullableResponseKindEnum {
   String toString() => value;
 }
 
-enum HealthEventNullableResponseStatusEnum {
+enum EventNullableResponseStatusEnum {
   @JsonValue(r'active')
   active(r'active'),
   @JsonValue(r'ended')
@@ -160,7 +158,7 @@ enum HealthEventNullableResponseStatusEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const HealthEventNullableResponseStatusEnum(this.value);
+  const EventNullableResponseStatusEnum(this.value);
 
   final String value;
 
@@ -168,7 +166,7 @@ enum HealthEventNullableResponseStatusEnum {
   String toString() => value;
 }
 
-enum HealthEventNullableResponseOutcomeEnum {
+enum EventNullableResponseOutcomeEnum {
   @JsonValue(r'improved')
   improved(r'improved'),
   @JsonValue(r'unchanged')
@@ -178,7 +176,7 @@ enum HealthEventNullableResponseOutcomeEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const HealthEventNullableResponseOutcomeEnum(this.value);
+  const EventNullableResponseOutcomeEnum(this.value);
 
   final String value;
 

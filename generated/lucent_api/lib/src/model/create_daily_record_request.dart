@@ -35,7 +35,7 @@ class CreateDailyRecordRequest {
 
     this.source_,
 
-    this.healthEventId,
+    this.eventId,
 
     this.payload,
 
@@ -79,8 +79,8 @@ class CreateDailyRecordRequest {
   final String? source_;
 
   /// Optional active health event association.
-  @JsonKey(name: r'healthEventId', required: false, includeIfNull: false)
-  final String? healthEventId;
+  @JsonKey(name: r'eventId', required: false, includeIfNull: false)
+  final String? eventId;
 
   /// Structured payload for kind-specific data. For sleep: { sleepType?: \"nightSleep\"|\"nap\", startedAt?: string, endedAt?: string, durationMinutes, quality?, sleepStages?: [{ stage: \"awake\"|\"rem\"|\"light\"|\"deep\", startAt: string, endAt: string }] }. endedAt must be later than startedAt; cross-midnight intervals are valid. sleepStages is optional, ordered, non-overlapping and at most 200 intervals; when startedAt/endedAt are present each stage must lie inside that interval. For symptom: { symptom?: string, severity?: \"mild\"|\"moderate\"|\"severe\"|\"unknown\", customLabel?: string } — symptom is a catalog code and severity is the only structured severity source (title/value are display text). For vital: { vitalType: \"heartRate\"|\"bloodPressure\"|\"bloodOxygen\"|\"bloodGlucose\"|\"bodyTemperature\"|\"weight\"|\"respiratoryRate\", value: number, unit: string, secondaryValue?: number, secondaryUnit?: string }. For activity: { activityType: \"steps\"|\"flightsClimbed\"|\"distance\"|\"exerciseTime\", value: number, unit: string }. For meal: the analysis is server-owned — the only accepted field is the dish list { mealAnalysis: { dishes: [{ name: string }] } }. Vital and activity payloads are optional for manual entry.
   @JsonKey(name: r'payload', required: false, includeIfNull: false)
@@ -102,7 +102,7 @@ class CreateDailyRecordRequest {
           other.unit == unit &&
           other.note == note &&
           other.source_ == source_ &&
-          other.healthEventId == healthEventId &&
+          other.eventId == eventId &&
           other.payload == payload &&
           other.attachments == attachments;
 
@@ -116,7 +116,7 @@ class CreateDailyRecordRequest {
       unit.hashCode +
       note.hashCode +
       source_.hashCode +
-      (healthEventId == null ? 0 : healthEventId.hashCode) +
+      (eventId == null ? 0 : eventId.hashCode) +
       payload.hashCode +
       attachments.hashCode;
 

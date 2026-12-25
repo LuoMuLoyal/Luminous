@@ -7,8 +7,8 @@ import 'package:lucent_api/src/model/user_data_export_response_account.dart';
 import 'package:lucent_api/src/model/user_data_export_response_reminders.dart';
 import 'package:lucent_api/src/model/user_data_export_response_settings.dart';
 import 'package:lucent_api/src/model/user_data_export_response_dose_logs.dart';
-import 'package:lucent_api/src/model/user_data_export_response_health_events.dart';
 import 'package:lucent_api/src/model/user_data_export_response_daily_records.dart';
+import 'package:lucent_api/src/model/user_data_export_response_events.dart';
 import 'package:lucent_api/src/model/user_data_export_response_health_context.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -39,7 +39,7 @@ class UserDataExportResponse {
 
     required this.doseLogs,
 
-    required this.healthEvents,
+    required this.events,
 
     required this.settings,
   });
@@ -73,8 +73,8 @@ class UserDataExportResponse {
   final List<UserDataExportResponseDoseLogs> doseLogs;
 
   /// All non-deleted health events with check-ins.
-  @JsonKey(name: r'healthEvents', required: true, includeIfNull: false)
-  final List<UserDataExportResponseHealthEvents> healthEvents;
+  @JsonKey(name: r'events', required: true, includeIfNull: false)
+  final List<UserDataExportResponseEvents> events;
 
   @JsonKey(name: r'settings', required: true, includeIfNull: false)
   final UserDataExportResponseSettings settings;
@@ -90,7 +90,7 @@ class UserDataExportResponse {
           other.dailyRecords == dailyRecords &&
           other.reminders == reminders &&
           other.doseLogs == doseLogs &&
-          other.healthEvents == healthEvents &&
+          other.events == events &&
           other.settings == settings;
 
   @override
@@ -102,7 +102,7 @@ class UserDataExportResponse {
       dailyRecords.hashCode +
       reminders.hashCode +
       doseLogs.hashCode +
-      healthEvents.hashCode +
+      events.hashCode +
       settings.hashCode;
 
   factory UserDataExportResponse.fromJson(Map<String, dynamic> json) =>

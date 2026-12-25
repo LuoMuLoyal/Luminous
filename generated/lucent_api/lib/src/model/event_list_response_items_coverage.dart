@@ -6,7 +6,7 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'health_event_nullable_response_coverage.g.dart';
+part 'event_list_response_items_coverage.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -15,9 +15,9 @@ part 'health_event_nullable_response_coverage.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class HealthEventNullableResponseCoverage {
-  /// Returns a new [HealthEventNullableResponseCoverage] instance.
-  HealthEventNullableResponseCoverage({
+class EventListResponseItemsCoverage {
+  /// Returns a new [EventListResponseItemsCoverage] instance.
+  EventListResponseItemsCoverage({
     required this.checkInCount,
 
     required this.firstCheckInDate,
@@ -42,7 +42,7 @@ class HealthEventNullableResponseCoverage {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is HealthEventNullableResponseCoverage &&
+      other is EventListResponseItemsCoverage &&
           other.checkInCount == checkInCount &&
           other.firstCheckInDate == firstCheckInDate &&
           other.lastCheckInDate == lastCheckInDate;
@@ -53,12 +53,10 @@ class HealthEventNullableResponseCoverage {
       (firstCheckInDate == null ? 0 : firstCheckInDate.hashCode) +
       (lastCheckInDate == null ? 0 : lastCheckInDate.hashCode);
 
-  factory HealthEventNullableResponseCoverage.fromJson(
-    Map<String, dynamic> json,
-  ) => _$HealthEventNullableResponseCoverageFromJson(json);
+  factory EventListResponseItemsCoverage.fromJson(Map<String, dynamic> json) =>
+      _$EventListResponseItemsCoverageFromJson(json);
 
-  Map<String, dynamic> toJson() =>
-      _$HealthEventNullableResponseCoverageToJson(this);
+  Map<String, dynamic> toJson() => _$EventListResponseItemsCoverageToJson(this);
 
   @override
   String toString() {

@@ -6,7 +6,7 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'create_health_event_request.g.dart';
+part 'create_event_request.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -15,9 +15,9 @@ part 'create_health_event_request.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class CreateHealthEventRequest {
-  /// Returns a new [CreateHealthEventRequest] instance.
-  CreateHealthEventRequest({
+class CreateEventRequest {
+  /// Returns a new [CreateEventRequest] instance.
+  CreateEventRequest({
     this.kind,
 
     required this.title,
@@ -32,9 +32,9 @@ class CreateHealthEventRequest {
     name: r'kind',
     required: false,
     includeIfNull: false,
-    unknownEnumValue: CreateHealthEventRequestKindEnum.unknownDefaultOpenApi,
+    unknownEnumValue: CreateEventRequestKindEnum.unknownDefaultOpenApi,
   )
-  final CreateHealthEventRequestKindEnum? kind;
+  final CreateEventRequestKindEnum? kind;
 
   /// Short user-defined event title.
   @JsonKey(name: r'title', required: true, includeIfNull: false)
@@ -51,7 +51,7 @@ class CreateHealthEventRequest {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is CreateHealthEventRequest &&
+      other is CreateEventRequest &&
           other.kind == kind &&
           other.title == title &&
           other.reasonRecordId == reasonRecordId &&
@@ -64,10 +64,10 @@ class CreateHealthEventRequest {
       (reasonRecordId == null ? 0 : reasonRecordId.hashCode) +
       currentMedicineIds.hashCode;
 
-  factory CreateHealthEventRequest.fromJson(Map<String, dynamic> json) =>
-      _$CreateHealthEventRequestFromJson(json);
+  factory CreateEventRequest.fromJson(Map<String, dynamic> json) =>
+      _$CreateEventRequestFromJson(json);
 
-  Map<String, dynamic> toJson() => _$CreateHealthEventRequestToJson(this);
+  Map<String, dynamic> toJson() => _$CreateEventRequestToJson(this);
 
   @override
   String toString() {
@@ -76,7 +76,7 @@ class CreateHealthEventRequest {
 }
 
 /// Persisted semantic kind used for check-in routing.
-enum CreateHealthEventRequestKindEnum {
+enum CreateEventRequestKindEnum {
   @JsonValue(r'symptom')
   symptom(r'symptom'),
   @JsonValue(r'other')
@@ -84,7 +84,7 @@ enum CreateHealthEventRequestKindEnum {
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
-  const CreateHealthEventRequestKindEnum(this.value);
+  const CreateEventRequestKindEnum(this.value);
 
   final String value;
 
