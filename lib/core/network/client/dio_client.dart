@@ -32,6 +32,7 @@ class LucentClient {
   PlansApi get plans => _api.getPlansApi();
   SkillsApi get skills => _api.getSkillsApi();
   DailyRecordsApi get dailyRecords => _api.getDailyRecordsApi();
+  MealApi get meal => _api.getMealApi();
   DataExportApi get dataExport => _api.getDataExportApi();
   DataPortabilityApi get dataPortability => _api.getDataPortabilityApi();
   EnvironmentApi get environment => _api.getEnvironmentApi();
@@ -59,6 +60,8 @@ class LucentClient {
       _api.getReminderDeliveriesApi();
   TrailsApi get trails => _api.getTrailsApi();
   ReportsApi get reports => _api.getReportsApi();
+  ReviewsApi get reviews => _api.getReviewsApi();
+  SummaryApi get summary => _api.getSummaryApi();
   RunnersApi get runners => _api.getRunnersApi();
   AppInfoApi get appInfo => _api.getAppInfoApi();
   TodayAnalysisApi get todayAnalysis => _api.getTodayAnalysisApi();

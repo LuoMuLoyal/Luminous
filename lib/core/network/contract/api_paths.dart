@@ -35,9 +35,9 @@ abstract final class LucentApiPaths {
   /// so callers parse the direct resource and dispatch on `status`/`analysis`.
   static const todayAnalysisRefresh = '/api/v1/user/analysis/refresh';
 
-  /// `POST /api/v1/user/reports/summary/generate/stream`
+  /// `POST /api/v1/user/summary/generate/stream`
   static const reportSummaryGenerateStream =
-      '/api/v1/user/reports/summary/generate/stream';
+      '/api/v1/user/summary/generate/stream';
 
   /// `POST /api/v1/layouts/{surface}/generate` — SSE stream of A2UI messages.
   ///

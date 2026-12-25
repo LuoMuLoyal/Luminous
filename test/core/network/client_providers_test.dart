@@ -79,6 +79,9 @@ void main() {
       expect(client.clinic, isA<ClinicApi>());
       expect(client.notifications, isA<NotificationsApi>());
       expect(client.reports, isA<ReportsApi>());
+      expect(client.reviews, isA<ReviewsApi>());
+      expect(client.summary, isA<SummaryApi>());
+      expect(client.meal, isA<MealApi>());
       expect(client.assistant, isA<AssistantApi>());
     });
 
