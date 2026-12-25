@@ -2,7 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/hit_target.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/workout/body_anatomy_map.dart';
+import 'package:luminous/features/workout/presentation/widgets/body_anatomy_map.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `body.anatomy_map` component.

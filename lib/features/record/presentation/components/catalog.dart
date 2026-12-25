@@ -15,10 +15,6 @@ import 'package:luminous/features/record/presentation/widgets/imported/meal/meal
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_macro_breakdown_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/meal/sections/meal_nutrient_target_section.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/vitals/weight_trend_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/workout/body_map_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_library.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/workout/workout_progress_section.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/workout/workout_route_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/calendar/section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/date_section.dart';
 import 'package:luminous/features/record/presentation/widgets/sections/dashboard/filter/panel_section.dart';
@@ -156,15 +152,13 @@ const recordSurfaceDefinition = SurfaceDefinition(
 
 /// 把 record 的每个组件注册进 [registry]。
 ///
-/// [registerHealthKit] / [registerMealKit] / [registerWorkoutKit] 分别对应
-/// 三个官方内置导入组件包（`luminous.health-kit` / `luminous.meal-kit` /
-/// `luminous.workout-kit`）。为 false 时跳过对应描述符，布局里仍引用它们的
-/// 条目会按未知 id 降级跳过。
+/// [registerHealthKit] / [registerMealKit] 分别对应官方内置导入组件包
+/// `luminous.health-kit` / `luminous.meal-kit`。为 false 时跳过对应描述符，
+/// 布局里仍引用它们的条目会按未知 id 降级跳过。
 void registerRecordComponents(
   ComponentRegistry registry, {
   bool registerHealthKit = true,
   bool registerMealKit = true,
-  bool registerWorkoutKit = true,
 }) {
   registry.registerDescriptor(const _DateComponent());
   registry.registerDescriptor(const _QuickEntryComponent());
@@ -176,7 +170,6 @@ void registerRecordComponents(
   registry.registerDescriptor(const _FilterPanelComponent());
   if (registerHealthKit) {
     registry.registerDescriptor(const _HeatmapComponent());
-    registry.registerDescriptor(const _MeasurementProgressComponent());
     registry.registerDescriptor(const _HydrationComponent());
     registry.registerDescriptor(const _WaterDropGaugeComponent());
     registry.registerDescriptor(const _GoalRingComponent());
@@ -191,11 +184,6 @@ void registerRecordComponents(
     registry.registerDescriptor(const _MealNutritionComponent());
     registry.registerDescriptor(const _MealMacroComponent());
     registry.registerDescriptor(const _NutrientTargetComponent());
-  }
-  if (registerWorkoutKit) {
-    registry.registerDescriptor(const _BodyMapComponent());
-    registry.registerDescriptor(const _ExerciseLibraryComponent());
-    registry.registerDescriptor(const _TrailPreviewComponent());
   }
 }
 
@@ -247,56 +235,6 @@ class _WaterDropGaugeComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const WaterDropGaugeSection();
-}
-
-class _BodyMapComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _BodyMapComponent();
-
-  @override
-  ComponentId get id => recordBodyMapId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const BodyMapSection();
-}
-
-class _ExerciseLibraryComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _ExerciseLibraryComponent();
-
-  @override
-  ComponentId get id => recordExerciseLibraryId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const ExerciseLibrarySection();
 }
 
 class _MealNutritionComponent extends ComponentDescriptor<NoComponentConfig> {
@@ -572,57 +510,6 @@ class _SleepSummaryComponent extends ComponentDescriptor<NoComponentConfig> {
     ComponentRenderContext render,
     NoComponentConfig config,
   ) => const SleepSummarySection();
-}
-
-class _TrailPreviewComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _TrailPreviewComponent();
-
-  @override
-  ComponentId get id => recordTrailPreviewId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const WorkoutRouteSection();
-}
-
-class _MeasurementProgressComponent
-    extends ComponentDescriptor<NoComponentConfig> {
-  const _MeasurementProgressComponent();
-
-  @override
-  ComponentId get id => recordMeasurementProgressId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) => const WorkoutProgressSection();
 }
 
 class _FilterPanelComponent extends ComponentDescriptor<NoComponentConfig> {

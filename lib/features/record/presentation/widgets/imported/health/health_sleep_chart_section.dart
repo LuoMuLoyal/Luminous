@@ -3,8 +3,8 @@ import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/record/presentation/providers/imported/data.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_sleep_chart.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `health.sleep_chart` component.

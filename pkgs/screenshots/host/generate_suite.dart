@@ -105,7 +105,7 @@ import 'package:luminous/features/plugins/data/repositories/plugins.dart'
     show pluginsRepositoryProvider;
 import 'package:luminous/features/record/presentation/providers/dashboard.dart'
     show selectedRecordDateProvider;
-import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart'
+import 'package:luminous/features/record/presentation/providers/imported/data.dart'
     show importedRecentRecordsProvider, importedTrailProvider;
 import 'package:luminous/features/reminder/presentation/providers/reminders.dart'
     show

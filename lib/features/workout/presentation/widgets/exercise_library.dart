@@ -1,7 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/workout/exercise_database.dart';
+import 'package:luminous/features/workout/presentation/widgets/exercise_database.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `workout.exercise_library` component.

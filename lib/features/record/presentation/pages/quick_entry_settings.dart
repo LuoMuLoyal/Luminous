@@ -14,10 +14,10 @@ import 'package:luminous/features/record/domain/constants/symptom_catalog.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/record/presentation/providers/labels/copy.dart';
 import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
 import 'package:luminous/features/record/presentation/utils/quick_entry_settings_dialogs.dart';
 import 'package:luminous/features/record/presentation/widgets/dialogs/water_custom_amount_dialog.dart';
-import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
 import 'package:luminous/features/record/presentation/widgets/shared/dashboard_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 

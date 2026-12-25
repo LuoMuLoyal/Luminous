@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
+import 'package:luminous/features/record/presentation/providers/labels/copy.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
-import 'package:luminous/features/record/presentation/widgets/imported/workout/workout_progress_chart.dart';
-import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
+import 'package:luminous/features/workout/presentation/widgets/workout_progress_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `trend.measurement_progress` component.

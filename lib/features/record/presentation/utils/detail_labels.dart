@@ -1,7 +1,7 @@
 import 'package:luminous/features/health_context/domain/services/unit_conversion.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
-import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
+import 'package:luminous/features/record/presentation/providers/labels/copy.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 
 /// Orders same-day records by occurrence date/time (ascending).

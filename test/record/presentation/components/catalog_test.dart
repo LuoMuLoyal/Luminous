@@ -8,6 +8,7 @@ import 'package:luminous/features/labs/presentation/components/catalog.dart';
 import 'package:luminous/features/meds/presentation/components/catalog.dart';
 import 'package:luminous/features/plan/presentation/components/catalog.dart';
 import 'package:luminous/features/record/presentation/components/catalog.dart';
+import 'package:luminous/features/workout/presentation/components/catalog.dart';
 
 /// record 表面的组件目录契约。
 ///
@@ -27,6 +28,7 @@ ComponentRegistry _recordRegistry() {
   registerCycleComponents(registry);
   registerPlanComponents(registry);
   registerMedsComponents(registry);
+  registerWorkoutComponents(registry);
   return registry;
 }
 

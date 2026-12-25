@@ -8,8 +8,8 @@ import 'package:luminous/core/widgets/common/control/pill_chip.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/dialog/sheet_drag_handle.dart';
 import 'package:luminous/features/record/domain/constants/symptom_catalog.dart';
+import 'package:luminous/features/record/presentation/providers/labels/copy.dart';
 import 'package:luminous/features/record/presentation/utils/fast_entry_choices.dart';
-import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 症状快速录入的结果：要么带着选中项去落库，要么去完整的创建页。

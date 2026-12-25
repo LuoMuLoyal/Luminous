@@ -13,6 +13,7 @@ import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/domain/entities/type_mapping.dart';
 import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
+import 'package:luminous/features/record/presentation/providers/labels/copy.dart';
 import 'package:luminous/features/record/presentation/quick_entry/core/execution_context.dart';
 import 'package:luminous/features/record/presentation/quick_entry/flows/water_quick_entry.dart';
 import 'package:luminous/features/record/presentation/quick_entry/symptom_flow.dart';
@@ -20,7 +21,6 @@ import 'package:luminous/features/record/presentation/utils/fast_entry_choices.d
 import 'package:luminous/features/record/presentation/widgets/dialogs/fast_entry_dialog.dart';
 import 'package:luminous/features/record/presentation/widgets/dialogs/symptom_quick_entry_sheet.dart';
 import 'package:luminous/features/record/presentation/widgets/dialogs/water_quick_entry_sheet.dart';
-import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
 
 /// Drives the quick-action **tap** surfaces (sheets, dialogs, routes).
 ///

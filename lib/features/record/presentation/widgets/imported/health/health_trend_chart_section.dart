@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
+import 'package:luminous/features/record/presentation/providers/labels/copy.dart';
 import 'package:luminous/features/record/presentation/providers/surface.dart';
 import 'package:luminous/features/record/presentation/widgets/imported/health/health_trend_charts.dart';
-import 'package:luminous/features/record/presentation/widgets/shared/copy.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section adapter for the `health.trend_chart` component.

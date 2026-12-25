@@ -29,6 +29,7 @@ import 'package:luminous/features/record/presentation/components/catalog.dart';
 import 'package:luminous/features/review/presentation/components/catalog.dart';
 import 'package:luminous/features/safety/presentation/components/catalog.dart';
 import 'package:luminous/features/today/presentation/components/catalog.dart';
+import 'package:luminous/features/workout/presentation/components/catalog.dart';
 
 /// Composition root for the component system.
 ///
@@ -67,7 +68,11 @@ ComponentRegistry buildComponentRegistry({
     registry,
     registerHealthKit: registerHealthKit,
     registerMealKit: registerMealKit,
+  );
+  registerWorkoutComponents(
+    registry,
     registerWorkoutKit: registerWorkoutKit,
+    registerHealthKit: registerHealthKit,
   );
   registerHabitComponents(registry, registerHealthKit: registerHealthKit);
   registerLabsComponents(registry, registerLabsKit: registerLabsKit);
