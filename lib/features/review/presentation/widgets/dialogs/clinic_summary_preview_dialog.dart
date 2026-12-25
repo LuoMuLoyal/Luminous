@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// authenticated user's de-identified clinic summary.
 ///
 /// The preview is fetched on-demand from
-/// `POST /api/v1/user/reports/clinic-summary/preview`, with the field-level
+/// `POST /api/v1/user/clinic/preview`, with the field-level
 /// privacy selection (event overview / symptom changes / medication slots /
 /// water / sleep / notes) forwarded in the request. The dialog includes
 /// [Download PDF] and [Share summary] action buttons — the summary is meant
@@ -270,7 +270,7 @@ class _ClinicSummaryPreviewContentState
       // 请求体携带当前字段选择，未选择字段不会进入分享内容。
       // 创建失败（网络 / 服务端业务失败；空响应体的协议异常逃逸）统一
       // 提示失败，字段选择保持可重试（widget 不读 code/status）。
-      final api = ref.read(lucentClientProvider).reports;
+      final api = ref.read(lucentClientProvider).clinic;
       // share 与 preview 请求在 per-op 化改造后是各自独立生成的枚举，成员
       // 与 wire 值一一对应，这里按 wire value 互转（UI 状态仍用 preview 枚举）。
       final body = ShareClinicSummaryRequest(
@@ -329,7 +329,7 @@ class _ClinicSummaryPreviewContentState
     try {
       // 撤销失败（网络 / 服务端业务失败 / 协议异常逃逸）统一提示失败，
       // created 步骤保持可重试（widget 不读 code/status）。
-      final api = ref.read(lucentClientProvider).reports;
+      final api = ref.read(lucentClientProvider).clinic;
       await api.revokeClinicSummaryShare(shareId: shareId);
       if (mounted) {
         setState(() => _shareStep = ClinicSummaryShareStep.revoked);

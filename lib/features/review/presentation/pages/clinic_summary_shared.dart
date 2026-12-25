@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Accessible without authentication at `/report/clinic-summary/:token`.
 /// The page fetches the shared summary via
-/// `GET /api/v1/user/reports/clinic-summary/shared/{token}` and renders
+/// `GET /api/v1/user/clinic/shared/{token}` and renders
 /// the same [ClinicSummaryContent] used by the preview dialog, but with
 /// only a [Download PDF] button (no share button).
 class ClinicSummarySharedPage extends ConsumerStatefulWidget {

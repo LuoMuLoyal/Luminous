@@ -21,15 +21,15 @@ import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
 import '../helpers/test_helpers.dart';
 
-class _MockReportsApi extends Mock implements ReportsApi {}
+class _MockClinicApi extends Mock implements ClinicApi {}
 
 class _FakeLucentClient extends LucentClient {
-  _FakeLucentClient({required this.reportsApi}) : super(LucentApi(dio: Dio()));
+  _FakeLucentClient({required this.clinicApi}) : super(LucentApi(dio: Dio()));
 
-  final ReportsApi reportsApi;
+  final ClinicApi clinicApi;
 
   @override
-  ReportsApi get reports => reportsApi;
+  ClinicApi get clinic => clinicApi;
 }
 
 /// Scripted HTTP adapter: responds per (method, path) handler, recording the
@@ -190,7 +190,7 @@ void main() {
     KvTestStore.install();
   });
 
-  late _MockReportsApi reportsApi;
+  late _MockClinicApi clinicApi;
   late _FakeLucentClient client;
   late List<PreviewClinicSummaryRequest> previewRequests;
 
@@ -200,8 +200,8 @@ void main() {
   });
 
   setUp(() {
-    reportsApi = _MockReportsApi();
-    client = _FakeLucentClient(reportsApi: reportsApi);
+    clinicApi = _MockClinicApi();
+    client = _FakeLucentClient(clinicApi: clinicApi);
     previewRequests = [];
   });
 
@@ -233,9 +233,7 @@ void main() {
       'returns the clinic summary with the default field selection',
       () async {
         final adapter = _ScriptedAdapter();
-        adapter.on('POST', '/api/v1/user/reports/clinic-summary/preview', (
-          o,
-        ) async {
+        adapter.on('POST', '/api/v1/user/clinic/preview', (o) async {
           return _jsonBody(_body(_summaryJson()));
         });
         final dioClient = LucentDioClient(
@@ -269,9 +267,7 @@ void main() {
 
     test('forwards the custom field selection in the request', () async {
       final adapter = _ScriptedAdapter();
-      adapter.on('POST', '/api/v1/user/reports/clinic-summary/preview', (
-        o,
-      ) async {
+      adapter.on('POST', '/api/v1/user/clinic/preview', (o) async {
         return _jsonBody(_body(_summaryJson()));
       });
       final dioClient = LucentDioClient(
@@ -300,9 +296,7 @@ void main() {
     test('tolerates deselected sections omitted from the response', () async {
       final adapter = _ScriptedAdapter();
       // symptom_changes (conditions) deselected: the server omits the key.
-      adapter.on('POST', '/api/v1/user/reports/clinic-summary/preview', (
-        o,
-      ) async {
+      adapter.on('POST', '/api/v1/user/clinic/preview', (o) async {
         return _jsonBody(
           _body(_summaryJson(sections: const ['profile', 'currentMedicines'])),
         );
@@ -332,9 +326,7 @@ void main() {
         final adapter = _ScriptedAdapter();
         // event_overview (profile) deselected: the server omits the profile
         // key entirely, so the optional contract field deserializes to null.
-        adapter.on('POST', '/api/v1/user/reports/clinic-summary/preview', (
-          o,
-        ) async {
+        adapter.on('POST', '/api/v1/user/clinic/preview', (o) async {
           return _jsonBody(
             _body(
               _summaryJson(sections: const ['conditions', 'currentMedicines']),
@@ -367,9 +359,7 @@ void main() {
       // omits every section key from the wire response; the optional contract
       // fields must deserialize to null without throwing.
       final adapter = _ScriptedAdapter();
-      adapter.on('POST', '/api/v1/user/reports/clinic-summary/preview', (
-        o,
-      ) async {
+      adapter.on('POST', '/api/v1/user/clinic/preview', (o) async {
         return _jsonBody(_body(_summaryJson(sections: const [])));
       });
       final dioClient = LucentDioClient(
@@ -394,9 +384,7 @@ void main() {
 
     test('propagates API errors', () async {
       final adapter = _ScriptedAdapter();
-      adapter.on('POST', '/api/v1/user/reports/clinic-summary/preview', (
-        o,
-      ) async {
+      adapter.on('POST', '/api/v1/user/clinic/preview', (o) async {
         throw DioException(
           requestOptions: o,
           type: DioExceptionType.connectionError,
@@ -445,7 +433,7 @@ void main() {
       final adapter = _ScriptedAdapter();
       adapter.on(
         'GET',
-        '/api/v1/user/reports/clinic-summary/shared/abc123',
+        '/api/v1/user/clinic/shared/abc123',
         (o) async => _jsonBody(_body(_summaryJson(findings: const ['发现一条']))),
       );
 
@@ -459,7 +447,7 @@ void main() {
       // Public route: the request carries no Authorization header, exactly
       // like the public shared PDF download.
       final options = adapter.requests.single;
-      expect(options.path, '/api/v1/user/reports/clinic-summary/shared/abc123');
+      expect(options.path, '/api/v1/user/clinic/shared/abc123');
       expect(options.extra['skipAuthorization'], isTrue);
       expect(options.headers.containsKey('Authorization'), isFalse);
     });
@@ -472,7 +460,7 @@ void main() {
         final adapter = _ScriptedAdapter();
         adapter.on(
           'GET',
-          '/api/v1/user/reports/clinic-summary/shared/abc123',
+          '/api/v1/user/clinic/shared/abc123',
           (o) async => _jsonBody(
             _body(
               _summaryJson(sections: const ['conditions', 'currentMedicines']),
@@ -498,12 +486,12 @@ void main() {
       final adapter = _ScriptedAdapter();
       adapter.on(
         'GET',
-        '/api/v1/user/reports/clinic-summary/shared/a',
+        '/api/v1/user/clinic/shared/a',
         (o) async => _jsonBody(_body(_summaryJson())),
       );
       adapter.on(
         'GET',
-        '/api/v1/user/reports/clinic-summary/shared/b',
+        '/api/v1/user/clinic/shared/b',
         (o) async => _jsonBody(_body(_summaryJson())),
       );
 
@@ -512,16 +500,14 @@ void main() {
       await c.read(clinicSummarySharedProvider('b').future);
 
       expect(adapter.requests.map((r) => r.path), [
-        '/api/v1/user/reports/clinic-summary/shared/a',
-        '/api/v1/user/reports/clinic-summary/shared/b',
+        '/api/v1/user/clinic/shared/a',
+        '/api/v1/user/clinic/shared/b',
       ]);
     });
 
     test('propagates API errors (expired / revoked / unknown token)', () async {
       final adapter = _ScriptedAdapter();
-      adapter.on('GET', '/api/v1/user/reports/clinic-summary/shared/abc123', (
-        o,
-      ) async {
+      adapter.on('GET', '/api/v1/user/clinic/shared/abc123', (o) async {
         throw DioException(
           requestOptions: o,
           type: DioExceptionType.badResponse,
@@ -549,7 +535,7 @@ void main() {
   group('clinicSummaryShareListProvider', () {
     test('lists the current user shares', () async {
       when(
-        () => reportsApi.listClinicSummaryShares(),
+        () => clinicApi.listClinicSummaryShares(),
       ).thenAnswer((_) async => _shareListResponse([_shareItem()]));
 
       final c = makeContainer();
@@ -558,15 +544,15 @@ void main() {
       expect(items, hasLength(1));
       expect(items.first.id, 'share-1');
       expect(items.first.accessCount, 3);
-      verify(() => reportsApi.listClinicSummaryShares()).called(1);
+      verify(() => clinicApi.listClinicSummaryShares()).called(1);
     });
 
     test('revoke deletes the share and refreshes the list', () async {
       when(
-        () => reportsApi.listClinicSummaryShares(),
+        () => clinicApi.listClinicSummaryShares(),
       ).thenAnswer((_) async => _shareListResponse([_shareItem()]));
       when(
-        () => reportsApi.revokeClinicSummaryShare(shareId: 'share-1'),
+        () => clinicApi.revokeClinicSummaryShare(shareId: 'share-1'),
       ).thenAnswer(
         (_) async => Response<void>(
           requestOptions: RequestOptions(path: '/revoke'),
@@ -584,10 +570,10 @@ void main() {
       await c.read(clinicSummaryShareListProvider.future);
 
       verify(
-        () => reportsApi.revokeClinicSummaryShare(shareId: 'share-1'),
+        () => clinicApi.revokeClinicSummaryShare(shareId: 'share-1'),
       ).called(1);
       // invalidateSelf triggers a refetch of the list.
-      verify(() => reportsApi.listClinicSummaryShares()).called(2);
+      verify(() => clinicApi.listClinicSummaryShares()).called(2);
     });
   });
 
@@ -599,9 +585,7 @@ void main() {
     Object? previewError,
   }) async {
     final adapter = _ScriptedAdapter();
-    adapter.on('POST', '/api/v1/user/reports/clinic-summary/preview', (
-      o,
-    ) async {
+    adapter.on('POST', '/api/v1/user/clinic/preview', (o) async {
       return _jsonBody(_body(_summaryJson()));
     });
     (handlers ?? const {}).forEach((key, handler) {
@@ -615,7 +599,7 @@ void main() {
     );
     addTearDown(dioClient.dispose);
     when(
-      () => reportsApi.previewClinicSummary(
+      () => clinicApi.previewClinicSummary(
         previewClinicSummaryRequest: any(named: 'previewClinicSummaryRequest'),
       ),
     ).thenAnswer((invocation) async {
@@ -713,7 +697,7 @@ void main() {
         client: client,
         service: service,
         handlers: {
-          'POST /api/v1/user/reports/clinic-summary/preview/pdf': (o) async {
+          'POST /api/v1/user/clinic/preview/pdf': (o) async {
             throw DioException(
               requestOptions: o,
               type: DioExceptionType.connectionError,
@@ -926,7 +910,7 @@ void main() {
       'creating a share sends the current selection and shows copy + revoke',
       (tester) async {
         when(
-          () => reportsApi.revokeClinicSummaryShare(
+          () => clinicApi.revokeClinicSummaryShare(
             shareId: any(named: 'shareId'),
           ),
         ).thenAnswer(
@@ -942,7 +926,7 @@ void main() {
           service: service,
         );
         when(
-          () => reportsApi.shareClinicSummary(
+          () => clinicApi.shareClinicSummary(
             shareClinicSummaryRequest: any(named: 'shareClinicSummaryRequest'),
           ),
         ).thenAnswer(
@@ -953,8 +937,7 @@ void main() {
               _body({
                 'shareId': 'share-42',
                 'token': 'tok',
-                'shareUrl':
-                    'https://example.com/api/v1/user/reports/clinic-summary/shared/abc',
+                'shareUrl': 'https://example.com/api/v1/user/clinic/shared/abc',
                 'expiresAt': '2026-07-08T08:00:00',
                 'scope': {
                   'eventId': null,
@@ -983,7 +966,7 @@ void main() {
         // The share request carries the current field selection (notes off).
         final shareRequest =
             verify(
-                  () => reportsApi.shareClinicSummary(
+                  () => clinicApi.shareClinicSummary(
                     shareClinicSummaryRequest: captureAny(
                       named: 'shareClinicSummaryRequest',
                     ),
@@ -1015,7 +998,7 @@ void main() {
         expect(clipboardCalls, hasLength(1));
         expect(
           (clipboardCalls.single.arguments as Map)['text'],
-          'https://example.com/api/v1/user/reports/clinic-summary/shared/abc',
+          'https://example.com/api/v1/user/clinic/shared/abc',
         );
         expect(find.text(l10n.reviewShareCopiedToast), findsOneWidget);
         await tester.pump(const Duration(milliseconds: 1900));
@@ -1025,7 +1008,7 @@ void main() {
         await tester.tap(find.text(l10n.reviewShareRevokeAction));
         await tester.pumpAndSettle();
         verify(
-          () => reportsApi.revokeClinicSummaryShare(shareId: 'share-42'),
+          () => clinicApi.revokeClinicSummaryShare(shareId: 'share-42'),
         ).called(1);
         expect(find.text(l10n.reviewShareRevokedTitle), findsOneWidget);
         expect(find.text(l10n.reviewShareRevokedBody), findsOneWidget);
@@ -1037,14 +1020,14 @@ void main() {
       'shows the new share',
       (tester) async {
         var listCalls = 0;
-        when(() => reportsApi.listClinicSummaryShares()).thenAnswer((_) async {
+        when(() => clinicApi.listClinicSummaryShares()).thenAnswer((_) async {
           listCalls += 1;
           return _shareListResponse([_shareItem()]);
         });
         final service = _RecordingProductEventService();
         await openDialog(tester, client: client, service: service);
         when(
-          () => reportsApi.shareClinicSummary(
+          () => clinicApi.shareClinicSummary(
             shareClinicSummaryRequest: any(named: 'shareClinicSummaryRequest'),
           ),
         ).thenAnswer(
@@ -1055,8 +1038,7 @@ void main() {
               _body({
                 'shareId': 'share-new',
                 'token': 'tok',
-                'shareUrl':
-                    'https://example.com/api/v1/user/reports/clinic-summary/shared/def',
+                'shareUrl': 'https://example.com/api/v1/user/clinic/shared/def',
                 'expiresAt': '2026-07-08T08:00:00',
                 'scope': {
                   'eventId': null,
@@ -1081,7 +1063,7 @@ void main() {
         );
         addTearDown(sub.close);
         await container.read(clinicSummaryShareListProvider.future);
-        verify(() => reportsApi.listClinicSummaryShares()).called(1);
+        verify(() => clinicApi.listClinicSummaryShares()).called(1);
 
         final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
         await tester.ensureVisible(find.text(l10n.reviewClinicSummaryShare));
@@ -1106,7 +1088,7 @@ void main() {
         final service = _RecordingProductEventService();
         await openDialog(tester, client: client, service: service);
         when(
-          () => reportsApi.shareClinicSummary(
+          () => clinicApi.shareClinicSummary(
             shareClinicSummaryRequest: any(named: 'shareClinicSummaryRequest'),
           ),
         ).thenAnswer(
@@ -1117,8 +1099,7 @@ void main() {
               _body({
                 'shareId': 'share-42',
                 'token': 'tok',
-                'shareUrl':
-                    'https://example.com/api/v1/user/reports/clinic-summary/shared/abc',
+                'shareUrl': 'https://example.com/api/v1/user/clinic/shared/abc',
                 'expiresAt': '2026-07-08T08:00:00',
                 'scope': {
                   'eventId': null,

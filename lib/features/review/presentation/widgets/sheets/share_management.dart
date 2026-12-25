@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// Shows the current user's clinic summary shares (desktop dialog / mobile
 /// bottom sheet).
 ///
-/// Lists `GET /api/v1/user/reports/clinic-summary/shares` — each row shows
+/// Lists `GET /api/v1/user/clinic/shares` — each row shows
 /// created / expires / access count / last accessed (or "not accessed yet")
 /// and a revoke action for active shares. Revoked shares stay listed with
 /// their revocation time. The API never exposes visitor identity (no names,

@@ -29,7 +29,7 @@ const kClinicSummaryDefaultFields =
 
 /// Fetches the authenticated user's de-identified clinic summary preview.
 ///
-/// Calls `POST /api/v1/user/reports/clinic-summary/preview` with the given
+/// Calls `POST /api/v1/user/clinic/preview` with the given
 /// [selectedFields]; the server applies the selection so deselected sections
 /// are omitted from the response (and from the PDF / share, which consume the
 /// same filtered view).
@@ -49,7 +49,7 @@ Future<ClinicSummaryResponse> _fetchPreview(
   Ref ref,
   List<PreviewClinicSummaryRequestSelectedFieldsEnum> selectedFields,
 ) async {
-  final api = ref.watch(lucentClientProvider).reports;
+  final api = ref.watch(lucentClientProvider).clinic;
   final response = await api.previewClinicSummary(
     previewClinicSummaryRequest: PreviewClinicSummaryRequest(
       selectedFields: selectedFields,
@@ -60,11 +60,11 @@ Future<ClinicSummaryResponse> _fetchPreview(
 
 /// Fetches a shared clinic summary by its public token.
 ///
-/// Calls `GET /api/v1/user/reports/clinic-summary/shared/{token}` — no
+/// Calls `GET /api/v1/user/clinic/shared/{token}` — no
 /// authentication required. Used by the public deep-link share page.
 final clinicSummarySharedProvider = FutureProvider.autoDispose
     .family<ClinicSummaryResponse, String>((ref, token) async {
-      final api = ref.watch(lucentClientProvider).reports;
+      final api = ref.watch(lucentClientProvider).clinic;
       final response = await api.getSharedClinicSummary(
         token: token,
         extra: const {'skipAuthorization': true},
@@ -74,7 +74,7 @@ final clinicSummarySharedProvider = FutureProvider.autoDispose
 
 /// The current user's clinic summary shares, newest first.
 ///
-/// Calls `GET /api/v1/user/reports/clinic-summary/shares`. Revoked shares
+/// Calls `GET /api/v1/user/clinic/shares`. Revoked shares
 /// stay listed so the owner can see what was revoked.
 final clinicSummaryShareListProvider =
     AsyncNotifierProvider<
@@ -89,7 +89,7 @@ class ClinicSummaryShareList
     return authGuarded(
       ref: ref,
       fetch: () async {
-        final api = ref.watch(lucentClientProvider).reports;
+        final api = ref.watch(lucentClientProvider).clinic;
         final response = await api.listClinicSummaryShares();
         return response.data?.items ?? const [];
       },
@@ -97,10 +97,10 @@ class ClinicSummaryShareList
     );
   }
 
-  /// Revokes [shareId] (`DELETE /user/reports/clinic-summary/shares/{shareId}`)
+  /// Revokes [shareId] (`DELETE /user/clinic/shares/{shareId}`)
   /// and refreshes the list so the revoked state is reflected immediately.
   Future<void> revoke(String shareId) async {
-    final api = ref.read(lucentClientProvider).reports;
+    final api = ref.read(lucentClientProvider).clinic;
     await api.revokeClinicSummaryShare(shareId: shareId);
     ref.invalidateSelf();
   }
