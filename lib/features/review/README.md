@@ -23,7 +23,7 @@ owner: frontend
 - 路由：`Routes.review` = `/review`（第 4 shell branch，tab key 兼容保留 `shell-tab-report`）；`Routes.reviewClinicSummaryShared` = `/review/clinic-summary/:token`（免登录 deep link）；`Routes.reviewDetail` = `/review/review/:eventId`。legacy dashboard 路由已移除。
 - 组件：`presentation/components/catalog.dart` 定义 review surface 的组件目录与默认布局（`period.switch`、`coverage.strip`、`overview.noteworthy`、`overview.record_guide`、`event.*`、`trend.single`、`trend.multi`、`history.review` 等）；`period.dart` 注册周期视角组件（`readiness.period`、`findings.period`、`ai_summary.period`、`patterns.period`、`history.suggestion`）；`dose.adherence` 为 `luminous.adherence` 插件闸控的可选用药依从卡（近 7 天 / 本月，按已到期剂次统计，不进默认布局）。
 - 导出：`reviewCurrentProvider` / `reviewLastCurrentProvider` / `reviewHistoryProvider` / `reviewHistoryStatusProvider` / `reviewDetailProvider`、`reviewRepositoryProvider` / `reviewDashboardRepositoryProvider`、`reviewDashboardProvider` / `reviewDashboardSelectedQueryProvider` / `reviewLastDashboardProvider` / `reviewTrendDimensionProvider`、`EventReview` / `ReviewDashboard` 等 entity。
-- AI 摘要：`presentation/providers/ai_summary.dart` 调 Lucent `POST /user/reports/summary/generate`（流式 / 异步），周期摘要按 `last7Days` / `last30Days` 生成，支持状态机与重试。
+- AI 摘要：`presentation/providers/ai_summary.dart` 调 Lucent `POST /user/summary/generate`（流式 / 异步），周期摘要按 `last7Days` / `last30Days` 生成，支持状态机与重试。
 - 被依赖：`lib/app/router.dart`；`test/review/`、`integration_test/review/`。
 
 ## 不变量

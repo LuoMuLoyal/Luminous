@@ -71,7 +71,7 @@ void main() {
 class _FakeReviewDigestRemoteDataSource extends ReviewDigestRemoteDataSource {
   _FakeReviewDigestRemoteDataSource(this._dto)
     : super(
-        api: lucent.ReportsApi(Dio(BaseOptions())),
+        api: lucent.SummaryApi(Dio(BaseOptions())),
         dio: Dio(BaseOptions()),
       );
 

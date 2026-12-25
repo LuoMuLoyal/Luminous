@@ -240,9 +240,7 @@ void main() {
     test('backend 403 → disabled state', () async {
       final fakeRepo = _FakeReviewDigestRepository(
         error: DioException(
-          requestOptions: RequestOptions(
-            path: '/api/v1/user/reports/summary/generate',
-          ),
+          requestOptions: RequestOptions(path: '/api/v1/user/summary/generate'),
           type: DioExceptionType.badResponse,
           error: const LucentFailure(
             kind: LucentFailureKind.business,
@@ -289,7 +287,7 @@ void main() {
         final fakeRepo = _FakeReviewDigestRepository(
           error: DioException(
             requestOptions: RequestOptions(
-              path: '/api/v1/user/reports/summary/generate',
+              path: '/api/v1/user/summary/generate',
             ),
             type: DioExceptionType.connectionTimeout,
           ),
@@ -367,9 +365,7 @@ void main() {
 
       // Swap to a failing repo.
       successRepo.error = DioException(
-        requestOptions: RequestOptions(
-          path: '/api/v1/user/reports/summary/generate',
-        ),
+        requestOptions: RequestOptions(path: '/api/v1/user/summary/generate'),
         type: DioExceptionType.connectionTimeout,
       );
       successRepo.response = null;

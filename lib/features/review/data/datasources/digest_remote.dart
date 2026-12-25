@@ -24,7 +24,7 @@ class ReviewDigestRemoteResultEvent extends ReviewDigestRemoteEvent {
 class ReviewDigestRemoteDataSource {
   ReviewDigestRemoteDataSource({required this.api, required this.dio});
 
-  final lucent.ReportsApi api;
+  final lucent.SummaryApi api;
   final Dio dio;
 
   Stream<ReviewDigestRemoteEvent> generateStream(

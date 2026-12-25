@@ -31,7 +31,7 @@ typedef _AvailableActionEnum = lucent.EventReviewDataAvailableActionsEnum;
 class ReviewRemoteDataSource {
   ReviewRemoteDataSource({required this.api});
 
-  final lucent.ReportsApi api;
+  final lucent.ReviewsApi api;
 
   Future<lucent.EventReviewData?> fetchCurrentReview() async {
     final response = await api.getCurrentReview();

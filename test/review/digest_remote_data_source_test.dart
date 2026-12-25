@@ -44,12 +44,12 @@ String _sseEvent(String event, Object? data) {
 void main() {
   group('ReviewDigestRemoteDataSource — generateStream', () {
     late Dio dio;
-    late lucent.ReportsApi api;
+    late lucent.SummaryApi api;
     late ReviewDigestRemoteDataSource ds;
 
     setUp(() {
       dio = Dio(BaseOptions(baseUrl: 'http://localhost'));
-      api = lucent.ReportsApi(dio);
+      api = lucent.SummaryApi(dio);
       ds = ReviewDigestRemoteDataSource(api: api, dio: dio);
     });
 
@@ -181,7 +181,7 @@ void main() {
         dio.httpClientAdapter = _ErrorSseAdapter(
           DioException(
             requestOptions: RequestOptions(
-              path: '/api/v1/user/reports/summary/generate/stream',
+              path: '/api/v1/user/summary/generate/stream',
             ),
             type: DioExceptionType.connectionError,
           ),

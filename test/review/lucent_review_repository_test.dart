@@ -329,7 +329,7 @@ void main() {
           current: _reviewDto(),
           error: DioException(
             requestOptions: RequestOptions(
-              path: '/api/v1/user/reports/reviews/current',
+              path: '/api/v1/user/reviews/current',
             ),
             type: DioExceptionType.connectionTimeout,
           ),
@@ -346,12 +346,10 @@ void main() {
         dao: _FakeReviewDao(),
         dataSource: _FakeReviewRemoteDataSource(
           error: DioException(
-            requestOptions: RequestOptions(
-              path: '/api/v1/user/reports/reviews/evt-x',
-            ),
+            requestOptions: RequestOptions(path: '/api/v1/user/reviews/evt-x'),
             response: Response(
               requestOptions: RequestOptions(
-                path: '/api/v1/user/reports/reviews/evt-x',
+                path: '/api/v1/user/reviews/evt-x',
               ),
               statusCode: 404,
               headers: Headers.fromMap({
@@ -403,13 +401,9 @@ void main() {
           dao: _FakeReviewDao(),
           dataSource: _FakeReviewRemoteDataSource(
             error: DioException(
-              requestOptions: RequestOptions(
-                path: '/api/v1/user/reports/reviews',
-              ),
+              requestOptions: RequestOptions(path: '/api/v1/user/reviews'),
               response: Response(
-                requestOptions: RequestOptions(
-                  path: '/api/v1/user/reports/reviews',
-                ),
+                requestOptions: RequestOptions(path: '/api/v1/user/reviews'),
                 statusCode: 500,
                 headers: Headers.fromMap({
                   Headers.contentTypeHeader: ['text/plain'],
@@ -481,7 +475,7 @@ class _FakeReviewRemoteDataSource extends ReviewRemoteDataSource {
     this.page,
     this.detail,
     this.error,
-  }) : super(api: lucent.ReportsApi(Dio(BaseOptions())));
+  }) : super(api: lucent.ReviewsApi(Dio(BaseOptions())));
 
   lucent.EventReviewData? current;
   lucent.EventReviewListResponse? page;

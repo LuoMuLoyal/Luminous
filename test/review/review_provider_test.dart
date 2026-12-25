@@ -62,9 +62,7 @@ void main() {
 
       // 下一次刷新失败：AsyncError，但最后成功数据保留。
       repo.error = DioException(
-        requestOptions: RequestOptions(
-          path: '/api/v1/user/reports/reviews/current',
-        ),
+        requestOptions: RequestOptions(path: '/api/v1/user/reviews/current'),
         type: DioExceptionType.connectionTimeout,
       );
       container.invalidate(reviewCurrentProvider);
@@ -252,9 +250,7 @@ void main() {
                 page: const ReviewEventPage(items: [], total: 0),
               )
               ..error = DioException(
-                requestOptions: RequestOptions(
-                  path: '/api/v1/user/reports/reviews',
-                ),
+                requestOptions: RequestOptions(path: '/api/v1/user/reviews'),
                 type: DioExceptionType.connectionTimeout,
               );
         // 不覆盖容器级 retry：靠 provider 自身的 retry 配置（关闭默认指数

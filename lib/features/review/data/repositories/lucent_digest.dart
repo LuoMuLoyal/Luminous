@@ -11,7 +11,7 @@ part 'lucent_digest.g.dart';
 
 @riverpod
 ReviewDigestRemoteDataSource reviewDigestRemoteDataSource(Ref ref) {
-  final api = ref.watch(lucentClientProvider).reports;
+  final api = ref.watch(lucentClientProvider).summary;
   final dio = ref.watch(lucentDioClientProvider).dio;
   return ReviewDigestRemoteDataSource(api: api, dio: dio);
 }

@@ -19,7 +19,7 @@ part 'review.g.dart';
 
 @riverpod
 ReviewRemoteDataSource reviewRemoteDataSource(Ref ref) {
-  final api = ref.watch(lucentClientProvider).reports;
+  final api = ref.watch(lucentClientProvider).reviews;
   return ReviewRemoteDataSource(api: api);
 }
 
