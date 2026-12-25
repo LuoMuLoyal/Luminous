@@ -983,10 +983,7 @@ void main() {
 
         // Created state: link + expiry + copy + revoke.
         expect(find.text(l10n.reviewShareCreatedTitle), findsOneWidget);
-        expect(
-          find.textContaining('clinic-summary/shared/abc'),
-          findsOneWidget,
-        );
+        expect(find.textContaining('clinic/shared/abc'), findsOneWidget);
         expect(find.text(l10n.reviewShareCopyAction), findsOneWidget);
         expect(find.text(l10n.reviewShareRevokeAction), findsOneWidget);
         // The share-create event is server-side; the client records nothing.
