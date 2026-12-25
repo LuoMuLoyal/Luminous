@@ -112,9 +112,9 @@ owner: frontend
   - `luminous.meal-kit`：餐食摘要、宏量营养环与三大营养素目标条；计划摘要由 plan 注册，record 表面仍把该 id 列在 owned 里；
   - `luminous.workout-kit`：肌群图、动作库与运动轨迹预览；
   - `luminous.labs-kit`：化验组件由 labs 注册，record 表面仍把这些 id 列在 owned 里；
-  - `luminous.meds-kit`：药品库存卡（`drug.stock_card`，点按打开库存编辑器）、药品泡罩板、减量计划时间线与月度服药历史日历；
+  - `luminous.meds-kit`：用药组件由 meds 注册，record 表面仍把这些 id 列在 owned 里；
   - `luminous.cycle-kit`：周期组件由 cycle 注册，record 表面仍把这些 id 列在 owned 里。
-  vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health,medicine}/`；关闭的插件对应组件不注册、
+  vendored 源码放在 `presentation/widgets/imported/{calendar,workout,meal,health}/`；关闭的插件对应组件不注册、
   不进默认布局，启用后可在对应 surface 的组件目录中可选挂载（record 全部；labs 组件可在 review；
   `drug.blister_strip` / `drug.stock_card` 可在 medicine/today；`dose.taper_timeline` 可在 medicine；
   `dose.history_calendar` 可在 medicine/review）。`cycle.phase_cards` 由 cycle 的 `domain/phase.dart`

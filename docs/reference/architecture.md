@@ -78,7 +78,7 @@ lib/
 │   ├── domain/            # failure 词汇（failure.dart）、语义枚举（semantic.dart）
 │   └── design/            # 跨 feature 共用的视图令牌（medicine workspace / review dashboard）
 │
-├── features/              # Business feature modules (34)
+├── features/              # Business feature modules (35)
 │   ├── assistant/         # AI health assistant chat
 │   ├── auth/              # Login, register, OAuth (WeChat, Apple, QQ, Google)
 │   ├── channels/          # IM channel bind, pairing, bot credentials, outbound send
@@ -94,6 +94,7 @@ lib/
 │   ├── labs/              # Lab reports, trends, and lab surface components
 │   ├── legal/             # Legal document list and detail (terms/privacy)
 │   ├── medicine/          # Medicine box workspace and medicine detail
+│   ├── meds/              # Personal medicine stock, taper, and dose history
 │   ├── mine/              # User profile dashboard, health context summary
 │   ├── models/            # User-configured model providers and assistant model selection
 │   ├── notification/      # In-app notification list
@@ -168,7 +169,7 @@ lib/features/<feature>/
 `settings`、`today`
 
 **标准**（data + domain + presentation）：`assistant`、`auth`、`channels`、
-`connectors`、`cycle`、`dose`、`health_data`、`health_event`、`labs`、`legal`、`medicine`、`mine`、`notification`、
+`connectors`、`cycle`、`dose`、`health_data`、`health_event`、`labs`、`legal`、`medicine`、`meds`、`mine`、`notification`、
 `plan`、`plugins`、`reminder`、`review`、`runners`、`safety`、`scan`、`search`、`shell`、`skills`
 
 **data + presentation**：`clinic`（就诊摘要预览、PDF 与可撤销分享）
