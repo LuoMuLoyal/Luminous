@@ -19,7 +19,9 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
-import 'package:yaml/yaml.dart';
+import 'package:luminous/features/connectors/domain/entities/connector.dart';
+import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
+import 'package:luminous/features/dose/domain/entities/log.dart';
 import 'package:luminous/features/health_data/domain/entities/health_metric.dart';
 import 'package:luminous/features/health_data/domain/entities/health_permission.dart';
 import 'package:luminous/features/health_data/domain/entities/health_sync_result.dart';
@@ -27,19 +29,16 @@ import 'package:luminous/features/health_data/domain/repositories/health_sync.da
 import 'package:luminous/features/legal/domain/entities/doc_type.dart';
 import 'package:luminous/features/legal/domain/entities/document.dart';
 import 'package:luminous/features/legal/domain/repositories/documents.dart';
-import 'package:luminous/features/medicine/domain/entities/dose_log.dart';
 import 'package:luminous/features/medicine/domain/entities/medicine_detail.dart';
-import 'package:luminous/features/medicine/domain/entities/reminder/reminder.dart';
-import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
-import 'package:luminous/features/medicine/domain/repositories/reminder.dart';
-import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
 import 'package:luminous/features/mine/presentation/providers/sync_failures.dart';
 import 'package:luminous/features/notification/domain/entities/notification.dart';
 import 'package:luminous/features/notification/domain/repositories/notification.dart';
-import 'package:luminous/features/connectors/domain/entities/connector.dart';
-import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/repositories/plugins.dart';
+import 'package:luminous/features/reminder/domain/entities/reminder.dart';
+import 'package:luminous/features/reminder/domain/repositories/reminder.dart';
+import 'package:luminous/features/safety/domain/entities/check.dart';
+import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/domain/repositories/scan.dart';
 import 'package:luminous/features/search/domain/entities/entities.dart';
@@ -51,6 +50,7 @@ import 'package:luminous/features/skills/domain/repositories/skills.dart';
 import 'package:luminous/features/support/domain/entities/app_info.dart';
 import 'package:luminous/features/support/domain/repositories/support.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:yaml/yaml.dart';
 
 import 'fixture_data.dart';
 

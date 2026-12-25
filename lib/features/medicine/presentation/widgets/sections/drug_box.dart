@@ -2,16 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
+import 'package:luminous/core/router/medicine/routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/control/divider.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/presentation/providers/surface.dart';
-import 'package:luminous/features/medicine/presentation/routes.dart';
 import 'package:luminous/features/medicine/presentation/widgets/shared/medication_parts.dart';
 import 'package:luminous/features/medicine/presentation/widgets/shared/workspace_parts.dart';
 import 'package:luminous/features/shell/presentation/detail_pane_state.dart';
@@ -307,15 +308,13 @@ class _DrugBoxMedicationRow extends ConsumerWidget {
             return;
           }
           unawaited(
-            MedicineDetailRoute(source: source, id: sourceRefId).push(context),
+            context.push(
+              MedicineRoutes.detail(source: source, id: sourceRefId),
+            ),
           );
           return;
         }
-        unawaited(
-          MedicineReminderDetailRoute(
-            medicineId: currentMedicineId,
-          ).push(context),
-        );
+        unawaited(context.push(MedicineRoutes.reminder(currentMedicineId)));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(

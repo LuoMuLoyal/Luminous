@@ -1,9 +1,9 @@
 import 'package:collection/collection.dart';
+import 'package:luminous/features/dose/domain/entities/log.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
-import 'package:luminous/features/medicine/domain/entities/dose_log.dart';
-import 'package:luminous/features/medicine/domain/entities/reminder/reminder.dart';
 import 'package:luminous/features/record/domain/services/quick_entry.dart';
 import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
+import 'package:luminous/features/reminder/domain/entities/reminder.dart';
 
 typedef MarkDoseLog = Future<DoseLogItem> Function(MedicationQuickMarkInput);
 

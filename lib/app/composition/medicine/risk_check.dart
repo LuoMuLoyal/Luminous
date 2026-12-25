@@ -5,5 +5,5 @@
 /// `data/`。
 library;
 
-export 'package:luminous/features/medicine/data/repositories/risk_check.dart'
+export 'package:luminous/features/safety/data/repositories/check.dart'
     show medicineRiskCheckRepositoryProvider;

@@ -10,16 +10,15 @@ import 'package:luminous/core/database/daos/medicine/medicine_workspace.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/network/contract/failure.dart';
+import 'package:luminous/features/dose/domain/entities/log.dart';
+import 'package:luminous/features/dose/domain/entities/slot_stats.dart';
+import 'package:luminous/features/dose/domain/repositories/log.dart';
 import 'package:luminous/features/health_context/domain/repositories/snapshot.dart';
-import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart'
-    show DoseLogItem, DoseLogRemoteDataSource, DoseLogStatus;
-import 'package:luminous/features/medicine/data/datasources/reminder/remote.dart';
-import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
-import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
-import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
-import 'package:luminous/features/medicine/domain/services/reminder_schedule.dart';
+import 'package:luminous/features/reminder/domain/entities/reminder.dart';
+import 'package:luminous/features/reminder/domain/repositories/reminder.dart';
+import 'package:luminous/features/reminder/domain/services/schedule.dart';
 import 'package:luminous/shared/design/medicine_workspace.dart';
 
 /// Lucent-backed [MedicineWorkspaceRepository] that derives the medicine
@@ -33,9 +32,8 @@ import 'package:luminous/shared/design/medicine_workspace.dart';
 class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
   LucentMedicineWorkspaceRepository({
     required this.healthRepo,
-    required this.doseLogDs,
-    required this.reminderDs,
-    required this.riskCheckRepository,
+    required this.doseLogRepository,
+    required this.reminderRepository,
     required this.workspaceDao,
     required this.style,
   });
@@ -45,9 +43,8 @@ class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
 
   /// Background refresh throttle for the cached workspace.
   DateTime? _lastRefresh;
-  final DoseLogRemoteDataSource doseLogDs;
-  final MedicineReminderRemoteDataSource reminderDs;
-  final MedicineRiskCheckRepository riskCheckRepository;
+  final DoseLogRepository doseLogRepository;
+  final ReminderRepository reminderRepository;
 
   /// Design tokens for the workspace view models; supplied by the composition
   /// root so this layer never imports `application/` or `core/design`.
@@ -96,15 +93,6 @@ class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
   Future<MedicineWorkspace> _assembleWorkspace() async {
     final result = await healthRepo.fetchHealthContext().run();
     final snapshot = result.fold((failure) => throw failure, (value) => value);
-    MedicineRiskCheckRecords? riskRecords;
-    final riskResult = await riskCheckRepository.getRecords().run();
-    riskResult.fold(
-      (failure) => appLog.error(
-        'LucentMedicineWorkspace.fetchWorkspace: risk records failed: '
-        '$failure',
-      ),
-      (records) => riskRecords = records,
-    );
     final medicines = snapshot.currentMedicines
         .where((medicine) => medicine.isCurrent)
         .toList(growable: false);
@@ -115,7 +103,11 @@ class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
     final doseStatusByMedicine = <String, DoseLogStatus>{};
     final doseStatusBySlot = <String, DoseLogStatus>{};
     try {
-      final logs = await doseLogDs.fetchForDate(dateStr);
+      final logsResult = await doseLogRepository.fetchForDate(dateStr).run();
+      final logs = logsResult.fold(
+        (failure) => throw failure,
+        (value) => value,
+      );
       for (final log in logs) {
         final medicineId = log.currentMedicineId;
         if (log.status == DoseLogStatus.taken ||
@@ -137,7 +129,7 @@ class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
     }
 
     final remindersByMedicine = <String, List<MedicineReminderItem>>{};
-    final remindersResult = await reminderDs.fetchActive().run();
+    final remindersResult = await reminderRepository.fetchActive().run();
     remindersResult.fold(
       (failure) => appLog.error(
         'LucentMedicineWorkspace.fetchWorkspace: reminders failed: $failure',
@@ -223,7 +215,11 @@ class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
     final dueTotalCount = dueTakenCount + dueSkippedCount + dueOverdueCount;
     var metricAdherence = _formatAdherence(dueTakenCount, dueTotalCount);
     try {
-      final stats = await doseLogDs.fetchSlotStats(dateStr);
+      final statsResult = await doseLogRepository.fetchSlotStats(dateStr).run();
+      final stats = statsResult.fold(
+        (failure) => throw failure,
+        (value) => value,
+      );
       metricAdherence =
           stats.state == DoseSlotStatsState.observed && stats.value != null
           ? '${stats.value!.round()}%'
@@ -243,7 +239,6 @@ class LucentMedicineWorkspaceRepository implements MedicineWorkspaceRepository {
       ),
       quickActions: _defaultQuickActions(),
       plan: MedicinePlanSurface(items: planItems),
-      riskCheckRecords: riskRecords,
     );
   }
 

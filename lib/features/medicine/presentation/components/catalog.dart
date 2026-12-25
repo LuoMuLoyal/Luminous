@@ -1,15 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/composition/composition.dart';
-import 'package:luminous/features/medicine/presentation/providers/safety/tips.dart';
 import 'package:luminous/features/medicine/presentation/providers/surface.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/drug_box.dart';
-import 'package:luminous/features/medicine/presentation/widgets/sections/graph/drug_set_sections.dart';
-import 'package:luminous/features/medicine/presentation/widgets/sections/graph/selector_sections.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/quick_operation.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/records.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/safety_engine.dart';
-import 'package:luminous/features/medicine/presentation/widgets/sections/safety_tip.dart';
 import 'package:luminous/shared/domain/composition/ids.dart';
 
 /// `medicine` 表面的组件。
@@ -23,20 +19,7 @@ const medicineDrugBoxId = ComponentId('drug_box.inventory');
 const medicineRecordsId = ComponentId('dose.records');
 const medicineSafetyEngineId = ComponentId('dose.safety_engine');
 const medicineQuickOperationId = ComponentId('quick_action.medicine');
-
-/// One reviewed medication safety tip.
-///
-/// The data chain has been there since the endpoint shipped — remote source,
-/// notifier with id exclusion on refresh — but no widget ever consumed it; this
-/// id is that consumer. The `safety.` domain says what the card is about, not
-/// which page happens to mount it.
 const medicineSafetyTipId = ComponentId('safety.tip_card');
-
-// ── 药理关系图组件（A5-1：接通 10 个此前未调用的端点）────────────────
-//
-// 前五个只依赖「我的用药组合」，无额外入参；后五个需要一个选择
-// （要避开的酶 / 起止药 / 靶点基因）。后者进目录但**不进默认布局**：
-// 它们的入参无法从现有数据派生，默认挂上去只会得到一排空态卡片。
 const medicineMedicationOverviewId = ComponentId('dose.medication_overview');
 const medicineMechanismPathsId = ComponentId('dose.mechanism_paths');
 const medicineSharedTargetsId = ComponentId('dose.shared_targets');
@@ -108,35 +91,11 @@ const medicineSurfaceDefinition = SurfaceDefinition(
 );
 
 /// Registers every `medicine` component into [registry].
-///
-/// [registerSafetyTip] gates the builtin `luminous.safety-tip` plugin
-/// (`safety.tip_card`). [registerMedicineGraph] gates `luminous.medicine-graph`
-/// (ten pharmacology cards). When false the descriptor is omitted so layouts
-/// that still reference it degrade as an unknown id.
-void registerMedicineComponents(
-  ComponentRegistry registry, {
-  bool registerSafetyTip = true,
-  bool registerMedicineGraph = true,
-}) {
+void registerMedicineComponents(ComponentRegistry registry) {
   registry.registerDescriptor(const _DrugBoxComponent());
   registry.registerDescriptor(const _RecordsComponent());
   registry.registerDescriptor(const _SafetyEngineComponent());
-  if (registerSafetyTip) {
-    registry.registerDescriptor(const _SafetyTipComponent());
-  }
   registry.registerDescriptor(const _QuickOperationComponent());
-  if (registerMedicineGraph) {
-    registry.registerDescriptor(const _MedicationOverviewComponent());
-    registry.registerDescriptor(const _MechanismPathsComponent());
-    registry.registerDescriptor(const _SharedTargetsComponent());
-    registry.registerDescriptor(const _CascadePathsComponent());
-    registry.registerDescriptor(const _EnzymeDuelsComponent());
-    registry.registerDescriptor(const _DrugActionsComponent());
-    registry.registerDescriptor(const _TransportRoutesComponent());
-    registry.registerDescriptor(const _SubstitutesComponent());
-    registry.registerDescriptor(const _ShortestRoutesComponent());
-    registry.registerDescriptor(const _TargetDrugsComponent());
-  }
 }
 
 class _DrugBoxComponent extends ComponentDescriptor<NoComponentConfig> {
@@ -234,43 +193,6 @@ class _SafetyEngineComponent extends ComponentDescriptor<NoComponentConfig> {
   }
 }
 
-/// One reviewed safety tip.
-///
-/// The tip is content, not chrome: it renders as a single block of text. While
-/// the tips are loading, while they fail to load, and when the backend has none
-/// left, the component answers `null` — the host then drops the card together
-/// with its spacing, so the surface shows a normal page rather than an empty
-/// card. Nothing here fakes a placeholder: an unreachable endpoint is an
-/// operational problem, and the page-level state machine owns that.
-class _SafetyTipComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _SafetyTipComponent();
-
-  @override
-  ComponentId get id => medicineSafetyTipId;
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => const {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    final tips = ref.watch(medicineSafetyTipListProvider).value;
-    if (tips == null || tips.isEmpty) return null;
-    return SafetyTipCard(tip: tips.first);
-  }
-}
-
 class _QuickOperationComponent extends ComponentDescriptor<NoComponentConfig> {
   const _QuickOperationComponent();
 
@@ -298,211 +220,4 @@ class _QuickOperationComponent extends ComponentDescriptor<NoComponentConfig> {
     // 快捷操作只是入口，不依赖工作区数据，加载中/失败时仍然可用。
     return const QuickOperationSection();
   }
-}
-
-// ── 关系图组件 ────────────────────────────────────────────────
-//
-// 这些组件**不**因数据未就绪而返回 null：关系图区块消失会被读成「没有相互作用」，
-// 是这组组件最不能出的错。它们自己渲染加载/降级态（见 `graph_card.dart`）。
-
-/// 关系图组件的基础：支持 compact / regular / wide 三档。
-///
-/// 关系图是这页最需要跨列的内容（通路、靶点清单一行放不下），所以三档都声明支持。
-///
-/// 配置类型仍是 [NoComponentConfig]：列表/图变体是**组件偏好**（KV，按组件 id），
-/// 不是布局配置——它不该参与 `SurfaceLayout` 的版本与同步语义。
-abstract class _GraphComponent extends ComponentDescriptor<NoComponentConfig> {
-  const _GraphComponent();
-
-  @override
-  NoComponentConfig get defaultConfig => const NoComponentConfig();
-
-  @override
-  Set<ComponentSize> get supportedSizes => const {
-    ComponentSize.compact,
-    ComponentSize.regular,
-    ComponentSize.wide,
-  };
-}
-
-class _MedicationOverviewComponent extends _GraphComponent {
-  const _MedicationOverviewComponent();
-
-  @override
-  ComponentId get id => medicineMedicationOverviewId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return MedicationOverviewSection(compact: _isCompact(context));
-  }
-}
-
-class _MechanismPathsComponent extends _GraphComponent {
-  const _MechanismPathsComponent();
-
-  @override
-  ComponentId get id => medicineMechanismPathsId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return MechanismPathsSection(
-      componentId: render.id.value,
-      compact: _isCompact(context),
-    );
-  }
-}
-
-class _SharedTargetsComponent extends _GraphComponent {
-  const _SharedTargetsComponent();
-
-  @override
-  ComponentId get id => medicineSharedTargetsId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return const SharedTargetsSection();
-  }
-}
-
-class _CascadePathsComponent extends _GraphComponent {
-  const _CascadePathsComponent();
-
-  @override
-  ComponentId get id => medicineCascadePathsId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return CascadePathsSection(componentId: render.id.value);
-  }
-}
-
-class _EnzymeDuelsComponent extends _GraphComponent {
-  const _EnzymeDuelsComponent();
-
-  @override
-  ComponentId get id => medicineEnzymeDuelsId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return const EnzymeDuelsSection();
-  }
-}
-
-class _DrugActionsComponent extends _GraphComponent {
-  const _DrugActionsComponent();
-
-  @override
-  ComponentId get id => medicineDrugActionsId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return const DrugActionsSection();
-  }
-}
-
-class _TransportRoutesComponent extends _GraphComponent {
-  const _TransportRoutesComponent();
-
-  @override
-  ComponentId get id => medicineTransportRoutesId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return const TransportRoutesSection();
-  }
-}
-
-class _SubstitutesComponent extends _GraphComponent {
-  const _SubstitutesComponent();
-
-  @override
-  ComponentId get id => medicineSubstitutesId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return const SubstitutesSection();
-  }
-}
-
-class _ShortestRoutesComponent extends _GraphComponent {
-  const _ShortestRoutesComponent();
-
-  @override
-  ComponentId get id => medicineShortestRoutesId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return const ShortestRoutesSection();
-  }
-}
-
-class _TargetDrugsComponent extends _GraphComponent {
-  const _TargetDrugsComponent();
-
-  @override
-  ComponentId get id => medicineTargetDrugsId;
-
-  @override
-  Widget? build(
-    BuildContext context,
-    WidgetRef ref,
-    ComponentRenderContext render,
-    NoComponentConfig config,
-  ) {
-    return const TargetDrugsSection();
-  }
-}
-
-/// 组件在渲染时是否处于窄屏单列。
-///
-/// 尺寸档由宿主的网格决定（`compact` 在 3 列布局里也占 1 列），而组件需要知道
-/// 「我现在只有一列宽」来决定要不要省掉次要信息。用视口宽度判断与网格的档位
-/// 语义一致：单列 ⇔ 手机。
-bool _isCompact(BuildContext context) {
-  return MediaQuery.sizeOf(context).width < 600;
 }

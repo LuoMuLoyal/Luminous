@@ -10,10 +10,9 @@ import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/widgets/common/feedback/page_state.dart';
-import 'package:luminous/features/medicine/data/datasources/dose_log_cached.dart'
+import 'package:luminous/features/dose/data/datasources/cached.dart'
     show doseLogRepositoryProvider;
-import 'package:luminous/features/medicine/domain/entities/dose_log.dart'
-    as dose;
+import 'package:luminous/features/dose/domain/entities/log.dart' as dose;
 import 'package:luminous/features/today/domain/entities/dashboard.dart';
 import 'package:luminous/features/today/domain/entities/suggestion.dart';
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';

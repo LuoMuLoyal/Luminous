@@ -1,6 +1,6 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:luminous/features/medicine/domain/entities/relations.dart';
-import 'package:luminous/features/medicine/domain/repositories/relations.dart';
+import 'package:luminous/features/safety/domain/entities/relations.dart';
+import 'package:luminous/features/safety/domain/repositories/relations.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// 关系图端点的模拟实现，供截图生成器使用。

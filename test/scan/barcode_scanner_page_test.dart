@@ -12,7 +12,7 @@ import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/health_context/domain/entities/write_inputs.dart';
-import 'package:luminous/features/medicine/data/repositories/risk_check.dart';
+import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/presentation/pages/barcode_scanner.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';

@@ -1,0 +1,62 @@
+import 'package:forui/forui.dart';
+import 'package:luminous/core/design/design.dart';
+import 'package:luminous/core/widgets/common/control/divider.dart';
+import 'package:luminous/features/medicine/design/copy.dart';
+import 'package:luminous/features/safety/domain/entities/check.dart';
+import 'package:luminous/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A single coverage-gap item — icon + medicine name + reason label.
+/// No [FCard] wrapper; items are separated by [AppDivider].
+class RiskCoverageItem extends StatelessWidget {
+  const RiskCoverageItem({
+    super.key,
+    required this.issue,
+    required this.isLast,
+    required this.l10n,
+  });
+
+  final MedicineRiskCoverageIssue issue;
+  final bool isLast;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = context.theme.typography;
+    final tile = Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.md),
+      child: Row(
+        children: [
+          Icon(
+            SemanticIcons.statusError,
+            color: SemanticColor.warning.solid(context),
+            size: IconSizeTokens.md,
+          ),
+          const SizedBox(width: Spacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  issue.medicineName,
+                  style: typography.body.md.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: Spacing.xs),
+                Text(
+                  medicineRiskCoverageReasonLabel(l10n, issue.reason),
+                  style: typography.body.xs.copyWith(
+                    color: SemanticColor.neutral.solid(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (isLast) return tile;
+    return Column(children: [tile, const AppDivider()]);
+  }
+}

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/router/medicine/routes.dart';
+import 'package:luminous/features/dose/presentation/routes.dart';
 import 'package:luminous/features/medicine/presentation/routes.dart';
+import 'package:luminous/features/reminder/presentation/routes.dart';
 
 void main() {
   // Drift guard: core may not import feature code, so `MedicineRoutes` mirrors

@@ -18,21 +18,21 @@ import 'package:luminous/core/design/tokens/spacing.dart';
 import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
-import 'package:luminous/features/medicine/data/datasources/dose_log_cached.dart';
-import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
+import 'package:luminous/features/dose/data/datasources/cached.dart';
+import 'package:luminous/features/dose/data/datasources/remote.dart';
 import 'package:luminous/features/medicine/design/copy.dart';
-import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
-import 'package:luminous/features/medicine/domain/entities/safety_tip.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
 import 'package:luminous/features/medicine/presentation/pages/page.dart';
-import 'package:luminous/features/medicine/presentation/pages/risk_check.dart';
-import 'package:luminous/features/medicine/presentation/providers/safety/risk_check.dart';
-import 'package:luminous/features/medicine/presentation/providers/safety/tips.dart';
 import 'package:luminous/features/medicine/presentation/providers/workspace.dart';
-import 'package:luminous/features/medicine/presentation/widgets/risk/overview/red_flag.dart';
 import 'package:luminous/features/medicine/presentation/widgets/views/skeleton_view.dart';
 import 'package:luminous/features/medicine/presentation/widgets/views/workspace_view.dart';
+import 'package:luminous/features/safety/domain/entities/check.dart';
+import 'package:luminous/features/safety/domain/entities/tip.dart';
+import 'package:luminous/features/safety/presentation/pages/check.dart';
+import 'package:luminous/features/safety/presentation/providers/check.dart';
+import 'package:luminous/features/safety/presentation/providers/tips.dart';
+import 'package:luminous/features/safety/presentation/widgets/risk/overview/red_flag.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
@@ -695,7 +695,10 @@ void main() {
           authSessionProvider.overrideWith(_SignedInAuthSessionNotifier.new),
           notificationUnreadCountProvider.overrideWith((ref) async => 0),
           medicineWorkspaceRepositoryProvider.overrideWithValue(
-            _StaticMedicineWorkspaceRepository(_coverageGapWorkspace),
+            const _StaticMedicineWorkspaceRepository(_coverageGapWorkspace),
+          ),
+          medicineRiskCheckRecordsProvider.overrideWith(
+            (ref) async => _coverageGapRecords,
           ),
         ],
         child: const TestForuiApp(home: MedicinePage()),
@@ -837,7 +840,10 @@ void main() {
           authSessionProvider.overrideWith(_SignedInAuthSessionNotifier.new),
           notificationUnreadCountProvider.overrideWith((ref) async => 0),
           medicineWorkspaceRepositoryProvider.overrideWithValue(
-            _StaticMedicineWorkspaceRepository(_alertsWorkspace),
+            const _StaticMedicineWorkspaceRepository(_alertsWorkspace),
+          ),
+          medicineRiskCheckRecordsProvider.overrideWith(
+            (ref) async => _alertsRecords,
           ),
         ],
         child: const TestForuiApp(home: MedicinePage()),
@@ -971,6 +977,9 @@ void main() {
           ),
           medicineSafetyTipListProvider.overrideWith(
             () => _EmptySafetyTipListNotifier(),
+          ),
+          medicineRiskCheckRecordsProvider.overrideWith(
+            (ref) async => const MedicineRiskCheckRecords(),
           ),
         ],
         child: const TestForuiApp(home: MedicinePage()),
@@ -1385,14 +1394,14 @@ const _allOverdueWorkspace = MedicineWorkspace(
   ),
 );
 
-final _coverageGapWorkspace = MedicineWorkspace(
-  hero: const MedicineHero(
+const _coverageGapWorkspace = MedicineWorkspace(
+  hero: MedicineHero(
     metricDosesToday: '3',
     metricAdherence: '--',
     metricNextDose: '20:00',
   ),
   quickActions: <MedicineQuickAction>[],
-  plan: const MedicinePlanSurface(
+  plan: MedicinePlanSurface(
     items: <MedicinePlanItem>[
       MedicinePlanItem(
         color: SemanticColor.primary,
@@ -1417,39 +1426,40 @@ final _coverageGapWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  riskCheckRecords: MedicineRiskCheckRecords(
-    staticRecord: MedicineRiskCheckRecord(
-      checkType: MedicineRiskCheckType.static_,
-      result: const MedicineRiskCheckResult(
-        currentMedicineCount: 1,
-        checkedMedicineCount: 0,
-        findings: <MedicineRiskFinding>[],
-        coverageIssues: <MedicineRiskCoverageIssue>[
-          MedicineRiskCoverageIssue(
-            medicineName: 'Metformin',
-            reason: MedicineRiskCoverageReason.manualEntry,
-          ),
-        ],
-      ),
-      riskScore: 0,
-      riskLevel: MedicineRiskLevel.safe,
-      isStale: false,
-      createdAt: DateTime(2026, 7, 27, 10, 0),
-      updatedAt: DateTime(2026, 7, 27, 10, 0),
+);
+
+final _coverageGapRecords = MedicineRiskCheckRecords(
+  staticRecord: MedicineRiskCheckRecord(
+    checkType: MedicineRiskCheckType.static_,
+    result: const MedicineRiskCheckResult(
+      currentMedicineCount: 1,
+      checkedMedicineCount: 0,
+      findings: <MedicineRiskFinding>[],
+      coverageIssues: <MedicineRiskCoverageIssue>[
+        MedicineRiskCoverageIssue(
+          medicineName: 'Metformin',
+          reason: MedicineRiskCoverageReason.manualEntry,
+        ),
+      ],
     ),
+    riskScore: 0,
+    riskLevel: MedicineRiskLevel.safe,
+    isStale: false,
+    createdAt: DateTime(2026, 7, 27, 10, 0),
+    updatedAt: DateTime(2026, 7, 27, 10, 0),
   ),
 );
 
 // 2 findings (interaction high + allergy medium) + 1 coverage issue →
 // medicineAlertsFromRiskCheck 派生 3 条告警，用于验证主页安全卡告警芯片。
-final _alertsWorkspace = MedicineWorkspace(
-  hero: const MedicineHero(
+const _alertsWorkspace = MedicineWorkspace(
+  hero: MedicineHero(
     metricDosesToday: '1',
     metricAdherence: '--',
     metricNextDose: '--',
   ),
   quickActions: <MedicineQuickAction>[],
-  plan: const MedicinePlanSurface(
+  plan: MedicinePlanSurface(
     items: <MedicinePlanItem>[
       MedicinePlanItem(
         color: SemanticColor.primary,
@@ -1473,41 +1483,42 @@ final _alertsWorkspace = MedicineWorkspace(
       ),
     ],
   ),
-  riskCheckRecords: MedicineRiskCheckRecords(
-    staticRecord: MedicineRiskCheckRecord(
-      checkType: MedicineRiskCheckType.static_,
-      result: const MedicineRiskCheckResult(
-        currentMedicineCount: 2,
-        checkedMedicineCount: 2,
-        findings: <MedicineRiskFinding>[
-          MedicineRiskFinding(
-            type: MedicineRiskFindingType.interaction,
-            severity: MedicineRiskSeverity.high,
-            context: MedicineRiskFindingContext.none,
-            primaryMedicineName: '布洛芬',
-            secondaryMedicineName: '华法林',
-          ),
-          MedicineRiskFinding(
-            type: MedicineRiskFindingType.allergy,
-            severity: MedicineRiskSeverity.medium,
-            context: MedicineRiskFindingContext.none,
-            primaryMedicineName: '阿莫西林',
-            relatedLabel: '青霉素',
-          ),
-        ],
-        coverageIssues: <MedicineRiskCoverageIssue>[
-          MedicineRiskCoverageIssue(
-            medicineName: '手动录入药品',
-            reason: MedicineRiskCoverageReason.manualEntry,
-          ),
-        ],
-      ),
-      riskScore: 30,
-      riskLevel: MedicineRiskLevel.risk,
-      isStale: false,
-      createdAt: DateTime(2026, 7, 27, 10, 0),
-      updatedAt: DateTime(2026, 7, 27, 10, 0),
+);
+
+final _alertsRecords = MedicineRiskCheckRecords(
+  staticRecord: MedicineRiskCheckRecord(
+    checkType: MedicineRiskCheckType.static_,
+    result: const MedicineRiskCheckResult(
+      currentMedicineCount: 2,
+      checkedMedicineCount: 2,
+      findings: <MedicineRiskFinding>[
+        MedicineRiskFinding(
+          type: MedicineRiskFindingType.interaction,
+          severity: MedicineRiskSeverity.high,
+          context: MedicineRiskFindingContext.none,
+          primaryMedicineName: '布洛芬',
+          secondaryMedicineName: '华法林',
+        ),
+        MedicineRiskFinding(
+          type: MedicineRiskFindingType.allergy,
+          severity: MedicineRiskSeverity.medium,
+          context: MedicineRiskFindingContext.none,
+          primaryMedicineName: '阿莫西林',
+          relatedLabel: '青霉素',
+        ),
+      ],
+      coverageIssues: <MedicineRiskCoverageIssue>[
+        MedicineRiskCoverageIssue(
+          medicineName: '手动录入药品',
+          reason: MedicineRiskCoverageReason.manualEntry,
+        ),
+      ],
     ),
+    riskScore: 30,
+    riskLevel: MedicineRiskLevel.risk,
+    isStale: false,
+    createdAt: DateTime(2026, 7, 27, 10, 0),
+    updatedAt: DateTime(2026, 7, 27, 10, 0),
   ),
 );
 

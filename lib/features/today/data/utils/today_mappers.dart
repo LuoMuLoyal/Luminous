@@ -1,5 +1,5 @@
-import 'package:luminous/features/medicine/domain/entities/reminder/reminder.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
+import 'package:luminous/features/reminder/domain/entities/reminder.dart';
 import 'package:luminous/features/today/domain/entities/dashboard.dart';
 
 /// Creates a [TodayObservedMetric] from raw values.

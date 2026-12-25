@@ -324,11 +324,7 @@ class SimulatedMedsRepository implements MedsRepository {
         startDate: DateTime(2026, 6, 8),
         endDate: DateTime(2026, 6, 14),
       ),
-      TaperPhase(
-        dose: 1,
-        unit: '片',
-        startDate: DateTime(2026, 6, 15),
-      ),
+      TaperPhase(dose: 1, unit: '片', startDate: DateTime(2026, 6, 15)),
     ],
   );
 

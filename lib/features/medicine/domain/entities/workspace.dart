@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/shared/domain/semantic.dart';
 
 part 'workspace.freezed.dart';
@@ -11,7 +10,6 @@ abstract class MedicineWorkspace with _$MedicineWorkspace {
     required MedicineHero hero,
     required List<MedicineQuickAction> quickActions,
     required MedicinePlanSurface plan,
-    MedicineRiskCheckRecords? riskCheckRecords,
   }) = _MedicineWorkspace;
 
   factory MedicineWorkspace.fromJson(Map<String, dynamic> json) =>

@@ -1,21 +1,18 @@
 import 'package:clock/clock.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:lucent_api/lucent_api.dart'
-    show MedicineDoseLogsApi, MedicineRemindersApi;
 import 'package:luminous/app/composition/tokens/medicine_style.dart';
 import 'package:luminous/core/database/daos/medicine/medicine_workspace.dart';
+import 'package:luminous/features/dose/domain/entities/log.dart';
+import 'package:luminous/features/dose/domain/entities/slot_stats.dart';
+import 'package:luminous/features/dose/domain/repositories/log.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/health_context/domain/entities/write_inputs.dart';
 import 'package:luminous/features/health_context/domain/repositories/snapshot.dart';
-import 'package:luminous/features/medicine/data/datasources/dose_log_remote.dart';
-import 'package:luminous/features/medicine/data/datasources/reminder/remote.dart';
 import 'package:luminous/features/medicine/data/repositories/lucent_workspace.dart';
-import 'package:luminous/features/medicine/domain/entities/dose_slot_stats.dart';
-import 'package:luminous/features/medicine/domain/entities/risk/check.dart';
 import 'package:luminous/features/medicine/domain/entities/workspace.dart';
-import 'package:luminous/features/medicine/domain/repositories/risk_check.dart';
+import 'package:luminous/features/reminder/domain/entities/reminder.dart';
+import 'package:luminous/features/reminder/domain/repositories/reminder.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 import '../helpers/task_either.dart';
@@ -379,9 +376,8 @@ LucentMedicineWorkspaceRepository _repository({
 }) {
   return LucentMedicineWorkspaceRepository(
     healthRepo: _FakeHealthContextRepository(),
-    doseLogDs: _FakeDoseLogDataSource(logs, stats),
-    reminderDs: _FakeReminderDataSource(reminders),
-    riskCheckRepository: _FakeRiskCheckRepository(),
+    doseLogRepository: _FakeDoseLogRepository(logs, stats),
+    reminderRepository: _FakeReminderRepository(reminders),
     workspaceDao: _FakeWorkspaceDao(),
     style: const MedicineWorkspaceStyle(),
   );
@@ -462,83 +458,39 @@ class _FakeHealthContextRepository implements HealthContextRepository {
   ) => TaskEither.right(_snapshot);
 }
 
-class _FakeDoseLogDataSource extends DoseLogRemoteDataSource {
-  _FakeDoseLogDataSource([this._items = const [], this._stats])
-    : super(
-        api: MedicineDoseLogsApi(Dio(BaseOptions())),
-        dio: Dio(BaseOptions()),
-      );
+class _FakeDoseLogRepository implements DoseLogRepository {
+  _FakeDoseLogRepository([this._items = const [], this._stats]);
 
   final List<DoseLogItem> _items;
   final DoseSlotStats? _stats;
 
   @override
-  Future<List<DoseLogItem>> fetchForDate(String date) async => _items;
+  TaskEither<LucentFailure, List<DoseLogItem>> fetchForDate(String date) =>
+      TaskEither.right(_items);
 
   @override
-  Future<DoseSlotStats> fetchSlotStats(String date) async {
+  TaskEither<LucentFailure, DoseSlotStats> fetchSlotStats(String date) {
     final stats = _stats;
-    if (stats == null) throw StateError('slot stats not stubbed');
-    return stats;
+    if (stats == null) {
+      return TaskEither.left(
+        LucentFailure.unknown(message: 'slot stats not stubbed'),
+      );
+    }
+    return TaskEither.right(stats);
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeReminderDataSource extends MedicineReminderRemoteDataSource {
-  _FakeReminderDataSource([this._items = const []])
-    : super(
-        api: MedicineRemindersApi(Dio(BaseOptions())),
-        dio: Dio(BaseOptions()),
-      );
+class _FakeReminderRepository implements ReminderRepository {
+  _FakeReminderRepository([this._items = const []]);
 
   final List<MedicineReminderItem> _items;
 
   @override
   TaskEither<LucentFailure, List<MedicineReminderItem>> fetchActive() =>
       TaskEither.right(_items);
-}
-
-class _FakeRiskCheckRepository implements MedicineRiskCheckRepository {
-  @override
-  TaskEither<LucentFailure, MedicineRiskCheckRecords> getRecords() {
-    return TaskEither.right(const MedicineRiskCheckRecords());
-  }
-
-  @override
-  TaskEither<LucentFailure, MedicineRiskCheckRecord> runCheck(
-    MedicineRiskCheckType type,
-  ) {
-    return TaskEither.right(
-      MedicineRiskCheckRecord(
-        checkType: type,
-        result: const MedicineRiskCheckResult(
-          currentMedicineCount: 0,
-          checkedMedicineCount: 0,
-          findings: [],
-          coverageIssues: [],
-        ),
-        riskScore: 0,
-        riskLevel: MedicineRiskLevel.safe,
-        isStale: false,
-        createdAt: DateTime(2026, 7, 27),
-        updatedAt: DateTime(2026, 7, 27),
-      ),
-    );
-  }
-
-  @override
-  TaskEither<LucentFailure, MedicineRiskCheckResult> runPrecheck({
-    required String source,
-    required String sourceRefId,
-  }) {
-    return TaskEither.right(
-      const MedicineRiskCheckResult(
-        currentMedicineCount: 0,
-        checkedMedicineCount: 0,
-        findings: [],
-        coverageIssues: [],
-      ),
-    );
-  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

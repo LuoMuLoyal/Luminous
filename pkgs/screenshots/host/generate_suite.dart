@@ -87,41 +87,43 @@ import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart'
     show assistantControllerProvider;
 import 'package:luminous/features/auth/domain/entities/session.dart';
+import 'package:luminous/features/connectors/data/repositories/connectors.dart'
+    show connectorsRepositoryProvider;
 import 'package:luminous/features/customizer/domain/repositories/layout.dart';
 import 'package:luminous/features/generative/presentation/widgets/slot_preview.dart';
-import 'package:luminous/features/medicine/data/repositories/relations.dart'
-    show medicineRelationsRepositoryProvider;
-import 'package:luminous/features/medicine/data/repositories/risk_check.dart'
-    show medicineRiskCheckRepositoryProvider;
 import 'package:luminous/features/medicine/presentation/providers/adverse_reaction.dart'
     show drugAdverseReactionsProvider;
 import 'package:luminous/features/medicine/presentation/providers/medicine_detail.dart'
     show medicineDetailProvider;
-import 'package:luminous/features/medicine/presentation/providers/reminder/reminders.dart'
-    show
-        medicineReminderDeliveryLogProvider,
-        medicineReminderListProvider,
-        medicineTodayDoseLogsProvider;
-import 'package:luminous/features/models/data/repositories/lucent.dart'
-    show assistantModelsRepositoryProvider;
 import 'package:luminous/features/mine/presentation/providers/sync_failures.dart'
     show mineSyncFailedEntriesProvider;
+import 'package:luminous/features/models/data/repositories/lucent.dart'
+    show assistantModelsRepositoryProvider;
 import 'package:luminous/features/notification/data/repositories/lucent.dart'
     show notificationRepositoryProvider;
-import 'package:luminous/features/review/domain/entities/dashboard.dart'
-    show ReviewDataKind;
+import 'package:luminous/features/plugins/data/repositories/plugins.dart'
+    show pluginsRepositoryProvider;
 import 'package:luminous/features/record/presentation/providers/dashboard.dart'
     show selectedRecordDateProvider;
 import 'package:luminous/features/record/presentation/widgets/imported/shared/imported_data.dart'
     show importedRecentRecordsProvider, importedTrailProvider;
-import 'package:luminous/features/shell/domain/entities/nav_config.dart';
-import 'package:luminous/features/shell/presentation/providers/nav_draft.dart';
+import 'package:luminous/features/reminder/presentation/providers/reminders.dart'
+    show
+        medicineReminderDeliveryLogProvider,
+        medicineReminderListProvider,
+        medicineTodayDoseLogsProvider;
+import 'package:luminous/features/review/domain/entities/dashboard.dart'
+    show ReviewDataKind;
 import 'package:luminous/features/review/presentation/providers/dashboard.dart'
     show reviewDashboardProvider;
 import 'package:luminous/features/review/presentation/providers/review.dart'
     show reviewCurrentProvider, reviewHistoryProvider;
 import 'package:luminous/features/review/presentation/providers/trend.dart'
     show reviewTrendDimensionProvider;
+import 'package:luminous/features/safety/data/repositories/check.dart'
+    show medicineRiskCheckRepositoryProvider;
+import 'package:luminous/features/safety/data/repositories/relations.dart'
+    show medicineRelationsRepositoryProvider;
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart'
     show scanRepositoryProvider;
@@ -129,10 +131,6 @@ import 'package:luminous/features/scan/presentation/providers/entry.dart'
     show showMedicineBoxScanSheet;
 import 'package:luminous/features/scan/presentation/widgets/dialogs/recognize_dialog.dart'
     show MedicineRecognizeDialog;
-import 'package:luminous/features/connectors/data/repositories/connectors.dart'
-    show connectorsRepositoryProvider;
-import 'package:luminous/features/plugins/data/repositories/plugins.dart'
-    show pluginsRepositoryProvider;
 import 'package:luminous/features/search/presentation/providers/data_access.dart'
     show medicineSearchRepositoryProvider;
 import 'package:luminous/features/search/presentation/providers/medicine_search.dart'
@@ -141,18 +139,19 @@ import 'package:luminous/features/settings/data/repositories/lucent.dart'
     show userSettingsRepositoryProvider;
 import 'package:luminous/features/settings/presentation/providers/package_info.dart'
     show packageInfoProvider;
+import 'package:luminous/features/shell/domain/entities/nav_config.dart';
+import 'package:luminous/features/shell/presentation/providers/nav_draft.dart';
 import 'package:luminous/features/skills/data/repositories/skills.dart'
     show skillsRepositoryProvider;
 import 'package:luminous/features/support/data/repositories/lucent.dart'
     show supportRepositoryProvider;
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:luminous/features/today/presentation/providers/suggestion.dart';
 import 'package:luminous/shared/domain/composition/id.dart';
 import 'package:luminous/shared/domain/composition/layout.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 import 'package:luminous/shared/domain/failure.dart';
-
 import 'package:luminous_screenshots/luminous_screenshots.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../test/helpers/kv_test_store.dart';
 import 'fixtures/simulated_fakes_adverse_reaction.dart';

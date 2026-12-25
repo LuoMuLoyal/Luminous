@@ -9,7 +9,7 @@ import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
-import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
+import 'package:luminous/features/dose/presentation/providers/data_access.dart';
 import 'package:luminous/features/medicine/presentation/widgets/shared/workspace_parts.dart';
 import 'package:material_ui/material_ui.dart';
 

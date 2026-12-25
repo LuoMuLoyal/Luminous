@@ -27,8 +27,8 @@
 library;
 
 import 'package:luminous/core/network/client/session_store.dart';
+import 'package:luminous/features/dose/domain/repositories/log.dart';
 import 'package:luminous/features/health_context/domain/repositories/snapshot.dart';
-import 'package:luminous/features/medicine/domain/repositories/dose_log.dart';
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
 import 'package:luminous/features/mine/domain/repositories/profile.dart';
 import 'package:luminous/features/record/domain/repositories/record.dart';

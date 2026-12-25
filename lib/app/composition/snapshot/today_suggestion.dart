@@ -3,7 +3,7 @@ import 'package:luminous/app/composition/medicine/workspace.dart'
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/network/app_log.dart';
-import 'package:luminous/features/medicine/data/datasources/dose_log_cached.dart'
+import 'package:luminous/features/dose/data/datasources/cached.dart'
     show doseLogRepositoryProvider;
 import 'package:luminous/features/notification/data/repositories/lucent.dart'
     show notificationRepositoryProvider;

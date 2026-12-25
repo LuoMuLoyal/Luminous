@@ -36,10 +36,10 @@ void main() {
       expect(ws.plan.items, isEmpty);
     });
 
-    test('has no risk check result', () {
+    test('signed-out workspace has an empty plan', () {
       final ws = MedicineWorkspace.signedOut();
 
-      expect(ws.riskCheckRecords, isNull);
+      expect(ws.plan.items, isEmpty);
     });
   });
 

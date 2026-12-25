@@ -1,4 +1,4 @@
-import 'package:luminous/features/medicine/domain/repositories/dose_log.dart';
+import 'package:luminous/features/dose/domain/repositories/log.dart';
 
 /// Marks one planned dose as `skipped`.
 ///

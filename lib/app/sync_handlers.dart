@@ -8,7 +8,7 @@ import 'package:luminous/app/composition/record/health_plan.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/database/sync/handlers.dart';
-import 'package:luminous/features/medicine/data/datasources/dose_log_cached.dart';
+import 'package:luminous/features/dose/data/datasources/cached.dart';
 
 /// Default registrar list baked into the app's root `ProviderContainer`.
 ///

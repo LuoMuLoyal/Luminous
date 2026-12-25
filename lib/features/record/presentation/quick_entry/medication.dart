@@ -12,13 +12,14 @@ import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
-import 'package:luminous/features/medicine/presentation/providers/data_access.dart';
+import 'package:luminous/features/dose/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/domain/services/hour_minute.dart';
 import 'package:luminous/features/record/domain/services/quick_entry.dart';
 import 'package:luminous/features/record/domain/undo/quick_entry_undo.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart';
 import 'package:luminous/features/record/presentation/quick_entry/core/quick_entry_providers.dart';
 import 'package:luminous/features/record/presentation/quick_entry/flows/medication_quick_entry.dart';
+import 'package:luminous/features/reminder/presentation/providers/data_access.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Runs the "undo" command for a medication quick entry.

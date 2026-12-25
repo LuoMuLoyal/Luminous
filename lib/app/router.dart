@@ -15,6 +15,7 @@ import 'package:luminous/features/connectors/presentation/routes.dart'
     as connectors_routes;
 import 'package:luminous/features/customizer/presentation/routes.dart'
     as customizer_routes;
+import 'package:luminous/features/dose/presentation/routes.dart' as dose_routes;
 import 'package:luminous/features/health_data/presentation/routes.dart'
     as health_data_routes;
 import 'package:luminous/features/legal/presentation/routes.dart'
@@ -36,10 +37,14 @@ import 'package:luminous/features/plugins/presentation/routes.dart'
 import 'package:luminous/features/record/presentation/pages/page.dart';
 import 'package:luminous/features/record/presentation/routes.dart'
     as record_routes;
+import 'package:luminous/features/reminder/presentation/routes.dart'
+    as reminder_routes;
 import 'package:luminous/features/review/presentation/pages/detail.dart';
 import 'package:luminous/features/review/presentation/pages/page.dart';
 import 'package:luminous/features/runners/presentation/routes.dart'
     as runners_routes;
+import 'package:luminous/features/safety/presentation/routes.dart'
+    as safety_routes;
 import 'package:luminous/features/scan/presentation/routes.dart' as scan_routes;
 import 'package:luminous/features/search/presentation/providers/search_routes.dart'
     as search_routes;
@@ -290,6 +295,9 @@ GoRouter appRouter(Ref ref) => GoRouter(
     ...customizer_routes.$appRoutes,
     ...record_routes.$appRoutes,
     ...medicine_routes.$appRoutes,
+    ...safety_routes.$appRoutes,
+    ...reminder_routes.$appRoutes,
+    ...dose_routes.$appRoutes,
     ...search_routes.$appRoutes,
     ...mine_routes.$appRoutes,
     ...settings_routes.$appRoutes,
