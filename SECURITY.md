@@ -17,7 +17,7 @@ mitigation within **7 days** for high-severity issues.
 
 The following are in scope:
 
-- Authentication / authorization bypass (credential login, WeChat / Apple OAuth,
+- Authentication / authorization bypass (credential login, Logto / Pocket ID OIDC,
   Security PIN elevation flows)
 - Sensitive data exposure (PII, health records, OAuth tokens, session data,
   locally stored credentials)
@@ -75,8 +75,9 @@ Luminous implements the following security measures:
 - The local database is encrypted on native platforms (SQLCipher, key in platform secure storage).
   Web has no file-level encryption and instead keeps session tokens in memory and an httpOnly
   cookie, so a token is never readable by page scripts
-- WeChat OAuth desktop login verifies the returned `state` parameter before
-  completing login
+- OIDC login callbacks exchange `code` and `state` through Lucent, which validates the
+  one-time `state` before issuing a session; loopback callback servers bind only to
+  `127.0.0.1` on an ephemeral port and accept only the provider's callback path
 - Security PIN with biometric elevation for sensitive in-app operations
 - No hardcoded API keys, OAuth secrets, or credentials in source code
 - Compile-time environment variables for sensitive configuration (`--dart-define`)

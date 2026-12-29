@@ -47,8 +47,7 @@ Widget
   and field-type mismatches stay `FormatException` — protocol invariants, never business
   `LucentFailure`); transport failures receive client-only network metadata and trace correlation.
   `lib/core/network/client/interceptors/error_interceptor.dart` delegates to it and re-wraps the mapped
-  failure into a rejected `DioException`. The legacy `LucentApiException` compat branch is retained
-  only for the WeChat mobile auth client's local SDK failures.
+  failure into a rejected `DioException`.
 - `lib/core/network/client/sse.dart`: `LucentSseClient` — direct `text/event-stream` consumer with
   optional reconnect and capped exponential backoff (1s, 2s, 4s, ... clamped to 60s) so raising
   `maxReconnects` later cannot produce unbounded delays. An empty stream response surfaces as

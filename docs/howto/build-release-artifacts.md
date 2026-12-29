@@ -33,8 +33,7 @@ x-luminous-owner: frontend
   flutter build apk --release --split-per-abi --dart-define-from-file=.env
   ```
 
-  可选变量（`SENTRY_DSN` / `SUPPORT_EMAIL` / `JPUSH_APP_KEY` /
-  `WECHAT_MOBILE_APP_ID` / `WECHAT_IOS_UNIVERSAL_LINK`）缺失只关闭对应能力，
+  可选变量（`SENTRY_DSN` / `SUPPORT_EMAIL` / `JPUSH_APP_KEY`）缺失只关闭对应能力，
   不阻断构建；清单与含义见 [README § Environment files](../../README.md) 与
   `.env.example`。
 
@@ -109,9 +108,6 @@ flutter build ios --release --no-codesign \
 `deploy-ios.yml` 在托管 `macos-latest` 上执行同一命令，把 `Runner.app` 打成未签名
 IPA（`luminous-ios-unsigned-ipa`）。装真机需用 Sideloadly / AltStore 以**自己的
 Apple ID** 重签；签名分发与 TestFlight 未接入（见 [TODO](../TODO.md)）。
-
-微信相关：`ios/Flutter/Wechat.xcconfig` 被 gitignore，由 `WECHAT_MOBILE_APP_ID`
-secret 在 CI 生成；缺 secret 时复制 `Wechat.example.xcconfig` 占位（只影响微信登录）。
 
 ## Web
 

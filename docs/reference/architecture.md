@@ -80,7 +80,7 @@ lib/
 │
 ├── features/              # Business feature modules (36)
 │   ├── assistant/         # AI health assistant chat
-│   ├── auth/              # Login, register, OAuth (WeChat, Apple, QQ, Google)
+│   ├── auth/              # Login, register, Logto / Pocket ID OIDC
 │   ├── channels/          # IM channel bind, pairing, bot credentials, outbound send
 │   ├── clinic/            # Clinic summary preview, PDF, and revocable shares
 │   ├── connectors/        # MCP connector catalog, install, probe, OAuth
@@ -321,9 +321,18 @@ Three rules govern cross-feature imports to prevent coupling. 它们由
    application layer's privilege — it coordinates across features but only through domain
    abstractions, never through data or presentation implementations.
 
-### WeChat OAuth
+### External OIDC login (Logto / Pocket ID)
 
-- **Mobile**: Uses `fluwx` SDK to obtain auth code → Lucent mobile callback.
-- **Desktop**: Loopback callback listener → system browser → Lucent redirect.
-- **Web**: Passes `/login/oauth/wechat` as callback path.
-- Manual callback paste is a fallback for all platforms.
+- **Providers**: `GET /auth/providers` returns the configured Logto (`oauth`) and Pocket ID
+  (`passkey`) entries; the login page renders one button per entry.
+- **System browser**: clicking opens the authorize URL returned by Lucent in the external browser,
+  keeping passkey/WebAuthn flows out of in-app WebViews.
+- **Web**: returns to the same-origin `/login/oauth/{logto|pocket-id}` route with `code` and
+  `state`, consumed by `useOAuthCallbackHandler`.
+- **Native deep link**: prefers `https` App Link / Universal Link when `LUMINOUS_DEEP_LINK_HOST` is
+  configured, then the custom scheme (`LUMINOUS_DEEP_LINK_SCHEME`), consumed by `app_links`.
+- **Loopback fallback**: when no deep link is configured, native binds an ephemeral loopback HTTP
+  server (`http://127.0.0.1:<port>/login/oauth/{provider}`) and completes automatically when the
+  browser redirects back; there is no manual paste step.
+- **Callback exchange**: both paths call `POST /auth/oauth/{provider}/callback` with `code` and
+  `state`; Lucent validates the one-time state and returns the session tokens.

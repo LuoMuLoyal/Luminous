@@ -106,14 +106,12 @@ Current version: **0.1.0-dev**
 - i18n: Flutter `gen-l10n` — ARB fragments live in `lib/l10n/src/`; main `app_zh.arb` / `app_en.arb` are **generated** via `dart scripts/l10n/arb_tools.dart merge` — never edit them directly.
 - Accessibility: four font scale steps (0.85 / 1.0 / 1.15 / 1.3), high contrast, and reduce-motion
   toggles. Font scaling scales the whole typographic scale, so line height and spacing move with it.
-- WeChat OAuth: Android/iOS uses the WeChat SDK through `fluwx` to obtain an auth code and then calls Lucent's mobile callback endpoint. Desktop login starts a loopback callback listener, asks Lucent for an authorize URL with that callback URI, opens the system browser, verifies the returned `state`, and completes login automatically when Lucent redirects back with `code` and `state`. Web login passes `/login/oauth/wechat` as the callback path. Manual callback paste remains as a fallback.
-
-Mobile WeChat SDK builds need:
-
-- Dart define `WECHAT_MOBILE_APP_ID=<wx app id>`
-- iOS Dart define `WECHAT_IOS_UNIVERSAL_LINK=<universal link>` when applicable
-- iOS native URL Scheme build setting: copy `ios/Flutter/Wechat.example.xcconfig` to `ios/Flutter/Wechat.xcconfig` and set the same `WECHAT_MOBILE_APP_ID`
-- Matching Android signature/package and iOS URL Scheme/Universal Link setup in the WeChat Open Platform console and native projects. iOS Universal Link still requires real Associated Domains configuration in the Apple developer account and release signing setup.
+- External OIDC login: Logto and Pocket ID are rendered from `GET /api/v1/auth/providers`. Clicking a
+  provider opens the system browser (required for Pocket ID passkeys). Web returns to the same-origin
+  `/login/oauth/{logto|pocket-id}` route; native returns through the configured deep link
+  (`LUMINOUS_DEEP_LINK_HOST` / `LUMINOUS_DEEP_LINK_SCHEME`, consumed by `app_links`), and builds without
+  deep-link configuration automatically bind an ephemeral loopback HTTP callback server instead. No
+  in-app WebView or manual callback URL/code paste is used.
 
 Mobile JPush builds need:
 
@@ -203,7 +201,7 @@ If you want shorter full-stack commands, copy `.env.e2e.example` to `.env.e2e`, 
 - iOS is built on GitHub-hosted `macos-latest` with `flutter build ios --release --no-codesign`, so the Windows development host does not need Xcode: the workflow produces an unsigned `luminous-ios-unsigned-ipa` artifact plus Dart symbols. Re-sign locally (Sideloadly / AltStore with your own Apple ID) to install it on a device. Signing certificates / provisioning profiles and TestFlight distribution are not wired up yet — see `docs/TODO.md`.
 - Android ships one self-contained APK per ABI via `flutter build apk --release --split-per-abi` (`app-arm64-v8a-release.apk`, `app-armeabi-v7a-release.apk`, `app-x86_64-release.apk`), each carrying its own `libflutter.so`/`libapp.so`. ABI selection belongs to the Flutter tool — do not add `abiFilters` or variant-level `jniLibs` excludes: `abiFilters` conflicts with ABI splits, and variant-scoped excludes apply to *every* split output, which strips a split's own Flutter engine and yields an APK that crashes in `MainActivity.onCreate` with `Could not find 'libflutter.so'`.
 - The HarmonyOS lane deliberately does not build a HAP on the hosted runner: GitHub runners have no DevEco Studio / hvigor / ohpm toolchain. It builds the Web artifact the shell consumes, and the HAP is produced locally with `python scripts/ohos/build_hap.py`.
-- Release build inputs come from repository secrets/variables: `LUCENT_BASE_URL` (required — the run fails rather than shipping an artifact that cannot reach the API), plus optional `SENTRY_DSN`, `SUPPORT_EMAIL`, `JPUSH_APP_KEY`, `WECHAT_MOBILE_APP_ID`, `WECHAT_IOS_UNIVERSAL_LINK`. Missing optional values only disable the matching feature and emit a warning.
+- Release build inputs come from repository secrets/variables: `LUCENT_BASE_URL` (required — the run fails rather than shipping an artifact that cannot reach the API), plus optional `SENTRY_DSN`, `SUPPORT_EMAIL`, `JPUSH_APP_KEY`. Missing optional values only disable the matching feature and emit a warning.
 - `integration_test/` currently contains two different lanes:
   - offline/mock-driven integration flows that exercise the real app shell and feature pages without a Lucent runtime
   - full-stack mobile lanes that require an Android emulator plus a locally reachable Lucent test runtime

@@ -22,8 +22,8 @@ are peer domains.
   and at what width tier.
 - Six delivery surfaces: Android, iOS, HarmonyOS (`ohos/` Web shell), Web, Windows, Linux, plus the
   independent Wear OS companion app under `../Luminous-watch`.
-- Authentication: email password / code login, QQ and Google OAuth, WeChat OAuth (mobile SDK,
-  desktop loopback callback, Web callback), account deletion via verification code, device-session
+- Authentication: email password / code login, Logto OAuth and Pocket ID passkey through the system
+  browser with automatic callback return, account deletion via verification code, device-session
   management with remote revocation, login throttling and password re-authentication for sensitive
   operations. Cloudflare Turnstile gates registration and, on demand, sign-in.
 - Daily records: water, meal, vital, mood, symptom, activity, note and sleep, with quick entry
