@@ -40,6 +40,17 @@ void main() {
       expect(link.code, 'c2');
     });
 
+    test('parses an RFC 8252 single-slash custom-scheme callback link', () {
+      final link = parseOAuthDeepLink(
+        Uri.parse('com.devluo.luminous:/login/oauth/logto?code=c3&state=s3'),
+      );
+
+      expect(link, isNotNull);
+      expect(link!.provider, OAuthProviderId.logto);
+      expect(link.code, 'c3');
+      expect(link.state, 's3');
+    });
+
     test('tolerates a trailing slash on the path', () {
       final link = parseOAuthDeepLink(
         Uri.parse('com.devluo.luminous://login/oauth/logto/?code=c1&state=s1'),

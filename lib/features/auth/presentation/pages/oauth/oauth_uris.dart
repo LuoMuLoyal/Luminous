@@ -13,28 +13,32 @@ import 'package:luminous/features/auth/presentation/pages/oauth/oauth_navigation
 /// `LUMINOUS_DEEP_LINK_HOST` is configured, then the custom scheme fallback
 /// (`LUMINOUS_DEEP_LINK_SCHEME`). Returns `null` when neither is configured,
 /// in which case callers bind the loopback callback server instead.
-String? nativeOAuthCallbackUri(OAuthProviderId provider, {String? returnTo}) {
-  final host = deepLinkHostValue;
+///
+/// Private-use URI schemes follow RFC 8252 §7.1: a single slash after the
+/// scheme (e.g. `com.example.app:/login/oauth/logto`) because there is no
+/// naming authority for the scheme.
+String? nativeOAuthCallbackUri(
+  OAuthProviderId provider, {
+  String? returnTo,
+  String? host,
+  String? scheme,
+}) {
+  final resolvedHost = host ?? deepLinkHostValue;
   final rt = safeReturnTo(returnTo);
-  if (host.isNotEmpty) {
+  if (resolvedHost.isNotEmpty) {
     return Uri(
       scheme: 'https',
-      host: host,
+      host: resolvedHost,
       path: provider.callbackPath,
       queryParameters: rt == null ? null : {'returnTo': rt},
     ).toString();
   }
 
-  final scheme = deepLinkSchemeValue;
-  if (scheme.isNotEmpty) {
-    const loginPrefix = '/login';
-    final path = provider.callbackPath.startsWith(loginPrefix)
-        ? provider.callbackPath.substring(loginPrefix.length)
-        : provider.callbackPath;
+  final resolvedScheme = scheme ?? deepLinkSchemeValue;
+  if (resolvedScheme.isNotEmpty) {
     return Uri(
-      scheme: scheme,
-      host: 'login',
-      path: path,
+      scheme: resolvedScheme,
+      path: provider.callbackPath,
       queryParameters: rt == null ? null : {'returnTo': rt},
     ).toString();
   }
