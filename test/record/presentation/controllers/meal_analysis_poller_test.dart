@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/features/record/domain/entities/record.dart';
 import 'package:luminous/features/record/presentation/controllers/meal_analysis_poller.dart';
+import 'package:luminous/features/record/presentation/providers/meal_analysis.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/kv_test_store.dart';
@@ -45,6 +46,7 @@ void main() {
           loads += 1;
           return _analyzingRecord();
         }),
+        mealAnalysisProvider('meal-1').overrideWith((ref) async => null),
       ],
     );
     addTearDown(container.dispose);
