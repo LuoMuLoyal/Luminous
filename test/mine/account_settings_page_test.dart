@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/auth/auth.dart';
 import 'package:luminous/core/providers/session/sensitive_action_password.dart';
-import 'package:luminous/features/auth/data/datasources/wechat/client/mobile_auth_client.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/presentation/pages/account/manage/page.dart';
 import 'package:luminous/features/support/data/repositories/lucent.dart';
@@ -253,7 +252,7 @@ void main() {
             linkedIdentities: [
               AuthLinkedIdentity(
                 id: 'identity-1',
-                provider: 'wechat_web',
+                provider: 'logto',
                 email: null,
                 emailVerifiedAt: null,
                 linkedAt: DateTime.parse('2026-01-03T00:00:00Z'),
@@ -324,46 +323,6 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('Account settings hides WeChat identity link entry', (
-    tester,
-  ) async {
-    final remote = FakeLucentAuthRepository();
-    final mobileClient = _FakeWechatMobileAuthClient(code: 'mobile-link-code');
-    final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(remote),
-        wechatMobileAuthClientProvider.overrideWithValue(mobileClient),
-        authSessionProvider.overrideWith(() => _SignedInAuthSessionNotifier()),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: TestAuthApp(
-          router: GoRouter(
-            initialLocation: '/account',
-            routes: [
-              GoRoute(
-                path: '/account',
-                builder: (context, state) => const AccountManagePage(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    await tester.pump();
-
-    // 微信绑定入口已隐藏（底层流程保留，见 docs/TODO.md）。
-    expect(find.byKey(const Key('wechat-identity-link-button')), findsNothing);
-    expect(mobileClient.authorizeCalled, isFalse);
-    expect(remote.wechatMobileIdentityLinkCallbackCode, isNull);
-    await tester.pump(const Duration(seconds: 2));
-  });
-
   testWidgets('Account settings protects OAuth-only last sign-in method', (
     tester,
   ) async {
@@ -384,7 +343,7 @@ void main() {
         linkedIdentities: [
           AuthLinkedIdentity(
             id: 'identity-1',
-            provider: 'wechat_web',
+            provider: 'logto',
             email: null,
             emailVerifiedAt: null,
             linkedAt: DateTime.parse('2026-01-03T00:00:00Z'),
@@ -406,22 +365,6 @@ void main() {
     // 在新的UI布局中，账号注销显示为列表项
     expect(find.text(l10n.authAccountManageDeleteAccount), findsOneWidget);
   });
-}
-
-class _FakeWechatMobileAuthClient extends WechatMobileAuthClient {
-  _FakeWechatMobileAuthClient({required this.code});
-
-  final String code;
-  bool authorizeCalled = false;
-
-  @override
-  bool get isSupported => true;
-
-  @override
-  Future<String> authorize() async {
-    authorizeCalled = true;
-    return code;
-  }
 }
 
 Future<void> _pumpAccountManagePage(

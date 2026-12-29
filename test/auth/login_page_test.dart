@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/auth/auth.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
-import 'package:luminous/features/auth/data/datasources/wechat/client/mobile_auth_client.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/pages/login/login.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -179,7 +179,9 @@ void main() {
     expect(remote.sentCodeScene, AuthVerificationScene.login);
   });
 
-  testWidgets('Login page hides WeChat OAuth entry', (tester) async {
+  testWidgets('Login page shows configured OIDC providers and opens browser', (
+    tester,
+  ) async {
     final remote = FakeLucentAuthRepository();
     final launcher = _FakeExternalUrlLauncher();
 
@@ -205,25 +207,41 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    // WeChat UI 入口已隐藏（底层流程保留，见 docs/TODO.md）。
-    expect(find.byKey(const Key('wechat-login-start-button')), findsNothing);
-    // QQ / Google 入口仍显示。
-    expect(find.byKey(const Key('qq-login-start-button')), findsOneWidget);
-    expect(find.byKey(const Key('google-login-start-button')), findsOneWidget);
+    expect(find.byKey(const Key('logto-login-start-button')), findsOneWidget);
+    expect(
+      find.byKey(const Key('pocket-id-login-start-button')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('logto-login-start-button')));
+    await tester.pumpAndSettle();
+
+    expect(remote.createOAuthAuthorizeCalled, isTrue);
+    expect(remote.authorizeProvider, OAuthProviderId.logto);
+    expect(
+      launcher.openedUri.toString(),
+      'https://auth.example.com/authorize?state=state-logto',
+    );
+    // 未配置深链时使用本地 loopback 回调，不出现粘贴链接/授权码入口。
+    final callbackUri = Uri.parse(remote.oauthAuthorizeCallbackUri!);
+    expect(callbackUri.scheme, 'http');
+    expect(callbackUri.host, '127.0.0.1');
+    expect(callbackUri.port, greaterThan(0));
+    expect(callbackUri.path, '/login/oauth/logto');
+    expect(find.byKey(const Key('oauth-callback-input')), findsNothing);
+    expect(find.byKey(const Key('oauth-complete-button')), findsNothing);
+
+    // 卸载登录页时释放 loopback 端口。
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
-  testWidgets('Login page uses mobile WeChat SDK before browser OAuth', (
+  testWidgets('Login page handles OAuth callback route parameters', (
     tester,
   ) async {
     final remote = FakeLucentAuthRepository();
-    final launcher = _FakeExternalUrlLauncher();
-    final mobileClient = _FakeWechatMobileAuthClient(code: 'mobile-code');
     final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(remote),
-        externalUrlLauncherProvider.overrideWithValue(launcher),
-        wechatMobileAuthClientProvider.overrideWithValue(mobileClient),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
     );
     addTearDown(container.dispose);
 
@@ -232,51 +250,15 @@ void main() {
         container: container,
         child: TestAuthApp(
           router: GoRouter(
-            initialLocation: '/login',
+            initialLocation: '/login/oauth/pocket-id?code=c1&state=s1',
             routes: [
               GoRoute(
-                path: '/login',
-                builder: (context, state) => const LoginPage(),
-              ),
-              GoRoute(path: '/', builder: (context, state) => const SizedBox()),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    // 微信入口已隐藏，但底层流程仍可通过 provider 直接驱动；
-    // 此处验证隐藏后桌面/移动 SDK 不因 UI 展示而触发。
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('wechat-login-start-button')), findsNothing);
-    expect(mobileClient.authorizeCalled, isFalse);
-    expect(remote.wechatMobileCallbackCode, isNull);
-    expect(remote.createWechatAuthorizeCalled, isFalse);
-    expect(launcher.openedUri, isNull);
-  });
-
-  testWidgets('Login page completes WeChat callback login', (tester) async {
-    final remote = FakeLucentAuthRepository();
-    final launcher = _FakeExternalUrlLauncher();
-    final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(remote),
-        externalUrlLauncherProvider.overrideWithValue(launcher),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: TestAuthApp(
-          router: GoRouter(
-            initialLocation: '/login',
-            routes: [
-              GoRoute(
-                path: '/login',
-                builder: (context, state) => const LoginPage(),
+                path: '/login/oauth/pocket-id',
+                builder: (context, state) => LoginPage(
+                  oauthProvider: OAuthProviderId.pocketId,
+                  oauthCode: state.uri.queryParameters['code'],
+                  oauthState: state.uri.queryParameters['state'],
+                ),
               ),
               GoRoute(path: '/', builder: (context, state) => const SizedBox()),
             ],
@@ -287,28 +269,11 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    // 微信入口隐藏后,回调完成流程不再经由登录页 UI 触发;
-    // 逻辑层覆盖见 login_form_provider_test.dart。
-    expect(find.byKey(const Key('wechat-login-start-button')), findsNothing);
-    expect(remote.wechatCallbackCode, isNull);
-    expect(remote.wechatCallbackState, isNull);
+    expect(remote.oauthCallbackProvider, OAuthProviderId.pocketId);
+    expect(remote.oauthCallbackCode, 'c1');
+    expect(remote.oauthCallbackState, 's1');
+    expect(container.read(authSessionProvider).isAuthenticated, isTrue);
   });
-}
-
-class _FakeWechatMobileAuthClient extends WechatMobileAuthClient {
-  _FakeWechatMobileAuthClient({required this.code});
-
-  final String code;
-  bool authorizeCalled = false;
-
-  @override
-  bool get isSupported => true;
-
-  @override
-  Future<String> authorize() async {
-    authorizeCalled = true;
-    return code;
-  }
 }
 
 class _FakeExternalUrlLauncher extends ExternalUrlLauncher {

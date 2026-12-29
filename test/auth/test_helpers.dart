@@ -8,6 +8,7 @@ import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/features/auth/data/datasources/auth.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
 import 'package:luminous/features/auth/domain/entities/oauth_authorize.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/domain/entities/verification_code.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -89,16 +90,17 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
   String? unlinkIdentityId;
   String? unlinkIdentityPassword;
   CreateRequestRequest? lastDataExportRequest;
-  bool createWechatAuthorizeCalled = false;
-  bool createWechatIdentityLinkAuthorizeCalled = false;
-  String? wechatAuthorizeCallbackUri;
-  String? wechatIdentityLinkAuthorizeCallbackUri;
-  String? wechatCallbackCode;
-  String? wechatCallbackState;
-  String? wechatMobileCallbackCode;
-  String? wechatIdentityLinkCallbackCode;
-  String? wechatIdentityLinkCallbackState;
-  String? wechatMobileIdentityLinkCallbackCode;
+  List<AuthProvider> providers = const [
+    AuthProvider(id: OAuthProviderId.logto, kind: AuthProviderKind.oauth),
+    AuthProvider(id: OAuthProviderId.pocketId, kind: AuthProviderKind.passkey),
+  ];
+  bool listProvidersCalled = false;
+  bool createOAuthAuthorizeCalled = false;
+  OAuthProviderId? authorizeProvider;
+  String? oauthAuthorizeCallbackUri;
+  OAuthProviderId? oauthCallbackProvider;
+  String? oauthCallbackCode;
+  String? oauthCallbackState;
 
   @override
   TaskEither<LucentFailure, AuthSession> login({
@@ -113,74 +115,45 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
   }
 
   @override
-  TaskEither<LucentFailure, OAuthAuthorizeData> createWechatWebAuthorizeUrl({
+  TaskEither<LucentFailure, List<AuthProvider>> listAuthProviders() {
+    listProvidersCalled = true;
+    return TaskEither.right(providers);
+  }
+
+  @override
+  TaskEither<LucentFailure, OAuthAuthorizeData> createOAuthAuthorizeUrl(
+    OAuthProviderId provider, {
     String? callbackUri,
   }) {
-    createWechatAuthorizeCalled = true;
-    wechatAuthorizeCallbackUri = callbackUri;
+    createOAuthAuthorizeCalled = true;
+    authorizeProvider = provider;
+    oauthAuthorizeCallbackUri = callbackUri;
     return TaskEither.right(
-      const OAuthAuthorizeData(
+      OAuthAuthorizeData(
         authorizeUrl:
-            'https://open.weixin.qq.com/connect/qrconnect?state=state-1',
-        state: 'state-1',
+            'https://auth.example.com/authorize?state=state-${provider.wireValue}',
+        state: 'state-${provider.wireValue}',
         expiresInSeconds: 600,
+        callbackUri: callbackUri,
       ),
     );
   }
 
   @override
-  TaskEither<LucentFailure, OAuthAuthorizeData>
-  createWechatWebIdentityLinkAuthorizeUrl({String? callbackUri}) {
-    createWechatIdentityLinkAuthorizeCalled = true;
-    wechatIdentityLinkAuthorizeCallbackUri = callbackUri;
+  TaskEither<LucentFailure, AuthSession> loginWithOAuth(
+    OAuthProviderId provider, {
+    required String code,
+    required String state,
+  }) {
+    oauthCallbackProvider = provider;
+    oauthCallbackCode = code;
+    oauthCallbackState = state;
     return TaskEither.right(
-      const OAuthAuthorizeData(
-        authorizeUrl:
-            'https://open.weixin.qq.com/connect/qrconnect?state=link-state-1',
-        state: 'link-state-1',
-        expiresInSeconds: 600,
+      testSession(
+        email: '${provider.wireValue}@example.com',
+        nickname: 'OAuthUser',
       ),
     );
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthSession> loginWithWechatWeb({
-    required String code,
-    required String state,
-  }) {
-    wechatCallbackCode = code;
-    wechatCallbackState = state;
-    return TaskEither.right(
-      testSession(email: 'wechat@example.com', nickname: 'WechatUser'),
-    );
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthSession> loginWithWechatMobile({
-    required String code,
-  }) {
-    wechatMobileCallbackCode = code;
-    return TaskEither.right(
-      testSession(email: 'wechat-mobile@example.com', nickname: 'WxMobile'),
-    );
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthUser> linkWechatWebIdentity({
-    required String code,
-    required String state,
-  }) {
-    wechatIdentityLinkCallbackCode = code;
-    wechatIdentityLinkCallbackState = state;
-    return TaskEither.right(_linkedWechatUser(provider: 'wechat_web'));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthUser> linkWechatMobileIdentity({
-    required String code,
-  }) {
-    wechatMobileIdentityLinkCallbackCode = code;
-    return TaskEither.right(_linkedWechatUser(provider: 'wechat_mobile'));
   }
 
   @override
@@ -350,28 +323,6 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
         fileSizeBytes: null,
         errorMessage: null,
       ),
-    );
-  }
-
-  AuthUser _linkedWechatUser({required String provider}) {
-    return AuthUser(
-      id: 'user-1',
-      email: 'user@example.com',
-      nickname: 'Lumi',
-      avatar: null,
-      emailVerifiedAt: DateTime.parse('2026-01-01T00:00:00Z'),
-      hasPassword: true,
-      linkedIdentities: [
-        AuthLinkedIdentity(
-          id: 'identity-linked',
-          provider: provider,
-          email: null,
-          emailVerifiedAt: null,
-          linkedAt: DateTime.parse('2026-01-03T00:00:00Z'),
-        ),
-      ],
-      createdAt: DateTime.parse('2026-01-01T00:00:00Z'),
-      updatedAt: DateTime.parse('2026-01-02T00:00:00Z'),
     );
   }
 }

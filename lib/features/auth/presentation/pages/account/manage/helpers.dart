@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/core/design/design.dart';
@@ -11,27 +10,6 @@ import 'package:luminous/features/auth/presentation/providers/account/account.da
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Starts the WeChat identity link flow — delegates to the account notifier
-/// and shows a toast with the result.
-Future<void> startWechatIdentityLink(
-  BuildContext context,
-  AppLocalizations l10n,
-  WidgetRef ref,
-) async {
-  final result = await ref
-      .read(authAccountProvider.notifier)
-      .startWechatIdentityLink(webCallbackUri: webWechatLinkCallbackUri());
-  if (!context.mounted || result == null) return;
-  switch (result) {
-    case WechatIdentityLinkResult.completed:
-      await Toast.show(context, l10n.authIdentityLinkSuccess);
-    case WechatIdentityLinkResult.opened:
-      await Toast.show(context, l10n.authWechatAuthorizeOpened);
-    case WechatIdentityLinkResult.unsupported:
-      await Toast.show(context, l10n.authIdentityLinkUnsupported);
-  }
-}
 
 /// Shows the latest account operation error, translating special problem
 /// codes into the action the user needs to take next.
@@ -49,19 +27,6 @@ Future<void> showAuthAccountFailureToast(
       : userMessageOrNull(error, l10n: l10n);
   if (message == null || !context.mounted) return;
   await Toast.show(context, message);
-}
-
-/// Returns the OAuth callback URI for WeChat web identity link, or null on
-/// non-web platforms.
-String? webWechatLinkCallbackUri() {
-  if (!kIsWeb) return null;
-  final base = Uri.base;
-  return Uri(
-    scheme: base.scheme,
-    host: base.host,
-    port: base.hasPort ? base.port : null,
-    path: '/account/oauth/wechat',
-  ).toString();
 }
 
 /// Shows a confirmation dialog before unlinking an identity.

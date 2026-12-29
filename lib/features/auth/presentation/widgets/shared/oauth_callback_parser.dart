@@ -10,7 +10,7 @@ class OAuthCallback {
 ///
 /// The input may be:
 /// 1. A full URL with `code` and `state` query parameters
-///    (e.g. `https://app.example.com/oauth/wechat/callback?code=abc&state=xyz`)
+///    (e.g. `https://app.example.com/login/oauth/logto?code=abc&state=xyz`)
 /// 2. A query string starting with `?`
 ///    (e.g. `?code=abc&state=xyz`)
 /// 3. A bare code token (only when [fallbackState] is provided)
@@ -22,7 +22,7 @@ class OAuthCallbackParser {
   /// Parses [raw] into an [OAuthCallback], using [fallbackState] when the
   /// input itself doesn't contain a `state` parameter.
   ///
-  /// This is used for WeChat, QQ, and any other OAuth provider that returns
+  /// This is used for OIDC providers that return
   /// `code` + `state` pairs.
   static OAuthCallback? parse(String raw, String? fallbackState) {
     final input = raw.trim();

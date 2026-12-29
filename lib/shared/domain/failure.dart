@@ -25,30 +25,6 @@ enum ClientErrorCode {
   /// The action needs a signed-in user, but the session has none.
   notSignedIn,
 
-  /// WeChat mobile SDK login is unavailable in this build (no app id).
-  wechatSdkNotConfigured,
-
-  /// WeChat mobile SDK login is not available on this platform.
-  wechatMobileUnsupported,
-
-  /// WeChat desktop OAuth callback listener is not available on this platform.
-  wechatDesktopUnsupported,
-
-  /// `Fluwx.registerApi` returned false.
-  wechatSdkRegistrationFailed,
-
-  /// The WeChat app is not installed on the device.
-  wechatNotInstalled,
-
-  /// WeChat authorization was cancelled or reported failure.
-  wechatAuthFailed,
-
-  /// WeChat authorization could not be started.
-  wechatAuthStartFailed,
-
-  /// WeChat authorization did not complete before the deadline.
-  wechatAuthTimeout,
-
   /// No refresh token in the store, so the session cannot be renewed.
   refreshTokenUnavailable,
 

@@ -9,6 +9,7 @@ import 'package:luminous/core/network/client/dio_client.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/features/auth/data/datasources/auth.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
@@ -154,276 +155,111 @@ void main() {
       );
     });
 
-    // ─── OAuth: WeChat Web ───────────────────────────────────────────
-    group('loginWithWechatWeb', () {
-      test('returns session and persists tokens', () async {
+    // ─── OAuth providers ─────────────────────────────────────────────
+    group('listAuthProviders', () {
+      test('maps configured providers and skips unknown ids', () async {
+        adapter.body = <String, dynamic>{
+          'providers': [
+            {'id': 'logto', 'kind': 'oauth'},
+            {'id': 'pocket-id', 'kind': 'passkey'},
+            {'id': 'legacy', 'kind': 'oauth'},
+          ],
+        };
+
+        final providers = await _right(dataSource.listAuthProviders());
+
+        expect(adapter.lastPath, '/api/v1/auth/providers');
+        expect(providers.map((provider) => provider.id), [
+          OAuthProviderId.logto,
+          OAuthProviderId.pocketId,
+        ]);
+        expect(providers.map((provider) => provider.kind), [
+          AuthProviderKind.oauth,
+          AuthProviderKind.passkey,
+        ]);
+      });
+    });
+
+    // ─── OAuth login ─────────────────────────────────────────────────
+    group('loginWithOAuth', () {
+      test('uses provider path, persists tokens and returns session', () async {
         adapter.body = _loginResponse(
-          accessToken: 'wx-at',
-          refreshToken: 'wx-rt',
+          accessToken: 'oauth-at',
+          refreshToken: 'oauth-rt',
         );
 
         final session = await _right(
-          dataSource.loginWithWechatWeb(code: 'wx_code', state: 'wx_state'),
+          dataSource.loginWithOAuth(
+            OAuthProviderId.pocketId,
+            code: 'oidc-code',
+            state: 'oidc-state',
+          ),
         );
 
-        expect(session.accessToken, 'wx-at');
-        expect(session.refreshToken, 'wx-rt');
-
+        expect(adapter.lastPath, '/api/v1/auth/oauth/pocket-id/callback');
+        expect(session.accessToken, 'oauth-at');
+        expect(session.refreshToken, 'oauth-rt');
         final stored = await store.read();
-        expect(stored?.accessToken, 'wx-at');
+        expect(stored?.accessToken, 'oauth-at');
       });
 
       test('trims code and state', () async {
         adapter.body = _loginResponse();
 
         await _right(
-          dataSource.loginWithWechatWeb(
-            code: '  wx_code  ',
-            state: '  wx_state  ',
+          dataSource.loginWithOAuth(
+            OAuthProviderId.logto,
+            code: '  oidc_code  ',
+            state: '  oidc_state  ',
           ),
         );
 
-        // Verify the request body was trimmed
-        expect(adapter.lastBody?['code'], 'wx_code');
-        expect(adapter.lastBody?['state'], 'wx_state');
-      });
-    });
-
-    // ─── OAuth: WeChat Mobile ────────────────────────────────────────
-    group('loginWithWechatMobile', () {
-      test('returns session and persists tokens', () async {
-        adapter.body = _loginResponse(
-          accessToken: 'wxm-at',
-          refreshToken: 'wxm-rt',
-        );
-
-        final session = await _right(
-          dataSource.loginWithWechatMobile(code: 'wx_mobile_code'),
-        );
-
-        expect(session.accessToken, 'wxm-at');
-        expect(session.refreshToken, 'wxm-rt');
-
-        final stored = await store.read();
-        expect(stored?.accessToken, 'wxm-at');
-      });
-
-      test('trims code', () async {
-        adapter.body = _loginResponse();
-
-        await _right(dataSource.loginWithWechatMobile(code: '  wx_code  '));
-        expect(adapter.lastBody?['code'], 'wx_code');
-      });
-    });
-
-    // ─── OAuth: Apple ────────────────────────────────────────────────
-    group('loginWithApple', () {
-      test('returns session with identityToken only', () async {
-        adapter.body = _loginResponse(
-          accessToken: 'apple-at',
-          refreshToken: 'apple-rt',
-        );
-
-        final session = await _right(
-          dataSource.loginWithApple(identityToken: 'apple_identity_token'),
-        );
-
-        expect(session.accessToken, 'apple-at');
-        expect(session.refreshToken, 'apple-rt');
-
-        final stored = await store.read();
-        expect(stored?.accessToken, 'apple-at');
-      });
-
-      test('passes all optional fields when provided', () async {
-        adapter.body = _loginResponse();
-
-        await _right(
-          dataSource.loginWithApple(
-            identityToken: 'tok',
-            authorizationCode: 'auth_code',
-            givenName: 'John',
-            familyName: 'Doe',
-          ),
-        );
-
-        expect(adapter.lastBody?['identityToken'], 'tok');
-        expect(adapter.lastBody?['authorizationCode'], 'auth_code');
-        expect(adapter.lastBody?['givenName'], 'John');
-        expect(adapter.lastBody?['familyName'], 'Doe');
-      });
-    });
-
-    // ─── OAuth: QQ ───────────────────────────────────────────────────
-    group('loginWithQq', () {
-      test('returns session and persists tokens', () async {
-        adapter.body = _loginResponse(
-          accessToken: 'qq-at',
-          refreshToken: 'qq-rt',
-        );
-
-        final session = await _right(
-          dataSource.loginWithQq(code: 'qq_code', state: 'qq_state'),
-        );
-
-        expect(session.accessToken, 'qq-at');
-        expect(session.refreshToken, 'qq-rt');
-
-        final stored = await store.read();
-        expect(stored?.accessToken, 'qq-at');
-      });
-
-      test('trims code and state', () async {
-        adapter.body = _loginResponse();
-
-        await _right(
-          dataSource.loginWithQq(code: '  qq_code  ', state: '  qq_state  '),
-        );
-
-        expect(adapter.lastBody?['code'], 'qq_code');
-        expect(adapter.lastBody?['state'], 'qq_state');
+        expect(adapter.lastBody?['code'], 'oidc_code');
+        expect(adapter.lastBody?['state'], 'oidc_state');
       });
     });
 
     // ─── OAuth authorize URL creation ────────────────────────────────
-    group('createWechatWebAuthorizeUrl', () {
-      test('returns authorize data with callback URI', () async {
+    group('createOAuthAuthorizeUrl', () {
+      test('sends provider path, callbackUri and maps response', () async {
         adapter.body = <String, dynamic>{
-          'authorizeUrl':
-              'https://open.weixin.qq.com/connect/oauth2/authorize?...',
-          'state': 'random_state',
+          'authorizeUrl': 'https://auth.example.com/oidc/auth?state=st',
+          'state': 'st',
           'expiresIn': 300,
+          'callbackUri': 'https://app.example.com/login/oauth/logto',
         };
 
         final result = await _right(
-          dataSource.createWechatWebAuthorizeUrl(
-            callbackUri: 'https://app.example.com/callback',
+          dataSource.createOAuthAuthorizeUrl(
+            OAuthProviderId.logto,
+            callbackUri: '  https://app.example.com/login/oauth/logto  ',
           ),
         );
 
+        expect(adapter.lastPath, '/api/v1/auth/oauth/logto/authorize');
+        expect(
+          adapter.lastBody?['callbackUri'],
+          'https://app.example.com/login/oauth/logto',
+        );
         expect(result.authorizeUrl, isNotEmpty);
-        expect(result.state, 'random_state');
+        expect(result.state, 'st');
+        expect(result.callbackUri, 'https://app.example.com/login/oauth/logto');
       });
 
-      test('sends null body when callbackUri is empty', () async {
+      test('omits callbackUri when null or whitespace', () async {
         adapter.body = <String, dynamic>{
-          'authorizeUrl': 'https://open.weixin.qq.com/...',
-          'state': 'st',
-          'expiresIn': 300,
-        };
-
-        await _right(dataSource.createWechatWebAuthorizeUrl(callbackUri: null));
-        // When body is null, the generated Retrofit client sends an empty map
-        expect(adapter.lastBody ?? {}, isEmpty);
-      });
-
-      test('sends null body when callbackUri is whitespace', () async {
-        adapter.body = <String, dynamic>{
-          'authorizeUrl': 'https://open.weixin.qq.com/...',
+          'authorizeUrl': 'https://auth.example.com/oidc/auth',
           'state': 'st',
           'expiresIn': 300,
         };
 
         await _right(
-          dataSource.createWechatWebAuthorizeUrl(callbackUri: '   '),
+          dataSource.createOAuthAuthorizeUrl(
+            OAuthProviderId.pocketId,
+            callbackUri: '   ',
+          ),
         );
-        // When callbackUri is whitespace, it trims to empty and body becomes null
         expect(adapter.lastBody ?? {}, isEmpty);
-      });
-    });
-
-    group('createQqAuthorizeUrl', () {
-      test('returns authorize data', () async {
-        adapter.body = <String, dynamic>{
-          'authorizeUrl': 'https://graph.qq.com/oauth2.0/authorize?...',
-          'state': 'qq_state',
-          'expiresIn': 300,
-        };
-
-        final result = await _right(
-          dataSource.createQqAuthorizeUrl(
-            callbackUri: 'https://app.example.com/qq/callback',
-          ),
-        );
-
-        expect(result.authorizeUrl, isNotEmpty);
-        expect(result.state, 'qq_state');
-      });
-
-      test('sends null body when callbackUri is null', () async {
-        adapter.body = <String, dynamic>{
-          'authorizeUrl': 'https://graph.qq.com/...',
-          'state': 'st',
-          'expiresIn': 300,
-        };
-
-        await _right(dataSource.createQqAuthorizeUrl(callbackUri: null));
-        // When body is null, the generated Retrofit client sends an empty map
-        expect(adapter.lastBody ?? {}, isEmpty);
-      });
-    });
-
-    // ─── Identity link ───────────────────────────────────────────────
-    group('linkWechatWebIdentity', () {
-      test('returns AuthUser from linked identity', () async {
-        adapter.body = _accountDto(
-          linkedIdentities: [
-            <String, dynamic>{
-              'id': 'id-1',
-              'provider': 'wechat',
-              'email': 'wx@example.com',
-              'emailVerifiedAt': '2026-07-01T00:00:00.000Z',
-              'linkedAt': '2026-07-01T00:00:00.000Z',
-            },
-          ],
-        );
-
-        final user = await _right(
-          dataSource.linkWechatWebIdentity(
-            code: 'link_code',
-            state: 'link_state',
-          ),
-        );
-
-        expect(user.id, 'u-1');
-        expect(user.linkedIdentities, hasLength(1));
-        expect(user.linkedIdentities.first.provider, 'wechat');
-        expect(user.linkedIdentities.first.email, 'wx@example.com');
-      });
-
-      test('trims code and state', () async {
-        adapter.body = _accountDto();
-
-        await _right(
-          dataSource.linkWechatWebIdentity(
-            code: '  link_code  ',
-            state: '  link_state  ',
-          ),
-        );
-
-        expect(adapter.lastBody?['code'], 'link_code');
-        expect(adapter.lastBody?['state'], 'link_state');
-      });
-    });
-
-    group('linkWechatMobileIdentity', () {
-      test('returns AuthUser from linked identity', () async {
-        adapter.body = _accountDto();
-
-        final user = await _right(
-          dataSource.linkWechatMobileIdentity(code: 'mobile_link_code'),
-        );
-
-        expect(user.id, 'u-1');
-      });
-
-      test('trims code', () async {
-        adapter.body = _accountDto();
-
-        await _right(
-          dataSource.linkWechatMobileIdentity(code: '  link_code  '),
-        );
-        expect(adapter.lastBody?['code'], 'link_code');
       });
     });
 
@@ -673,7 +509,7 @@ void main() {
           linkedIdentities: [
             <String, dynamic>{
               'id': 'id-1',
-              'provider': 'wechat',
+              'provider': 'logto',
               'email': 'wx@example.com',
               'emailVerifiedAt': '2026-07-01T00:00:00.000Z',
               'linkedAt': '2026-07-01T00:00:00.000Z',
@@ -691,7 +527,7 @@ void main() {
         final user = await _right(dataSource.fetchAccount());
 
         expect(user.linkedIdentities, hasLength(2));
-        expect(user.linkedIdentities[0].provider, 'wechat');
+        expect(user.linkedIdentities[0].provider, 'logto');
         expect(user.linkedIdentities[0].email, 'wx@example.com');
         expect(user.linkedIdentities[0].emailVerifiedAt, isNotNull);
         expect(user.linkedIdentities[1].provider, 'apple');

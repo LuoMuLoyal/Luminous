@@ -1307,7 +1307,7 @@ class _EmailSignedInAuthSessionNotifier extends AuthSessionNotifier {
         linkedIdentities: [
           AuthLinkedIdentity(
             id: 'identity-1',
-            provider: 'wechat_web',
+            provider: 'logto',
             email: null,
             emailVerifiedAt: null,
             linkedAt: DateTime.parse('2026-01-02T00:00:00Z'),

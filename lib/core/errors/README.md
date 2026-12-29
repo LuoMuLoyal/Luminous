@@ -46,7 +46,7 @@ owner: frontend
   禁止 `error.toString()`;能取 l10n 时映射优先,顺序是
   `clientErrorCode`(客户端自己判定,最具体)→ `networkErrorCode`(传输层)→ 服务端下发的
   `message`(此时 `l10n` 为 null 或两个码都缺省;函数只透这个兜底,不另造文案)。
-  `clientErrorCode` 是**客户端自判**的失败码(微信 SDK、未登录、头像预检、缺
+  `clientErrorCode` 是**客户端自判**的失败码(未登录、头像预检、缺
   refresh token、日历导出),与线格式 `code`(服务端 Problem Details)分开:两者来源不同,
   混用会让「服务端返回了什么」无从判断。`ClientErrorCode` 是封闭 enum,
   `ClientErrorL10n.map` 对它穷举 switch,新增变体编译期强制补映射。
@@ -57,9 +57,8 @@ owner: frontend
   才会上屏。`LucentErrorMapper` 已经把传输失败统一标成 `NetworkErrorCode.unknown`
   (含 `networkErrorUnknown` 文案),展示点应在无 l10n 时也传 `l10n`,而不是接受诊断串。
 - `NetworkErrorL10n.map` 同样对 `NetworkErrorCode` 穷举 switch,新增错误码编译期强制补映射。
-- 同一个 `ClientErrorCode` 可以映射到同一句文案:三种「当前环境不支持微信登录」
-  (`wechatSdkNotConfigured` / `wechatMobileUnsupported` / `wechatDesktopUnsupported`)与
-  注册失败/启动失败共享条目。码分开是为了运维侧区分原因,不是因为用户需要看到区别。
+- 同一个 `ClientErrorCode` 可以映射到同一句文案:具体码分开是为了日志/测试定位原因,
+  不是因为用户需要看到区别。
 
 ## 依赖禁区
 

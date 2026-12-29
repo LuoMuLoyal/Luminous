@@ -148,7 +148,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Should show the linked identity provider label
-    expect(find.text('微信网页'), findsOneWidget);
+    expect(find.text('Logto 账号'), findsOneWidget);
   });
 
   testWidgets('Security center login history button exists', (tester) async {
@@ -201,7 +201,7 @@ class _SignedInWithIdentityAuthSessionNotifier extends AuthSessionNotifier {
         linkedIdentities: [
           AuthLinkedIdentity(
             id: 'identity-1',
-            provider: 'wechat_web',
+            provider: 'logto',
             email: null,
             emailVerifiedAt: null,
             linkedAt: DateTime.parse('2026-01-03T00:00:00Z'),

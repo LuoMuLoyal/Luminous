@@ -1,150 +1,192 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/auth/session_mapping.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/features/auth/domain/entities/oauth_authorize.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/domain/repositories/auth.dart';
-import 'package:luminous/features/auth/presentation/controllers/wechat_oauth.dart';
 import 'package:luminous/features/auth/presentation/providers/shared/data_access.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
-part 'oauth_apple.dart';
-part 'oauth_google.dart';
-part 'oauth_qq.dart';
-part 'oauth_wechat.dart';
-
-/// State for OAuth login flows (WeChat, QQ, Google, Apple).
+/// State for the generic OIDC login flow (Logto / Pocket ID).
 ///
-/// Managed by [OAuthLoginController]. This is intentionally a plain Dart class
-/// (not freezed) to avoid build_runner dependencies and keep the OAuth state
-/// decoupled from the email/password form state.
+/// Kept as a plain Dart class (not freezed) to avoid build_runner churn.
 class OAuthLoginState {
   const OAuthLoginState({
-    this.isStartingWechat = false,
-    this.isCompletingWechat = false,
-    this.wechatAuthorizeUrl,
-    this.wechatState,
-    this.isStartingQq = false,
-    this.isCompletingQq = false,
-    this.qqAuthorizeUrl,
-    this.qqState,
-    this.isStartingGoogle = false,
-    this.isCompletingGoogle = false,
-    this.googleAuthorizeUrl,
-    this.googleState,
-    this.isStartingApple = false,
+    this.providers = const <AuthProvider>[],
+    this.providersLoading = false,
+    this.providersLoaded = false,
+    this.isStarting = false,
+    this.isCompleting = false,
+    this.activeProvider,
     this.error,
   });
 
-  final bool isStartingWechat;
-  final bool isCompletingWechat;
-  final String? wechatAuthorizeUrl;
-  final String? wechatState;
+  final List<AuthProvider> providers;
+  final bool providersLoading;
+  final bool providersLoaded;
+  final bool isStarting;
+  final bool isCompleting;
+  final OAuthProviderId? activeProvider;
 
-  final bool isStartingQq;
-  final bool isCompletingQq;
-  final String? qqAuthorizeUrl;
-  final String? qqState;
-
-  final bool isStartingGoogle;
-  final bool isCompletingGoogle;
-  final String? googleAuthorizeUrl;
-  final String? googleState;
-
-  final bool isStartingApple;
-
-  /// The failure behind the last attempt, kept as the object rather than a
-  /// ready-made sentence: the render site resolves copy through
-  /// `userMessageFromError(error, l10n: l10n)` so it follows the active locale.
+  /// The failure behind the last attempt; copy resolves at render time via
+  /// `userMessageFromError(error, l10n: l10n)`.
   final LucentFailure? error;
 
-  /// Sentinel-based copyWith so nullable fields can be explicitly set to null.
   static const _sentinel = Object();
 
   OAuthLoginState copyWith({
-    bool? isStartingWechat,
-    bool? isCompletingWechat,
-    Object? wechatAuthorizeUrl = _sentinel,
-    Object? wechatState = _sentinel,
-    bool? isStartingQq,
-    bool? isCompletingQq,
-    Object? qqAuthorizeUrl = _sentinel,
-    Object? qqState = _sentinel,
-    bool? isStartingGoogle,
-    bool? isCompletingGoogle,
-    Object? googleAuthorizeUrl = _sentinel,
-    Object? googleState = _sentinel,
-    bool? isStartingApple,
+    List<AuthProvider>? providers,
+    bool? providersLoading,
+    bool? providersLoaded,
+    bool? isStarting,
+    bool? isCompleting,
+    Object? activeProvider = _sentinel,
     Object? error = _sentinel,
   }) {
     return OAuthLoginState(
-      isStartingWechat: isStartingWechat ?? this.isStartingWechat,
-      isCompletingWechat: isCompletingWechat ?? this.isCompletingWechat,
-      wechatAuthorizeUrl: wechatAuthorizeUrl == _sentinel
-          ? this.wechatAuthorizeUrl
-          : wechatAuthorizeUrl as String?,
-      wechatState: wechatState == _sentinel
-          ? this.wechatState
-          : wechatState as String?,
-      isStartingQq: isStartingQq ?? this.isStartingQq,
-      isCompletingQq: isCompletingQq ?? this.isCompletingQq,
-      qqAuthorizeUrl: qqAuthorizeUrl == _sentinel
-          ? this.qqAuthorizeUrl
-          : qqAuthorizeUrl as String?,
-      qqState: qqState == _sentinel ? this.qqState : qqState as String?,
-      isStartingGoogle: isStartingGoogle ?? this.isStartingGoogle,
-      isCompletingGoogle: isCompletingGoogle ?? this.isCompletingGoogle,
-      googleAuthorizeUrl: googleAuthorizeUrl == _sentinel
-          ? this.googleAuthorizeUrl
-          : googleAuthorizeUrl as String?,
-      googleState: googleState == _sentinel
-          ? this.googleState
-          : googleState as String?,
-      isStartingApple: isStartingApple ?? this.isStartingApple,
+      providers: providers ?? this.providers,
+      providersLoading: providersLoading ?? this.providersLoading,
+      providersLoaded: providersLoaded ?? this.providersLoaded,
+      isStarting: isStarting ?? this.isStarting,
+      isCompleting: isCompleting ?? this.isCompleting,
+      activeProvider: activeProvider == _sentinel
+          ? this.activeProvider
+          : activeProvider as OAuthProviderId?,
       error: error == _sentinel ? this.error : error as LucentFailure?,
     );
   }
 }
 
-/// Base class that holds shared helpers for [OAuthLoginController] and its
-/// provider-specific mixins. Split into part files by OAuth provider so each
-/// file stays under 450 lines.
-abstract class OAuthLoginControllerBase extends Notifier<OAuthLoginState> {
-  WechatOAuthService get _wechat => ref.read(wechatOAuthServiceProvider);
+class OAuthLoginController extends Notifier<OAuthLoginState> {
   AuthRepository get _remote => ref.read(authRepositoryProvider);
 
-  /// Resolves a repository [TaskEither] by rethrowing the [LucentFailure]
-  /// on Left so the surrounding try/catch projects it into action state.
+  OAuthCallbackServer? _pendingLoopback;
+
+  @override
+  OAuthLoginState build() {
+    ref.onDispose(() {
+      final pending = _pendingLoopback;
+      _pendingLoopback = null;
+      if (pending != null) unawaited(pending.close());
+    });
+    return const OAuthLoginState();
+  }
+
+  /// Tracks the loopback callback server for the active browser login.
+  void attachLoopbackServer(OAuthCallbackServer server) {
+    final previous = _pendingLoopback;
+    _pendingLoopback = server;
+    if (previous != null && !identical(previous, server)) {
+      unawaited(previous.close());
+    }
+  }
+
+  /// Stops and forgets [server] after the callback or an error.
+  Future<void> releaseLoopbackServer(OAuthCallbackServer server) async {
+    if (identical(_pendingLoopback, server)) {
+      _pendingLoopback = null;
+    }
+    await server.close();
+  }
+
+  /// Cancels a pending loopback login when leaving the login page.
+  void cancelPendingLoopback() {
+    final pending = _pendingLoopback;
+    _pendingLoopback = null;
+    if (pending != null) unawaited(pending.close());
+  }
+
   Future<T> _resolve<T>(TaskEither<LucentFailure, T> task) async {
     final either = await task.run();
     return either.fold((failure) => throw failure, (value) => value);
   }
 
-  /// Maps an error to the failure the state carries and logs it.
-  ///
-  /// Copy is not resolved here: the render site calls
-  /// `userMessageFromError(state.error, l10n: l10n)`.
   LucentFailure _mapError(Object error, String tag) {
     ref.read(talkerProvider).error('$tag: failed: $error');
     return LucentErrorMapper.fromObject(error);
   }
-}
 
-/// Manages all OAuth login flows (WeChat, QQ, Google, Apple).
-///
-/// Provider-specific methods are defined as mixins in part files
-/// (`oauth_wechat.dart`, `oauth_qq.dart`, `oauth_google.dart`,
-/// `oauth_apple.dart`).
-class OAuthLoginController extends OAuthLoginControllerBase
-    with OAuthWechatMixin, OAuthQqMixin, OAuthGoogleMixin, OAuthAppleMixin {
-  @override
-  OAuthLoginState build() => const OAuthLoginState();
-
-  /// Clears the error.
   void clearError() {
     state = state.copyWith(error: null);
+  }
+
+  /// Loads the configured external providers once for the login screen.
+  ///
+  /// A failure leaves the external-login section hidden without blocking the
+  /// local email/code sign-in path.
+  Future<void> loadProviders() async {
+    if (state.providersLoading || state.providersLoaded) return;
+    state = state.copyWith(providersLoading: true);
+    try {
+      final providers = await _resolve(_remote.listAuthProviders());
+      state = state.copyWith(
+        providersLoading: false,
+        providersLoaded: true,
+        providers: providers,
+      );
+    } catch (error) {
+      ref
+          .read(talkerProvider)
+          .debug('OAuthLoginController.loadProviders: failed: $error');
+      state = state.copyWith(providersLoading: false, providers: const []);
+    }
+  }
+
+  Future<OAuthAuthorizeData?> startOAuthLogin(
+    OAuthProviderId provider, {
+    String? callbackUri,
+  }) async {
+    state = state.copyWith(
+      isStarting: true,
+      error: null,
+      activeProvider: provider,
+    );
+    try {
+      final authorize = await _resolve(
+        _remote.createOAuthAuthorizeUrl(provider, callbackUri: callbackUri),
+      );
+      state = state.copyWith(isStarting: false);
+      return authorize;
+    } catch (error) {
+      final failure = _mapError(error, 'OAuthLoginController.startOAuthLogin');
+      state = state.copyWith(isStarting: false, error: failure);
+      return null;
+    }
+  }
+
+  Future<AuthSession?> completeOAuthLogin({
+    required OAuthProviderId provider,
+    required String code,
+    required String state,
+  }) async {
+    this.state = this.state.copyWith(
+      isCompleting: true,
+      error: null,
+      activeProvider: provider,
+    );
+    try {
+      final session = await _resolve(
+        _remote.loginWithOAuth(provider, code: code, state: state),
+      );
+      await ref
+          .read(authSessionProvider.notifier)
+          .applySession(session.toSessionSnapshot(), user: session.user);
+      this.state = this.state.copyWith(isCompleting: false);
+      return session;
+    } catch (error) {
+      final failure = _mapError(
+        error,
+        'OAuthLoginController.completeOAuthLogin',
+      );
+      this.state = this.state.copyWith(isCompleting: false, error: failure);
+      return null;
+    }
   }
 }
 

@@ -23,59 +23,81 @@ void main() {
     expect(find.byType(AuthBrandLogo), findsOneWidget);
   });
 
-  group('LinkedIdentitiesSection WeChat entry', () {
-    testWidgets('renders the link button when a callback is provided', (
+  group('LinkedIdentitiesSection provider labels', () {
+    testWidgets('renders Logto and Pocket ID labels without a link button', (
       tester,
     ) async {
       final l10n = await AppLocalizations.delegate.load(const Locale('zh'));
-      var linked = false;
-
-      await tester.pumpWidget(
-        TestForuiApp(
-          home: Scaffold(
-            body: LinkedIdentitiesSection(
-              user: _user,
-              isSubmitting: false,
-              onLinkWechat: () async => linked = true,
-              onUnlink: (_) async {},
-            ),
+      final user = _user.copyWith(
+        linkedIdentities: [
+          AuthLinkedIdentity(
+            id: 'id-1',
+            provider: 'logto',
+            email: null,
+            emailVerifiedAt: null,
+            linkedAt: DateTime.parse('2026-01-03T00:00:00Z'),
           ),
-        ),
+          AuthLinkedIdentity(
+            id: 'id-2',
+            provider: 'pocket-id',
+            email: null,
+            emailVerifiedAt: null,
+            linkedAt: DateTime.parse('2026-01-04T00:00:00Z'),
+          ),
+        ],
       );
 
-      final button = find.byKey(const Key('wechat-identity-link-button'));
-      expect(button, findsOneWidget);
-      expect(find.text(l10n.authIdentityLinkWechatAction), findsOneWidget);
-
-      await tester.tap(button);
-      await tester.pumpAndSettle();
-      expect(linked, isTrue);
-    });
-
-    testWidgets('omits the button when no callback is provided', (
-      tester,
-    ) async {
-      // 隐藏入口的宿主页传 null——死分支应在组件内被消掉，而不是靠调用方
-      // 传一个永远不可达的空回调。
       await tester.pumpWidget(
         TestForuiApp(
           home: Scaffold(
             body: LinkedIdentitiesSection(
-              user: _user,
+              user: user,
               isSubmitting: false,
-              onLinkWechat: null,
               onUnlink: _noopUnlink,
             ),
           ),
         ),
       );
 
+      expect(find.text(l10n.authIdentityProviderLogto), findsOneWidget);
+      expect(find.text(l10n.authIdentityProviderPocketId), findsOneWidget);
       expect(
         find.byKey(const Key('wechat-identity-link-button')),
         findsNothing,
       );
     });
+
+    testWidgets('falls back to the raw provider id for unknown values', (
+      tester,
+    ) async {
+      final user = _user.copyWith(
+        linkedIdentities: [
+          AuthLinkedIdentity(
+            id: 'id-1',
+            provider: 'legacy',
+            email: null,
+            emailVerifiedAt: null,
+            linkedAt: DateTime.parse('2026-01-03T00:00:00Z'),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        TestForuiApp(
+          home: Scaffold(
+            body: LinkedIdentitiesSection(
+              user: user,
+              isSubmitting: false,
+              onUnlink: _noopUnlink,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('legacy'), findsOneWidget);
+    });
   });
+
   group('AuthTermsNotice terms line', () {
     testWidgets('renders prefix, links and connector with no dangling word', (
       tester,

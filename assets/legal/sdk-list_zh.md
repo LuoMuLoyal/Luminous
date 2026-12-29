@@ -1,6 +1,6 @@
 # 第三方 SDK 清单
 
-最后更新：2026-07-29
+最后更新：2026-12-29
 
 ## 说明
 
@@ -28,39 +28,25 @@
 - **用途**：网络请求处理
 - **收集信息**：不主动收集个人信息（仅作为网络通信库）
 
-### 4. fluwx（微信 SDK）
-
-- **提供方**：深圳市腾讯计算机系统有限公司
-- **用途**：微信登录、分享功能
-- **收集信息**：设备标识符、微信 OpenID（仅在使用微信登录时）
-- **隐私政策**：https://privacy.qq.com/
-
-### 5. Sign in with Apple
-
-- **提供方**：Apple Inc.
-- **用途**：Apple 账号登录
-- **收集信息**：Apple ID 标识符、邮箱（仅在使用 Apple 登录时）
-- **隐私政策**：https://www.apple.com/legal/privacy/
-
-### 6. flutter_local_notifications
+### 4. flutter_local_notifications
 
 - **提供方**：Dart 开源社区
 - **用途**：本地通知与用药提醒推送
 - **收集信息**：不主动收集个人信息（仅调用系统通知 API）
 
-### 7. mobile_scanner
+### 5. mobile_scanner
 
 - **提供方**：Dart 开源社区
 - **用途**：药品条码扫描
 - **收集信息**：相机画面（仅在用户主动扫描时处理，不存储上传）
 
-### 8. share_plus
+### 6. share_plus
 
 - **提供方**：Dart 开源社区
 - **用途**：分享诊所摘要 PDF 等内容到其他应用
 - **收集信息**：不主动收集个人信息
 
-### 9. paddle_ocr_native
+### 7. paddle_ocr_native
 
 - **提供方**：PaddlePaddle 开源社区（百度）
 - **用途**：OCR 文字识别（用于药品包装识别，基于 PP-OCRv6 / ONNX Runtime）

@@ -397,8 +397,7 @@ class SignedInAuthSessionNotifier extends AuthSessionNotifier {
   Future<void> restore() async {}
 }
 
-class SignedInWithWechatIdentityAuthSessionNotifier
-    extends AuthSessionNotifier {
+class SignedInWithLogtoIdentityAuthSessionNotifier extends AuthSessionNotifier {
   @override
   AuthSessionState build() {
     return AuthSessionState(
@@ -414,7 +413,7 @@ class SignedInWithWechatIdentityAuthSessionNotifier
         linkedIdentities: [
           AuthLinkedIdentity(
             id: 'e2e-identity-1',
-            provider: 'wechat_web',
+            provider: 'logto',
             email: null,
             emailVerifiedAt: null,
             linkedAt: DateTime.parse('2026-06-06T01:00:00Z'),

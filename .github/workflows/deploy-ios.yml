@@ -26,9 +26,6 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       PUB_HOSTED_URL: https://pub.dev
       FLUTTER_STORAGE_BASE_URL: https://storage.googleapis.com
-      # ios/Flutter/Wechat.xcconfig 由 secret 生成；Info.plist 的
-      # CFBundleURLSchemes 引用 $(WECHAT_MOBILE_APP_ID)。
-      WECHAT_MOBILE_APP_ID: ${{ secrets.WECHAT_MOBILE_APP_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -99,9 +96,6 @@ jobs:
             echo "::error::Secret LUCENT_BASE_URL is not set; a release IPA without it cannot reach Lucent."
             exit 1
           fi
-          if [ -z "${WECHAT_MOBILE_APP_ID}" ]; then
-            echo "::warning::WECHAT_MOBILE_APP_ID is not set — using the example placeholder; WeChat login stays disabled."
-          fi
           if [ -z "${JPUSH_APP_KEY}" ]; then
             echo "::warning::JPUSH_APP_KEY is not set — push stays silently disabled."
           fi
@@ -124,25 +118,12 @@ jobs:
       - name: Fetch ONNX Runtime iOS pod
         run: python3 scripts/ios/fetch_onnxruntime_pod.py
 
-      # ios/Flutter/Wechat.xcconfig 被 gitignore（含真实 AppId 的文件不入库），
-      # 但 Info.plist 的 CFBundleURLSchemes 引用 $(WECHAT_MOBILE_APP_ID)：
-      # 变量未定义时 URL Scheme 会展开成空串。没有 secret 就用示例占位值，
-      # 只影响微信登录（当前 UI 已隐藏），不影响编译。
-      - name: Provide WeChat iOS xcconfig
-        run: |
-          if [ -n "${WECHAT_MOBILE_APP_ID}" ]; then
-            printf 'WECHAT_MOBILE_APP_ID = %s\n' "$WECHAT_MOBILE_APP_ID" > ios/Flutter/Wechat.xcconfig
-          else
-            cp ios/Flutter/Wechat.example.xcconfig ios/Flutter/Wechat.xcconfig
-          fi
-
       - name: Build iOS (release, no codesign)
         env:
           LUCENT_BASE_URL: ${{ secrets.LUCENT_BASE_URL }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL || '' }}
           JPUSH_APP_KEY: ${{ secrets.JPUSH_APP_KEY }}
-          WECHAT_IOS_UNIVERSAL_LINK: ${{ vars.WECHAT_IOS_UNIVERSAL_LINK }}
         run: |
           flutter build ios --release --no-codesign \
             --obfuscate \
@@ -150,9 +131,7 @@ jobs:
             --dart-define=LUCENT_BASE_URL="${LUCENT_BASE_URL}" \
             --dart-define=SENTRY_DSN="${SENTRY_DSN}" \
             --dart-define=SUPPORT_EMAIL="${SUPPORT_EMAIL}" \
-            --dart-define=JPUSH_APP_KEY="${JPUSH_APP_KEY}" \
-            --dart-define=WECHAT_MOBILE_APP_ID="${WECHAT_MOBILE_APP_ID}" \
-            --dart-define=WECHAT_IOS_UNIVERSAL_LINK="${WECHAT_IOS_UNIVERSAL_LINK}"
+            --dart-define=JPUSH_APP_KEY="${JPUSH_APP_KEY}"
 
       # flutter build ios --no-codesign 只产出 Runner.app；打成 Payload/*.ipa
       # 后可由本机重签名工具安装（免费 Apple ID 也可重签）。

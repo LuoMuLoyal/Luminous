@@ -308,11 +308,11 @@ void main() {
       '/notifications',
       '/notifications/123',
       '/login',
-      '/login/oauth/wechat',
+      '/login/oauth/logto',
+      '/login/oauth/pocket-id',
       '/register',
       '/forgot-password',
       '/account',
-      '/account/oauth/wechat',
       '/account/change-email',
     ];
 
@@ -533,14 +533,14 @@ void main() {
       expect(loc, contains('return-to=%2Frecord%2F123'));
     });
 
-    test('LoginOauthWechatRoute with code and state', () {
-      final loc = const LoginOauthWechatRoute(
-        code: 'wx-code',
-        state: 'wx-state',
+    test('LoginOauthLogtoRoute with code and state', () {
+      final loc = const LoginOauthLogtoRoute(
+        code: 'oidc-code',
+        state: 'oidc-state',
       ).location;
-      expect(loc, startsWith('/login/oauth/wechat'));
-      expect(loc, contains('code=wx-code'));
-      expect(loc, contains('state=wx-state'));
+      expect(loc, startsWith('/login/oauth/logto'));
+      expect(loc, contains('code=oidc-code'));
+      expect(loc, contains('state=oidc-state'));
     });
 
     test('MedicineReminderDetailRoute with medicineId', () {

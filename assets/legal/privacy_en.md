@@ -64,7 +64,7 @@ You have the right to:
 
 The App may use the following third-party services:
 
-- WeChat Open Platform (for OAuth login)
+- Self-hosted authentication services (Logto / Pocket ID) for external sign-in and passkeys
 - Push notification services
 - Data analytics services
 

@@ -14,12 +14,12 @@ owner: frontend
 公共规则(l10n、TaskEither 仓库边界、跨 feature import 禁令)见仓库根 AGENTS.md,本文件只写本目录特有约定。
 
 ## 职责与边界
-- 管:邮箱密码/验证码登录注册、OAuth(微信/Apple/QQ/Google;微信分移动 SDK 与桌面 loopback 双通道,QQ/Google 原生端走应用内 WebView)、会话恢复/刷新、设备会话查看与吊销、改邮箱/改密码/注销账号。
+- 管:邮箱密码/验证码登录注册、外部 OIDC 登录(Logto OAuth / Pocket ID 通行密钥;按 `GET /auth/providers` 动态渲染，系统浏览器授权后经 Web 路由、深链或 loopback 回调自动完成)、会话恢复/刷新、设备会话查看与吊销、改邮箱/改密码/注销账号。
 - 不管:路由 redirect 守卫(lib/app/router.dart)、token 持久化(`lucentSessionStoreProvider` 属 lib/core/network)、`authGuarded` 工厂(lib/core/providers/)。
 
 ## 对外契约
-- 路由(presentation/routes.dart):`Routes.login` / `loginOauthWechat|Qq|Google` / `register` / `forgotPassword` / `account` / `accountOauthWechat` / `accountChangeEmail` / `accountSessions` / `accountSecurityCenter`(均为 `@TypedGoRoute`,经 `auth_routes.$appRoutes` 注册)。重置密码页**没有**独立路由:验证码/新密码在同一条 `/forgot-password` 流程里。
-- 导出:domain/entities/session.dart(`AuthUser`/`AuthSession`/`AuthLinkedIdentity`,core/auth 消费)、data/providers/auth.dart(`authRepositoryProvider`)、presentation/services/wechat_oauth.dart(平台感知微信 OAuth,登录与身份绑定共用)。
+- 路由(presentation/routes.dart):`Routes.login` / `loginOauthLogto|PocketId` / `register` / `forgotPassword` / `account` / `accountChangeEmail` / `accountSessions` / `accountSecurityCenter`(均为 `@TypedGoRoute`,经 `auth_routes.$appRoutes` 注册)。重置密码页**没有**独立路由:验证码/新密码在同一条 `/forgot-password` 流程里。
+- 导出:domain/entities/session.dart(`AuthUser`/`AuthSession`/`AuthLinkedIdentity`,core/auth 消费)、domain/entities/provider.dart(`OAuthProviderId`/`AuthProvider`/`AuthProviderKind`)、presentation/providers/shared/data_access.dart(`authRepositoryProvider`、`oauthLoopbackCallbackListenerProvider`)。
 - 被依赖:app/router.dart redirect、mine/settings 的账号入口(账号管理 `/account`、个人信息 `/profile` 均经 `pushAuthRequiredRoute` 先做登录引导)。同仓其它 feature 读会话走 `core/providers/session/session_snapshot.dart`;需要富类型 `AuthUser` 时走 `presentation/providers/session_state.dart`(本 feature 的 barrel)。
 
 ## 登录引导只有一种形态:先弹框
@@ -43,27 +43,31 @@ owner: frontend
   一次性 refresh token,后到者的 401 会把有效会话清掉(见 lib/core/network/README.md)。
 
 ## 依赖禁区
-- 不 import 其他 feature;微信平台通道经条件导出(io/stub),非支持平台不得直接依赖 fluwx。
+- 不 import 其他 feature;loopback 回调监听由 `data/datasources/oauth_callback_listener.dart` 条件导出(io/stub),Web 编译面不直接依赖 `dart:io`。
 
 ## 陷阱与决策
-- OAuth 回调现有**三种来源**,全部汇到同一组 `completeXLogin` 调用,不要为某一种单写分支:
-  1. **GoRouter query 参数**(`?code=&state=`)——Web 端同页跳回,`useOAuthCallbackHandler` 直接读;
-  2. **深链**(`app_links`)——原生端由外部浏览器/系统回跳,经 `core/router/deep_link.dart` 的
-     `deepLinkStreamProvider` 广播,按 `path == /login/oauth/{wechat,qq,google}` 过滤;
-  3. **应用内 WebView 拦截**(`presentation/services/oauth_webview.dart`)——QQ/Google 在原生端
-     用内嵌 WebView 完成授权,命中 callback URI 即 `pop`,不真正请求该地址。
-  深链与 WebView 都必须**等 `authSessionProvider.isLoading == false`** 再消费,否则
+- 外部 OIDC 回调有**三种自动来源**,全部汇到同一个 `completeOAuthLogin` 调用,不要为某一种单写分支:
+  1. **GoRouter query 参数**(`?code=&state=`)——Web 端跳到 `/login/oauth/logto` 或
+     `/login/oauth/pocket-id`,由 `useOAuthCallbackHandler` 直接读;
+  2. **深链**(`app_links`)——原生端由系统浏览器回跳,经 `core/router/deep_link.dart` 的
+     `deepLinkStreamProvider` 广播,按 `path == /login/oauth/{logto,pocket-id}` 过滤;
+  3. **本机 loopback 回调服务器**(`data/datasources/oauth_callback_listener*.dart`)——原生端未配置
+     `LUMINOUS_DEEP_LINK_HOST`/`LUMINOUS_DEEP_LINK_SCHEME` 时绑定 `127.0.0.1` 临时端口,浏览器自动回跳
+     `http://127.0.0.1:<port>/login/oauth/{provider}`,收到 `code/state` 后完成登录;不要在 UI 暴露
+     手工粘贴回调链接/授权码入口。
+  深链与 loopback 回调都必须**等 `authSessionProvider.isLoading == false`** 再消费,否则
   `app/router.dart` 的 redirect 守卫会先把用户带走,回调被吞(`useOAuthDeepLinkHandler`
   里的 `pending` 缓冲就是为此存在)。解析统一走 `parseOAuthDeepLink`
   (`presentation/widgets/shared/oauth_deep_link.dart`,内部复用 `OAuthCallbackParser`),
-  不写第二个解析器。自定义 scheme 的坑:`luminous://login/oauth/qq` 会被 Dart 解析成
-  `host == 'login'` + `path == '/oauth/qq'`,该函数对非 http(s) 把 authority 拼回 path,
-  单斜杠与三斜杠两种写法都要能识别。
+  不写第二个解析器。自定义 scheme 的坑:`com.devluo.luminous://login/oauth/logto` 会被 Dart
+  解析成 `host == 'login'` + `path == '/oauth/logto'`,该函数对非 http(s) 把 authority 拼回
+  path,单斜杠与三斜杠两种写法都要能识别。
 - OAuth callback URI 的合法形状由**后端**决定(`AuthOAuthStateService.normalizeCallbackUri`):
   loopback `http` 带端口,或 `https` + `CORS_ORIGIN` 白名单 origin + 固定 provider 路径,
   或 `OAUTH_CALLBACK_SCHEMES` 白名单内的自定义 scheme(路径仍须精确匹配 provider 回调)。
-  客户端 `nativeOAuthCallbackUri` 目前用 `LUMINOUS_DEEP_LINK_HOST` 拼 https 站点回调;
-  未配置域名时退回外部浏览器 + 手工粘贴流程。改这条约束要同步后端,别在客户端放宽。
+  客户端 `nativeOAuthCallbackUri` 优先用 `LUMINOUS_DEEP_LINK_HOST` 拼 https 站点回调,其次用
+  `LUMINOUS_DEEP_LINK_SCHEME` 拼自定义 scheme 回调;两者都未配置时由 handler 启动 loopback
+  回调服务器。改这条约束要同步后端,别在客户端放宽。
 - 头像上传返回 `UploadedAvatar(url, objectKey)`;若随后 `PATCH /account` 失败,
   notifier 调 `AvatarUploader.discard(objectKey)` 走 `DELETE /files/object`
   清理已 PUT 的对象。替换/移除旧头像的清理由服务端在资料更新时完成,客户端不传旧键。
@@ -71,5 +75,5 @@ owner: frontend
 - 旧 `account_settings.dart`/`account_settings_helpers.dart`/`account_settings_sections.dart`(被 `AccountManagePage` 取代后不可达)已删除,勿再引入;账号页共用 helper 只保留 `account_manage_helpers.dart`。
 - 账号页(`account_manage_sections.dart`)与账号安全中心只列可管理项,行直接用 Forui `FTile`(标签走 `title`/当前值走 `AppTileValue`/箭头走 `suffix`)并分组在 `FTileGroup` 里(版面、分隔线、按压反馈都由 Forui 提供,不再自绘行或卡片);值列只放**当前值**,纯跳转行不传 `details`,说明性长句留在目标页或弹窗。头像与昵称归个人信息页(`Routes.profile`),这里只跳转,不再持有 `AccountSummaryCard` 之类的第二份资料展示与编辑。
 - 登录后的跳转一律走 `goAfterLogin(..., fallbackHome: true)`。`return-to` 不是必需的:退出登录与「去登录」链接都落在**裸 `/login`** 上,此时必须回退 `Routes.home`;漏传 `fallbackHome` 会让该调用成为静默空操作,表现为「登录成功却停在登录页」。`app/router.dart` 守卫的 `refresh()` 重定向只是兜底,受会话通知时序影响,不能当作登录后跳转的唯一依据。
-- 登录与账号绑定共用 WechatOAuthService 的平台探测(移动 SDK → 桌面 loopback → 浏览器回退),勿在页面层重写。
+- 外部登录统一经 `OAuthLoginController` 与 `startOAuthLogin`;不要再按厂商拆分支,也不要恢复应用内 WebView 或手工粘贴回退。
 - 决策:会话守卫与 authGuarded 工厂见 ../../../docs/reference/adr/0003-riverpod-generator-and-auth-guard.md;TaskEither 边界见 0005-result-type-and-error-handling.md。

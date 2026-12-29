@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/control/back_button.dart';
 import 'package:luminous/core/widgets/layout/page_scaffold.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/pages/oauth/oauth_callback_hook.dart';
 import 'package:luminous/features/auth/presentation/pages/oauth/oauth_handlers.dart';
 import 'package:luminous/features/auth/presentation/pages/oauth/oauth_navigation.dart';
@@ -25,21 +28,15 @@ import 'package:material_ui/material_ui.dart';
 class LoginPage extends HookConsumerWidget {
   const LoginPage({
     super.key,
-    this.wechatCode,
-    this.wechatState,
-    this.qqCode,
-    this.qqState,
-    this.googleCode,
-    this.googleState,
+    this.oauthProvider,
+    this.oauthCode,
+    this.oauthState,
     this.returnTo,
   });
 
-  final String? wechatCode;
-  final String? wechatState;
-  final String? qqCode;
-  final String? qqState;
-  final String? googleCode;
-  final String? googleState;
+  final OAuthProviderId? oauthProvider;
+  final String? oauthCode;
+  final String? oauthState;
   final String? returnTo;
 
   @override
@@ -48,28 +45,29 @@ class LoginPage extends HookConsumerWidget {
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
     final codeController = useTextEditingController();
-    final wechatCallbackController = useTextEditingController();
-    final qqCallbackController = useTextEditingController();
-    final googleCallbackController = useTextEditingController();
 
     final state = ref.watch(loginFormProvider);
     final notifier = ref.read(loginFormProvider.notifier);
-    final oauthState = ref.watch(oauthLoginProvider);
+    final oauthLoginState = ref.watch(oauthLoginProvider);
     final oauthController = ref.read(oauthLoginProvider.notifier);
     final l10n = context.l10n;
     final typography = context.theme.typography;
 
-    // Handle OAuth callbacks on first build (deep-link from browser redirect)
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(oauthController.loadProviders());
+      });
+      return oauthController.cancelPendingLoopback;
+    }, []);
+
+    // Handle OIDC callbacks on first build (deep-link from browser redirect)
     useOAuthCallbackHandler(
       context: context,
       ref: ref,
       oauthController: oauthController,
-      wechatCode: wechatCode,
-      wechatState: wechatState,
-      qqCode: qqCode,
-      qqState: qqState,
-      googleCode: googleCode,
-      googleState: googleState,
+      provider: oauthProvider,
+      code: oauthCode,
+      state: oauthState,
       returnTo: returnTo,
     );
 
@@ -328,74 +326,19 @@ class LoginPage extends HookConsumerWidget {
                     ],
                   ),
                 ),
-                // ArkWeb 壳 v1 仅使用邮箱/验证码登录，不显示第三方 OAuth 入口。
+                // ArkWeb 壳 v1 仅使用邮箱/验证码登录，不显示外部 OIDC 入口。
                 if (!isOhosShellRuntime)
                   OAuthButtonRow(
-                    // WeChat 入口隐藏（保留底层流程）。
-                    showWechat: false,
-                    wechatCallbackController: wechatCallbackController,
-                    isStartingWechat: oauthState.isStartingWechat,
-                    isCompletingWechat: oauthState.isCompletingWechat,
-                    wechatAuthorizeUrl: oauthState.wechatAuthorizeUrl,
-                    onWechatStart: () => startWechatLogin(
+                    providers: oauthLoginState.providers,
+                    isStarting: oauthLoginState.isStarting,
+                    isCompleting: oauthLoginState.isCompleting,
+                    activeProvider: oauthLoginState.activeProvider,
+                    onStart: (provider) => startOAuthLogin(
                       context,
                       ref,
                       oauthController,
                       l10n,
-                      returnTo: returnTo,
-                    ),
-                    onWechatComplete: () => completeWechatLoginFromInput(
-                      context,
-                      oauthController,
-                      l10n,
-                      callbackController: wechatCallbackController,
-                      fallbackState: oauthState.wechatState,
-                      returnTo: returnTo,
-                    ),
-                    qqCallbackController: qqCallbackController,
-                    isStartingQq: oauthState.isStartingQq,
-                    isCompletingQq: oauthState.isCompletingQq,
-                    qqAuthorizeUrl: oauthState.qqAuthorizeUrl,
-                    onQqStart: () => startQqLogin(
-                      context,
-                      ref,
-                      oauthController,
-                      l10n,
-                      returnTo: returnTo,
-                    ),
-                    onQqComplete: () => completeQqLoginFromInput(
-                      context,
-                      oauthController,
-                      l10n,
-                      callbackController: qqCallbackController,
-                      fallbackState: oauthState.qqState,
-                      returnTo: returnTo,
-                    ),
-                    googleCallbackController: googleCallbackController,
-                    isStartingGoogle: oauthState.isStartingGoogle,
-                    isCompletingGoogle: oauthState.isCompletingGoogle,
-                    googleAuthorizeUrl: oauthState.googleAuthorizeUrl,
-                    onGoogleStart: () => startGoogleLogin(
-                      context,
-                      ref,
-                      oauthController,
-                      l10n,
-                      returnTo: returnTo,
-                    ),
-                    onGoogleComplete: () => completeGoogleLoginFromInput(
-                      context,
-                      oauthController,
-                      l10n,
-                      callbackController: googleCallbackController,
-                      fallbackState: oauthState.googleState,
-                      returnTo: returnTo,
-                    ),
-                    isStartingApple: oauthState.isStartingApple,
-                    onAppleSignIn: () => startAppleLogin(
-                      context,
-                      ref,
-                      oauthController,
-                      l10n,
+                      provider,
                       returnTo: returnTo,
                     ),
                   ),

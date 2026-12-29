@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/router_helpers.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/pages/account/change_email.dart';
 import 'package:luminous/features/auth/presentation/pages/account/manage/page.dart';
 import 'package:luminous/features/auth/presentation/pages/account/security_center.dart';
@@ -28,9 +29,9 @@ class LoginRoute extends GoRouteData with $LoginRoute {
   }
 }
 
-@TypedGoRoute<LoginOauthWechatRoute>(path: '/login/oauth/wechat')
-class LoginOauthWechatRoute extends GoRouteData with $LoginOauthWechatRoute {
-  const LoginOauthWechatRoute({this.code, this.state, this.returnTo});
+@TypedGoRoute<LoginOauthLogtoRoute>(path: '/login/oauth/logto')
+class LoginOauthLogtoRoute extends GoRouteData with $LoginOauthLogtoRoute {
+  const LoginOauthLogtoRoute({this.code, this.state, this.returnTo});
 
   final String? code;
 
@@ -43,36 +44,19 @@ class LoginOauthWechatRoute extends GoRouteData with $LoginOauthWechatRoute {
     return fadePage(
       key: state.pageKey,
       child: LoginPage(
-        wechatCode: code,
-        wechatState: this.state,
+        oauthProvider: OAuthProviderId.logto,
+        oauthCode: code,
+        oauthState: this.state,
         returnTo: returnTo,
       ),
     );
   }
 }
 
-@TypedGoRoute<LoginOauthQqRoute>(path: '/login/oauth/qq')
-class LoginOauthQqRoute extends GoRouteData with $LoginOauthQqRoute {
-  const LoginOauthQqRoute({this.code, this.state, this.returnTo});
-
-  final String? code;
-
-  final String? state;
-
-  final String? returnTo;
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return fadePage(
-      key: state.pageKey,
-      child: LoginPage(qqCode: code, qqState: this.state, returnTo: returnTo),
-    );
-  }
-}
-
-@TypedGoRoute<LoginOauthGoogleRoute>(path: '/login/oauth/google')
-class LoginOauthGoogleRoute extends GoRouteData with $LoginOauthGoogleRoute {
-  const LoginOauthGoogleRoute({this.code, this.state, this.returnTo});
+@TypedGoRoute<LoginOauthPocketIdRoute>(path: '/login/oauth/pocket-id')
+class LoginOauthPocketIdRoute extends GoRouteData
+    with $LoginOauthPocketIdRoute {
+  const LoginOauthPocketIdRoute({this.code, this.state, this.returnTo});
 
   final String? code;
 
@@ -85,8 +69,9 @@ class LoginOauthGoogleRoute extends GoRouteData with $LoginOauthGoogleRoute {
     return fadePage(
       key: state.pageKey,
       child: LoginPage(
-        googleCode: code,
-        googleState: this.state,
+        oauthProvider: OAuthProviderId.pocketId,
+        oauthCode: code,
+        oauthState: this.state,
         returnTo: returnTo,
       ),
     );
@@ -132,24 +117,6 @@ class AccountSessionsRoute extends GoRouteData with $AccountSessionsRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return slidePage(key: state.pageKey, child: const AccountSessionsPage());
-  }
-}
-
-@TypedGoRoute<AccountOauthWechatRoute>(path: '/account/oauth/wechat')
-class AccountOauthWechatRoute extends GoRouteData
-    with $AccountOauthWechatRoute {
-  const AccountOauthWechatRoute({this.code, this.state});
-
-  final String? code;
-
-  final String? state;
-
-  @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return slidePage(
-      key: state.pageKey,
-      child: AccountManagePage(wechatCode: code, wechatState: this.state),
-    );
   }
 }
 

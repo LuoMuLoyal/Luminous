@@ -6,7 +6,7 @@ void main() {
     group('parse — full URL', () {
       test('parses URL with code and state', () {
         final result = OAuthCallbackParser.parse(
-          'https://app.example.com/oauth/wechat/callback?code=abc123&state=xyz789',
+          'https://app.example.com/login/oauth/logto/callback?code=abc123&state=xyz789',
           null,
         );
         expect(result, isNotNull);

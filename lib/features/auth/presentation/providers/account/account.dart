@@ -7,20 +7,15 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:luminous/app/composition/auth/session_mapping.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
-import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
-import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/domain/entities/verification_code.dart';
-import 'package:luminous/features/auth/presentation/controllers/wechat_oauth.dart';
 import 'package:luminous/features/auth/presentation/providers/shared/data_access.dart';
 import 'package:luminous/features/auth/presentation/providers/shared/form_mixin.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 part 'account.freezed.dart';
-
-enum WechatIdentityLinkResult { completed, opened, unsupported }
 
 /// 无用户会话时敏感动作返回的失败。
 ///
@@ -210,127 +205,6 @@ class AuthAccountNotifier extends Notifier<AuthAccountState>
     );
   }
 
-  /// Starts the WeChat identity linking flow.
-  ///
-  /// Delegates platform detection (mobile → desktop → web) to
-  /// [WechatOAuthService], then calls the appropriate linking API.
-  Future<WechatIdentityLinkResult?> startWechatIdentityLink({
-    String? webCallbackUri,
-  }) async {
-    state = state.copyWith(
-      isSubmitting: true,
-      error: null,
-      successMessage: null,
-    );
-
-    final wechat = ref.read(wechatOAuthServiceProvider);
-    final remote = ref.read(authRepositoryProvider);
-
-    // 1. Try mobile SDK
-    try {
-      final code = await wechat.tryMobileAuth();
-      if (code != null) {
-        final result = await remote.linkWechatMobileIdentity(code: code).run();
-        switch (result) {
-          case Left(:final value):
-            // 失败统一交给下面这个 catch 的 [_failWithResult]：状态落到 error
-            // 对象，调用方拿到 null（= 未完成）。走 failure 通道而不是裸抛。
-            throw LucentFailureException(value);
-          case Right(:final value):
-            ref
-                .read(authSessionProvider.notifier)
-                .applyUser(value.toSessionSnapshot(), entity: value);
-            state = state.copyWith(isSubmitting: false, successMessage: '');
-            return WechatIdentityLinkResult.completed;
-        }
-      }
-    } catch (error) {
-      ref
-          .read(talkerProvider)
-          .error(
-            'AuthAccountNotifier.startWechatIdentityLink.mobile: failed: $error',
-          );
-      return _failWithResult(error);
-    }
-
-    // 2. Try desktop loopback (only if supported)
-    final desktopListener = ref.read(
-      wechatDesktopOAuthCallbackListenerProvider,
-    );
-    if (desktopListener.isSupported) {
-      try {
-        final result = await wechat.tryDesktopAuth(forIdentityLink: true);
-        if (result != null) {
-          final linkResult = await remote
-              .linkWechatWebIdentity(code: result.code, state: result.state)
-              .run();
-          switch (linkResult) {
-            case Left(:final value):
-              // 同 mobile 分支：失败落到 catch 的 [_failWithResult]。
-              throw LucentFailureException(value);
-            case Right(:final value):
-              ref
-                  .read(authSessionProvider.notifier)
-                  .applyUser(value.toSessionSnapshot(), entity: value);
-              state = state.copyWith(isSubmitting: false, successMessage: '');
-              return WechatIdentityLinkResult.completed;
-          }
-        }
-        // Desktop supported but failed (browser or state mismatch)
-        state = state.copyWith(isSubmitting: false);
-        return WechatIdentityLinkResult.unsupported;
-      } catch (error) {
-        ref
-            .read(talkerProvider)
-            .error(
-              'AuthAccountNotifier.startWechatIdentityLink.desktop: failed: $error',
-            );
-        return _failWithResult(error);
-      }
-    }
-
-    // 3. Web fallback
-    if (webCallbackUri == null || webCallbackUri.trim().isEmpty) {
-      state = state.copyWith(isSubmitting: false);
-      return WechatIdentityLinkResult.unsupported;
-    }
-
-    try {
-      final authorize = await wechat.createWebAuthorizeUrl(
-        callbackUri: webCallbackUri,
-        forIdentityLink: true,
-      );
-      final opened = await ref
-          .read(externalUrlLauncherProvider)
-          .open(Uri.parse(authorize.authorizeUrl));
-      state = state.copyWith(isSubmitting: false);
-      return opened
-          ? WechatIdentityLinkResult.opened
-          : WechatIdentityLinkResult.unsupported;
-    } catch (error) {
-      ref
-          .read(talkerProvider)
-          .error(
-            'AuthAccountNotifier.startWechatIdentityLink.web: failed: $error',
-          );
-      return _failWithResult(error);
-    }
-  }
-
-  Future<bool> completeWechatWebIdentityLink({
-    required String code,
-    required String state,
-  }) async {
-    return _run(
-      ref
-          .read(authRepositoryProvider)
-          .linkWechatWebIdentity(code: code, state: state),
-      (user) => ref
-          .read(authSessionProvider.notifier)
-          .applyUser(user.toSessionSnapshot(), entity: user),
-    );
-  }
-
   /// Runs a [TaskEither] from the repository and applies [onSuccess]
   /// to the Right value. Left maps directly to error state via [_fail] —
   /// no throw needed.
@@ -365,11 +239,6 @@ class AuthAccountNotifier extends Notifier<AuthAccountState>
       successMessage: null,
     );
     return false;
-  }
-
-  WechatIdentityLinkResult? _failWithResult(Object error) {
-    _fail(error);
-    return null;
   }
 }
 

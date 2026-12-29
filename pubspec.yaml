@@ -22,10 +22,6 @@ version: 0.1.0+1
 environment:
   sdk: ">=3.12.2 <4.0.0"
 
-fluwx:
-  ios:
-    scene_delegate: true
-
 # 本地库加密：`sqlite3` v3 由 native-assets hook 选 SQLite 源，默认是**普通**
 # SQLite（没有加密、也不认 `PRAGMA key`）。`sqlcipher_flutter_libs` 从 0.7.0
 # 起是空壳包，留着它不会让 SQLCipher 出现。
@@ -100,7 +96,6 @@ dependencies:
   lucent_api:
     path: generated/lucent_api
   url_launcher: ^6.3.3
-  fluwx: ^6.0.6 # 6.x required: UISceneDelegate + Android Kotlin build fix (3.47 升级)
   flutter_markdown_plus: ^1.0.12
   email_validator: ^3.0.0
   mobile_scanner: ^7.4.2
@@ -115,8 +110,6 @@ dependencies:
 
   # 深链：OAuth 回调 / 推送跳转 / 分享链接
   app_links: ^7.2.2
-  # 内嵌 WebView：QQ/Google OAuth 授权免手工粘 URL
-  webview_flutter: ^4.14.1
   # 交互式图片查看（缩放）：报告 / 扫描单 / 头像
   photo_view: ^0.15.0
   # 首次启动分页引导
@@ -126,7 +119,6 @@ dependencies:
   # About 页 pub 依赖许可清单由 dart_pubspec_licenses 生成
   # （dev_dependencies），运行时只读 lib/oss_licenses.dart，故不在此声明。
 
-  sign_in_with_apple: ^8.2.0
   flutter_svg: ^2.1.0
   share_plus: ^13.3.1
   forui: ^0.27.5
@@ -274,7 +266,6 @@ flutter:
   assets:
     - assets/
     - assets/icon/app_icon.png
-    - assets/icon/oauth/
     - assets/legal/
     - assets/faq/
     - plugins/index.json

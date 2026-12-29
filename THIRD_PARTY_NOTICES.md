@@ -200,9 +200,9 @@ MIT License permission notice (applies to the vendored files above):
 <!-- gen:third-party:start -->
 
 本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。
-共 333 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
+共 325 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
 
-许可分布：BSD-3-Clause 160 · MIT 121 · Apache-2.0 30 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
+许可分布：BSD-3-Clause 156 · MIT 118 · Apache-2.0 29 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
 
 **强 copyleft（AGPL / GPL / LGPL）：无。**
 
@@ -332,7 +332,6 @@ MIT License permission notice (applies to the vendored files above):
 | [`flutter_svg`](https://pub.dev/packages/flutter_svg) | 2.3.0 | MIT |
 | [`flutter_test`](https://pub.dev/packages/flutter_test) | 0.0.0 | BSD-3-Clause（Flutter SDK） |
 | [`flutter_web_plugins`](https://pub.dev/packages/flutter_web_plugins) | 0.0.0 | BSD-3-Clause（Flutter SDK） |
-| [`fluwx`](https://pub.dev/packages/fluwx) | 6.0.6 | Apache-2.0 |
 | [`forui`](https://pub.dev/packages/forui) | 0.27.5 | MIT |
 | [`forui_hooks`](https://pub.dev/packages/forui_hooks) | 0.27.0 | MIT |
 | [`forui_lucide`](https://pub.dev/packages/forui_lucide) | 0.27.0 | MIT |
@@ -458,9 +457,6 @@ MIT License permission notice (applies to the vendored files above):
 | [`shelf`](https://pub.dev/packages/shelf) | 1.4.2 | BSD-3-Clause |
 | [`shelf_web_socket`](https://pub.dev/packages/shelf_web_socket) | 3.0.0 | BSD-3-Clause |
 | [`shimmer`](https://pub.dev/packages/shimmer) | 4.0.0 | BSD-3-Clause |
-| [`sign_in_with_apple`](https://pub.dev/packages/sign_in_with_apple) | 8.2.0 | MIT |
-| [`sign_in_with_apple_platform_interface`](https://pub.dev/packages/sign_in_with_apple_platform_interface) | 2.0.0 | MIT |
-| [`sign_in_with_apple_web`](https://pub.dev/packages/sign_in_with_apple_web) | 3.0.0 | MIT |
 | [`simple_gesture_detector`](https://pub.dev/packages/simple_gesture_detector) | 0.2.1 | Apache-2.0 |
 | [`sky_engine`](https://pub.dev/packages/sky_engine) | 0.0.0 | BSD-3-Clause（Flutter SDK） |
 | [`source_gen`](https://pub.dev/packages/source_gen) | 4.2.3 | BSD-3-Clause |
@@ -525,10 +521,6 @@ MIT License permission notice (applies to the vendored files above):
 | [`web_socket`](https://pub.dev/packages/web_socket) | 1.0.1 | BSD-3-Clause |
 | [`web_socket_channel`](https://pub.dev/packages/web_socket_channel) | 3.0.3 | BSD-3-Clause |
 | [`webdriver`](https://pub.dev/packages/webdriver) | 3.1.0 | Apache-2.0 |
-| [`webview_flutter`](https://pub.dev/packages/webview_flutter) | 4.14.1 | BSD-3-Clause |
-| [`webview_flutter_android`](https://pub.dev/packages/webview_flutter_android) | 4.14.1 | BSD-3-Clause |
-| [`webview_flutter_platform_interface`](https://pub.dev/packages/webview_flutter_platform_interface) | 2.15.1 | BSD-3-Clause |
-| [`webview_flutter_wkwebview`](https://pub.dev/packages/webview_flutter_wkwebview) | 3.27.0 | BSD-3-Clause |
 | [`win32`](https://pub.dev/packages/win32) | 6.3.0 | BSD-3-Clause |
 | [`win32_registry`](https://pub.dev/packages/win32_registry) | 3.0.3 | BSD-3-Clause |
 | [`window_manager`](https://pub.dev/packages/window_manager) | 0.5.2 | MIT |

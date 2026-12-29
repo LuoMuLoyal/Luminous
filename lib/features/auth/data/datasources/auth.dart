@@ -8,6 +8,7 @@ import 'package:luminous/core/network/wire_time.dart';
 import 'package:luminous/features/auth/data/mappers/auth.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
 import 'package:luminous/features/auth/domain/entities/oauth_authorize.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/domain/entities/verification_code.dart';
 import 'package:luminous/features/auth/domain/repositories/auth.dart';
@@ -34,9 +35,8 @@ class LucentAuthRepository implements AuthRepository {
 
   /// Persists [session] tokens to the local session store.
   ///
-  /// Extracted to eliminate the 5× `writeSession` duplication across all
-  /// login methods ([login], [loginWithWechatWeb], [loginWithWechatMobile],
-  /// [loginWithApple], [loginWithQq]).
+  /// Extracted to eliminate the duplicated `writeSession` calls across all
+  /// login methods ([login], [loginWithOAuth]).
   Future<void> _persistSession(AuthSession session) async {
     await _sessionStore.write(
       LucentSessionTokens(
@@ -114,207 +114,69 @@ class LucentAuthRepository implements AuthRepository {
   }
 
   @override
-  TaskEither<LucentFailure, OAuthAuthorizeData> createWechatWebAuthorizeUrl({
+  TaskEither<LucentFailure, List<AuthProvider>> listAuthProviders() {
+    return TaskEither.tryCatch(() async {
+      final response = await _client.auth.listAuthProviders();
+      final body = _requireBody(response.data, 'listAuthProviders');
+      final providers = <AuthProvider>[];
+      for (final item in body.providers) {
+        final id = switch (item.id) {
+          AuthProvidersResponseProvidersIdEnum.logto => OAuthProviderId.logto,
+          AuthProvidersResponseProvidersIdEnum.pocketId =>
+            OAuthProviderId.pocketId,
+          AuthProvidersResponseProvidersIdEnum.unknownDefaultOpenApi => null,
+        };
+        if (id == null) continue;
+        providers.add(
+          AuthProvider(
+            id: id,
+            kind: item.kind == AuthProvidersResponseProvidersKindEnum.passkey
+                ? AuthProviderKind.passkey
+                : AuthProviderKind.oauth,
+          ),
+        );
+      }
+      return providers;
+    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
+  }
+
+  @override
+  TaskEither<LucentFailure, OAuthAuthorizeData> createOAuthAuthorizeUrl(
+    OAuthProviderId provider, {
     String? callbackUri,
   }) {
     return TaskEither.tryCatch(() async {
-      final trimmedCallbackUri = _trimOrNull(callbackUri);
-      final response = await _client.auth.createWechatWebAuthorizeUrl(
-        createWechatWebAuthorizeUrlRequest: CreateWechatWebAuthorizeUrlRequest(
-          callbackUri: trimmedCallbackUri,
+      final response = await _client.auth.createOAuthAuthorizeUrl(
+        provider: provider.wireValue,
+        createOAuthAuthorizeUrlRequest: CreateOAuthAuthorizeUrlRequest(
+          callbackUri: _trimOrNull(callbackUri),
         ),
       );
       return _mapAuthorizeData(
-        _requireBody(response.data, 'createWechatWebAuthorizeUrl'),
+        _requireBody(response.data, 'createOAuthAuthorizeUrl'),
       );
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
   @override
-  TaskEither<LucentFailure, OAuthAuthorizeData>
-  createWechatWebIdentityLinkAuthorizeUrl({String? callbackUri}) {
-    return TaskEither.tryCatch(() async {
-      final trimmedIdentityCallbackUri = _trimOrNull(callbackUri);
-      final response = await _client.account
-          .createWechatWebIdentityLinkAuthorizeUrl(
-            createWechatWebIdentityLinkAuthorizeUrlRequest:
-                CreateWechatWebIdentityLinkAuthorizeUrlRequest(
-                  callbackUri: trimmedIdentityCallbackUri,
-                ),
-          );
-      return _mapAuthorizeData(
-        _requireBody(response.data, 'createWechatWebIdentityLinkAuthorizeUrl'),
-      );
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthSession> loginWithWechatWeb({
+  TaskEither<LucentFailure, AuthSession> loginWithOAuth(
+    OAuthProviderId provider, {
     required String code,
     required String state,
   }) {
     return TaskEither.tryCatch(() async {
-      final response = await _client.auth.loginWithWechatWeb(
-        loginWithWechatWebRequest: LoginWithWechatWebRequest(
+      final response = await _client.auth.loginWithOAuth(
+        provider: provider.wireValue,
+        loginWithOAuthRequest: LoginWithOAuthRequest(
           code: code.trim(),
           state: state.trim(),
         ),
       );
       final session = AuthMapper.toSessionFromLogin(
-        _requireBody(response.data, 'loginWithWechatWeb'),
+        _requireBody(response.data, 'loginWithOAuth'),
       );
       await _persistSession(session);
       return session;
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthSession> loginWithWechatMobile({
-    required String code,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final response = await _client.auth.loginWithWechatMobile(
-        loginWithWechatMobileRequest: LoginWithWechatMobileRequest(
-          code: code.trim(),
-        ),
-      );
-      final session = AuthMapper.toSessionFromLogin(
-        _requireBody(response.data, 'loginWithWechatMobile'),
-      );
-      await _persistSession(session);
-      return session;
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthSession> loginWithApple({
-    required String identityToken,
-    String? authorizationCode,
-    String? givenName,
-    String? familyName,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final response = await _client.auth.loginWithApple(
-        loginWithAppleRequest: LoginWithAppleRequest(
-          identityToken: identityToken,
-          authorizationCode: authorizationCode,
-          givenName: givenName,
-          familyName: familyName,
-        ),
-      );
-      final session = AuthMapper.toSessionFromLogin(
-        _requireBody(response.data, 'loginWithApple'),
-      );
-      await _persistSession(session);
-      return session;
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, OAuthAuthorizeData> createQqAuthorizeUrl({
-    String? callbackUri,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final trimmedQqCallbackUri = _trimOrNull(callbackUri);
-      final response = await _client.auth.createQqAuthorizeUrl(
-        createQqAuthorizeUrlRequest: CreateQqAuthorizeUrlRequest(
-          callbackUri: trimmedQqCallbackUri,
-        ),
-      );
-      return _mapAuthorizeData(
-        _requireBody(response.data, 'createQqAuthorizeUrl'),
-      );
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthSession> loginWithQq({
-    required String code,
-    required String state,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final response = await _client.auth.loginWithQq(
-        loginWithQqRequest: LoginWithQqRequest(
-          code: code.trim(),
-          state: state.trim(),
-        ),
-      );
-      final session = AuthMapper.toSessionFromLogin(
-        _requireBody(response.data, 'loginWithQq'),
-      );
-      await _persistSession(session);
-      return session;
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, OAuthAuthorizeData> createGoogleAuthorizeUrl({
-    String? callbackUri,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final trimmedGoogleCallbackUri = _trimOrNull(callbackUri);
-      final response = await _client.auth.createGoogleAuthorizeUrl(
-        createGoogleAuthorizeUrlRequest: CreateGoogleAuthorizeUrlRequest(
-          callbackUri: trimmedGoogleCallbackUri,
-        ),
-      );
-      return _mapAuthorizeData(
-        _requireBody(response.data, 'createGoogleAuthorizeUrl'),
-      );
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthSession> loginWithGoogle({
-    required String code,
-    required String state,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final response = await _client.auth.loginWithGoogle(
-        loginWithGoogleRequest: LoginWithGoogleRequest(
-          code: code.trim(),
-          state: state.trim(),
-        ),
-      );
-      final session = AuthMapper.toSessionFromLogin(
-        _requireBody(response.data, 'loginWithGoogle'),
-      );
-      await _persistSession(session);
-      return session;
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthUser> linkWechatWebIdentity({
-    required String code,
-    required String state,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final response = await _client.account.linkWechatWebIdentity(
-        linkWechatWebIdentityRequest: LinkWechatWebIdentityRequest(
-          code: code.trim(),
-          state: state.trim(),
-        ),
-      );
-      return _authUserFromAccount(
-        _requireBody(response.data, 'linkWechatWebIdentity'),
-      );
-    }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
-  }
-
-  @override
-  TaskEither<LucentFailure, AuthUser> linkWechatMobileIdentity({
-    required String code,
-  }) {
-    return TaskEither.tryCatch(() async {
-      final response = await _client.account.linkWechatMobileIdentity(
-        linkWechatMobileIdentityRequest: LinkWechatMobileIdentityRequest(
-          code: code.trim(),
-        ),
-      );
-      return _authUserFromAccount(
-        _requireBody(response.data, 'linkWechatMobileIdentity'),
-      );
     }, (error, stackTrace) => LucentErrorMapper.fromObject(error));
   }
 
@@ -592,6 +454,7 @@ class LucentAuthRepository implements AuthRepository {
       authorizeUrl: dto.authorizeUrl,
       state: dto.state,
       expiresInSeconds: dto.expiresIn.toInt(),
+      callbackUri: dto.callbackUri,
     );
   }
 

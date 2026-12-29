@@ -195,9 +195,6 @@
 							com.apple.Push = {
 								enabled = 1;
 							};
-							com.apple.SignInWithApple = {
-								enabled = 1;
-							};
 						};
 					};
 				};

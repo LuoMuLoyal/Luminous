@@ -1,62 +1,57 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/widgets/shared/oauth_deep_link.dart';
 
 void main() {
   group('parseOAuthDeepLink', () {
-    test('parses an https callback link', () {
+    test('parses an https Logto callback link', () {
       final link = parseOAuthDeepLink(
-        Uri.parse('https://api.example.com/login/oauth/qq?code=c1&state=s1'),
+        Uri.parse('https://api.example.com/login/oauth/logto?code=c1&state=s1'),
       );
 
       expect(link, isNotNull);
-      expect(link!.provider, OAuthDeepLinkProvider.qq);
+      expect(link!.provider, OAuthProviderId.logto);
       expect(link.code, 'c1');
       expect(link.state, 's1');
     });
 
-    test('parses a custom-scheme callback link (single slash)', () {
+    test('parses a custom-scheme Pocket ID callback link (single slash)', () {
       final link = parseOAuthDeepLink(
-        Uri.parse('com.devluo.luminous://login/oauth/wechat?code=c2&state=s2'),
+        Uri.parse(
+          'com.devluo.luminous://login/oauth/pocket-id?code=c2&state=s2',
+        ),
       );
 
       expect(link, isNotNull);
-      expect(link!.provider, OAuthDeepLinkProvider.wechat);
+      expect(link!.provider, OAuthProviderId.pocketId);
       expect(link.code, 'c2');
       expect(link.state, 's2');
     });
 
     test('parses a custom-scheme callback link (triple slash)', () {
       final link = parseOAuthDeepLink(
-        Uri.parse('com.devluo.luminous:///login/oauth/wechat?code=c2&state=s2'),
-      );
-
-      expect(link, isNotNull);
-      expect(link!.provider, OAuthDeepLinkProvider.wechat);
-      expect(link.code, 'c2');
-    });
-
-    test('parses google callbacks', () {
-      final link = parseOAuthDeepLink(
         Uri.parse(
-          'https://api.example.com/login/oauth/google?code=c3&state=s3',
+          'com.devluo.luminous:///login/oauth/pocket-id?code=c2&state=s2',
         ),
       );
 
-      expect(link?.provider, OAuthDeepLinkProvider.google);
+      expect(link, isNotNull);
+      expect(link!.provider, OAuthProviderId.pocketId);
+      expect(link.code, 'c2');
     });
 
     test('tolerates a trailing slash on the path', () {
       final link = parseOAuthDeepLink(
-        Uri.parse('com.devluo.luminous://login/oauth/qq/?code=c1&state=s1'),
+        Uri.parse('com.devluo.luminous://login/oauth/logto/?code=c1&state=s1'),
       );
 
-      expect(link?.provider, OAuthDeepLinkProvider.qq);
+      expect(link?.provider, OAuthProviderId.logto);
     });
 
     test('carries returnTo when present', () {
       final link = parseOAuthDeepLink(
         Uri.parse(
-          'https://api.example.com/login/oauth/qq'
+          'https://api.example.com/login/oauth/logto'
           '?code=c1&state=s1&returnTo=%2Frecord%2F123',
         ),
       );
@@ -71,10 +66,21 @@ void main() {
       );
     });
 
+    test('returns null for legacy provider paths', () {
+      expect(
+        parseOAuthDeepLink(
+          Uri.parse(
+            'https://api.example.com/login/oauth/wechat?code=c1&state=s1',
+          ),
+        ),
+        isNull,
+      );
+    });
+
     test('returns null when code is missing', () {
       expect(
         parseOAuthDeepLink(
-          Uri.parse('https://api.example.com/login/oauth/qq?state=s1'),
+          Uri.parse('https://api.example.com/login/oauth/logto?state=s1'),
         ),
         isNull,
       );
@@ -82,7 +88,7 @@ void main() {
 
     test('uses fallbackState for a bare-code payload', () {
       final link = parseOAuthDeepLink(
-        Uri.parse('https://api.example.com/login/oauth/wechat?code=c9'),
+        Uri.parse('https://api.example.com/login/oauth/logto?code=c9'),
         fallbackState: 'fallback',
       );
 

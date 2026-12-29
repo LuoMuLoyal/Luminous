@@ -202,7 +202,7 @@ void main() {
     final remote = E2eLucentAuthRepository();
     final container = await pumpOfflineApp(
       tester,
-      authSessionOverride: SignedInWithWechatIdentityAuthSessionNotifier.new,
+      authSessionOverride: SignedInWithLogtoIdentityAuthSessionNotifier.new,
       authRepository: remote,
     );
 

@@ -4,7 +4,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:luminous/core/design/design.dart';
-import 'package:luminous/core/feedback/toast.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
@@ -19,9 +18,7 @@ import 'package:luminous/features/auth/presentation/widgets/shared/auth_scroll_b
 import 'package:material_ui/material_ui.dart';
 
 class AccountManagePage extends HookConsumerWidget {
-  const AccountManagePage({super.key, this.wechatCode, this.wechatState});
-  final String? wechatCode;
-  final String? wechatState;
+  const AccountManagePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +39,6 @@ class AccountManagePage extends HookConsumerWidget {
     final deletePasswordController = useTextEditingController();
     final deleteCodeController = useTextEditingController();
     final formUserId = useRef<String?>(null);
-    final wechatIdentityLinkStarted = useRef(false);
 
     // Sync controllers when user changes
     useEffect(() {
@@ -52,54 +48,6 @@ class AccountManagePage extends HookConsumerWidget {
       nicknameController.text = user.nickname ?? '';
       return null;
     }, [user?.id]);
-
-    Future<void> completeWechatIdentityLink(String code, String state) async {
-      final ok = await ref
-          .read(authAccountProvider.notifier)
-          .completeWechatWebIdentityLink(code: code, state: state);
-      if (!context.mounted) return;
-      if (ok) {
-        await Toast.show(context, l10n.authIdentityLinkSuccess);
-        if (context.mounted) context.go(Routes.account);
-      }
-    }
-
-    void maybeCompleteWechatIdentityLink() {
-      if (wechatIdentityLinkStarted.value ||
-          wechatCode?.isNotEmpty != true ||
-          wechatState?.isNotEmpty != true) {
-        return;
-      }
-      final s = ref.read(authSessionProvider);
-      if (s.isLoading) return;
-      wechatIdentityLinkStarted.value = true;
-      if (!s.canAccessProtectedData) {
-        context.go(loginRouteForReturnTo('/account'));
-        return;
-      }
-      unawaited(completeWechatIdentityLink(wechatCode!, wechatState!));
-    }
-
-    // Handle OAuth callback on first build
-    useEffect(() {
-      if ((wechatCode?.isNotEmpty ?? false) &&
-          (wechatState?.isNotEmpty ?? false)) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          maybeCompleteWechatIdentityLink();
-        });
-      }
-      return null;
-    }, []);
-
-    // Handle OAuth in subsequent builds
-    if ((wechatCode?.isNotEmpty ?? false) &&
-        (wechatState?.isNotEmpty ?? false) &&
-        !wechatIdentityLinkStarted.value &&
-        !session.isLoading) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        maybeCompleteWechatIdentityLink();
-      });
-    }
 
     return PageScaffold(
       title: l10n.authAccountManageFormTitle,

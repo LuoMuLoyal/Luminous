@@ -104,9 +104,6 @@ class SecurityCenterPage extends ConsumerWidget {
             LinkedIdentitiesSection(
               user: user,
               isSubmitting: accountState.isSubmitting,
-              onLinkWechat: () async {
-                await startWechatIdentityLink(context, l10n, ref);
-              },
               onUnlink: (identity) async {
                 final confirmed = await confirmUnlinkIdentity(
                   context,
@@ -130,7 +127,6 @@ class SecurityCenterPage extends ConsumerWidget {
                   await Toast.show(context, l10n.authIdentityUnlinkSuccess);
                 }
               },
-              showWechatLink: false,
             ),
             const SizedBox(height: Spacing.xl2),
 

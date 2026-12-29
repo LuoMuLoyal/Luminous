@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
 import 'package:luminous/features/auth/domain/entities/oauth_authorize.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/domain/entities/verification_code.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -28,54 +29,17 @@ abstract interface class AuthRepository {
     required String refreshToken,
   });
 
-  TaskEither<LucentFailure, OAuthAuthorizeData> createWechatWebAuthorizeUrl({
+  TaskEither<LucentFailure, List<AuthProvider>> listAuthProviders();
+
+  TaskEither<LucentFailure, OAuthAuthorizeData> createOAuthAuthorizeUrl(
+    OAuthProviderId provider, {
     String? callbackUri,
   });
 
-  TaskEither<LucentFailure, OAuthAuthorizeData>
-  createWechatWebIdentityLinkAuthorizeUrl({String? callbackUri});
-
-  TaskEither<LucentFailure, AuthSession> loginWithWechatWeb({
+  TaskEither<LucentFailure, AuthSession> loginWithOAuth(
+    OAuthProviderId provider, {
     required String code,
     required String state,
-  });
-
-  TaskEither<LucentFailure, AuthSession> loginWithWechatMobile({
-    required String code,
-  });
-
-  TaskEither<LucentFailure, AuthSession> loginWithApple({
-    required String identityToken,
-    String? authorizationCode,
-    String? givenName,
-    String? familyName,
-  });
-
-  TaskEither<LucentFailure, OAuthAuthorizeData> createQqAuthorizeUrl({
-    String? callbackUri,
-  });
-
-  TaskEither<LucentFailure, AuthSession> loginWithQq({
-    required String code,
-    required String state,
-  });
-
-  TaskEither<LucentFailure, OAuthAuthorizeData> createGoogleAuthorizeUrl({
-    String? callbackUri,
-  });
-
-  TaskEither<LucentFailure, AuthSession> loginWithGoogle({
-    required String code,
-    required String state,
-  });
-
-  TaskEither<LucentFailure, AuthUser> linkWechatWebIdentity({
-    required String code,
-    required String state,
-  });
-
-  TaskEither<LucentFailure, AuthUser> linkWechatMobileIdentity({
-    required String code,
   });
 
   TaskEither<LucentFailure, VerificationCooldown> sendVerificationCode({

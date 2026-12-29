@@ -49,10 +49,6 @@ abstract final class EnvReader {
         return const String.fromEnvironment('LUCENT_PROD_BASE_URL');
       case EnvKey.e2eLucentBaseUrl:
         return const String.fromEnvironment('E2E_LUCENT_BASE_URL');
-      case EnvKey.wechatMobileAppId:
-        return const String.fromEnvironment('WECHAT_MOBILE_APP_ID');
-      case EnvKey.wechatIosUniversalLink:
-        return const String.fromEnvironment('WECHAT_IOS_UNIVERSAL_LINK');
       case EnvKey.e2eTestEmail:
         return const String.fromEnvironment('E2E_TEST_EMAIL');
       case EnvKey.e2eTestPassword:

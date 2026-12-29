@@ -1,310 +1,145 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
-import 'package:luminous/core/logger/log_level.dart';
-import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/router/external_url_launcher.dart';
-import 'package:luminous/features/auth/presentation/controllers/oauth_webview.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/pages/oauth/oauth_navigation.dart';
 import 'package:luminous/features/auth/presentation/pages/oauth/oauth_uris.dart';
 import 'package:luminous/features/auth/presentation/providers/oauth/oauth_login.dart';
-import 'package:luminous/features/auth/presentation/widgets/shared/oauth_callback_parser.dart';
-import 'package:luminous/features/auth/presentation/widgets/shared/oauth_deep_link.dart';
+import 'package:luminous/features/auth/presentation/providers/shared/data_access.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
-// =========================
-//  WeChat
-// =========================
-
-Future<void> startWechatLogin(
+/// Starts a generic OIDC login through the system browser.
+///
+/// Web returns through the same-origin callback route. Native returns through
+/// the configured deep link, or through a loopback HTTP callback server when
+/// no deep link is configured — never a manual copy/paste step.
+Future<void> startOAuthLogin(
   BuildContext context,
   WidgetRef ref,
   OAuthLoginController oauthController,
-  AppLocalizations l10n, {
+  AppLocalizations l10n,
+  OAuthProviderId provider, {
   String? returnTo,
 }) async {
-  final attempt = await oauthController.startWechatLogin(
-    webCallbackUri: webWechatCallbackUri(returnTo: returnTo),
-  );
-  if (!context.mounted) return;
+  oauthController.cancelPendingLoopback();
 
-  switch (attempt) {
-    case WechatLoginCompleted():
-      goAfterLogin(context, returnTo: returnTo, fallbackHome: true);
-    case WechatLoginWebFallback(:final authorizeUrl):
-      final opened = await ref
-          .read(externalUrlLauncherProvider)
-          .open(Uri.parse(authorizeUrl));
-      if (!context.mounted) return;
-      if (!opened) {
-        await Toast.show(context, l10n.authWechatBrowserOpenFailed);
+  String? callbackUri;
+  OAuthCallbackServer? loopback;
+  if (kIsWeb) {
+    callbackUri = webOAuthCallbackUri(provider, returnTo: returnTo);
+  } else {
+    callbackUri = nativeOAuthCallbackUri(provider, returnTo: returnTo);
+    if (callbackUri == null) {
+      try {
+        loopback = await ref
+            .read(oauthLoopbackCallbackListenerProvider)
+            .start(provider);
+        oauthController.attachLoopbackServer(loopback);
+        callbackUri = loopback.callbackUri.toString();
+      } catch (_) {
+        if (!context.mounted) return;
+        await Toast.show(context, l10n.authOAuthCallbackUnavailable);
         return;
       }
-      await Toast.show(context, l10n.authWechatAuthorizeOpened);
-    case WechatLoginFailed():
-      // Error is in oauthState.error — toast is shown via state
-      break;
+    }
   }
-}
 
-Future<void> completeWechatLoginFromInput(
-  BuildContext context,
-  OAuthLoginController oauthController,
-  AppLocalizations l10n, {
-  required TextEditingController callbackController,
-  required String? fallbackState,
-  String? returnTo,
-}) async {
-  final callback = OAuthCallbackParser.parse(
-    callbackController.text,
-    fallbackState,
+  final authorize = await oauthController.startOAuthLogin(
+    provider,
+    callbackUri: callbackUri,
   );
-  if (callback == null) {
-    final message = callbackController.text.trim().isEmpty
-        ? l10n.authWechatCallbackRequiredToast
-        : l10n.authWechatCallbackInvalidToast;
-    await Toast.show(context, message);
+  if (!context.mounted) {
+    if (loopback != null) {
+      await oauthController.releaseLoopbackServer(loopback);
+    }
     return;
   }
-  final session = await oauthController.completeWechatLogin(
-    code: callback.code,
-    state: callback.state,
-  );
-  if (session == null || !context.mounted) return;
-  goAfterLogin(context, returnTo: returnTo, fallbackHome: true);
-}
-
-// =========================
-//  QQ
-// =========================
-
-Future<void> startQqLogin(
-  BuildContext context,
-  WidgetRef ref,
-  OAuthLoginController oauthController,
-  AppLocalizations l10n, {
-  String? returnTo,
-}) async {
-  final callbackUri = nativeOAuthCallbackUri(
-    Routes.loginOauthQq,
-    returnTo: returnTo,
-  );
-
-  // Native path: authorize inside the app so the user never has to copy a URL.
-  // Falls back to the external browser when no deep-link host is configured or
-  // the platform has no WebView implementation.
-  if (callbackUri != null && isOAuthWebViewSupported) {
-    final authorizeUrl = await oauthController.startQqLogin(
-      webCallbackUri: callbackUri,
+  if (authorize == null) {
+    if (loopback != null) {
+      await oauthController.releaseLoopbackServer(loopback);
+    }
+    final message = userMessageOrNull(
+      ref.read(oauthLoginProvider).error,
+      l10n: l10n,
     );
-    if (authorizeUrl == null || !context.mounted) return;
-
-    final result = await openOAuthWebView(
-      context: context,
-      authorizeUrl: authorizeUrl,
-      callbackUri: Uri.parse(callbackUri),
-      title: l10n.authOAuthWebViewTitle,
-    );
-    if (!context.mounted) return;
-
-    switch (result) {
-      case OAuthWebViewCallback(:final uri):
-        final link = parseOAuthDeepLink(uri);
-        if (link == null) return;
-        final session = await oauthController.completeQqLogin(
-          code: link.code,
-          state: link.state,
-        );
-        if (session == null || !context.mounted) return;
-        goAfterLogin(
-          context,
-          returnTo: link.returnTo ?? returnTo,
-          fallbackHome: true,
-        );
-      case OAuthWebViewDismissed(:final loadFailed):
-        await Toast.show(
-          context,
-          loadFailed
-              ? l10n.authOAuthWebViewLoadFailed
-              : l10n.authOAuthWebViewCancelled,
-        );
+    if (message != null && context.mounted) {
+      await Toast.show(context, message);
     }
     return;
   }
 
-  final authorizeUrl = await oauthController.startQqLogin(
-    webCallbackUri: webQqCallbackUri(returnTo: returnTo),
-  );
-  if (authorizeUrl == null || !context.mounted) return;
-
   final opened = await ref
       .read(externalUrlLauncherProvider)
-      .open(Uri.parse(authorizeUrl));
-  if (!context.mounted) return;
-  if (!opened) {
-    await Toast.show(context, l10n.authQqBrowserOpenFailed);
-    return;
-  }
-  await Toast.show(context, l10n.authQqAuthorizeOpened);
-}
-
-Future<void> completeQqLoginFromInput(
-  BuildContext context,
-  OAuthLoginController oauthController,
-  AppLocalizations l10n, {
-  required TextEditingController callbackController,
-  required String? fallbackState,
-  String? returnTo,
-}) async {
-  final callback = OAuthCallbackParser.parse(
-    callbackController.text,
-    fallbackState,
-  );
-  if (callback == null) {
-    final message = callbackController.text.trim().isEmpty
-        ? l10n.authQqCallbackRequiredToast
-        : l10n.authQqCallbackInvalidToast;
-    await Toast.show(context, message);
-    return;
-  }
-  final session = await oauthController.completeQqLogin(
-    code: callback.code,
-    state: callback.state,
-  );
-  if (session == null || !context.mounted) return;
-  goAfterLogin(context, returnTo: returnTo, fallbackHome: true);
-}
-
-// =========================
-//  Google
-// =========================
-
-Future<void> startGoogleLogin(
-  BuildContext context,
-  WidgetRef ref,
-  OAuthLoginController oauthController,
-  AppLocalizations l10n, {
-  String? returnTo,
-}) async {
-  final callbackUri = nativeOAuthCallbackUri(
-    Routes.loginOauthGoogle,
-    returnTo: returnTo,
-  );
-
-  if (callbackUri != null && isOAuthWebViewSupported) {
-    final authorizeUrl = await oauthController.startGoogleLogin(
-      webCallbackUri: callbackUri,
-    );
-    if (authorizeUrl == null || !context.mounted) return;
-
-    final result = await openOAuthWebView(
-      context: context,
-      authorizeUrl: authorizeUrl,
-      callbackUri: Uri.parse(callbackUri),
-      title: l10n.authOAuthWebViewTitle,
-    );
-    if (!context.mounted) return;
-
-    switch (result) {
-      case OAuthWebViewCallback(:final uri):
-        final link = parseOAuthDeepLink(uri);
-        if (link == null) return;
-        final session = await oauthController.completeGoogleLogin(
-          code: link.code,
-          state: link.state,
-        );
-        if (session == null || !context.mounted) return;
-        goAfterLogin(
-          context,
-          returnTo: link.returnTo ?? returnTo,
-          fallbackHome: true,
-        );
-      case OAuthWebViewDismissed(:final loadFailed):
-        await Toast.show(
-          context,
-          loadFailed
-              ? l10n.authOAuthWebViewLoadFailed
-              : l10n.authOAuthWebViewCancelled,
-        );
+      .open(Uri.parse(authorize.authorizeUrl));
+  if (!context.mounted || !opened) {
+    if (loopback != null) {
+      await oauthController.releaseLoopbackServer(loopback);
+    }
+    if (context.mounted) {
+      await Toast.show(context, l10n.authOAuthBrowserOpenFailed);
     }
     return;
   }
 
-  final authorizeUrl = await oauthController.startGoogleLogin(
-    webCallbackUri: webGoogleCallbackUri(returnTo: returnTo),
-  );
-  if (authorizeUrl == null || !context.mounted) return;
-
-  final opened = await ref
-      .read(externalUrlLauncherProvider)
-      .open(Uri.parse(authorizeUrl));
-  if (!context.mounted) return;
-  if (!opened) {
-    await Toast.show(context, l10n.authGoogleBrowserOpenFailed);
+  await Toast.show(context, l10n.authOAuthBrowserOpened);
+  if (!context.mounted) {
+    if (loopback != null) {
+      await oauthController.releaseLoopbackServer(loopback);
+    }
     return;
   }
-  await Toast.show(context, l10n.authGoogleAuthorizeOpened);
-}
 
-Future<void> completeGoogleLoginFromInput(
-  BuildContext context,
-  OAuthLoginController oauthController,
-  AppLocalizations l10n, {
-  required TextEditingController callbackController,
-  required String? fallbackState,
-  String? returnTo,
-}) async {
-  final callback = OAuthCallbackParser.parse(
-    callbackController.text,
-    fallbackState,
-  );
-  if (callback == null) {
-    final message = callbackController.text.trim().isEmpty
-        ? l10n.authGoogleCallbackRequiredToast
-        : l10n.authGoogleCallbackInvalidToast;
-    await Toast.show(context, message);
-    return;
+  if (loopback != null) {
+    unawaited(
+      _awaitLoopbackCallback(
+        context: context,
+        ref: ref,
+        oauthController: oauthController,
+        l10n: l10n,
+        provider: provider,
+        returnTo: returnTo,
+        server: loopback,
+      ),
+    );
   }
-  final session = await oauthController.completeGoogleLogin(
-    code: callback.code,
-    state: callback.state,
-  );
-  if (session == null || !context.mounted) return;
-  goAfterLogin(context, returnTo: returnTo, fallbackHome: true);
 }
 
-// =========================
-//  Apple
-// =========================
-
-Future<void> startAppleLogin(
-  BuildContext context,
-  WidgetRef ref,
-  OAuthLoginController oauthController,
-  AppLocalizations l10n, {
-  String? returnTo,
+/// Waits for the browser redirect and completes the login automatically.
+Future<void> _awaitLoopbackCallback({
+  required BuildContext context,
+  required WidgetRef ref,
+  required OAuthLoginController oauthController,
+  required AppLocalizations l10n,
+  required OAuthProviderId provider,
+  required String? returnTo,
+  required OAuthCallbackServer server,
 }) async {
-  if (!context.mounted) return;
-  final failMessage = l10n.authAppleSignInFailed;
   try {
-    final credential = await SignInWithApple.getAppleIDCredential(
-      scopes: [
-        AppleIDAuthorizationScopes.email,
-        AppleIDAuthorizationScopes.fullName,
-      ],
+    final payload = await server.callback;
+    final session = await oauthController.completeOAuthLogin(
+      provider: provider,
+      code: payload.code,
+      state: payload.state,
     );
-    if (!context.mounted) return;
-    final session = await oauthController.loginWithApple(
-      identityToken: credential.identityToken ?? '',
-      authorizationCode: credential.authorizationCode,
-      givenName: credential.givenName,
-      familyName: credential.familyName,
-    );
-    if (session == null || !context.mounted) return;
-    goAfterLogin(context, returnTo: returnTo, fallbackHome: true);
-  } catch (e, st) {
-    ref.read(talkerProvider).warning('startAppleLogin: failed: $e', st);
-    if (context.mounted) await Toast.show(context, failMessage);
+    if (session != null && context.mounted) {
+      goAfterLogin(context, returnTo: returnTo, fallbackHome: true);
+    } else if (session == null && context.mounted) {
+      final message = userMessageOrNull(
+        ref.read(oauthLoginProvider).error,
+        l10n: l10n,
+      );
+      if (message != null && context.mounted) {
+        await Toast.show(context, message);
+      }
+    }
+  } catch (_) {
+    // Closing the server (navigation away / a new attempt) cancels the wait.
+  } finally {
+    await oauthController.releaseLoopbackServer(server);
   }
 }

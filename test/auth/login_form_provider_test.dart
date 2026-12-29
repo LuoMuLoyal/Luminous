@@ -1,14 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/auth/auth.dart';
-import 'package:luminous/core/router/external_url_launcher.dart';
-import 'package:luminous/features/auth/data/datasources/wechat/callback/desktop_oauth_callback_listener.dart';
-import 'package:luminous/features/auth/data/datasources/wechat/callback/desktop_oauth_callback_server.dart';
-import 'package:luminous/features/auth/data/datasources/wechat/client/mobile_auth_client.dart';
-import 'package:luminous/features/auth/presentation/providers/account/account.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/providers/oauth/oauth_login.dart';
 
 import '../helpers/kv_test_store.dart';
@@ -19,312 +13,93 @@ void main() {
     KvTestStore.install();
   });
 
-  test('startWechatMobileLogin completes SDK callback login', () async {
+  test('loadProviders exposes configured providers from Lucent', () async {
     final remote = FakeLucentAuthRepository();
-    final mobileClient = _FakeWechatMobileAuthClient(code: 'mobile-code');
     final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(remote),
-        wechatMobileAuthClientProvider.overrideWithValue(mobileClient),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
     );
     addTearDown(container.dispose);
 
-    final session = await container
-        .read(oauthLoginProvider.notifier)
-        .startWechatMobileLogin();
+    await container.read(oauthLoginProvider.notifier).loadProviders();
 
-    expect(session, isNotNull);
-    expect(mobileClient.authorizeCalled, isTrue);
-    expect(remote.wechatMobileCallbackCode, 'mobile-code');
-    expect(container.read(authSessionProvider).isAuthenticated, isTrue);
-    expect(
-      container.read(authSessionProvider).userSnapshot?.nickname,
-      'WxMobile',
-    );
+    final state = container.read(oauthLoginProvider);
+    expect(remote.listProvidersCalled, isTrue);
+    expect(state.providersLoaded, isTrue);
+    expect(state.providers.map((provider) => provider.id), [
+      OAuthProviderId.logto,
+      OAuthProviderId.pocketId,
+    ]);
+    expect(state.providers.last.kind, AuthProviderKind.passkey);
   });
 
-  test('startWechatDesktopLogin completes desktop callback login', () async {
-    final remote = FakeLucentAuthRepository();
-    final launcher = _FakeExternalUrlLauncher();
-    final callbackCompleter = Completer<WechatOAuthCallback>();
-    var isCallbackServerClosed = false;
-    final callbackServer = WechatDesktopOAuthCallbackServer(
-      callbackUri: Uri.parse('http://127.0.0.1:49152/oauth/wechat'),
-      callback: callbackCompleter.future,
-      close: () async {
-        isCallbackServerClosed = true;
-      },
-    );
-    final listener = _FakeWechatDesktopOAuthCallbackListener(callbackServer);
+  test('loadProviders tolerates an empty provider list', () async {
+    final remote = FakeLucentAuthRepository()..providers = const [];
     final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(remote),
-        externalUrlLauncherProvider.overrideWithValue(launcher),
-        wechatDesktopOAuthCallbackListenerProvider.overrideWithValue(listener),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
     );
     addTearDown(container.dispose);
 
-    final loginFuture = container
-        .read(oauthLoginProvider.notifier)
-        .startWechatDesktopLogin();
-    await Future<void>.delayed(Duration.zero);
-    callbackCompleter.complete(
-      const WechatOAuthCallback(code: 'wechat-code', state: 'state-1'),
-    );
-    final session = await loginFuture;
+    await container.read(oauthLoginProvider.notifier).loadProviders();
 
-    expect(session, isNotNull);
-    expect(remote.createWechatAuthorizeCalled, isTrue);
-    expect(
-      remote.wechatAuthorizeCallbackUri,
-      'http://127.0.0.1:49152/oauth/wechat',
-    );
-    expect(
-      launcher.openedUri.toString(),
-      'https://open.weixin.qq.com/connect/qrconnect?state=state-1',
-    );
-    expect(remote.wechatCallbackCode, 'wechat-code');
-    expect(remote.wechatCallbackState, 'state-1');
-    expect(isCallbackServerClosed, isTrue);
-    expect(container.read(authSessionProvider).isAuthenticated, isTrue);
+    final state = container.read(oauthLoginProvider);
+    expect(state.providers, isEmpty);
+    expect(state.error, isNull);
   });
 
-  test('startWechatDesktopLogin ignores mismatched callback state', () async {
+  test('startOAuthLogin requests an authorize URL for the provider', () async {
     final remote = FakeLucentAuthRepository();
-    final launcher = _FakeExternalUrlLauncher();
-    final callbackCompleter = Completer<WechatOAuthCallback>();
-    var isCallbackServerClosed = false;
-    final callbackServer = WechatDesktopOAuthCallbackServer(
-      callbackUri: Uri.parse('http://127.0.0.1:49152/oauth/wechat'),
-      callback: callbackCompleter.future,
-      close: () async {
-        isCallbackServerClosed = true;
-      },
-    );
-    final listener = _FakeWechatDesktopOAuthCallbackListener(callbackServer);
     final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(remote),
-        externalUrlLauncherProvider.overrideWithValue(launcher),
-        wechatDesktopOAuthCallbackListenerProvider.overrideWithValue(listener),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
     );
     addTearDown(container.dispose);
 
-    final loginFuture = container
+    final authorize = await container
         .read(oauthLoginProvider.notifier)
-        .startWechatDesktopLogin();
-    await Future<void>.delayed(Duration.zero);
-    callbackCompleter.complete(
-      const WechatOAuthCallback(code: 'wechat-code', state: 'wrong-state'),
-    );
-    final session = await loginFuture;
+        .startOAuthLogin(
+          OAuthProviderId.pocketId,
+          callbackUri: 'https://app.example.com/login/oauth/pocket-id',
+        );
 
-    expect(session, isNull);
-    expect(remote.wechatCallbackCode, isNull);
-    expect(remote.wechatCallbackState, isNull);
-    expect(isCallbackServerClosed, isTrue);
-    expect(container.read(authSessionProvider).isAuthenticated, isFalse);
+    expect(authorize, isNotNull);
+    expect(remote.createOAuthAuthorizeCalled, isTrue);
+    expect(remote.authorizeProvider, OAuthProviderId.pocketId);
+    expect(
+      remote.oauthAuthorizeCallbackUri,
+      'https://app.example.com/login/oauth/pocket-id',
+    );
+    final state = container.read(oauthLoginProvider);
+    expect(state.activeProvider, OAuthProviderId.pocketId);
+    expect(authorize!.state, 'state-pocket-id');
+    expect(state.isStarting, isFalse);
   });
 
   test(
-    'startWechatIdentityLink completes mobile SDK identity linking',
+    'completeOAuthLogin exchanges the code and applies the session',
     () async {
       final remote = FakeLucentAuthRepository();
-      final mobileClient = _FakeWechatMobileAuthClient(
-        code: 'mobile-link-code',
-      );
       final container = ProviderContainer(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(remote),
-          wechatMobileAuthClientProvider.overrideWithValue(mobileClient),
-          authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
-        ],
+        overrides: [authRepositoryProvider.overrideWithValue(remote)],
       );
       addTearDown(container.dispose);
 
-      final result = await container
-          .read(authAccountProvider.notifier)
-          .startWechatIdentityLink();
+      final session = await container
+          .read(oauthLoginProvider.notifier)
+          .completeOAuthLogin(
+            provider: OAuthProviderId.logto,
+            code: '  auth-code  ',
+            state: '  state-logto  ',
+          );
 
-      expect(result, WechatIdentityLinkResult.completed);
-      expect(mobileClient.authorizeCalled, isTrue);
-      expect(remote.wechatMobileIdentityLinkCallbackCode, 'mobile-link-code');
+      expect(session, isNotNull);
+      expect(remote.oauthCallbackProvider, OAuthProviderId.logto);
+      expect(remote.oauthCallbackCode, '  auth-code  ');
+      expect(remote.oauthCallbackState, '  state-logto  ');
+      expect(container.read(authSessionProvider).isAuthenticated, isTrue);
       expect(
-        container
-            .read(authSessionProvider)
-            .userSnapshot
-            ?.linkedIdentities
-            .single
-            .provider,
-        'wechat_mobile',
+        container.read(authSessionProvider).userSnapshot?.nickname,
+        'OAuthUser',
       );
+      expect(container.read(oauthLoginProvider).isCompleting, isFalse);
     },
   );
-
-  test('startWechatIdentityLink completes desktop identity linking', () async {
-    final remote = FakeLucentAuthRepository();
-    final launcher = _FakeExternalUrlLauncher();
-    final callbackCompleter = Completer<WechatOAuthCallback>();
-    var isCallbackServerClosed = false;
-    final callbackServer = WechatDesktopOAuthCallbackServer(
-      callbackUri: Uri.parse('http://127.0.0.1:49152/oauth/wechat'),
-      callback: callbackCompleter.future,
-      close: () async {
-        isCallbackServerClosed = true;
-      },
-    );
-    final listener = _FakeWechatDesktopOAuthCallbackListener(callbackServer);
-    final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(remote),
-        externalUrlLauncherProvider.overrideWithValue(launcher),
-        wechatDesktopOAuthCallbackListenerProvider.overrideWithValue(listener),
-        wechatMobileAuthClientProvider.overrideWithValue(
-          _UnsupportedWechatMobileAuthClient(),
-        ),
-        authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    final linkFuture = container
-        .read(authAccountProvider.notifier)
-        .startWechatIdentityLink();
-    await Future<void>.delayed(Duration.zero);
-    callbackCompleter.complete(
-      const WechatOAuthCallback(
-        code: 'wechat-link-code',
-        state: 'link-state-1',
-      ),
-    );
-    final result = await linkFuture;
-
-    expect(result, WechatIdentityLinkResult.completed);
-    expect(remote.createWechatIdentityLinkAuthorizeCalled, isTrue);
-    expect(
-      remote.wechatIdentityLinkAuthorizeCallbackUri,
-      'http://127.0.0.1:49152/oauth/wechat',
-    );
-    expect(
-      launcher.openedUri.toString(),
-      'https://open.weixin.qq.com/connect/qrconnect?state=link-state-1',
-    );
-    expect(remote.wechatIdentityLinkCallbackCode, 'wechat-link-code');
-    expect(remote.wechatIdentityLinkCallbackState, 'link-state-1');
-    expect(isCallbackServerClosed, isTrue);
-    expect(
-      container
-          .read(authSessionProvider)
-          .userSnapshot
-          ?.linkedIdentities
-          .single
-          .provider,
-      'wechat_web',
-    );
-  });
-
-  test(
-    'startWechatIdentityLink ignores mismatched desktop callback state',
-    () async {
-      final remote = FakeLucentAuthRepository();
-      final launcher = _FakeExternalUrlLauncher();
-      final callbackCompleter = Completer<WechatOAuthCallback>();
-      var isCallbackServerClosed = false;
-      final callbackServer = WechatDesktopOAuthCallbackServer(
-        callbackUri: Uri.parse('http://127.0.0.1:49152/oauth/wechat'),
-        callback: callbackCompleter.future,
-        close: () async {
-          isCallbackServerClosed = true;
-        },
-      );
-      final listener = _FakeWechatDesktopOAuthCallbackListener(callbackServer);
-      final container = ProviderContainer(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(remote),
-          externalUrlLauncherProvider.overrideWithValue(launcher),
-          wechatDesktopOAuthCallbackListenerProvider.overrideWithValue(
-            listener,
-          ),
-          wechatMobileAuthClientProvider.overrideWithValue(
-            _UnsupportedWechatMobileAuthClient(),
-          ),
-          authSessionProvider.overrideWith(() => SignedInAuthSessionNotifier()),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final linkFuture = container
-          .read(authAccountProvider.notifier)
-          .startWechatIdentityLink();
-      await Future<void>.delayed(Duration.zero);
-      callbackCompleter.complete(
-        const WechatOAuthCallback(
-          code: 'wechat-link-code',
-          state: 'wrong-state',
-        ),
-      );
-      final result = await linkFuture;
-
-      expect(result, WechatIdentityLinkResult.unsupported);
-      expect(remote.wechatIdentityLinkCallbackCode, isNull);
-      expect(remote.wechatIdentityLinkCallbackState, isNull);
-      expect(isCallbackServerClosed, isTrue);
-      expect(
-        container.read(authSessionProvider).userSnapshot?.linkedIdentities,
-        anyOf(isNull, isEmpty),
-      );
-    },
-  );
-}
-
-class _FakeWechatMobileAuthClient extends WechatMobileAuthClient {
-  _FakeWechatMobileAuthClient({required this.code});
-
-  final String code;
-  bool authorizeCalled = false;
-
-  @override
-  bool get isSupported => true;
-
-  @override
-  Future<String> authorize() async {
-    authorizeCalled = true;
-    return code;
-  }
-}
-
-class _UnsupportedWechatMobileAuthClient extends WechatMobileAuthClient {
-  @override
-  bool get isSupported => false;
-
-  @override
-  Future<String> authorize() {
-    throw UnsupportedError('unsupported');
-  }
-}
-
-class _FakeExternalUrlLauncher extends ExternalUrlLauncher {
-  Uri? openedUri;
-
-  @override
-  Future<bool> open(Uri uri) async {
-    openedUri = uri;
-    return true;
-  }
-}
-
-class _FakeWechatDesktopOAuthCallbackListener
-    extends WechatDesktopOAuthCallbackListener {
-  const _FakeWechatDesktopOAuthCallbackListener(this.server);
-
-  final WechatDesktopOAuthCallbackServer server;
-
-  @override
-  bool get isSupported => true;
-
-  @override
-  Future<WechatDesktopOAuthCallbackServer> start() async => server;
 }

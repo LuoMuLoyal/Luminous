@@ -32,14 +32,12 @@ class Routes {
   // -- Non-navigation path references (deep link validation, OAuth URIs) --
   static const onboarding = '/onboarding';
   static const login = '/login';
-  static const loginOauthWechat = '/login/oauth/wechat';
-  static const loginOauthQq = '/login/oauth/qq';
-  static const loginOauthGoogle = '/login/oauth/google';
+  static const loginOauthLogto = '/login/oauth/logto';
+  static const loginOauthPocketId = '/login/oauth/pocket-id';
   static const forgotPassword = '/forgot-password';
   static const register = '/register';
 
   static const account = '/account';
-  static const accountOauthWechat = '/account/oauth/wechat';
   static const accountChangeEmail = '/account/change-email';
   static const accountSessions = '/account/sessions';
   static const accountSecurityCenter = '/account/security-center';

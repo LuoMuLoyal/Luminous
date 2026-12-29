@@ -33,7 +33,7 @@ String get deepLinkSchemeValue =>
 /// Whether [uri] belongs to this app's deep-link domain.
 ///
 /// A link on the configured custom scheme is always accepted:
-/// `scheme://login/oauth/qq` parses with `host == 'login'`, so applying the host
+/// `scheme://login/oauth/logto` parses with `host == 'login'`, so applying the host
 /// check to it would reject the very fallback the platform declarations
 /// register.
 ///

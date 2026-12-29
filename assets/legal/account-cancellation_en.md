@@ -1,13 +1,13 @@
 # Account Cancellation Policy
 
-Last updated: 2026-07-21
+Last updated: 2026-12-29
 
 ## Cancellation Process
 
 1. In the App, go to "Mine" → "Account Settings" → "Delete Account".
 2. Complete identity verification based on your account type:
    - **Password users**: Enter your current login password.
-   - **OAuth users** (WeChat/Apple sign-in): Enter the email verification code.
+   - **External account users** (Logto / Pocket ID sign-in): Enter the email verification code.
 3. After submitting the cancellation request, the local session will be cleared immediately and you will be signed out.
 
 ## Data Processing
