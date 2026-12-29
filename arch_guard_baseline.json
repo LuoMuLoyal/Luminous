@@ -1,51 +1,6 @@
 {
   "version": 1,
-  "cycles": [
-    {
-      "files": [
-        "lib/app/auth_session_adapter.dart",
-        "lib/app/composition/onboarding/onboarding_sync.dart",
-        "lib/app/router.dart",
-        "lib/features/auth/presentation/pages/account/manage/page.dart",
-        "lib/features/auth/presentation/pages/account/security_center.dart",
-        "lib/features/auth/presentation/providers/session_state.dart",
-        "lib/features/auth/presentation/routes.dart",
-        "lib/features/onboarding/presentation/pages/onboarding.dart",
-        "lib/features/onboarding/presentation/routes.dart",
-        "lib/features/settings/presentation/pages/advanced/advanced.dart",
-        "lib/features/settings/presentation/pages/advanced/assistant_backend.dart",
-        "lib/features/channels/presentation/pages/list.dart",
-        "lib/features/connectors/presentation/pages/list.dart",
-        "lib/features/settings/presentation/pages/page.dart",
-        "lib/features/settings/presentation/pages/profile.dart",
-        "lib/features/runners/presentation/pages/detail.dart",
-        "lib/features/runners/presentation/pages/list.dart",
-        "lib/features/skills/presentation/pages/list.dart",
-        "lib/features/settings/presentation/routes.dart",
-        "lib/features/settings/presentation/widgets/privacy_section.dart"
-      ]
-    },
-    {
-      "files": [
-        "lib/core/database/daos/extensions/health_extension_cache.dart",
-        "lib/core/database/daos/health/health_context.dart",
-        "lib/core/database/daos/medicine/current_medicine.dart",
-        "lib/core/database/daos/medicine/medicine_dose_log.dart",
-        "lib/core/database/daos/medicine/medicine_workspace.dart",
-        "lib/core/database/daos/medicine/search_result.dart",
-        "lib/core/database/daos/mine/mine_dashboard.dart",
-        "lib/core/database/daos/notification/notification_page.dart",
-        "lib/core/database/daos/records/daily_record.dart",
-        "lib/core/database/daos/records/daily_record_summary.dart",
-        "lib/core/database/daos/review/review.dart",
-        "lib/core/database/daos/review/review_dashboard.dart",
-        "lib/core/database/daos/review/today_suggestion.dart",
-        "lib/core/database/daos/settings/user_settings_cache.dart",
-        "lib/core/database/daos/sync/pending_sync.dart",
-        "lib/core/database/database.dart"
-      ]
-    }
-  ],
+  "cycles": [],
   "layerViolations": [
     {
       "sourceFile": "lib/app/composition/components/registry.dart",
@@ -117,10 +72,42 @@
     },
     {
       "sourceFile": "lib/features/auth/presentation/providers/shared/data_access.dart",
+      "targetFile": "lib/features/auth/data/datasources/oauth_callback_listener.dart"
+    },
+    {
+      "sourceFile": "lib/features/auth/presentation/providers/shared/data_access.dart",
+      "targetFile": "lib/features/auth/data/datasources/oauth_pending.dart"
+    },
+    {
+      "sourceFile": "lib/features/auth/presentation/providers/shared/data_access.dart",
       "targetFile": "lib/features/auth/data/services/avatar_uploader.dart"
     },
     {
       "sourceFile": "lib/features/auth/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
+    },
+    {
+      "sourceFile": "lib/features/channels/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/channels/data/repositories/channels.dart"
+    },
+    {
+      "sourceFile": "lib/features/channels/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
+    },
+    {
+      "sourceFile": "lib/features/clinic/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/clinic/data/repositories/clinic.dart"
+    },
+    {
+      "sourceFile": "lib/features/clinic/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
+    },
+    {
+      "sourceFile": "lib/features/connectors/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/connectors/data/repositories/connectors.dart"
+    },
+    {
+      "sourceFile": "lib/features/connectors/presentation/routes.dart",
       "targetFile": "lib/app/router_helpers.dart"
     },
     {
@@ -144,6 +131,26 @@
       "targetFile": "lib/app/router_helpers.dart"
     },
     {
+      "sourceFile": "lib/features/cycle/presentation/providers/data_access.dart",
+      "targetFile": "lib/app/composition/record/health_cycle.dart"
+    },
+    {
+      "sourceFile": "lib/features/dose/presentation/pages/confirm.dart",
+      "targetFile": "lib/app/composition/snapshot/health_context.dart"
+    },
+    {
+      "sourceFile": "lib/features/dose/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/dose/data/datasources/cached.dart"
+    },
+    {
+      "sourceFile": "lib/features/dose/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/dose/data/datasources/remote.dart"
+    },
+    {
+      "sourceFile": "lib/features/dose/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
+    },
+    {
       "sourceFile": "lib/features/generative/presentation/components/catalog.dart",
       "targetFile": "lib/features/generative/design/ids.dart"
     },
@@ -154,6 +161,10 @@
     {
       "sourceFile": "lib/features/generative/presentation/providers/slot_spec.dart",
       "targetFile": "lib/app/composition/generative/generation_repository.dart"
+    },
+    {
+      "sourceFile": "lib/features/habit/presentation/providers/data_access.dart",
+      "targetFile": "lib/app/composition/record/habit/health_habit.dart"
     },
     {
       "sourceFile": "lib/features/health_data/presentation/pages/health_sync.dart",
@@ -172,6 +183,10 @@
       "targetFile": "lib/app/composition/health_event/health_event.dart"
     },
     {
+      "sourceFile": "lib/features/labs/presentation/providers/data_access.dart",
+      "targetFile": "lib/app/composition/record/health_labs.dart"
+    },
+    {
       "sourceFile": "lib/features/legal/presentation/providers/data_access.dart",
       "targetFile": "lib/features/legal/data/repositories/lucent.dart"
     },
@@ -182,10 +197,6 @@
     {
       "sourceFile": "lib/features/legal/presentation/routes.dart",
       "targetFile": "lib/app/router_helpers.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/pages/dose_confirm.dart",
-      "targetFile": "lib/app/composition/snapshot/health_context.dart"
     },
     {
       "sourceFile": "lib/features/medicine/presentation/pages/medicine_detail_content.dart",
@@ -208,24 +219,8 @@
       "targetFile": "lib/features/shell/presentation/desktop_tab_shell.dart"
     },
     {
-      "sourceFile": "lib/features/medicine/presentation/pages/reminder/edit.dart",
-      "targetFile": "lib/app/composition/snapshot/health_context.dart"
-    },
-    {
       "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
       "targetFile": "lib/app/composition/medicine/workspace.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/datasources/dose_log_cached.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/datasources/dose_log_remote.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/datasources/graph_view_preferences.dart"
     },
     {
       "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
@@ -233,59 +228,11 @@
     },
     {
       "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/datasources/reminder/local_preferences.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/datasources/reminder/remote.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/datasources/safety/tips_remote.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
       "targetFile": "lib/features/medicine/data/repositories/adverse_reaction.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/repositories/relations.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/medicine/data/repositories/risk_check.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/relations/graph.dart",
-      "targetFile": "lib/app/composition/snapshot/health_context.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/providers/reminder/reminders.dart",
-      "targetFile": "lib/app/composition/snapshot/health_context.dart"
     },
     {
       "sourceFile": "lib/features/medicine/presentation/routes.dart",
       "targetFile": "lib/app/router_helpers.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/widgets/risk/coverage/coverage_issue_tile.dart",
-      "targetFile": "lib/features/medicine/design/copy.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/widgets/risk/findings/finding_tile.dart",
-      "targetFile": "lib/features/medicine/design/copy.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/widgets/risk/overview/overview_tab_section.dart",
-      "targetFile": "lib/features/medicine/design/copy.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/widgets/risk/overview/red_flag.dart",
-      "targetFile": "lib/features/medicine/design/copy.dart"
-    },
-    {
-      "sourceFile": "lib/features/medicine/presentation/widgets/risk/overview/score_ring.dart",
-      "targetFile": "lib/features/medicine/design/copy.dart"
     },
     {
       "sourceFile": "lib/features/medicine/presentation/widgets/sections/drug_box.dart",
@@ -314,6 +261,10 @@
     {
       "sourceFile": "lib/features/medicine/presentation/widgets/shared/medication_parts.dart",
       "targetFile": "lib/features/medicine/design/copy.dart"
+    },
+    {
+      "sourceFile": "lib/features/meds/presentation/providers/data_access.dart",
+      "targetFile": "lib/app/composition/record/health_meds.dart"
     },
     {
       "sourceFile": "lib/features/mine/presentation/pages/allergy_edit.dart",
@@ -388,15 +339,31 @@
       "targetFile": "lib/app/composition/onboarding/onboarding_sync.dart"
     },
     {
-      "sourceFile": "lib/features/onboarding/presentation/pages/onboarding.dart",
-      "targetFile": "lib/app/router.dart"
-    },
-    {
       "sourceFile": "lib/features/onboarding/presentation/providers/data_access.dart",
       "targetFile": "lib/features/onboarding/data/repositories/local_onboarding.dart"
     },
     {
       "sourceFile": "lib/features/onboarding/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
+    },
+    {
+      "sourceFile": "lib/features/plan/presentation/providers/data_access.dart",
+      "targetFile": "lib/app/composition/record/health_plan.dart"
+    },
+    {
+      "sourceFile": "lib/features/plugins/presentation/pages/list.dart",
+      "targetFile": "lib/app/composition/customizer/layout_repository.dart"
+    },
+    {
+      "sourceFile": "lib/features/plugins/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/plugins/data/datasources/plugins_local_catalog.dart"
+    },
+    {
+      "sourceFile": "lib/features/plugins/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/plugins/data/repositories/plugins.dart"
+    },
+    {
+      "sourceFile": "lib/features/plugins/presentation/routes.dart",
       "targetFile": "lib/app/router_helpers.dart"
     },
     {
@@ -417,26 +384,6 @@
     },
     {
       "sourceFile": "lib/features/record/presentation/providers/data_access.dart",
-      "targetFile": "lib/app/composition/record/health_cycle.dart"
-    },
-    {
-      "sourceFile": "lib/features/record/presentation/providers/data_access.dart",
-      "targetFile": "lib/app/composition/record/health_habit.dart"
-    },
-    {
-      "sourceFile": "lib/features/record/presentation/providers/data_access.dart",
-      "targetFile": "lib/app/composition/record/health_labs.dart"
-    },
-    {
-      "sourceFile": "lib/features/record/presentation/providers/data_access.dart",
-      "targetFile": "lib/app/composition/record/health_meds.dart"
-    },
-    {
-      "sourceFile": "lib/features/record/presentation/providers/data_access.dart",
-      "targetFile": "lib/app/composition/record/health_plan.dart"
-    },
-    {
-      "sourceFile": "lib/features/record/presentation/providers/data_access.dart",
       "targetFile": "lib/app/composition/record/record_access.dart"
     },
     {
@@ -450,6 +397,14 @@
     {
       "sourceFile": "lib/features/record/presentation/providers/data_access.dart",
       "targetFile": "lib/features/record/data/datasources/quick_entry_preferences.dart"
+    },
+    {
+      "sourceFile": "lib/features/record/presentation/providers/imported/data.dart",
+      "targetFile": "lib/app/composition/record/health_trails.dart"
+    },
+    {
+      "sourceFile": "lib/features/record/presentation/providers/meal_analysis.dart",
+      "targetFile": "lib/app/composition/record/record_access.dart"
     },
     {
       "sourceFile": "lib/features/record/presentation/providers/record_edit_controller.dart",
@@ -488,12 +443,36 @@
       "targetFile": "lib/app/composition/snapshot/health_context.dart"
     },
     {
-      "sourceFile": "lib/features/record/presentation/widgets/imported/shared/imported_data.dart",
-      "targetFile": "lib/app/composition/record/health_trails.dart"
+      "sourceFile": "lib/features/reminder/presentation/pages/edit.dart",
+      "targetFile": "lib/app/composition/snapshot/health_context.dart"
+    },
+    {
+      "sourceFile": "lib/features/reminder/presentation/providers/data_access.dart",
+      "targetFile": "lib/app/composition/medicine/workspace.dart"
+    },
+    {
+      "sourceFile": "lib/features/reminder/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/reminder/data/datasources/local_preferences.dart"
+    },
+    {
+      "sourceFile": "lib/features/reminder/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/reminder/data/datasources/remote.dart"
+    },
+    {
+      "sourceFile": "lib/features/reminder/presentation/providers/reminders.dart",
+      "targetFile": "lib/app/composition/snapshot/health_context.dart"
+    },
+    {
+      "sourceFile": "lib/features/reminder/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
     },
     {
       "sourceFile": "lib/features/review/presentation/components/period.dart",
       "targetFile": "lib/app/composition/snapshot/today.dart"
+    },
+    {
+      "sourceFile": "lib/features/review/presentation/pages/page.dart",
+      "targetFile": "lib/app/composition/clinic/actions.dart"
     },
     {
       "sourceFile": "lib/features/review/presentation/pages/page.dart",
@@ -510,6 +489,62 @@
     {
       "sourceFile": "lib/features/review/presentation/providers/data_access.dart",
       "targetFile": "lib/features/review/data/repositories/lucent_digest.dart"
+    },
+    {
+      "sourceFile": "lib/features/review/presentation/utils/export_actions.dart",
+      "targetFile": "lib/app/composition/clinic/actions.dart"
+    },
+    {
+      "sourceFile": "lib/features/runners/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/runners/data/repositories/runners.dart"
+    },
+    {
+      "sourceFile": "lib/features/runners/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/safety/data/datasources/graph_view_preferences.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/safety/data/datasources/tips_remote.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/safety/data/repositories/check.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/safety/data/repositories/relations.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/providers/graph.dart",
+      "targetFile": "lib/app/composition/snapshot/health_context.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/widgets/risk/coverage/coverage_issue_tile.dart",
+      "targetFile": "lib/features/medicine/design/copy.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/widgets/risk/findings/finding_tile.dart",
+      "targetFile": "lib/features/medicine/design/copy.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/widgets/risk/overview/overview_tab_section.dart",
+      "targetFile": "lib/features/medicine/design/copy.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/widgets/risk/overview/red_flag.dart",
+      "targetFile": "lib/features/medicine/design/copy.dart"
+    },
+    {
+      "sourceFile": "lib/features/safety/presentation/widgets/risk/overview/score_ring.dart",
+      "targetFile": "lib/features/medicine/design/copy.dart"
     },
     {
       "sourceFile": "lib/features/scan/presentation/pages/barcode_scanner.dart",
@@ -584,10 +619,6 @@
       "targetFile": "lib/app/composition/support/resources.dart"
     },
     {
-      "sourceFile": "lib/features/plugins/presentation/pages/list.dart",
-      "targetFile": "lib/app/composition/customizer/layout_repository.dart"
-    },
-    {
       "sourceFile": "lib/features/settings/presentation/pages/profile.dart",
       "targetFile": "lib/app/composition/snapshot/health_context.dart"
     },
@@ -608,48 +639,12 @@
       "targetFile": "lib/app/composition/settings/profile.dart"
     },
     {
-      "sourceFile": "lib/features/plugins/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/plugins/data/datasources/plugins_local_catalog.dart"
-    },
-    {
       "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
       "targetFile": "lib/features/settings/data/repositories/assistant_memory.dart"
     },
     {
-      "sourceFile": "lib/features/channels/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/channels/data/repositories/channels.dart"
-    },
-    {
-      "sourceFile": "lib/features/connectors/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/connectors/data/repositories/connectors.dart"
-    },
-    {
       "sourceFile": "lib/features/settings/presentation/providers/data_access.dart",
       "targetFile": "lib/features/settings/data/repositories/lucent.dart"
-    },
-    {
-      "sourceFile": "lib/features/plugins/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/plugins/data/repositories/plugins.dart"
-    },
-    {
-      "sourceFile": "lib/features/runners/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/runners/data/repositories/runners.dart"
-    },
-    {
-      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/skills/data/repositories/skills.dart"
-    },
-    {
-      "sourceFile": "lib/features/plugins/presentation/pages/list.dart",
-      "targetFile": "lib/features/plugins/presentation/utils/plugin_layout_sync.dart"
-    },
-    {
-      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/skills/data/services/skill_package_loader.dart"
-    },
-    {
-      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
-      "targetFile": "lib/features/skills/data/services/skill_roots.dart"
     },
     {
       "sourceFile": "lib/features/settings/presentation/providers/local_model/picker.dart",
@@ -670,6 +665,22 @@
     {
       "sourceFile": "lib/features/shell/presentation/sidebar/desktop.dart",
       "targetFile": "lib/app/composition/notification/unread_count.dart"
+    },
+    {
+      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/skills/data/repositories/skills.dart"
+    },
+    {
+      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/skills/data/services/skill_package_loader.dart"
+    },
+    {
+      "sourceFile": "lib/features/skills/presentation/providers/data_access.dart",
+      "targetFile": "lib/features/skills/data/services/skill_roots.dart"
+    },
+    {
+      "sourceFile": "lib/features/skills/presentation/routes.dart",
+      "targetFile": "lib/app/router_helpers.dart"
     },
     {
       "sourceFile": "lib/features/today/presentation/pages/page.dart",
@@ -724,10 +735,6 @@
       "targetFile": "lib/app/composition/snapshot/health_context.dart"
     },
     {
-      "sourceFile": "lib/main.dart",
-      "targetFile": "lib/app/auth_session_adapter.dart"
-    },
-    {
       "sourceFile": "lib/shared/design/medicine_workspace.dart",
       "targetFile": "lib/core/design/design.dart"
     },
@@ -750,6 +757,18 @@
       "package": "flutter"
     },
     {
+      "sourceFile": "lib/features/auth/data/datasources/oauth_callback_listener_io.dart",
+      "package": "flutter"
+    },
+    {
+      "sourceFile": "lib/features/channels/domain/entities/channel.dart",
+      "package": "flutter"
+    },
+    {
+      "sourceFile": "lib/features/connectors/domain/entities/connector.dart",
+      "package": "flutter"
+    },
+    {
       "sourceFile": "lib/features/health_data/data/datasources/health_platform.dart",
       "package": "flutter"
     },
@@ -760,10 +779,6 @@
     {
       "sourceFile": "lib/features/legal/data/repositories/lucent.dart",
       "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/medicine/data/datasources/graph_view_preferences.dart",
-      "package": "flutter_riverpod"
     },
     {
       "sourceFile": "lib/features/medicine/data/repositories/lucent_workspace.dart",
@@ -778,7 +793,27 @@
       "package": "flutter_riverpod"
     },
     {
+      "sourceFile": "lib/features/plugins/data/datasources/plugins_local_catalog.dart",
+      "package": "flutter"
+    },
+    {
+      "sourceFile": "lib/features/plugins/domain/entities/plugin.dart",
+      "package": "flutter"
+    },
+    {
+      "sourceFile": "lib/features/plugins/domain/services/plugin_rules_sync.dart",
+      "package": "flutter"
+    },
+    {
       "sourceFile": "lib/features/record/data/datasources/quick_entry_preferences.dart",
+      "package": "flutter_riverpod"
+    },
+    {
+      "sourceFile": "lib/features/runners/domain/entities/runner.dart",
+      "package": "flutter"
+    },
+    {
+      "sourceFile": "lib/features/safety/data/datasources/graph_view_preferences.dart",
       "package": "flutter_riverpod"
     },
     {
@@ -814,15 +849,11 @@
       "package": "flutter_local_notifications"
     },
     {
-      "sourceFile": "lib/features/plugins/data/datasources/plugins_local_catalog.dart",
-      "package": "flutter"
-    },
-    {
       "sourceFile": "lib/features/settings/data/local_model/device_memory_probe.dart",
       "package": "flutter_riverpod"
     },
     {
-      "sourceFile": "lib/features/settings/data/local_model/platform_support.dart",
+      "sourceFile": "lib/features/settings/data/local_model/platform_support_io.dart",
       "package": "flutter"
     },
     {
@@ -830,39 +861,7 @@
       "package": "flutter"
     },
     {
-      "sourceFile": "lib/features/plugins/presentation/utils/plugin_layout_sync.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/channels/domain/entities/channel.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/connectors/domain/entities/connector.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/plugins/domain/entities/plugin.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/runners/domain/entities/runner.dart",
-      "package": "flutter"
-    },
-    {
       "sourceFile": "lib/features/skills/domain/entities/skill.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/plugins/presentation/utils/plugin_connector_sync.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/plugins/domain/services/plugin_rules_sync.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/plugins/presentation/utils/plugin_skill_sync.dart",
       "package": "flutter"
     }
   ],
