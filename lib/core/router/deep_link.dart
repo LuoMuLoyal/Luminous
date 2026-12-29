@@ -32,9 +32,10 @@ String get deepLinkSchemeValue =>
 
 /// Whether [uri] belongs to this app's deep-link domain.
 ///
-/// A link on the configured custom scheme is always accepted:
-/// `scheme://login/oauth/logto` parses with `host == 'login'`, so applying the host
-/// check to it would reject the very fallback the platform declarations
+/// A link on the configured custom scheme is always accepted. RFC 8252 uses
+/// a single slash (`scheme:/login/oauth/logto`), while legacy links may use
+/// `scheme://login/oauth/logto` (parsed with `host == 'login'`); applying the
+/// host check to either would reject the fallback the platform declarations
 /// register.
 ///
 /// Returns `true` for http(s) links when no host is configured, so a build

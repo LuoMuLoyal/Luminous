@@ -107,11 +107,14 @@ Current version: **0.1.0-dev**
 - Accessibility: four font scale steps (0.85 / 1.0 / 1.15 / 1.3), high contrast, and reduce-motion
   toggles. Font scaling scales the whole typographic scale, so line height and spacing move with it.
 - External OIDC login: Logto and Pocket ID are rendered from `GET /api/v1/auth/providers`. Clicking a
-  provider opens the system browser (required for Pocket ID passkeys). Web returns to the same-origin
-  `/login/oauth/{logto|pocket-id}` route; native returns through the configured deep link
-  (`LUMINOUS_DEEP_LINK_HOST` / `LUMINOUS_DEEP_LINK_SCHEME`, consumed by `app_links`), and builds without
-  deep-link configuration automatically bind an ephemeral loopback HTTP callback server instead. No
-  in-app WebView or manual callback URL/code paste is used.
+  provider opens the system browser (required for Pocket ID passkeys). Web navigates the current tab and
+  returns to the same-origin `/login/oauth/{logto|pocket-id}` route. Android/iOS return through a
+  configured deep link (`LUMINOUS_DEEP_LINK_HOST` for a claimed https App Link / Universal Link, or
+  `LUMINOUS_DEEP_LINK_SCHEME` for a custom scheme consumed by `app_links`); desktop builds without a
+  deep link bind an ephemeral `127.0.0.1` loopback callback server per RFC 8252 §7.3. The client stores
+  the pending login's `state` and verifies it before exchanging `code`; no in-app WebView or manual
+  callback paste is used. Register the exact callback URLs in Logto / Pocket ID and allow them in
+  Lucent (`CORS_ORIGIN` for https or `OAUTH_CALLBACK_SCHEMES` for custom schemes).
 
 Mobile JPush builds need:
 

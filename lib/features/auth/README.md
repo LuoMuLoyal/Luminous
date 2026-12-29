@@ -47,27 +47,32 @@ owner: frontend
 
 ## 陷阱与决策
 - 外部 OIDC 回调有**三种自动来源**,全部汇到同一个 `completeOAuthLogin` 调用,不要为某一种单写分支:
-  1. **GoRouter query 参数**(`?code=&state=`)——Web 端跳到 `/login/oauth/logto` 或
+  1. **GoRouter query 参数**(`?code=&state=`)——Web 端当前页跳到 `/login/oauth/logto` 或
      `/login/oauth/pocket-id`,由 `useOAuthCallbackHandler` 直接读;
-  2. **深链**(`app_links`)——原生端由系统浏览器回跳,经 `core/router/deep_link.dart` 的
+  2. **深链**(`app_links`)——Android/iOS 由系统浏览器回跳,经 `core/router/deep_link.dart` 的
      `deepLinkStreamProvider` 广播,按 `path == /login/oauth/{logto,pocket-id}` 过滤;
-  3. **本机 loopback 回调服务器**(`data/datasources/oauth_callback_listener*.dart`)——原生端未配置
-     `LUMINOUS_DEEP_LINK_HOST`/`LUMINOUS_DEEP_LINK_SCHEME` 时绑定 `127.0.0.1` 临时端口,浏览器自动回跳
-     `http://127.0.0.1:<port>/login/oauth/{provider}`,收到 `code/state` 后完成登录;不要在 UI 暴露
-     手工粘贴回调链接/授权码入口。
+  3. **本机 loopback 回调服务器**(`data/datasources/oauth_callback_listener*.dart`)——**仅桌面端**
+     在未配置 `LUMINOUS_DEEP_LINK_HOST`/`LUMINOUS_DEEP_LINK_SCHEME` 时绑定 `127.0.0.1` 临时端口,
+     浏览器自动回跳 `http://127.0.0.1:<port>/login/oauth/{provider}`;移动端必须配置深链,
+     未配置时登录页提示应用配置不可用。不要在 UI 暴露手工粘贴回调链接/授权码入口。
   深链与 loopback 回调都必须**等 `authSessionProvider.isLoading == false`** 再消费,否则
   `app/router.dart` 的 redirect 守卫会先把用户带走,回调被吞(`useOAuthDeepLinkHandler`
   里的 `pending` 缓冲就是为此存在)。解析统一走 `parseOAuthDeepLink`
   (`presentation/widgets/shared/oauth_deep_link.dart`,内部复用 `OAuthCallbackParser`),
-  不写第二个解析器。自定义 scheme 的坑:`com.devluo.luminous://login/oauth/logto` 会被 Dart
-  解析成 `host == 'login'` + `path == '/oauth/logto'`,该函数对非 http(s) 把 authority 拼回
-  path,单斜杠与三斜杠两种写法都要能识别。
+  不写第二个解析器。自定义 scheme 按 RFC 8252 §7.1 用单斜杠
+  (`com.devluo.luminous:/login/oauth/logto`);解析器同时兼容双斜杠
+  `scheme://login/oauth/logto`(Dart 会解析成 `host == 'login'` + `path == '/oauth/logto'`,
+  对非 http(s) 把 authority 拼回 path),单斜杠与三斜杠都要能识别。
 - OAuth callback URI 的合法形状由**后端**决定(`AuthOAuthStateService.normalizeCallbackUri`):
   loopback `http` 带端口,或 `https` + `CORS_ORIGIN` 白名单 origin + 固定 provider 路径,
   或 `OAUTH_CALLBACK_SCHEMES` 白名单内的自定义 scheme(路径仍须精确匹配 provider 回调)。
   客户端 `nativeOAuthCallbackUri` 优先用 `LUMINOUS_DEEP_LINK_HOST` 拼 https 站点回调,其次用
-  `LUMINOUS_DEEP_LINK_SCHEME` 拼自定义 scheme 回调;两者都未配置时由 handler 启动 loopback
-  回调服务器。改这条约束要同步后端,别在客户端放宽。
+  `LUMINOUS_DEEP_LINK_SCHEME` 拼单斜杠自定义 scheme 回调;桌面端两者都未配置时由 handler 启动
+  loopback 回调服务器,移动端则报配置不可用。对应回调地址还须登记到 Logto / Pocket ID 客户端,
+  并在 Lucent 放行(`CORS_ORIGIN` 或 `OAUTH_CALLBACK_SCHEMES`)。改这条约束要同步后端,别在客户端放宽。
+- 回调 `state` 由 `OAuthPendingStore`(经 `KvStore`)在打开浏览器前持久化,`completeOAuthLogin`
+  先校验 provider + state 再向后端换会话,不匹配直接报 `oauthStateMismatch`;这样 Web 同页跳转
+  重载后也能防登录 CSRF(RFC 8252 §8.9)。不要为绕过校验而放宽。
 - 头像上传返回 `UploadedAvatar(url, objectKey)`;若随后 `PATCH /account` 失败,
   notifier 调 `AvatarUploader.discard(objectKey)` 走 `DELETE /files/object`
   清理已 PUT 的对象。替换/移除旧头像的清理由服务端在资料更新时完成,客户端不传旧键。
@@ -77,3 +82,4 @@ owner: frontend
 - 登录后的跳转一律走 `goAfterLogin(..., fallbackHome: true)`。`return-to` 不是必需的:退出登录与「去登录」链接都落在**裸 `/login`** 上,此时必须回退 `Routes.home`;漏传 `fallbackHome` 会让该调用成为静默空操作,表现为「登录成功却停在登录页」。`app/router.dart` 守卫的 `refresh()` 重定向只是兜底,受会话通知时序影响,不能当作登录后跳转的唯一依据。
 - 外部登录统一经 `OAuthLoginController` 与 `startOAuthLogin`;不要再按厂商拆分支,也不要恢复应用内 WebView 或手工粘贴回退。
 - 决策:会话守卫与 authGuarded 工厂见 ../../../docs/reference/adr/0003-riverpod-generator-and-auth-guard.md;TaskEither 边界见 0005-result-type-and-error-handling.md。
+- 回调策略对齐 RFC 8252:外部用户代理、claimed https 优先、自定义 scheme 兜底、桌面 loopback 仅绑 IPv4 loopback 且登录结束即关闭。iOS `ASWebAuthenticationSession` / Android Custom Tabs 或 Auth Tab 属于更进一步的 in-app browser tab 体验优化;当前 Flutter 侧用 `url_launcher` + `app_links` 保持 Lucent BFF 回调合同,后续替换时不要引入应用内 WebView。

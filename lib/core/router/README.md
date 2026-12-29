@@ -46,7 +46,7 @@ lib/app/router.dart。
   `source` / `date` / `ticketId` 等元数据不参与跳转。`routeForPushEvent` 对
   `system_announcement` 读取 `extras.target`,对 `ai_today_summary` 保留首页回落。
 - 外链统一走 `ExternalUrlLauncher.open`(`LaunchMode.externalApplication`),不散调
-  url_launcher。
+  url_launcher;OAuth 授权页走 `openOAuthAuthorize`(Web 同页跳转 `_self`,原生仍开外部浏览器)。
 - `deepLinkStreamProvider` 是深链的唯一入口:冷启动链接作为首个事件重放一次,热启动链接
   并入同一 broadcast 流;每个订阅各自向 source 取一次,source 由 `deepLinkSourceProvider`
   注入(`FakeDeepLinkSource` 即测试替身),生产路径不直接触碰 `app_links`。
@@ -63,9 +63,10 @@ lib/app/router.dart。
   Android/iOS/macOS 一律 `NoopDeepLinkSource`);新建 web 目标前先确认这层不会被打包。
 
 ## 陷阱与决策
-- 自定义 scheme 的 path 会被 URI 解析吃进 host:`com.devluo.luminous://login/oauth/logto` 的
-  `host` 是 `login`,所以只按 host 校验会把平台声明注册的兜底链接自己拒掉——scheme 规则
-  必须排在 host 规则之前(deep_link.dart 的 `isAcceptedDeepLink`)。
+- 自定义 scheme 的回调用 RFC 8252 单斜杠形式(`com.devluo.luminous:/login/oauth/logto`);
+  也要兼容历史双斜杠 `com.devluo.luminous://login/oauth/logto`(其 `host` 是 `login`,
+  只按 host 校验会把平台声明注册的兜底链接自己拒掉)——scheme 规则必须排在 host 规则之前
+  (deep_link.dart 的 `isAcceptedDeepLink`)。
 - 动作 token `report` 映射到 `Routes.review`(旧名兼容,与 shell 的 `shell-tab-report`
   同源问题)。
 - `loginRouteLocation` 的 return-to 编码:go_router 同时解码 `+` 与 `%20`,字面量可能与

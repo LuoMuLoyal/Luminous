@@ -327,12 +327,16 @@ Three rules govern cross-feature imports to prevent coupling. 它们由
   (`passkey`) entries; the login page renders one button per entry.
 - **System browser**: clicking opens the authorize URL returned by Lucent in the external browser,
   keeping passkey/WebAuthn flows out of in-app WebViews.
-- **Web**: returns to the same-origin `/login/oauth/{logto|pocket-id}` route with `code` and
-  `state`, consumed by `useOAuthCallbackHandler`.
-- **Native deep link**: prefers `https` App Link / Universal Link when `LUMINOUS_DEEP_LINK_HOST` is
-  configured, then the custom scheme (`LUMINOUS_DEEP_LINK_SCHEME`), consumed by `app_links`.
-- **Loopback fallback**: when no deep link is configured, native binds an ephemeral loopback HTTP
-  server (`http://127.0.0.1:<port>/login/oauth/{provider}`) and completes automatically when the
-  browser redirects back; there is no manual paste step.
-- **Callback exchange**: both paths call `POST /auth/oauth/{provider}/callback` with `code` and
+- **Web**: navigates the current tab to the authorize URL and returns to the same-origin
+  `/login/oauth/{logto|pocket-id}` route with `code` and `state`, consumed by
+  `useOAuthCallbackHandler`.
+- **Native deep link**: Android/iOS require either a claimed `https` App Link / Universal Link
+  (`LUMINOUS_DEEP_LINK_HOST`) or the custom scheme (`LUMINOUS_DEEP_LINK_SCHEME`, RFC 8252
+  single-slash form such as `com.example.app:/login/oauth/logto`), consumed by `app_links`.
+- **Desktop loopback**: Windows/Linux/macOS without deep-link configuration bind an ephemeral
+  `http://127.0.0.1:<port>/login/oauth/{provider}` server (RFC 8252 §7.3) and complete
+  automatically when the browser redirects back; there is no manual paste step.
+- **Pending state**: `OAuthPendingStore` persists the provider and `state` before opening the
+  browser; `completeOAuthLogin` rejects callbacks that do not match the pending login.
+- **Callback exchange**: all paths call `POST /auth/oauth/{provider}/callback` with `code` and
   `state`; Lucent validates the one-time state and returns the session tokens.
