@@ -85,15 +85,7 @@ checkout.
 | [workmanager](https://pub.dev/packages/workmanager) | Background task registration for deferred sync work | MIT |
 | [add_2_calendar](https://pub.dev/packages/add_2_calendar) | Adding reminder schedules to the system calendar | MIT |
 | [app_links](https://pub.dev/packages/app_links) | Universal / app link delivery for OAuth callbacks | BSD-3-Clause |
-| [webview_flutter](https://pub.dev/packages/webview_flutter) | Embedded WebView for in-app OAuth authorisation | BSD-3-Clause |
 | `llama_native` (local package under `pkgs/`) | On-device model runtime behind the experimental local assistant | MIT |
-
-## Authentication
-
-| Component | Used for | Licence |
-| --- | --- | --- |
-| [fluwx](https://pub.dev/packages/fluwx) | WeChat OAuth through the WeChat SDK | Apache-2.0 |
-| [sign_in_with_apple](https://pub.dev/packages/sign_in_with_apple) | Sign in with Apple | MIT |
 
 ## Observability
 
@@ -126,7 +118,6 @@ checkout.
 | [Android SDK / AndroidX](https://developer.android.com) | Target platform (minSdk 26) and platform libraries | Apache-2.0 |
 | [Kotlin](https://kotlinlang.org) / [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) | Shared platform layer in `native/` (step counting, baseline arithmetic, day splitting) and its Android/iOS bridge | Apache-2.0 |
 | HarmonyOS ArkTS shell (`ohos/`) | HarmonyOS delivery surface; embeds the Web artifact behind an ArkTS shell | Huawei HarmonyOS SDK terms; not redistributed by this repository |
-| WeChat Open SDK (Android / iOS) | WeChat OAuth on mobile, reached through `fluwx` | WeChat Open Platform terms; not redistributed by this repository |
 
 The Wear OS companion app is a separate project under `../Luminous-watch` (Kotlin + Compose for Wear
 OS, Apache-2.0 for Kotlin/Compose) with its own notice file; it is not built from this repository.
