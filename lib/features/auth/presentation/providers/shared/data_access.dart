@@ -10,4 +10,7 @@ export 'package:luminous/app/composition/auth/sessions.dart';
 export 'package:luminous/features/auth/data/datasources/oauth_callback_listener.dart'
     show OAuthCallbackPayload, OAuthCallbackServer;
 
+export 'package:luminous/features/auth/data/datasources/oauth_pending.dart'
+    show OAuthPendingLogin, OAuthPendingStore;
+
 export 'package:luminous/features/auth/data/services/avatar_uploader.dart';

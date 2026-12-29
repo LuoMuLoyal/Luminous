@@ -192,5 +192,6 @@
   "authIdentityProviderPocketId": "Pocket ID 通行密钥",
   "authOAuthBrowserOpened": "已在浏览器打开登录页",
   "authOAuthBrowserOpenFailed": "无法打开浏览器，请稍后重试",
-  "authOAuthCallbackUnavailable": "无法接收登录回调，请检查应用配置后重试"
+  "authOAuthCallbackUnavailable": "无法接收登录回调，请检查应用配置后重试",
+  "authOAuthStateMismatch": "登录请求已失效，请重新登录"
 }

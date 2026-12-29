@@ -4,6 +4,7 @@ import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/auth/auth.dart';
 import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/providers/oauth/oauth_login.dart';
+import 'package:luminous/shared/domain/failure.dart';
 
 import '../helpers/kv_test_store.dart';
 import 'test_helpers.dart';
@@ -82,6 +83,13 @@ void main() {
       );
       addTearDown(container.dispose);
 
+      await container
+          .read(oauthLoginProvider.notifier)
+          .startOAuthLogin(
+            OAuthProviderId.logto,
+            callbackUri: 'https://app.example.com/login/oauth/logto',
+          );
+
       final session = await container
           .read(oauthLoginProvider.notifier)
           .completeOAuthLogin(
@@ -92,8 +100,8 @@ void main() {
 
       expect(session, isNotNull);
       expect(remote.oauthCallbackProvider, OAuthProviderId.logto);
-      expect(remote.oauthCallbackCode, '  auth-code  ');
-      expect(remote.oauthCallbackState, '  state-logto  ');
+      expect(remote.oauthCallbackCode, 'auth-code');
+      expect(remote.oauthCallbackState, 'state-logto');
       expect(container.read(authSessionProvider).isAuthenticated, isTrue);
       expect(
         container.read(authSessionProvider).userSnapshot?.nickname,
@@ -102,4 +110,66 @@ void main() {
       expect(container.read(oauthLoginProvider).isCompleting, isFalse);
     },
   );
+
+  test('completeOAuthLogin rejects a state from another login', () async {
+    final remote = FakeLucentAuthRepository();
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(oauthLoginProvider.notifier)
+        .startOAuthLogin(
+          OAuthProviderId.logto,
+          callbackUri: 'https://app.example.com/login/oauth/logto',
+        );
+
+    final session = await container
+        .read(oauthLoginProvider.notifier)
+        .completeOAuthLogin(
+          provider: OAuthProviderId.logto,
+          code: 'auth-code',
+          state: 'attacker-state',
+        );
+
+    expect(session, isNull);
+    expect(remote.oauthCallbackProvider, isNull);
+    expect(container.read(authSessionProvider).isAuthenticated, isFalse);
+    expect(
+      container.read(oauthLoginProvider).error?.clientErrorCode,
+      ClientErrorCode.oauthStateMismatch,
+    );
+  });
+
+  test('pending login state survives a controller restart', () async {
+    final remote = FakeLucentAuthRepository();
+    final first = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
+    );
+
+    await first
+        .read(oauthLoginProvider.notifier)
+        .startOAuthLogin(
+          OAuthProviderId.pocketId,
+          callbackUri: 'https://app.example.com/login/oauth/pocket-id',
+        );
+    first.dispose();
+
+    final second = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
+    );
+    addTearDown(second.dispose);
+
+    final session = await second
+        .read(oauthLoginProvider.notifier)
+        .completeOAuthLogin(
+          provider: OAuthProviderId.pocketId,
+          code: 'auth-code',
+          state: 'state-pocket-id',
+        );
+
+    expect(session, isNotNull);
+    expect(second.read(authSessionProvider).isAuthenticated, isTrue);
+  });
 }

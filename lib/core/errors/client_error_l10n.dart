@@ -10,6 +10,7 @@ abstract final class ClientErrorL10n {
   static String map(ClientErrorCode code, AppLocalizations l10n) {
     return switch (code) {
       ClientErrorCode.notSignedIn => l10n.authNotSignedIn,
+      ClientErrorCode.oauthStateMismatch => l10n.authOAuthStateMismatch,
       ClientErrorCode.refreshTokenUnavailable =>
         l10n.authRefreshTokenUnavailable,
       // 头像预检（`profile.dart` / `avatar_draft.dart`）已用同一批键，上传失败

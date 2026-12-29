@@ -8,6 +8,7 @@ import 'package:luminous/core/router/external_url_launcher.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
 import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/presentation/pages/login/login.dart';
+import 'package:luminous/features/auth/presentation/providers/oauth/oauth_login.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/kv_test_store.dart';
@@ -244,13 +245,20 @@ void main() {
       overrides: [authRepositoryProvider.overrideWithValue(remote)],
     );
     addTearDown(container.dispose);
+    await container
+        .read(oauthLoginProvider.notifier)
+        .startOAuthLogin(
+          OAuthProviderId.pocketId,
+          callbackUri: 'https://app.example.com/login/oauth/pocket-id',
+        );
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: TestAuthApp(
           router: GoRouter(
-            initialLocation: '/login/oauth/pocket-id?code=c1&state=s1',
+            initialLocation:
+                '/login/oauth/pocket-id?code=c1&state=state-pocket-id',
             routes: [
               GoRoute(
                 path: '/login/oauth/pocket-id',
@@ -271,7 +279,7 @@ void main() {
 
     expect(remote.oauthCallbackProvider, OAuthProviderId.pocketId);
     expect(remote.oauthCallbackCode, 'c1');
-    expect(remote.oauthCallbackState, 's1');
+    expect(remote.oauthCallbackState, 'state-pocket-id');
     expect(container.read(authSessionProvider).isAuthenticated, isTrue);
   });
 }

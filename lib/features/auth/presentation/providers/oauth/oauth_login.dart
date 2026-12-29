@@ -151,6 +151,9 @@ class OAuthLoginController extends Notifier<OAuthLoginState> {
       final authorize = await _resolve(
         _remote.createOAuthAuthorizeUrl(provider, callbackUri: callbackUri),
       );
+      await ref
+          .read(oauthPendingStoreProvider)
+          .save(OAuthPendingLogin(provider: provider, state: authorize.state));
       state = state.copyWith(isStarting: false);
       return authorize;
     } catch (error) {
@@ -165,14 +168,35 @@ class OAuthLoginController extends Notifier<OAuthLoginState> {
     required String code,
     required String state,
   }) async {
+    final normalizedState = state.trim();
+    final pending = ref.read(oauthPendingStoreProvider).read();
+    if (pending == null ||
+        pending.provider != provider ||
+        pending.state != normalizedState) {
+      final failure = _mapError(
+        LucentFailure.client(
+          clientErrorCode: ClientErrorCode.oauthStateMismatch,
+          message: 'OAuth callback state does not match the pending login.',
+        ),
+        'OAuthLoginController.completeOAuthLogin',
+      );
+      this.state = this.state.copyWith(isCompleting: false, error: failure);
+      return null;
+    }
+
     this.state = this.state.copyWith(
       isCompleting: true,
       error: null,
       activeProvider: provider,
     );
     try {
+      await ref.read(oauthPendingStoreProvider).clear();
       final session = await _resolve(
-        _remote.loginWithOAuth(provider, code: code, state: state),
+        _remote.loginWithOAuth(
+          provider,
+          code: code.trim(),
+          state: normalizedState,
+        ),
       );
       await ref
           .read(authSessionProvider.notifier)

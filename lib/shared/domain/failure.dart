@@ -25,6 +25,9 @@ enum ClientErrorCode {
   /// The action needs a signed-in user, but the session has none.
   notSignedIn,
 
+  /// The OAuth callback state does not match the pending client login.
+  oauthStateMismatch,
+
   /// No refresh token in the store, so the session cannot be renewed.
   refreshTokenUnavailable,
 

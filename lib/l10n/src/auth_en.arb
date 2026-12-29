@@ -192,5 +192,6 @@
   "authIdentityProviderPocketId": "Pocket ID passkey",
   "authOAuthBrowserOpened": "Sign-in page opened in your browser.",
   "authOAuthBrowserOpenFailed": "Couldn't open the browser. Try again.",
-  "authOAuthCallbackUnavailable": "Couldn't receive the sign-in callback. Check the app configuration and try again."
+  "authOAuthCallbackUnavailable": "Couldn't receive the sign-in callback. Check the app configuration and try again.",
+  "authOAuthStateMismatch": "This sign-in request has expired. Try again."
 }
