@@ -86,7 +86,9 @@ import 'package:luminous/features/assistant/data/repositories/lucent.dart'
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation.dart'
     show assistantControllerProvider;
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
+import 'package:luminous/features/auth/presentation/providers/oauth/oauth_login.dart';
 import 'package:luminous/features/connectors/data/repositories/connectors.dart'
     show connectorsRepositoryProvider;
 import 'package:luminous/features/customizer/domain/repositories/layout.dart';
@@ -576,6 +578,21 @@ const String _simUserId = 'sim-user-chenjing';
 const String _simUserEmail = 'chen.jing@example.com';
 const String _simUserNickname = '陈静';
 
+/// 外部登录入口夹具：截图里的登录页展示后端会返回的两个 Logto / Pocket ID 入口。
+class _SimulatedOAuthLoginController extends OAuthLoginController {
+  @override
+  OAuthLoginState build() => const OAuthLoginState(
+    providers: <AuthProvider>[
+      AuthProvider(id: OAuthProviderId.logto, kind: AuthProviderKind.oauth),
+      AuthProvider(
+        id: OAuthProviderId.pocketId,
+        kind: AuthProviderKind.passkey,
+      ),
+    ],
+    providersLoaded: true,
+  );
+}
+
 class _SimulatedAuthSessionNotifier extends AuthSessionNotifier {
   @override
   AuthSessionState build() => AuthSessionState(
@@ -794,6 +811,7 @@ Future<ProviderContainer> _pumpPage(
 
       if (signedIn)
         authSessionProvider.overrideWith(_SimulatedAuthSessionNotifier.new),
+      oauthLoginProvider.overrideWith(_SimulatedOAuthLoginController.new),
 
       // Five-tab shell surfaces.
       todayRepositoryProvider.overrideWithValue(
@@ -1526,7 +1544,7 @@ final List<_ExtraCapture> _extraCaptures = <_ExtraCapture>[
     group: 'auth',
     page: 'login',
     route: '/login',
-    note: '登录页：邮箱凭据登录 + 第三方登录入口（未登录态）',
+    note: '登录页：邮箱凭据登录 + Logto / Pocket ID 外部登录入口（未登录态）',
     signedOut: true,
   ),
   const _ExtraCapture(

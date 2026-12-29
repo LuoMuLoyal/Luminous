@@ -34,6 +34,7 @@ import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/auth/data/datasources/auth.dart';
 import 'package:luminous/features/auth/domain/entities/auth_verification_scene.dart';
+import 'package:luminous/features/auth/domain/entities/provider.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/auth/domain/entities/verification_code.dart';
 import 'package:luminous/features/auth/domain/repositories/auth.dart';
@@ -470,6 +471,17 @@ class E2eLucentAuthRepository extends LucentAuthRepository {
   /// `AUTH_PASSWORD_INVALID` if the supplied password doesn't match.
   String? expectDataExportPassword;
   bool logoutCalled = false;
+
+  @override
+  TaskEither<LucentFailure, List<AuthProvider>> listAuthProviders() {
+    return TaskEither.right(const <AuthProvider>[
+      AuthProvider(id: OAuthProviderId.logto, kind: AuthProviderKind.oauth),
+      AuthProvider(
+        id: OAuthProviderId.pocketId,
+        kind: AuthProviderKind.passkey,
+      ),
+    ]);
+  }
 
   @override
   TaskEither<LucentFailure, AuthSession> login({
