@@ -77,11 +77,11 @@ void main() {
       );
     });
 
-    test('returns null for legacy provider paths', () {
+    test('returns null for unknown provider paths', () {
       expect(
         parseOAuthDeepLink(
           Uri.parse(
-            'https://api.example.com/login/oauth/wechat?code=c1&state=s1',
+            'https://api.example.com/login/oauth/unknown?code=c1&state=s1',
           ),
         ),
         isNull,

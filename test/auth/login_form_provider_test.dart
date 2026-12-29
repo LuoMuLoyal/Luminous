@@ -172,4 +172,122 @@ void main() {
     expect(session, isNotNull);
     expect(second.read(authSessionProvider).isAuthenticated, isTrue);
   });
+
+  test('loadProviders hides providers on a repository failure', () async {
+    final remote = FakeLucentAuthRepository()..failListProviders = true;
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(oauthLoginProvider.notifier).loadProviders();
+
+    final state = container.read(oauthLoginProvider);
+    expect(remote.listProvidersCalled, isTrue);
+    expect(state.providers, isEmpty);
+    expect(state.providersLoading, isFalse);
+  });
+
+  test('loadProviders accepts a single configured provider', () async {
+    final remote = FakeLucentAuthRepository()
+      ..providers = const [
+        AuthProvider(
+          id: OAuthProviderId.pocketId,
+          kind: AuthProviderKind.passkey,
+        ),
+      ];
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(oauthLoginProvider.notifier).loadProviders();
+
+    expect(container.read(oauthLoginProvider).providers.map((p) => p.id), [
+      OAuthProviderId.pocketId,
+    ]);
+  });
+
+  test('startOAuthLogin maps an authorize failure', () async {
+    final remote = FakeLucentAuthRepository()
+      ..createOAuthAuthorizeFailure = const LucentFailure(
+        kind: LucentFailureKind.business,
+        message: 'authorize failed',
+      );
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
+    );
+    addTearDown(container.dispose);
+
+    final authorize = await container
+        .read(oauthLoginProvider.notifier)
+        .startOAuthLogin(
+          OAuthProviderId.logto,
+          callbackUri: 'https://app.example.com/login/oauth/logto',
+        );
+
+    expect(authorize, isNull);
+    final state = container.read(oauthLoginProvider);
+    expect(state.isStarting, isFalse);
+    expect(state.error, isNotNull);
+    expect(container.read(oauthPendingStoreProvider).read(), isNull);
+  });
+
+  test('completeOAuthLogin maps a callback exchange failure', () async {
+    final remote = FakeLucentAuthRepository();
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(remote)],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(oauthLoginProvider.notifier)
+        .startOAuthLogin(
+          OAuthProviderId.logto,
+          callbackUri: 'https://app.example.com/login/oauth/logto',
+        );
+    remote.loginWithOAuthFailure = const LucentFailure(
+      kind: LucentFailureKind.authentication,
+      message: 'exchange failed',
+    );
+    final session = await container
+        .read(oauthLoginProvider.notifier)
+        .completeOAuthLogin(
+          provider: OAuthProviderId.logto,
+          code: 'auth-code',
+          state: 'state-logto',
+        );
+
+    expect(session, isNull);
+    expect(container.read(authSessionProvider).isAuthenticated, isFalse);
+    final state = container.read(oauthLoginProvider);
+    expect(state.isCompleting, isFalse);
+    expect(state.error, isNotNull);
+  });
+
+  test(
+    'completeOAuthLogin rejects a callback without a pending login',
+    () async {
+      final remote = FakeLucentAuthRepository();
+      final container = ProviderContainer(
+        overrides: [authRepositoryProvider.overrideWithValue(remote)],
+      );
+      addTearDown(container.dispose);
+
+      final session = await container
+          .read(oauthLoginProvider.notifier)
+          .completeOAuthLogin(
+            provider: OAuthProviderId.logto,
+            code: 'auth-code',
+            state: 'state-logto',
+          );
+
+      expect(session, isNull);
+      expect(remote.oauthCallbackProvider, isNull);
+      expect(
+        container.read(oauthLoginProvider).error?.clientErrorCode,
+        ClientErrorCode.oauthStateMismatch,
+      );
+    },
+  );
 }

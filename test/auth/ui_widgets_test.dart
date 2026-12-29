@@ -61,10 +61,6 @@ void main() {
 
       expect(find.text(l10n.authIdentityProviderLogto), findsOneWidget);
       expect(find.text(l10n.authIdentityProviderPocketId), findsOneWidget);
-      expect(
-        find.byKey(const Key('wechat-identity-link-button')),
-        findsNothing,
-      );
     });
 
     testWidgets('falls back to the raw provider id for unknown values', (

@@ -22,7 +22,7 @@ void main() {
   group('isAcceptedDeepLink', () {
     test('accepts any host when none is configured', () {
       expect(
-        isAcceptedDeepLink(Uri.parse('luminous://login/oauth/qq'), host: ''),
+        isAcceptedDeepLink(Uri.parse('luminous://login/oauth/logto'), host: ''),
         isTrue,
       );
     });
@@ -30,7 +30,7 @@ void main() {
     test('matches the configured host case-insensitively', () {
       expect(
         isAcceptedDeepLink(
-          Uri.parse('https://api.example.com/login/oauth/qq'),
+          Uri.parse('https://api.example.com/login/oauth/logto'),
           host: 'API.EXAMPLE.COM',
         ),
         isTrue,
@@ -40,7 +40,7 @@ void main() {
     test('rejects a different host', () {
       expect(
         isAcceptedDeepLink(
-          Uri.parse('https://evil.example.com/login/oauth/qq'),
+          Uri.parse('https://evil.example.com/login/oauth/logto'),
           host: 'api.example.com',
         ),
         isFalse,
@@ -48,11 +48,11 @@ void main() {
     });
 
     test('accepts the configured custom scheme regardless of host', () {
-      // `scheme://login/oauth/qq` parses with host == 'login', so the host rule
+      // `scheme://login/oauth/logto` parses with host == 'login', so the host rule
       // alone would reject the custom-scheme fallback.
       expect(
         isAcceptedDeepLink(
-          Uri.parse('com.devluo.luminous://login/oauth/qq'),
+          Uri.parse('com.devluo.luminous://login/oauth/logto'),
           host: 'api.example.com',
           scheme: 'com.devluo.luminous',
         ),
@@ -63,7 +63,7 @@ void main() {
     test('rejects an unconfigured scheme when a host is set', () {
       expect(
         isAcceptedDeepLink(
-          Uri.parse('evil://login/oauth/qq'),
+          Uri.parse('evil://login/oauth/logto'),
           host: 'api.example.com',
           scheme: 'com.devluo.luminous',
         ),
@@ -74,7 +74,7 @@ void main() {
     test('ignores the scheme rule when no scheme is configured', () {
       expect(
         isAcceptedDeepLink(
-          Uri.parse('com.devluo.luminous://login/oauth/qq'),
+          Uri.parse('com.devluo.luminous://login/oauth/logto'),
           host: 'api.example.com',
           scheme: '',
         ),
@@ -86,7 +86,7 @@ void main() {
   group('deepLinkStream', () {
     test('replays the cold-start link as the first event', () async {
       final source = FakeDeepLinkSource(
-        initial: Uri.parse('https://api.example.com/login/oauth/qq?code=c1'),
+        initial: Uri.parse('https://api.example.com/login/oauth/logto?code=c1'),
       );
       addTearDown(source.dispose);
 
@@ -114,11 +114,11 @@ void main() {
       final events = _uris(container);
       await pumpEventQueue();
 
-      source.emit(Uri.parse('https://api.example.com/login/oauth/google'));
+      source.emit(Uri.parse('https://api.example.com/login/oauth/pocket-id'));
       await pumpEventQueue();
 
       expect(events, hasLength(1));
-      expect(events.single.path, '/login/oauth/google');
+      expect(events.single.path, '/login/oauth/pocket-id');
     });
 
     test('drops links whose host is not configured', () async {
@@ -136,8 +136,8 @@ void main() {
       final events = _uris(container);
       await pumpEventQueue();
 
-      source.emit(Uri.parse('https://evil.example.com/login/oauth/qq'));
-      source.emit(Uri.parse('https://api.example.com/login/oauth/qq'));
+      source.emit(Uri.parse('https://evil.example.com/login/oauth/logto'));
+      source.emit(Uri.parse('https://api.example.com/login/oauth/logto'));
       await pumpEventQueue();
 
       expect(events, hasLength(1));

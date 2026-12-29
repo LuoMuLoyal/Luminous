@@ -95,7 +95,10 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
     AuthProvider(id: OAuthProviderId.pocketId, kind: AuthProviderKind.passkey),
   ];
   bool listProvidersCalled = false;
+  bool failListProviders = false;
   bool createOAuthAuthorizeCalled = false;
+  LucentFailure? createOAuthAuthorizeFailure;
+  LucentFailure? loginWithOAuthFailure;
   OAuthProviderId? authorizeProvider;
   String? oauthAuthorizeCallbackUri;
   OAuthProviderId? oauthCallbackProvider;
@@ -117,6 +120,14 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
   @override
   TaskEither<LucentFailure, List<AuthProvider>> listAuthProviders() {
     listProvidersCalled = true;
+    if (failListProviders) {
+      return TaskEither.left(
+        const LucentFailure(
+          kind: LucentFailureKind.network,
+          message: 'offline',
+        ),
+      );
+    }
     return TaskEither.right(providers);
   }
 
@@ -128,6 +139,8 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
     createOAuthAuthorizeCalled = true;
     authorizeProvider = provider;
     oauthAuthorizeCallbackUri = callbackUri;
+    final failure = createOAuthAuthorizeFailure;
+    if (failure != null) return TaskEither.left(failure);
     return TaskEither.right(
       OAuthAuthorizeData(
         authorizeUrl:
@@ -148,6 +161,8 @@ class FakeLucentAuthRepository extends LucentAuthRepository {
     oauthCallbackProvider = provider;
     oauthCallbackCode = code;
     oauthCallbackState = state;
+    final failure = loginWithOAuthFailure;
+    if (failure != null) return TaskEither.left(failure);
     return TaskEither.right(
       testSession(
         email: '${provider.wireValue}@example.com',
