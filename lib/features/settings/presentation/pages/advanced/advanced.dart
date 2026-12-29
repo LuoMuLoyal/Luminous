@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:luminous/core/accessibility/settings.dart';
 import 'package:luminous/core/config/developer_settings.dart';
 import 'package:luminous/core/config/feature_flags.dart';
@@ -11,6 +12,7 @@ import 'package:luminous/core/i18n/locale.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/theme/family.dart';
 import 'package:luminous/core/theme/preference.dart';
 import 'package:luminous/core/widgets/common/control/settings/label.dart';
@@ -23,7 +25,6 @@ import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/notification/notification.dart';
 import 'package:luminous/features/settings/presentation/providers/profile_sync.dart';
-import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -190,7 +191,7 @@ class _DeveloperOptionsGroup extends ConsumerWidget {
           title: Text(l10n.settingsFeatureFlagsTitle),
           subtitle: Text(l10n.settingsFeatureFlagsSummary(flags.enabledCount)),
           suffix: const Icon(SemanticIcons.actionNext),
-          onPress: () => const SettingsFeatureFlagsRoute().push(context),
+          onPress: () => context.push(Routes.settingsFeatureFlags),
         ),
       ],
     );

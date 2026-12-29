@@ -5,10 +5,10 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:luminous/app/composition/onboarding/onboarding_sync.dart';
-import 'package:luminous/app/router.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/logger/log_level.dart';
+import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/features/onboarding/presentation/providers/data_access.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -3,8 +3,8 @@ import 'dart:io' show stderr;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/bootstrap.dart';
+import 'package:luminous/app/composition/overrides.dart';
 import 'package:luminous/app/window_manager_setup.dart';
 import 'package:luminous/core/database/sync/background.dart';
 import 'package:luminous/core/logger/log_level.dart';

@@ -18,7 +18,6 @@ import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/settings/domain/entities/user_settings.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
-import 'package:luminous/features/settings/presentation/routes.dart';
 import 'package:luminous/features/settings/presentation/utils/page_padding.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -222,8 +221,7 @@ class _AssistantBackendSettingsPageState
                       // Always enabled: the model list is usable whether or not the
                       // server assistant is on — a user evaluating on-device
                       // capability should not have to enable the cloud path first.
-                      onPress: () =>
-                          const SettingsLocalModelRoute().push(context),
+                      onPress: () => context.push(Routes.settingsLocalModel),
                     ),
                   ],
                 ),

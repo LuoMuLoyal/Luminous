@@ -51,6 +51,7 @@ class Routes {
   static const settingsNotificationsDnd = '/settings/notifications/dnd';
   static const settingsAccessibility = '/settings/accessibility';
   static const settingsAssistantBackend = '/settings/assistant-backend';
+  static const settingsLocalModel = '/settings/ai/local-model';
   static const settingsConnectors = '/settings/ai/connectors';
   static const settingsSkills = '/settings/ai/skills';
   static const settingsRunners = '/settings/ai/runners';
