@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/review/review_dashboards.dart';
-
-part 'review_dashboard.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the report dashboard cache table.
 ///

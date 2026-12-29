@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/app/composition/mine/mine.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/database/connection_providers.dart';
-import 'package:luminous/core/database/daos/mine/mine_dashboard.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/shared/domain/failure.dart';
 

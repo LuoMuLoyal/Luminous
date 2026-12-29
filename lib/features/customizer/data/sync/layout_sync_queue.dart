@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/shared/domain/composition/layout.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 

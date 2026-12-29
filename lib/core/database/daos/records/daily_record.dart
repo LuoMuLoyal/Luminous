@@ -1,11 +1,4 @@
-import 'dart:convert';
-
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/records/daily_records.dart';
-
-part 'daily_record.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the daily records cache table.
 ///

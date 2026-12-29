@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/database/connection_providers.dart';
-import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/widgets/common/feedback/skeleton.dart';
 import 'package:luminous/features/mine/presentation/pages/sync_failures.dart';

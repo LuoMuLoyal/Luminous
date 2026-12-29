@@ -3,7 +3,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';

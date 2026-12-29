@@ -63,6 +63,15 @@ cache-first / offline-first 的存储底座：`AppDatabase` 单例 + 缓存表�
 - **Web 不加密**：`connection_web.dart` 走 `WasmDatabase`，加密引擎不适用，
   该平台由浏览器 origin 隔离保护。ADR-0006 §5 明确把加密范围限定在原生平台。
 
+## DAO 库布局
+
+`daos/**` 下的 DAO 文件是 `database.dart` 的 `part`（`part of '../../database.dart'`），
+不是独立库：`AppDatabase`、表类型与生成的 DAO mixin 必须待在同一个 Dart 库中
+（drift 生成的 `database.g.dart` 绑定该库）。外部代码统一 import
+`core/database/database.dart` 取 DAO 类型，不要再直接 import `daos/**` 文件；
+新增 DAO 时在 `database.dart` 补 `part` 指令，并保持 `@DriftDatabase(daos: ...)`
+列表同步。这样 `database.dart` ↔ DAO 之间不会形成反向 import 环。
+
 ## 不变量
 
 - 保留期清理只删 `syncStatus = 'synced'` 且早于 cutoff 的行：未同步条目永不被

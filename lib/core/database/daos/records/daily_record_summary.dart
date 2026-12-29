@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/records/daily_record_summaries.dart';
-
-part 'daily_record_summary.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the per-day record summary cache.
 ///

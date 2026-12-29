@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/extensions/health_extension_cache_entries.dart';
-
-part 'health_extension_cache.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the shared health-extension cache table.
 ///

@@ -5,7 +5,7 @@ import 'package:lucent_api/lucent_api.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
 import 'package:luminous/core/database/connection_providers.dart';
-import 'package:luminous/core/database/daos/notification/notification_page.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/dio_client.dart';
 import 'package:luminous/features/notification/data/repositories/lucent.dart';

@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/medicine/search_results.dart';
-
-part 'search_result.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the medicine search result cache.
 @DriftAccessor(tables: [SearchResultCacheEntries])

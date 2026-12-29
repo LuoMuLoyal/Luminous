@@ -5,7 +5,7 @@ import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/app/composition/settings/notification_permission.dart';
 import 'package:luminous/app/composition/settings/notification_preferences.dart';
 import 'package:luminous/core/database/connection_providers.dart';
-import 'package:luminous/core/database/daos/settings/user_settings_cache.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';

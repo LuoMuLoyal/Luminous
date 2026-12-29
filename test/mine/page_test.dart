@@ -10,7 +10,7 @@ import 'package:luminous/app/composition/mine/mine.dart';
 import 'package:luminous/app/composition/notification/unread_count.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/database/connection_providers.dart';
-import 'package:luminous/core/database/daos/mine/mine_dashboard.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/design/color/semantic_color.dart';
 import 'package:luminous/core/design/tokens/icon_size.dart';
 import 'package:luminous/core/widgets/common/state_views.dart';

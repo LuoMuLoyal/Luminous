@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/medicine/medicine_workspaces.dart';
-
-part 'medicine_workspace.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the「用药」workspace cache.
 @DriftAccessor(tables: [MedicineWorkspaceCacheEntries])

@@ -1,11 +1,4 @@
-import 'dart:convert';
-
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/medicine/medicine_dose_logs.dart';
-
-part 'medicine_dose_log.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the medicine dose logs cache table.
 @DriftAccessor(tables: [MedicineDoseLogCacheEntries])

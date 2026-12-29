@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/medicine/current_medicines.dart';
-
-part 'current_medicine.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the current medicines cache.
 ///

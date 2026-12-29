@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/review/today_suggestions.dart';
-
-part 'today_suggestion.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the today suggestion cache.
 ///

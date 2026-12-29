@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/settings/user_settings_cache.dart';
-
-part 'user_settings_cache.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the user settings cache.
 @DriftAccessor(tables: [UserSettingsCacheEntries])

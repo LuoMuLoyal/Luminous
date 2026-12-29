@@ -12,7 +12,7 @@ import 'package:luminous/app/composition/auth/auth.dart';
 import 'package:luminous/app/composition/health_context/health_context.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/database/connection_providers.dart';
-import 'package:luminous/core/database/daos/settings/user_settings_cache.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/widgets/common/avatar/avatar_action_view.dart';
 import 'package:luminous/features/auth/data/services/avatar_uploader.dart';

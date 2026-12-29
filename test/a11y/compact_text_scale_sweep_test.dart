@@ -31,7 +31,7 @@ import 'package:luminous/app/composition/snapshot/record.dart';
 import 'package:luminous/app/composition/support/resources.dart';
 import 'package:luminous/app/composition/today/today_suggestion.dart';
 import 'package:luminous/core/database/connection_providers.dart';
-import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/features/assistant/data/repositories/lucent.dart';

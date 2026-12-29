@@ -1,8 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:luminous/core/database/daos/records/daily_record.dart';
-import 'package:luminous/core/database/daos/records/daily_record_summary.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/core/network/contract/failure.dart';

@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/notification/notification_pages.dart';
-
-part 'notification_page.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the notification page cache.
 @DriftAccessor(tables: [NotificationPageCacheEntries])

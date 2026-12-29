@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/health/health_context.dart';
-
-part 'health_context.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the health context cache.
 ///

@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/review/reviews.dart';
-
-part 'review.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the review cache table.
 ///

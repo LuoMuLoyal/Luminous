@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/tokens/medicine_style.dart';
-import 'package:luminous/core/database/daos/medicine/medicine_workspace.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/features/dose/domain/entities/log.dart';
 import 'package:luminous/features/dose/domain/entities/slot_stats.dart';
 import 'package:luminous/features/dose/domain/repositories/log.dart';

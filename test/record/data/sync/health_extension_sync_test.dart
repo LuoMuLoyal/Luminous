@@ -3,8 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luminous/core/database/daos/extensions/health_extension_cache.dart';
-import 'package:luminous/core/database/daos/sync/pending_sync.dart';
+import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/sync/health_extension_sync.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/shared/domain/failure.dart';

@@ -1,9 +1,4 @@
-import 'package:drift/drift.dart';
-
-import '../../database.dart';
-import '../../tables/mine/mine_dashboards.dart';
-
-part 'mine_dashboard.g.dart';
+part of '../../database.dart';
 
 /// Data access object for the「我的」dashboard cache.
 @DriftAccessor(tables: [MineDashboardCacheEntries])
