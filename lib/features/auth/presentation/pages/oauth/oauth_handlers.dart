@@ -75,7 +75,7 @@ Future<void> startOAuthLogin(
 
   final opened = await ref
       .read(externalUrlLauncherProvider)
-      .open(Uri.parse(authorize.authorizeUrl));
+      .openOAuthAuthorize(Uri.parse(authorize.authorizeUrl));
   if (!context.mounted || !opened) {
     if (loopback != null) {
       await oauthController.releaseLoopbackServer(loopback);
