@@ -16,12 +16,12 @@ void main() {
 
   const l10n = AppLocalizations.delegate;
 
-  test('generated manifest covers the dependencies added in this plan', () {
-    // 清单由 pubspec.lock 生成。这几个包是本计划新引入的，若生成器漏了它们
-    // （例如被 `-i` 误伤），这里会先炸，而不是等用户点进详情页看到空白。
+  test('generated manifest covers the app dependencies', () {
+    // 清单由 pubspec.lock 生成。若生成器漏了核心包（例如被 `-i` 误伤），
+    // 这里会先炸，而不是等用户点进详情页看到空白。
     for (final name in [
       'app_links',
-      'webview_flutter',
+      'url_launcher',
       'photo_view',
       'add_2_calendar',
       'dart_pubspec_licenses',
