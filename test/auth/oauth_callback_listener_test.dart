@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/features/auth/data/datasources/oauth_callback_listener.dart';
 import 'package:luminous/features/auth/domain/entities/provider.dart';
@@ -17,6 +18,13 @@ Future<int> _getStatus(Uri uri) async {
 }
 
 void main() {
+  setUp(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+  });
+  tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   test('binds loopback callback and resolves code/state', () async {
     const listener = OAuthLoopbackCallbackListener();
     final server = await listener.start(OAuthProviderId.logto);
@@ -52,5 +60,18 @@ void main() {
     );
     expect(status, HttpStatus.badRequest);
     expect(server.callbackUri.path, '/login/oauth/pocket-id');
+  });
+  test('is disabled on mobile platforms', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    });
+    const listener = OAuthLoopbackCallbackListener();
+
+    expect(listener.isSupported, isFalse);
+    await expectLater(
+      listener.start(OAuthProviderId.logto),
+      throwsUnsupportedError,
+    );
   });
 }

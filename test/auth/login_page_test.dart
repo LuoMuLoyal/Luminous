@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -183,6 +184,8 @@ void main() {
   testWidgets('Login page shows configured OIDC providers and opens browser', (
     tester,
   ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final remote = FakeLucentAuthRepository();
     final launcher = _FakeExternalUrlLauncher();
 

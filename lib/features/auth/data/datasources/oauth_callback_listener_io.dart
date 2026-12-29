@@ -1,21 +1,33 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:luminous/features/auth/data/datasources/oauth_callback_types.dart';
 import 'package:luminous/features/auth/domain/entities/provider.dart';
 
 /// Binds an ephemeral loopback HTTP server to receive one OAuth callback.
 ///
-/// The browser redirects to `http://127.0.0.1:<port>/login/oauth/<provider>`
-/// with `code` and `state`; Lucent accepts loopback `http` callback URIs with a
-/// port. This keeps desktop (and any build without a configured deep link)
-/// fully automatic: no manual copy/paste of callback URLs.
+/// RFC 8252 §7.3 recommends loopback redirection for desktop apps, where the
+/// client can listen on `127.0.0.1` without special permissions; mobile apps
+/// use claimed https links or a private-use URI scheme instead. The browser
+/// redirects to `http://127.0.0.1:<port>/login/oauth/<provider>` with `code`
+/// and `state`, and Lucent accepts loopback `http` callback URIs with a port.
 class OAuthLoopbackCallbackListener {
   const OAuthLoopbackCallbackListener();
 
-  bool get isSupported => true;
+  bool get isSupported {
+    if (kIsWeb) return false;
+    return defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.linux;
+  }
 
   Future<OAuthCallbackServer> start(OAuthProviderId provider) async {
+    if (!isSupported) {
+      throw UnsupportedError(
+        'Loopback OAuth callback is only supported on desktop platforms.',
+      );
+    }
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final completer = Completer<OAuthCallbackPayload>();
     late final StreamSubscription<HttpRequest> subscription;
