@@ -78,6 +78,7 @@ import 'package:luminous/app/router.dart';
 import 'package:luminous/core/config/feature_flags.dart'
     show genUiEnabledProvider;
 import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/widgets/common/control/brand_icon.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/core/widgets/common/exportable.dart'
     show ComponentCapture;
@@ -1007,6 +1008,25 @@ Future<ProviderContainer> _pumpPage(
   );
 
   await _settle(tester);
+
+  // `BrandIcon` 用 `Image.asset` 异步解码；在 flutter_test 的假时钟区里
+  // 解码不会自行完成，登录页等首屏 logo 会截成空白。按当前帧 dpr 预缓存
+  // 常见显示尺寸，`Image.asset` 的 ResizeImage 键即可命中缓存。
+  final brandContext = tester.element(find.byType(LuminousApp));
+  await tester.runAsync(() async {
+    for (final size in const <double>[24, 64]) {
+      final px = (size * _frameDpr).round();
+      await precacheImage(
+        ResizeImage.resizeIfNeeded(
+          px,
+          px,
+          const AssetImage(BrandIcon.assetPath),
+        ),
+        brandContext,
+      );
+    }
+  });
+  await tester.pump();
 
   // Disposal happens in the test body so pending provider timers are drained
   // before the binding's end-of-test invariant check.
