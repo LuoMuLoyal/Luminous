@@ -68,10 +68,6 @@
       "targetFile": "lib/app/composition/models/chat_model_selector.dart"
     },
     {
-      "sourceFile": "lib/features/auth/presentation/controllers/wechat_oauth.dart",
-      "targetFile": "lib/app/composition/auth/auth.dart"
-    },
-    {
       "sourceFile": "lib/features/auth/presentation/pages/account/manage/sections.dart",
       "targetFile": "lib/app/composition/support/resources.dart"
     },
@@ -751,14 +747,6 @@
   "packageViolations": [
     {
       "sourceFile": "lib/features/assistant/domain/entities/models.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/auth/data/datasources/wechat/callback/desktop_oauth_callback_listener_io.dart",
-      "package": "flutter"
-    },
-    {
-      "sourceFile": "lib/features/auth/data/datasources/wechat/client/mobile_auth_client_fluwx.dart",
       "package": "flutter"
     },
     {
