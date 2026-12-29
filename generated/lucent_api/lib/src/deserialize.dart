@@ -124,6 +124,8 @@ import 'package:lucent_api/src/model/assistant_conversation_response_messages_at
 import 'package:lucent_api/src/model/assistant_conversation_response_messages_generated_by.dart';
 import 'package:lucent_api/src/model/assistant_conversation_summary_item.dart';
 import 'package:lucent_api/src/model/attachment_response.dart';
+import 'package:lucent_api/src/model/auth_providers_response.dart';
+import 'package:lucent_api/src/model/auth_providers_response_providers.dart';
 import 'package:lucent_api/src/model/captcha_response.dart';
 import 'package:lucent_api/src/model/change_email_request.dart';
 import 'package:lucent_api/src/model/change_password_request.dart';
@@ -210,7 +212,6 @@ import 'package:lucent_api/src/model/create_daily_record_request_attachments.dar
 import 'package:lucent_api/src/model/create_dose_log_request.dart';
 import 'package:lucent_api/src/model/create_event_request.dart';
 import 'package:lucent_api/src/model/create_file_upload_response.dart';
-import 'package:lucent_api/src/model/create_google_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_habit_request.dart';
 import 'package:lucent_api/src/model/create_image_upload_request.dart';
 import 'package:lucent_api/src/model/create_lab_request.dart';
@@ -229,14 +230,12 @@ import 'package:lucent_api/src/model/create_model_provider_request_models_capabi
 import 'package:lucent_api/src/model/create_model_provider_request_models_thinking.dart';
 import 'package:lucent_api/src/model/create_model_provider_request_models_thinking_levels.dart';
 import 'package:lucent_api/src/model/create_notification_request.dart';
+import 'package:lucent_api/src/model/create_o_auth_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_plan_request.dart';
-import 'package:lucent_api/src/model/create_qq_authorize_url_request.dart';
 import 'package:lucent_api/src/model/create_request_request.dart';
 import 'package:lucent_api/src/model/create_runner_pairing_code_request.dart';
 import 'package:lucent_api/src/model/create_skill_request.dart';
 import 'package:lucent_api/src/model/create_upload_request.dart';
-import 'package:lucent_api/src/model/create_wechat_web_authorize_url_request.dart';
-import 'package:lucent_api/src/model/create_wechat_web_identity_link_authorize_url_request.dart';
 import 'package:lucent_api/src/model/cycle_list_response.dart';
 import 'package:lucent_api/src/model/cycle_list_response_items.dart';
 import 'package:lucent_api/src/model/cycle_response.dart';
@@ -368,19 +367,13 @@ import 'package:lucent_api/src/model/layout_response.dart';
 import 'package:lucent_api/src/model/legal_doc_detail_response.dart';
 import 'package:lucent_api/src/model/legal_doc_list_response.dart';
 import 'package:lucent_api/src/model/legal_doc_list_response_items.dart';
-import 'package:lucent_api/src/model/link_wechat_mobile_identity_request.dart';
-import 'package:lucent_api/src/model/link_wechat_web_identity_request.dart';
 import 'package:lucent_api/src/model/local_capability_response.dart';
 import 'package:lucent_api/src/model/login_in_browser_request.dart';
 import 'package:lucent_api/src/model/login_request.dart';
 import 'package:lucent_api/src/model/login_response.dart';
 import 'package:lucent_api/src/model/login_response_tokens.dart';
 import 'package:lucent_api/src/model/login_response_user.dart';
-import 'package:lucent_api/src/model/login_with_apple_request.dart';
-import 'package:lucent_api/src/model/login_with_google_request.dart';
-import 'package:lucent_api/src/model/login_with_qq_request.dart';
-import 'package:lucent_api/src/model/login_with_wechat_mobile_request.dart';
-import 'package:lucent_api/src/model/login_with_wechat_web_request.dart';
+import 'package:lucent_api/src/model/login_with_o_auth_request.dart';
 import 'package:lucent_api/src/model/logout_request.dart';
 import 'package:lucent_api/src/model/mark_request.dart';
 import 'package:lucent_api/src/model/meal_analysis_response.dart';
@@ -1246,6 +1239,14 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'AttachmentResponse':
       return AttachmentResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'AuthProvidersResponse':
+      return AuthProvidersResponse.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AuthProvidersResponseProviders':
+      return AuthProvidersResponseProviders.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'CaptchaResponse':
       return CaptchaResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1594,11 +1595,6 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateFileUploadResponse':
       return CreateFileUploadResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
-    case 'CreateGoogleAuthorizeUrlRequest':
-      return CreateGoogleAuthorizeUrlRequest.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
     case 'CreateHabitRequest':
       return CreateHabitRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -1677,11 +1673,13 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CreateNotificationRequest':
       return CreateNotificationRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CreateOAuthAuthorizeUrlRequest':
+      return CreateOAuthAuthorizeUrlRequest.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'CreatePlanRequest':
       return CreatePlanRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'CreateQqAuthorizeUrlRequest':
-      return CreateQqAuthorizeUrlRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CreateRequestRequest':
       return CreateRequestRequest.fromJson(value as Map<String, dynamic>)
@@ -1696,16 +1694,6 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'CreateUploadRequest':
       return CreateUploadRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'CreateWechatWebAuthorizeUrlRequest':
-      return CreateWechatWebAuthorizeUrlRequest.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'CreateWechatWebIdentityLinkAuthorizeUrlRequest':
-      return CreateWechatWebIdentityLinkAuthorizeUrlRequest.fromJson(
-            value as Map<String, dynamic>,
-          )
           as ReturnType;
     case 'CycleListResponse':
       return CycleListResponse.fromJson(value as Map<String, dynamic>)
@@ -2219,16 +2207,6 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'LegalDocListResponseItems':
       return LegalDocListResponseItems.fromJson(value as Map<String, dynamic>)
           as ReturnType;
-    case 'LinkWechatMobileIdentityRequest':
-      return LinkWechatMobileIdentityRequest.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'LinkWechatWebIdentityRequest':
-      return LinkWechatWebIdentityRequest.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
     case 'LocalCapabilityResponse':
       return LocalCapabilityResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -2246,22 +2224,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'LoginResponseUser':
       return LoginResponseUser.fromJson(value as Map<String, dynamic>)
           as ReturnType;
-    case 'LoginWithAppleRequest':
-      return LoginWithAppleRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'LoginWithGoogleRequest':
-      return LoginWithGoogleRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'LoginWithQqRequest':
-      return LoginWithQqRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'LoginWithWechatMobileRequest':
-      return LoginWithWechatMobileRequest.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'LoginWithWechatWebRequest':
-      return LoginWithWechatWebRequest.fromJson(value as Map<String, dynamic>)
+    case 'LoginWithOAuthRequest':
+      return LoginWithOAuthRequest.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'LogoutRequest':
       return LogoutRequest.fromJson(value as Map<String, dynamic>)

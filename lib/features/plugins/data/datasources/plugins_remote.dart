@@ -115,10 +115,10 @@ class PluginsRemoteDataSource {
         gql.Tier.private => PluginDirectoryResponseItemsTierEnum.private,
       },
       kind: switch (item.kind) {
-        gql.Kind18.builtin => PluginDirectoryResponseItemsKindEnum.builtin,
-        gql.Kind18.declarative =>
+        gql.Kind19.builtin => PluginDirectoryResponseItemsKindEnum.builtin,
+        gql.Kind19.declarative =>
           PluginDirectoryResponseItemsKindEnum.declarative,
-        gql.Kind18.server => PluginDirectoryResponseItemsKindEnum.server,
+        gql.Kind19.server => PluginDirectoryResponseItemsKindEnum.server,
       },
       version: item.version,
       minAppVersion: item.minAppVersion,

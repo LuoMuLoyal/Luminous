@@ -6,7 +6,7 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'create_wechat_web_authorize_url_request.g.dart';
+part 'create_o_auth_authorize_url_request.g.dart';
 
 @CopyWith()
 @JsonSerializable(
@@ -15,29 +15,27 @@ part 'create_wechat_web_authorize_url_request.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class CreateWechatWebAuthorizeUrlRequest {
-  /// Returns a new [CreateWechatWebAuthorizeUrlRequest] instance.
-  CreateWechatWebAuthorizeUrlRequest({this.callbackUri});
+class CreateOAuthAuthorizeUrlRequest {
+  /// Returns a new [CreateOAuthAuthorizeUrlRequest] instance.
+  CreateOAuthAuthorizeUrlRequest({this.callbackUri});
 
-  /// 授权完成后的客户端回跳地址。桌面端支持 loopback 地址，Web 端支持可信 CORS origin 下的 /login/oauth/wechat。
+  /// 授权完成后的客户端回跳地址。支持 loopback、可信 CORS origin 下的 /login/oauth/{provider} 与 OAUTH_CALLBACK_SCHEMES 自定义 scheme。
   @JsonKey(name: r'callbackUri', required: false, includeIfNull: false)
   final String? callbackUri;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is CreateWechatWebAuthorizeUrlRequest &&
+      other is CreateOAuthAuthorizeUrlRequest &&
           other.callbackUri == callbackUri;
 
   @override
   int get hashCode => callbackUri.hashCode;
 
-  factory CreateWechatWebAuthorizeUrlRequest.fromJson(
-    Map<String, dynamic> json,
-  ) => _$CreateWechatWebAuthorizeUrlRequestFromJson(json);
+  factory CreateOAuthAuthorizeUrlRequest.fromJson(Map<String, dynamic> json) =>
+      _$CreateOAuthAuthorizeUrlRequestFromJson(json);
 
-  Map<String, dynamic> toJson() =>
-      _$CreateWechatWebAuthorizeUrlRequestToJson(this);
+  Map<String, dynamic> toJson() => _$CreateOAuthAuthorizeUrlRequestToJson(this);
 
   @override
   String toString() {
