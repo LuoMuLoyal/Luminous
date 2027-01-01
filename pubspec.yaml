@@ -102,7 +102,7 @@ dependencies:
   email_validator: ^3.0.0
   mobile_scanner: ^7.4.2
   paddle_ocr_native: ^0.1.1
-  health: ^13.3.2
+  health: ^14.0.0
   luminous_native_bridge:
     path: pkgs/luminous_native_bridge
   # 端侧 LLM 推理：llama.cpp 核心在 Rust，经 flutter_rust_bridge 调用。
