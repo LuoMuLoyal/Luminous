@@ -137,7 +137,7 @@ dependencies:
   # 端侧模型选择需要设备总内存，用来判断模型能否装得下。
   device_info_plus: ^13.0.0
   talker_flutter: ^5.1.20
-  sentry: ^9.0.0
+  sentry: ^9.30.2
   sentry_flutter: ^9.0.0
   sentry_dio: ^9.0.0
   flutter_image_compress: ^2.5.1

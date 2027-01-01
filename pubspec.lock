@@ -1708,26 +1708,26 @@ packages:
     dependency: "direct main"
     description:
       name: sentry
-      sha256: "09c573f98ff6c5e98d527f351f037eb8ea9ff684a6e9e84b2e91357144016254"
+      sha256: "79b087ccc713bf7e6d44a4b3b081ee6f2c3e76045e1e2ae2b8c2ccee7ef21a96"
       url: "https://pub.dev"
     source: hosted
-    version: "9.24.0"
+    version: "9.30.2"
   sentry_dio:
     dependency: "direct main"
     description:
       name: sentry_dio
-      sha256: "4fb601f6958388564ac107d0e3b4c17b4eee7e4fc46fab8ea6467e5cd149e972"
+      sha256: c5685ba36509f4c0ea5aeb6ba9d47f798712b569088dfcb041553689ba8764e3
       url: "https://pub.dev"
     source: hosted
-    version: "9.24.0"
+    version: "9.30.2"
   sentry_flutter:
     dependency: "direct main"
     description:
       name: sentry_flutter
-      sha256: "4a04b7e1901b8128df783b6d36d48706b07b0cd055e621517c998de87f5dafb9"
+      sha256: b107275224b6fe258c26f3b51ed924d258de395fd4e7a62831afe41181e1495c
       url: "https://pub.dev"
     source: hosted
-    version: "9.24.0"
+    version: "9.30.2"
   share_plus:
     dependency: "direct main"
     description:
