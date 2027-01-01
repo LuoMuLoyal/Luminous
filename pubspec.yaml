@@ -138,7 +138,7 @@ dependencies:
   device_info_plus: ^13.0.0
   talker_flutter: ^5.1.20
   sentry: ^9.0.0
-  sentry_flutter: ^9.0.0
+  sentry_flutter: ^9.30.2
   sentry_dio: ^9.0.0
   flutter_image_compress: ^2.5.1
   riverpod_annotation: ^4.0.7
