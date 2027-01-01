@@ -139,7 +139,7 @@ dependencies:
   talker_flutter: ^5.1.20
   sentry: ^9.0.0
   sentry_flutter: ^9.0.0
-  sentry_dio: ^9.0.0
+  sentry_dio: ^9.30.2
   flutter_image_compress: ^2.5.1
   riverpod_annotation: ^4.0.7
   window_manager: ^0.5.2
