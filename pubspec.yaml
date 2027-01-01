@@ -98,7 +98,7 @@ dependencies:
     path: generated/lucent_api
   url_launcher: ^6.3.3
   fluwx: ^6.0.6 # 6.x required: UISceneDelegate + Android Kotlin build fix (3.47 升级)
-  flutter_markdown_plus: ^1.0.12
+  flutter_markdown_plus: ^1.2.0
   email_validator: ^3.0.0
   mobile_scanner: ^7.4.2
   paddle_ocr_native: ^0.1.1
