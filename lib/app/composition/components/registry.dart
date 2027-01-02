@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:luminous/app/composition/components/declarative.dart'
+    show registerDeclarativePluginComponents;
 import 'package:luminous/app/composition/generative/catalog.dart'
     show buildGenerativeCatalog;
 import 'package:luminous/core/composition/composition.dart';
@@ -116,7 +118,10 @@ ComponentRegistry buildComponentRegistry({
 ///
 /// 追加在**末尾**：`owned` 也决定默认顺序与面板分组，生成式组件是实验性功能，
 /// 不该插到既有组件前面改变默认观感。
-SurfaceCatalog buildSurfaceCatalog({bool registerGenerative = false}) {
+SurfaceCatalog buildSurfaceCatalog({
+  bool registerGenerative = false,
+  Map<SurfaceId, List<ComponentId>> extraOwned = const {},
+}) {
   const bases = [
     todaySurfaceDefinition,
     recordSurfaceDefinition,
@@ -124,20 +129,38 @@ SurfaceCatalog buildSurfaceCatalog({bool registerGenerative = false}) {
     reviewSurfaceDefinition,
     mineSurfaceDefinition,
   ];
-  if (!registerGenerative) return SurfaceCatalog(bases);
-
   return SurfaceCatalog([
     for (final base in bases)
       SurfaceDefinition(
         surface: base.surface,
-        owned: [
-          ...base.owned,
-          if (base.surface != SurfaceId.tab)
-            generativeSurfaceComponentId(base.surface),
-        ],
+        owned: _mergeOwned(
+          base,
+          extraOwned[base.surface] ?? const [],
+          registerGenerative: registerGenerative,
+        ),
         defaultLayout: base.defaultLayout,
       ),
   ]);
+}
+
+List<ComponentId> _mergeOwned(
+  SurfaceDefinition base,
+  List<ComponentId> extra, {
+  required bool registerGenerative,
+}) {
+  final seen = <ComponentId>{};
+  final owned = <ComponentId>[];
+  for (final id in base.owned) {
+    if (seen.add(id)) owned.add(id);
+  }
+  for (final id in extra) {
+    if (seen.add(id)) owned.add(id);
+  }
+  if (registerGenerative && base.surface != SurfaceId.tab) {
+    final generative = generativeSurfaceComponentId(base.surface);
+    if (seen.add(generative)) owned.add(generative);
+  }
+  return owned;
 }
 
 /// Provider overrides that install the composition root into the app container.
@@ -208,6 +231,7 @@ List<Override> compositionProviderOverrides() {
         return _defaultComponentRegistry(generative);
       }
       final registry = buildComponentRegistry(registerGenerative: generative);
+      registerDeclarativePluginComponents(registry, entries);
       final enabledComponentIds = <String>{
         for (final entry in entries)
           if (entry.enabled) ...entry.directory.componentIds,
@@ -219,11 +243,26 @@ List<Override> compositionProviderOverrides() {
       );
       return registry;
     }),
-    surfaceCatalogProvider.overrideWith(
-      (ref) => buildSurfaceCatalog(
+    surfaceCatalogProvider.overrideWith((ref) {
+      final entries = ref.watch(pluginsListProvider).asData?.value ?? const [];
+      final extraOwned = <SurfaceId, List<ComponentId>>{};
+      for (final entry in entries) {
+        if (!entry.enabled) continue;
+        for (final component in entry.directory.contributions.components) {
+          for (final wire in component.surfaces) {
+            final surface = SurfaceId.fromWire(wire);
+            if (surface == null || surface == SurfaceId.tab) continue;
+            extraOwned
+                .putIfAbsent(surface, () => <ComponentId>[])
+                .add(ComponentId(component.id));
+          }
+        }
+      }
+      return buildSurfaceCatalog(
         registerGenerative: ref.watch(genUiEnabledProvider),
-      ),
-    ),
+        extraOwned: extraOwned,
+      );
+    }),
     defaultLayout.overrideWith((ref, surface) => ref.watch(store(surface))),
     surfaceCustomizerOpenerProvider.overrideWithValue(openSurfaceCustomizer),
     // A `family` override replaces the builder for **every** key: the callback
