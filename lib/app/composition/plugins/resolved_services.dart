@@ -9,6 +9,12 @@ import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/storage/service.dart';
+import 'package:luminous/features/assistant/data/repositories/lucent.dart';
+import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
+import 'package:luminous/features/assistant/presentation/providers/services.dart';
+import 'package:luminous/features/models/data/repositories/lucent.dart';
+import 'package:luminous/features/models/domain/repositories/models.dart';
+import 'package:luminous/features/models/presentation/providers/services.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
@@ -86,6 +92,45 @@ final resolvedSyncWorkerProvider = Provider<SyncWorker>((ref) {
   return service;
 }, name: 'resolvedSyncWorker');
 
+/// Resolved assistant conversation repository from the plugin runtime.
+final resolvedAssistantRepositoryProvider = Provider<AssistantRepository>((
+  ref,
+) {
+  final service = pluginServiceOrNull(ref, assistantRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the assistant.repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedAssistantRepository');
+
+/// Resolved assistant attachment repository from the plugin runtime.
+final resolvedAssistantAttachmentsProvider =
+    Provider<AssistantAttachmentsRepository>((ref) {
+      final service = pluginServiceOrNull(
+        ref,
+        assistantAttachmentsRepositoryToken,
+      );
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the assistant.attachments service',
+        );
+      }
+      return service;
+    }, name: 'resolvedAssistantAttachments');
+
+/// Resolved assistant model configuration repository from the plugin runtime.
+final resolvedAssistantModelsProvider = Provider<AssistantModelsRepository>((
+  ref,
+) {
+  final service = pluginServiceOrNull(ref, assistantModelsRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the models.repository service');
+  }
+  return service;
+}, name: 'resolvedAssistantModels');
+
 /// Resolved medication risk-check engine repository from the plugin runtime.
 final resolvedSafetyRiskRepositoryProvider =
     Provider<MedicineRiskCheckRepository>((ref) {
@@ -111,5 +156,14 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   medicineRiskCheckRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedSafetyRiskRepositoryProvider),
+  ),
+  assistantRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedAssistantRepositoryProvider),
+  ),
+  assistantAttachmentsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedAssistantAttachmentsProvider),
+  ),
+  assistantModelsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedAssistantModelsProvider),
   ),
 ];

@@ -11,6 +11,12 @@ import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/service.dart';
+import 'package:luminous/features/assistant/data/repositories/lucent.dart';
+import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
+import 'package:luminous/features/assistant/presentation/providers/services.dart';
+import 'package:luminous/features/models/data/repositories/lucent.dart';
+import 'package:luminous/features/models/domain/repositories/models.dart';
+import 'package:luminous/features/models/presentation/providers/services.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/safety/data/datasources/check_remote.dart';
 import 'package:luminous/features/safety/data/mappers/check.dart';
@@ -42,6 +48,28 @@ class _LazyAuthSessionGateway implements AuthSessionGateway {
 
   @override
   TaskEither<LucentFailure, void> logout() => _delegate.logout();
+}
+
+void _bindAssistantServices(PluginContext context, Ref ref) {
+  LucentAssistantRepository? created;
+  LucentAssistantRepository resolve() => created ??= LucentAssistantRepository(
+    dataSource: ref.read(assistantRemoteDataSourceProvider),
+  );
+  context
+    ..provideLazy<AssistantRepository>(assistantRepositoryToken, resolve)
+    ..provideLazy<AssistantAttachmentsRepository>(
+      assistantAttachmentsRepositoryToken,
+      resolve,
+    );
+}
+
+void _bindModelsService(PluginContext context, Ref ref) {
+  context.provideLazy<AssistantModelsRepository>(
+    assistantModelsRepositoryToken,
+    () => LucentAssistantModelsRepository(
+      api: ref.read(lucentClientProvider).userModels,
+    ),
+  );
 }
 
 MedicineRiskCheckRepository _createSafetyRiskRepository(Ref ref) {
@@ -107,6 +135,14 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.authCore,
       bind: _bindAuthServices,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.assistantCore,
+      bind: _bindAssistantServices,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.modelsCore,
+      bind: _bindModelsService,
     ),
   ],
   name: 'hostPluginServiceBinders',

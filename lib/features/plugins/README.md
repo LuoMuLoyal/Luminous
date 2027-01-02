@@ -38,6 +38,7 @@ owner: frontend
 - 插件内核（`lib/core/plugins`）提供服务 token / 类型化事件 / 可撤销效果：卸载插件会撤销其服务、事件监听、tab 页面、宿主路由与动作处理器；`luminous.ocr` 以 `OcrService` 能力接缝提供 OCR 实现；其他宿主能力可按同一 token 机制提供与替换。
 - `contributes.components[].render.engine = a2ui` 的组件由组合根按贡献动态注册，用 A2UI v1.0 引擎渲染（支持内联 `messages` 或相对插件根的 `entry` JSON）；内置描述符优先。
 - 布局/技能/连接器/规则同步直接使用目录已解析的 `contributions`，不再重复解析 `plugin.json`。
+- `luminous.assistant-core` 通过 `assistantRepositoryToken` / `assistantAttachmentsRepositoryToken` 提供助手会话与附件仓库服务；`luminous.models-core` 通过 `assistantModelsRepositoryToken` 提供模型配置仓库服务；对应核心 provider 由 `pluginServiceProviderOverrides()` 覆盖解析，插件禁用即撤销。
 - `luminous.safety-core` 通过 `safetyRiskRepositoryToken` 提供用药风险规则引擎仓库，并拥有安全页面路由；宿主绑定惰性构造风险检查仓库，核心 `medicineRiskCheckRepositoryProvider` 通过插件服务覆盖解析。
 - `luminous.sync-core` 通过 `syncWorkerToken` 提供 `SyncWorker` 服务；宿主绑定以 `provideLazy` 延迟创建 worker 并注入存储插件的 `KvStore` 服务（Wi-Fi-only 偏好），卸载插件时停止连接监听；同步偏好与待同步队列通过核心 `syncWorkerProvider` 的插件服务覆盖解析。
 - `luminous.auth-core` 通过 `sessionStoreToken` 提供 `LucentSessionStore`、通过 `authGatewayToken` 提供 `AuthSessionGateway`；会话存储使用存储插件的 `KvStore` 服务（web 回退也走该服务），`resolvedAuthGatewayProvider` 经惰性工厂解析 feature 实现；核心 auth providers 通过 `pluginServiceProviderOverrides()` 绑定到运行时服务，禁用插件即撤销。

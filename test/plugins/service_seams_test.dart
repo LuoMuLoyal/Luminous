@@ -13,6 +13,12 @@ import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/storage/service.dart';
+import 'package:luminous/features/assistant/data/repositories/lucent.dart';
+import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
+import 'package:luminous/features/assistant/presentation/providers/services.dart';
+import 'package:luminous/features/models/data/repositories/lucent.dart';
+import 'package:luminous/features/models/domain/repositories/models.dart';
+import 'package:luminous/features/models/presentation/providers/services.dart';
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_dependencies.dart';
@@ -86,6 +92,14 @@ class _FakeSyncWorker extends Mock implements SyncWorker {}
 
 class _FakeSafetyRepository extends Mock
     implements MedicineRiskCheckRepository {}
+
+class _FakeAssistantRepository extends Mock implements AssistantRepository {}
+
+class _FakeAssistantAttachmentsRepository extends Mock
+    implements AssistantAttachmentsRepository {}
+
+class _FakeAssistantModelsRepository extends Mock
+    implements AssistantModelsRepository {}
 
 class _FakeAuthGateway implements AuthSessionGateway {
   @override
@@ -473,4 +487,131 @@ void main() {
       OfficialPluginIds.safetyCore,
     );
   });
+
+  test(
+    'assistant and model repositories are replaceable plugin services',
+    () async {
+      var current = _entries();
+      final assistant = _FakeAssistantRepository();
+      final attachments = _FakeAssistantAttachmentsRepository();
+      final models = _FakeAssistantModelsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.assistantCore,
+                bind: (context, ref) {
+                  context
+                    ..provide(assistantRepositoryToken, assistant)
+                    ..provide(assistantAttachmentsRepositoryToken, attachments);
+                },
+              ),
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.modelsCore,
+                bind: (context, ref) {
+                  context.provide(assistantModelsRepositoryToken, models);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(assistantRepositoryProvider), assistant),
+        isTrue,
+      );
+      expect(
+        identical(
+          container.read(assistantAttachmentsRepositoryProvider),
+          attachments,
+        ),
+        isTrue,
+      );
+      expect(
+        identical(container.read(assistantModelsRepositoryProvider), models),
+        isTrue,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.assistantCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      for (final read in <Object Function()>[
+        () => container.read(assistantRepositoryProvider),
+        () => container.read(assistantAttachmentsRepositoryProvider),
+      ]) {
+        Object? error;
+        try {
+          read();
+        } catch (e) {
+          error = e;
+        }
+        expect(error, isNotNull);
+      }
+      expect(
+        identical(container.read(assistantModelsRepositoryProvider), models),
+        isTrue,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.modelsCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      Object? modelsError;
+      try {
+        container.read(assistantModelsRepositoryProvider);
+      } catch (e) {
+        modelsError = e;
+      }
+      expect(modelsError, isNotNull);
+      expect(
+        identical(container.read(assistantRepositoryProvider), assistant),
+        isTrue,
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(assistantRepositoryProvider), assistant),
+        isTrue,
+      );
+      expect(
+        identical(container.read(assistantModelsRepositoryProvider), models),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'default binders register assistant and model services lazily',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => _entries()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      final runtime = container.read(pluginRuntimeSyncProvider);
+      expect(
+        runtime.providerOf(assistantRepositoryToken),
+        OfficialPluginIds.assistantCore,
+      );
+      expect(
+        runtime.providerOf(assistantAttachmentsRepositoryToken),
+        OfficialPluginIds.assistantCore,
+      );
+      expect(
+        runtime.providerOf(assistantModelsRepositoryToken),
+        OfficialPluginIds.modelsCore,
+      );
+    },
+  );
 }
