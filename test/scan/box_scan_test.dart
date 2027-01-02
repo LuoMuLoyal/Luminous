@@ -7,6 +7,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
+import 'package:luminous/core/composition/plugin_defaults.dart';
+import 'package:luminous/features/plugins/data/bundled_catalog.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';
 import 'package:luminous/features/scan/presentation/providers/entry.dart';
@@ -179,6 +181,9 @@ void main() {
           // — the flow is driven by a mock so widget tests never touch the
           // plugin.
           paddleOcrProvider.overrideWithValue(AsyncValue.data(mockOcr)),
+          pluginDefaultEnabledProvider.overrideWithValue(
+            BundledPluginCatalog.defaultEnabled,
+          ),
           ...overrides,
         ],
         child: TestForuiRouterApp(routerConfig: router),
