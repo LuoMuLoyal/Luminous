@@ -42,9 +42,14 @@ import 'package:luminous/features/shell/presentation/routes.dart'
 import 'package:luminous/features/skills/presentation/routes.dart'
     as skills_routes;
 
-CallbackHostPluginModule _routePlugin(String id, List<RouteBase> routes) {
+CallbackHostPluginModule _routePlugin(
+  String id,
+  List<RouteBase> routes, {
+  List<String> dependsOn = const <String>[],
+}) {
   return CallbackHostPluginModule(
     id: id,
+    dependsOn: dependsOn,
     onActivate: (context) => context.registerRoutes(routes),
   );
 }
@@ -65,7 +70,11 @@ final List<HostPluginModule> builtinRouteHostPluginModules = <HostPluginModule>[
       ]);
     },
   ),
-  _routePlugin(OfficialPluginIds.authCore, auth_routes.$appRoutes),
+  _routePlugin(
+    OfficialPluginIds.authCore,
+    auth_routes.$appRoutes,
+    dependsOn: const [OfficialPluginIds.storageCore],
+  ),
   _routePlugin(OfficialPluginIds.onboardingCore, onboarding_routes.$appRoutes),
   _routePlugin(OfficialPluginIds.shellCore, shell_routes.$appRoutes),
   _routePlugin(OfficialPluginIds.customizerCore, customizer_routes.$appRoutes),

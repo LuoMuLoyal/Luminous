@@ -1,13 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:luminous/app/auth_session_adapter.dart';
-import 'package:luminous/app/composition/auth/auth.dart';
 import 'package:luminous/app/composition/components/registry.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/app/push_handlers.dart';
 import 'package:luminous/app/router.dart';
 import 'package:luminous/app/settings_adapters.dart';
 import 'package:luminous/app/sync_handlers.dart';
-import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/database/sync/handlers.dart';
 import 'package:luminous/core/push/message_handler.dart'
     show pushNavigateProvider;
@@ -29,9 +27,6 @@ import 'package:luminous/core/push/message_handler.dart'
 /// `session_state.dart` 反向 re-export 会话适配器；两者放在同一文件会让
 /// router → feature routes → pages → session adapter → router 成环。
 List<Override> appProviderOverrides(ProviderContainer container) => [
-  authSessionGatewayProvider.overrideWithValue(
-    FeatureAuthSessionGateway(container.read(authRepositoryProvider)),
-  ),
   syncHandlerRegistrarsProvider.overrideWithValue(appSyncHandlerRegistrars),
   ...pushProviderOverrides(container),
   // `core/push` 声明一个空的跳转动作，真正的路由跳转在这里接上。
@@ -40,6 +35,7 @@ List<Override> appProviderOverrides(ProviderContainer container) => [
   ),
   ...settingsProviderOverrides(container),
   ...compositionProviderOverrides(),
+  ...pluginServiceProviderOverrides(),
 ];
 
 /// Builds the root container with [appProviderOverrides] already installed.

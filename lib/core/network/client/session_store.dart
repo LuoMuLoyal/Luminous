@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:luminous/core/logger/log_level.dart';
+import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 
 class LucentSessionTokens {
@@ -18,6 +19,10 @@ class LucentSessionTokens {
 
   bool get hasRefreshToken => refreshToken.trim().isNotEmpty;
 }
+
+/// Typed capability token for the secure session token store service.
+const PluginServiceToken<LucentSessionStore> sessionStoreToken =
+    PluginServiceToken<LucentSessionStore>('auth.session_store');
 
 abstract interface class LucentSessionStore {
   Future<LucentSessionTokens?> read();
@@ -92,14 +97,16 @@ const String kSessionPayloadKey = 'session.tokens';
 /// **Web only**: `flutter_secure_storage` has no backend there. Native
 /// platforms use [SecureLucentSessionStore].
 class KvStoreLucentSessionStore implements LucentSessionStore {
-  const KvStoreLucentSessionStore();
+  const KvStoreLucentSessionStore({KvStore? store}) : _storeOverride = store;
 
   static const String payloadKey = kSessionPayloadKey;
 
   /// Alias of [payloadKey], kept because callers referenced the old key name.
   static const String accessTokenKey = payloadKey;
 
-  KvStore get _store => KvStore.instance;
+  final KvStore? _storeOverride;
+
+  KvStore get _store => _storeOverride ?? KvStore.instance;
 
   @override
   Future<void> clear() async {

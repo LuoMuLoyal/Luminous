@@ -1,9 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/app/composition/plugins/resolved_services.dart';
+import 'package:luminous/core/auth/session_gateway.dart';
+import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/storage/service.dart';
@@ -13,6 +18,7 @@ import 'package:luminous/features/plugins/domain/services/plugin_dependencies.da
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
+import 'package:luminous/shared/domain/failure.dart';
 
 import '../helpers/kv_test_store.dart';
 
@@ -49,6 +55,41 @@ List<HostServiceBinding> _defaultBindings() => [
     },
   ),
 ];
+
+class _MemorySessionStore implements LucentSessionStore {
+  LucentSessionTokens? tokens;
+
+  @override
+  Future<void> clear() async => tokens = null;
+
+  @override
+  Future<LucentSessionTokens?> read() async => tokens;
+
+  @override
+  Future<String?> readAccessToken() async => tokens?.accessToken;
+
+  @override
+  Future<String?> readRefreshToken() async => tokens?.refreshToken;
+
+  @override
+  Future<void> write(LucentSessionTokens tokens) async {
+    this.tokens = tokens;
+  }
+}
+
+class _FakeAuthGateway implements AuthSessionGateway {
+  @override
+  TaskEither<LucentFailure, SessionUserSnapshot> fetchAccount() =>
+      throw UnimplementedError();
+
+  @override
+  TaskEither<LucentFailure, SessionSnapshot> refreshSession({
+    required String refreshToken,
+  }) => throw UnimplementedError();
+
+  @override
+  TaskEither<LucentFailure, void> logout() => throw UnimplementedError();
+}
 
 void main() {
   setUp(() => KvTestStore.install());
@@ -166,4 +207,102 @@ void main() {
       );
     },
   );
+
+  test(
+    'auth session store and gateway are plugin services that unload',
+    () async {
+      var current = _entries();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      final runtime = container.read(pluginRuntimeSyncProvider);
+      expect(runtime.providerOf(sessionStoreToken), OfficialPluginIds.authCore);
+      expect(runtime.providerOf(authGatewayToken), OfficialPluginIds.authCore);
+      expect(
+        container.read(lucentSessionStoreProvider),
+        same(runtime.service(sessionStoreToken)),
+      );
+      expect(
+        container.read(authSessionGatewayProvider),
+        same(runtime.service(authGatewayToken)),
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.authCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      final disabledRuntime = container.read(pluginRuntimeSyncProvider);
+      expect(disabledRuntime.maybeService(sessionStoreToken), isNull);
+      expect(disabledRuntime.maybeService(authGatewayToken), isNull);
+      for (final read in <Object Function()>[
+        () => container.read(lucentSessionStoreProvider),
+        () => container.read(authSessionGatewayProvider),
+      ]) {
+        Object? error;
+        try {
+          read();
+        } catch (e) {
+          error = e;
+        }
+        expect(error, isNotNull);
+      }
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container.read(lucentSessionStoreProvider),
+        isA<LucentSessionStore>(),
+      );
+      expect(
+        container.read(authSessionGatewayProvider),
+        isA<AuthSessionGateway>(),
+      );
+    },
+  );
+
+  test('auth service providers can be replaced by host bindings', () async {
+    final fakeStore = _MemorySessionStore();
+    final fakeGateway = _FakeAuthGateway();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.storageCore,
+              bind: (context, ref) {
+                context.provide(kvStoreToken, const DeferredKvStoreService());
+              },
+            ),
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.authCore,
+              bind: (context, ref) {
+                context
+                  ..provide(sessionStoreToken, fakeStore)
+                  ..provide(authGatewayToken, fakeGateway);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(lucentSessionStoreProvider), fakeStore),
+      isTrue,
+    );
+    expect(
+      identical(container.read(authSessionGatewayProvider), fakeGateway),
+      isTrue,
+    );
+  });
 }

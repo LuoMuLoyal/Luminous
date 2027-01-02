@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 /// The account identity and session operations core needs, expressed without
@@ -23,6 +24,10 @@ abstract interface class AuthSessionGateway {
   /// implementation on success.
   TaskEither<LucentFailure, void> logout();
 }
+
+/// Typed capability token for the account/session gateway service.
+const PluginServiceToken<AuthSessionGateway> authGatewayToken =
+    PluginServiceToken<AuthSessionGateway>('auth.gateway');
 
 /// Composition-root seam: overridden in `ProviderScope` by the adapter.
 ///

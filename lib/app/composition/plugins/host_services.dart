@@ -1,11 +1,52 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:luminous/app/auth_session_adapter.dart'
+    show FeatureAuthSessionGateway;
+import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/core/auth/session_gateway.dart';
+import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/shared/domain/failure.dart';
 
 void _bindStorageService(PluginContext context, Ref ref) {
   context.provide(kvStoreToken, const DeferredKvStoreService());
+}
+
+class _LazyAuthSessionGateway implements AuthSessionGateway {
+  _LazyAuthSessionGateway(this._ref);
+
+  final Ref _ref;
+
+  AuthSessionGateway get _delegate =>
+      FeatureAuthSessionGateway(_ref.read(authRepositoryProvider));
+
+  @override
+  TaskEither<LucentFailure, SessionUserSnapshot> fetchAccount() =>
+      _delegate.fetchAccount();
+
+  @override
+  TaskEither<LucentFailure, SessionSnapshot> refreshSession({
+    required String refreshToken,
+  }) => _delegate.refreshSession(refreshToken: refreshToken);
+
+  @override
+  TaskEither<LucentFailure, void> logout() => _delegate.logout();
+}
+
+void _bindAuthServices(PluginContext context, Ref ref) {
+  final storage = context.runtime.service(kvStoreToken);
+  context
+    ..provide(
+      sessionStoreToken,
+      SecureLucentSessionStore(
+        fallbackStore: KvStoreLucentSessionStore(store: storage),
+      ),
+    )
+    ..provide(authGatewayToken, _LazyAuthSessionGateway(ref));
 }
 
 /// Builtin host services provided as typed plugin services. Tests and host
@@ -15,6 +56,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.storageCore,
       bind: _bindStorageService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.authCore,
+      bind: _bindAuthServices,
     ),
   ],
   name: 'hostPluginServiceBinders',
