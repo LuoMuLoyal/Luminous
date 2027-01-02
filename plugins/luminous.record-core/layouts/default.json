@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "placements": [
+    {
+      "id": "calendar.strip",
+      "size": "compact"
+    },
+    {
+      "id": "calendar.month",
+      "size": "compact"
+    },
+    {
+      "id": "quick_entry.daily",
+      "size": "compact"
+    },
+    {
+      "id": "trend.mini",
+      "size": "compact"
+    },
+    {
+      "id": "filter.types",
+      "size": "compact"
+    },
+    {
+      "id": "quick_entry.panel",
+      "size": "compact"
+    },
+    {
+      "id": "filter.panel",
+      "size": "compact"
+    },
+    {
+      "id": "timeline.daily",
+      "size": "compact"
+    }
+  ]
+}

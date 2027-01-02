@@ -56,6 +56,19 @@ void main() {
     );
   });
 
+  test(
+    'core default layout templates are not applied as user layouts',
+    () async {
+      final layouts = _FakeLayoutRepository();
+      await syncPluginLayoutContributions(
+        directory: await plugin(OfficialPluginIds.todayCore),
+        enabled: true,
+        layouts: layouts,
+      );
+      expect(layouts.writes, isEmpty);
+    },
+  );
+
   test('disable does not rewrite layout', () async {
     final layouts = _FakeLayoutRepository();
     await syncPluginLayoutContributions(

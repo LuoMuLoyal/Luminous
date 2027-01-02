@@ -10,17 +10,16 @@ enum PluginTier { official, community, private, unknown }
 /// Builtin (compiled host), declarative package, or Lucent-side tools.
 enum PluginKind { builtin, declarative, server, unknown }
 
-@immutable
-class PluginPermission {
-  const PluginPermission({
-    required this.scope,
-    required this.reason,
-    this.resources = const [],
-  });
+@freezed
+abstract class PluginPermission with _$PluginPermission {
+  const factory PluginPermission({
+    required String scope,
+    required String reason,
+    @Default(<String>[]) List<String> resources,
+  }) = _PluginPermission;
 
-  final String scope;
-  final String reason;
-  final List<String> resources;
+  factory PluginPermission.fromJson(Map<String, Object?> json) =>
+      _$PluginPermissionFromJson(json);
 }
 
 @freezed
@@ -45,6 +44,7 @@ abstract class PluginLayoutTemplateContribution
     required String id,
     required String surface,
     required String path,
+    @Default(false) bool isDefault,
   }) = _PluginLayoutTemplateContribution;
 
   factory PluginLayoutTemplateContribution.fromJson(
@@ -150,67 +150,38 @@ extension PluginContributionsX on PluginContributions {
   ];
 }
 
-@immutable
-class PluginDirectoryItem {
-  const PluginDirectoryItem({
-    required this.id,
-    required this.name,
-    required this.publisher,
-    required this.tier,
-    required this.kind,
-    required this.version,
-    required this.minAppVersion,
-    required this.pluginApi,
-    required this.path,
-    required this.permissions,
-    required this.removable,
-    required this.safetyCritical,
-    required this.defaultEnabled,
-    this.description,
-    this.network = const PluginNetworkDeclaration(),
-    this.contributions = PluginContributions.empty,
-  });
+@freezed
+abstract class PluginDirectoryItem with _$PluginDirectoryItem {
+  const PluginDirectoryItem._();
 
-  final String id;
-  final Map<String, String> name;
-  final Map<String, String>? description;
-  final String publisher;
-  final PluginTier tier;
-  final PluginKind kind;
-  final String version;
-  final String minAppVersion;
-  final String pluginApi;
-  final String path;
-  final List<PluginPermission> permissions;
-  final bool removable;
-  final bool safetyCritical;
-  final bool defaultEnabled;
-  final PluginNetworkDeclaration network;
-  final PluginContributions contributions;
+  const factory PluginDirectoryItem({
+    required String id,
+    required Map<String, String> name,
+    Map<String, String>? description,
+    required String publisher,
+    required PluginTier tier,
+    required PluginKind kind,
+    required String version,
+    required String minAppVersion,
+    required String pluginApi,
+    required String path,
+    @Default(<PluginPermission>[]) List<PluginPermission> permissions,
+    @Default(true) bool removable,
+    @Default(false) bool safetyCritical,
+    @Default(false) bool defaultEnabled,
+    @Default(PluginNetworkDeclaration()) PluginNetworkDeclaration network,
+    @Default(PluginContributions()) PluginContributions contributions,
+  }) = _PluginDirectoryItem;
+
+  factory PluginDirectoryItem.fromJson(Map<String, Object?> json) =>
+      _$PluginDirectoryItemFromJson(json);
 
   /// Component ids declared under `contributes.components` in the manifest.
   List<String> get componentIds => contributions.componentIds;
 
   PluginDirectoryItem withContributions(PluginContributions value) {
     if (value.isEmpty) return this;
-    return PluginDirectoryItem(
-      id: id,
-      name: name,
-      description: description,
-      publisher: publisher,
-      tier: tier,
-      kind: kind,
-      version: version,
-      minAppVersion: minAppVersion,
-      pluginApi: pluginApi,
-      path: path,
-      permissions: permissions,
-      removable: removable,
-      safetyCritical: safetyCritical,
-      defaultEnabled: defaultEnabled,
-      network: network,
-      contributions: value,
-    );
+    return copyWith(contributions: value);
   }
 
   String localizedName(String locale) =>

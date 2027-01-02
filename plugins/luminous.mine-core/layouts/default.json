@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "placements": [
+    {
+      "id": "sync.banner",
+      "size": "compact"
+    },
+    {
+      "id": "account.hero",
+      "size": "compact"
+    },
+    {
+      "id": "profile.alerts",
+      "size": "compact"
+    },
+    {
+      "id": "archive.summary",
+      "size": "compact"
+    },
+    {
+      "id": "privacy.notice",
+      "size": "compact"
+    },
+    {
+      "id": "reminder.settings",
+      "size": "compact"
+    },
+    {
+      "id": "account.security",
+      "size": "compact"
+    }
+  ]
+}

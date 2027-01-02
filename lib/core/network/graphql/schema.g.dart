@@ -387,11 +387,13 @@ class PluginDirectoryResponseItemsContributionsConnectors {
 class PluginDirectoryResponseItemsContributionsLayoutTemplates {
   const PluginDirectoryResponseItemsContributionsLayoutTemplates({
     required this.id,
+    this.isDefault,
     required this.path,
     required this.surface,
   });
 
   final String id;
+  final bool? isDefault;
   final String path;
   final String surface;
 
@@ -399,6 +401,7 @@ class PluginDirectoryResponseItemsContributionsLayoutTemplates {
     Map<String, dynamic> json,
   ) => PluginDirectoryResponseItemsContributionsLayoutTemplates(
     id: json['id'] as String,
+    isDefault: json['isDefault'] == null ? null : json['isDefault'] as bool,
     path: json['path'] as String,
     surface: json['surface'] as String,
   );
@@ -616,6 +619,7 @@ abstract final class GraphqlDocuments {
           }
           layoutTemplates {
             id
+            isDefault
             path
             surface
           }

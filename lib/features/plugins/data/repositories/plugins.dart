@@ -150,6 +150,7 @@ PluginContributions _mapContributions(
           id: item.id,
           surface: item.surface,
           path: item.path,
+          isDefault: item.isDefault ?? false,
         ),
     ],
     skills: [

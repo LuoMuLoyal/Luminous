@@ -301,7 +301,12 @@ flutter:
     - plugins/luminous.meds-kit/
     - plugins/luminous.cycle-kit/
     - plugins/luminous.today-core/
+    - plugins/luminous.today-core/layouts/
     - plugins/luminous.record-core/
+    - plugins/luminous.record-core/layouts/
     - plugins/luminous.medicine-core/
+    - plugins/luminous.medicine-core/layouts/
     - plugins/luminous.review-core/
+    - plugins/luminous.review-core/layouts/
     - plugins/luminous.mine-core/
+    - plugins/luminous.mine-core/layouts/

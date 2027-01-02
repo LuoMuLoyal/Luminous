@@ -33,6 +33,9 @@ Future<List<PluginLayoutContribution>> loadPluginLayoutContributions({
 
   final out = <PluginLayoutContribution>[];
   for (final template in templates) {
+    // Default layouts are the fallback rendered when the user owns no custom
+    // layout; toggling the plugin must never overwrite a user-customized layout.
+    if (template.isDefault) continue;
     final surface = SurfaceId.fromWire(template.surface);
     if (surface == null) continue;
     final layoutJson = jsonDecode(

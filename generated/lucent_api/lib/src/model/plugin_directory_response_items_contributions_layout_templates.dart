@@ -23,6 +23,8 @@ class PluginDirectoryResponseItemsContributionsLayoutTemplates {
     required this.surface,
 
     required this.path,
+
+    this.isDefault,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -34,16 +36,21 @@ class PluginDirectoryResponseItemsContributionsLayoutTemplates {
   @JsonKey(name: r'path', required: true, includeIfNull: false)
   final String path;
 
+  @JsonKey(name: r'isDefault', required: false, includeIfNull: false)
+  final bool? isDefault;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is PluginDirectoryResponseItemsContributionsLayoutTemplates &&
           other.id == id &&
           other.surface == surface &&
-          other.path == path;
+          other.path == path &&
+          other.isDefault == isDefault;
 
   @override
-  int get hashCode => id.hashCode + surface.hashCode + path.hashCode;
+  int get hashCode =>
+      id.hashCode + surface.hashCode + path.hashCode + isDefault.hashCode;
 
   factory PluginDirectoryResponseItemsContributionsLayoutTemplates.fromJson(
     Map<String, dynamic> json,
