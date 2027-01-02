@@ -108,6 +108,12 @@ lucent.PluginDirectoryResponseItems _directoryItem({
           'public': true,
         },
       ],
+      'services': <dynamic>[
+        {
+          'id': 'demo.service',
+          'title': {'zh-CN': '演示服务', 'en-US': 'Demo service'},
+        },
+      ],
       'routes': <dynamic>[
         {
           'id': 'demo.page',
@@ -168,6 +174,7 @@ void main() {
     expect(item.contributions.tabs.single.order, 0);
     expect(item.contributions.tabs.single.group?['en-US'], 'Daily');
     expect(item.contributions.tabs.single.public, isTrue);
+    expect(item.contributions.services.single.id, 'demo.service');
     expect(item.contributions.routes.single.id, 'demo.page');
     expect(item.contributions.routes.single.path, '/plugin-demo');
     expect(item.contributions.routes.single.public, isTrue);

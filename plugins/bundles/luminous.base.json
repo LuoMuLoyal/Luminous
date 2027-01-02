@@ -89,6 +89,10 @@
     {
       "pluginId": "luminous.lifestyle-rules",
       "enabled": true
+    },
+    {
+      "pluginId": "luminous.network-core",
+      "enabled": true
     }
   ]
 }

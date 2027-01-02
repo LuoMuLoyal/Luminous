@@ -150,4 +150,38 @@ void main() {
       ['components require a declared *.read permission'],
     );
   });
+
+  test('service contributions require service.provide for each id', () {
+    const contributions = PluginContributions(
+      services: [
+        PluginServiceContribution(id: 'storage.kv', title: {'en-US': 'KV'}),
+      ],
+    );
+    expect(
+      pluginContributionPermissionViolations(
+        contributions: contributions,
+        permissions: const [
+          PluginPermission(
+            scope: 'service.provide',
+            resources: ['other.service'],
+            reason: 'provide',
+          ),
+        ],
+      ),
+      ['services[storage.kv] requires service.provide for storage.kv'],
+    );
+    expect(
+      pluginContributionPermissionViolations(
+        contributions: contributions,
+        permissions: const [
+          PluginPermission(
+            scope: 'service.provide',
+            resources: ['storage.kv'],
+            reason: 'provide',
+          ),
+        ],
+      ),
+      isEmpty,
+    );
+  });
 }

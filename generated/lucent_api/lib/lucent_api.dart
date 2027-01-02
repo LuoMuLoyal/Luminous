@@ -551,6 +551,7 @@ export 'package:lucent_api/src/model/plugin_directory_response_items_contributio
 export 'package:lucent_api/src/model/plugin_directory_response_items_contributions_layout_templates.dart';
 export 'package:lucent_api/src/model/plugin_directory_response_items_contributions_routes.dart';
 export 'package:lucent_api/src/model/plugin_directory_response_items_contributions_rules.dart';
+export 'package:lucent_api/src/model/plugin_directory_response_items_contributions_services.dart';
 export 'package:lucent_api/src/model/plugin_directory_response_items_contributions_settings.dart';
 export 'package:lucent_api/src/model/plugin_directory_response_items_contributions_settings_options.dart';
 export 'package:lucent_api/src/model/plugin_directory_response_items_contributions_skills.dart';

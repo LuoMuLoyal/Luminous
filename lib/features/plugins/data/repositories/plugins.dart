@@ -231,6 +231,14 @@ PluginContributions _mapContributions(
           public: entry.public ?? false,
         ),
     ],
+    services: [
+      for (final entry in contributions.services)
+        PluginServiceContribution(
+          id: entry.id,
+          title: entry.title,
+          description: entry.description,
+        ),
+    ],
     routes: [
       for (final entry in contributions.routes)
         PluginRouteContribution(

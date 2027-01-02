@@ -157,6 +157,18 @@ abstract class PluginTabContribution with _$PluginTabContribution {
 }
 
 @freezed
+abstract class PluginServiceContribution with _$PluginServiceContribution {
+  const factory PluginServiceContribution({
+    required String id,
+    required Map<String, String> title,
+    Map<String, String>? description,
+  }) = _PluginServiceContribution;
+
+  factory PluginServiceContribution.fromJson(Map<String, Object?> json) =>
+      _$PluginServiceContributionFromJson(json);
+}
+
+@freezed
 abstract class PluginRouteContribution with _$PluginRouteContribution {
   const factory PluginRouteContribution({
     required String id,
@@ -221,6 +233,8 @@ abstract class PluginContributions with _$PluginContributions {
     @Default(<Map<String, Object?>>[]) List<Map<String, Object?>> models,
     @Default(<PluginAssetContribution>[]) List<PluginAssetContribution> assets,
     @Default(<PluginTabContribution>[]) List<PluginTabContribution> tabs,
+    @Default(<PluginServiceContribution>[])
+    List<PluginServiceContribution> services,
     @Default(<PluginRouteContribution>[]) List<PluginRouteContribution> routes,
     @Default(<PluginActionContribution>[])
     List<PluginActionContribution> actions,
@@ -244,6 +258,7 @@ extension PluginContributionsX on PluginContributions {
       models.isEmpty &&
       assets.isEmpty &&
       tabs.isEmpty &&
+      services.isEmpty &&
       routes.isEmpty &&
       actions.isEmpty;
 
@@ -390,4 +405,5 @@ abstract final class OfficialPluginIds {
   static const storageCore = 'luminous.storage-core';
   static const syncCore = 'luminous.sync-core';
   static const safetyCore = 'luminous.safety-core';
+  static const networkCore = 'luminous.network-core';
 }

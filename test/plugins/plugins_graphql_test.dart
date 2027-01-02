@@ -94,6 +94,16 @@ Map<String, dynamic> _directoryPayload() => <String, dynamic>{
             'settings': <dynamic>[],
             'models': <dynamic>[],
             'assets': <dynamic>[],
+            'services': <dynamic>[
+              <String, dynamic>{
+                'id': 'demo.service',
+                'title': <String, dynamic>{
+                  'zh-CN': '演示服务',
+                  'en-US': 'Demo service',
+                },
+                'description': null,
+              },
+            ],
           },
         },
       ],
@@ -175,6 +185,7 @@ void main() {
     expect(item.network.allowedDomains, ['example.com']);
     expect(item.dependencies.plugins, ['luminous.medicine-core']);
     expect(item.contributions.componentIds, ['calendar.heatmap']);
+    expect(item.contributions.services, hasLength(1));
     expect(item.contributions.components.single.render?['engine'], 'a2ui');
   });
 

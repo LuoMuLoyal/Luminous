@@ -306,6 +306,17 @@ class PluginsRemoteDataSource {
               public: item.public,
             ),
       ],
+      services: [
+        for (final item in contributions.services)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsServices(
+              id: item.id,
+              title: _stringMap(item.title),
+              description: item.description == null
+                  ? null
+                  : _stringMap(item.description!),
+            ),
+      ],
       routes: [
         for (final item in contributions.routes)
           if (item != null)

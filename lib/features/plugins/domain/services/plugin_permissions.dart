@@ -65,6 +65,14 @@ List<String> pluginContributionPermissionViolations({
     }
   }
 
+  for (final service in contributions.services) {
+    if (!allows('service.provide', service.id)) {
+      violations.add(
+        'services[${service.id}] requires service.provide for ${service.id}',
+      );
+    }
+  }
+
   for (final rule in contributions.rules) {
     final packId = rule.id ?? _rulePackId(rule.path);
     if (!allows('suggestion.rules', packId)) {

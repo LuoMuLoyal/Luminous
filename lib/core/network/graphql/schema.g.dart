@@ -252,6 +252,7 @@ class PluginDirectoryResponseItemsContributions {
     required this.models,
     required this.routes,
     required this.rules,
+    required this.services,
     required this.settings,
     required this.skills,
     required this.tabs,
@@ -267,6 +268,7 @@ class PluginDirectoryResponseItemsContributions {
   final List<Object?> models;
   final List<PluginDirectoryResponseItemsContributionsRoutes?> routes;
   final List<PluginDirectoryResponseItemsContributionsRules?> rules;
+  final List<PluginDirectoryResponseItemsContributionsServices?> services;
   final List<PluginDirectoryResponseItemsContributionsSettings?> settings;
   final List<PluginDirectoryResponseItemsContributionsSkills?> skills;
   final List<PluginDirectoryResponseItemsContributionsTabs?> tabs;
@@ -337,6 +339,15 @@ class PluginDirectoryResponseItemsContributions {
           (dynamic item) => item == null
               ? null
               : PluginDirectoryResponseItemsContributionsRules.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+    services: (json['services'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsServices.fromJson(
                   Map<String, dynamic>.from(item as Map),
                 ),
         )
@@ -570,6 +581,26 @@ class PluginDirectoryResponseItemsContributionsRules {
         : (json['ruleIds'] as List<dynamic>? ?? const [])
               .map((dynamic item) => item == null ? null : item as String)
               .toList(growable: false),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsServices {
+  const PluginDirectoryResponseItemsContributionsServices({
+    this.description,
+    required this.id,
+    required this.title,
+  });
+
+  final Object? description;
+  final String id;
+  final Object title;
+
+  factory PluginDirectoryResponseItemsContributionsServices.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsServices(
+    description: json['description'],
+    id: json['id'] as String,
+    title: json['title'],
   );
 }
 
@@ -899,6 +930,11 @@ abstract final class GraphqlDocuments {
             id
             path
             ruleIds
+          }
+          services {
+            description
+            id
+            title
           }
           settings {
             defaultValue
