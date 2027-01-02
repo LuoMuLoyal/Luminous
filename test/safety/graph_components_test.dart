@@ -2,14 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/app/composition/components/registry.dart';
-import 'package:luminous/features/medicine/presentation/components/catalog.dart'
-    show medicineSurfaceDefinition;
 import 'package:luminous/features/safety/domain/entities/relations.dart';
 import 'package:luminous/features/safety/domain/services/graph_drug_set.dart';
 import 'package:luminous/features/safety/presentation/components/catalog.dart';
 import 'package:luminous/features/safety/presentation/providers/graph.dart';
 import 'package:luminous/features/safety/presentation/widgets/graph/drug_set_sections.dart';
 import 'package:luminous/l10n/app_localizations.dart';
+import 'package:luminous/shared/domain/composition/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_forui_app.dart';
@@ -195,7 +194,8 @@ void main() {
     }
 
     // 进目录但**不进**默认布局：默认页与改造前一致，用户自行挂载。
-    final defaultIds = medicineSurfaceDefinition.defaultLayout.placements
+    final medicine = buildSurfaceCatalog().definitionOf(SurfaceId.medicine)!;
+    final defaultIds = medicine.defaultLayout.placements
         .map((placement) => placement.id)
         .toSet();
     for (final id in ids) {

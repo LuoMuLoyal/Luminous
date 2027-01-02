@@ -1,18 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/mine/presentation/components/catalog.dart';
 
 /// Guards the `mine` component catalog in isolation.
-///
-/// Registration is exercised without the app-wide registry on purpose: this test
-/// must fail for `mine` reasons only, not because some other feature's catalog
-/// registers a colliding id.
 void main() {
   test('registers every component of the surface definition', () {
     final registry = ComponentRegistry();
     registerMineComponents(registry);
+    final mine = buildSurfaceCatalog().definitionOf(SurfaceId.mine)!;
 
-    final mounted = mineSurfaceDefinition.defaultLayout.placements
+    final mounted = mine.defaultLayout.placements
         .map((placement) => placement.id)
         .toList();
 
@@ -20,12 +18,12 @@ void main() {
     for (final id in mounted) {
       expect(registry.contains(id), isTrue, reason: 'not registered: $id');
       expect(
-        mineSurfaceDefinition.owned,
+        mine.owned,
         contains(id),
         reason: 'default layout mounts an id the surface cannot host: $id',
       );
     }
-    expect(registry.length, mineSurfaceDefinition.owned.length);
+    expect(registry.length, mine.owned.length);
   });
 
   test('component ids are <domain>.<view> and never mention the tab', () {
@@ -43,18 +41,17 @@ void main() {
   });
 
   test('surface is mine and mounts every default placement', () {
-    expect(mineSurfaceDefinition.surface, SurfaceId.mine);
-    expect(
-      mineSurfaceDefinition.defaultLayout.placements.length,
-      mineSurfaceDefinition.owned.length,
-    );
+    final mine = buildSurfaceCatalog().definitionOf(SurfaceId.mine)!;
+    expect(mine.surface, SurfaceId.mine);
+    expect(mine.defaultLayout.placements.length, mine.owned.length);
   });
 
-  test('provider overrides expose the surface through the catalog', () {
-    final catalog = SurfaceCatalog([mineSurfaceDefinition]);
+  test('surface catalog exposes the mine surface', () {
+    final mine = buildSurfaceCatalog().definitionOf(SurfaceId.mine)!;
+    final catalog = SurfaceCatalog([mine]);
     expect(
       catalog.defaultLayoutOf(SurfaceId.mine).placements.length,
-      mineSurfaceDefinition.owned.length,
+      mine.owned.length,
     );
     expect(catalog.ownedBy(SurfaceId.mine), isNotEmpty);
   });

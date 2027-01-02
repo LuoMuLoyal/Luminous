@@ -30,50 +30,6 @@ const privacyNoticeId = ComponentId('privacy.notice');
 const reminderSettingsId = ComponentId('reminder.settings');
 const accountSecurityId = ComponentId('account.security');
 
-/// Surface definition: what `mine` may host and what it shows by default.
-///
-/// The default layout is the pre-composition mobile section order, so this is a
-/// pure refactor — a user who never edits anything sees the same page. The order
-/// matches the hand-written `_buildMobileLayout()` exactly:
-///
-///   1. sync banner          → `sync.banner`
-///   2. account hero         → `account.hero`
-///   3. profile alerts       → `profile.alerts`
-///   4. archive summary      → `archive.summary`
-///   5. AI privacy notice    → `privacy.notice`
-///   6. reminder settings    → `reminder.settings`
-///   7. account security     → `account.security`
-///
-/// That order is the acceptance criterion for the composable-tabs refactor: the
-/// default layout must render identically to the previous hardcoded list. Golden
-/// coverage for it is added once every tab has been registered, so it is asserted
-/// here in prose rather than in a golden that later tab changes would churn.
-const mineSurfaceDefinition = SurfaceDefinition(
-  surface: SurfaceId.mine,
-  owned: [
-    accountSyncBannerId,
-    accountHeroId,
-    profileAlertsId,
-    archiveSummaryId,
-    privacyNoticeId,
-    reminderSettingsId,
-    accountSecurityId,
-  ],
-  defaultLayout: SurfaceLayout(
-    placements: [
-      ComponentPlacement(id: accountSyncBannerId, size: ComponentSize.compact),
-      ComponentPlacement(id: accountHeroId, size: ComponentSize.compact),
-      // Desktop renders two columns and `regular` spans both, so every card
-      // below only sits side by side when compact.
-      ComponentPlacement(id: profileAlertsId, size: ComponentSize.compact),
-      ComponentPlacement(id: archiveSummaryId, size: ComponentSize.compact),
-      ComponentPlacement(id: privacyNoticeId, size: ComponentSize.compact),
-      ComponentPlacement(id: reminderSettingsId, size: ComponentSize.compact),
-      ComponentPlacement(id: accountSecurityId, size: ComponentSize.compact),
-    ],
-  ),
-);
-
 /// Registers every `mine` component into [registry].
 void registerMineComponents(
   ComponentRegistry registry, {

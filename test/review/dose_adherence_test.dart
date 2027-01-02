@@ -3,6 +3,7 @@ import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/features/review/domain/services/dose_adherence.dart';
 import 'package:luminous/features/review/presentation/components/catalog.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/overview/adherence/dose_adherence.dart';
+import 'package:luminous/shared/domain/composition/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_forui_app.dart';
@@ -80,11 +81,10 @@ void main() {
         ).find(reviewAdherenceId),
         isNull,
       );
-      expect(reviewSurfaceDefinition.owned, contains(reviewAdherenceId));
+      final review = buildSurfaceCatalog().definitionOf(SurfaceId.review)!;
+      expect(review.owned, contains(reviewAdherenceId));
       expect(
-        reviewSurfaceDefinition.defaultLayout.placements.map(
-          (placement) => placement.id,
-        ),
+        review.defaultLayout.placements.map((placement) => placement.id),
         isNot(contains(reviewAdherenceId)),
       );
     });

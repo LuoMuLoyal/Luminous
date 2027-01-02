@@ -35,49 +35,6 @@ const todayHealthEventId = ComponentId('health_event.active');
 const todayObservationId = ComponentId('observation.metrics');
 const todayQuickActionsId = ComponentId('quick_action.strip');
 
-/// Surface definition: what `today` may host and what it shows by default.
-///
-/// The default layout is the pre-composition section order, so P0 is a pure
-/// refactor — a user who never edits anything sees the same page.
-const todaySurfaceDefinition = SurfaceDefinition(
-  surface: SurfaceId.today,
-  owned: [
-    todayPreviewBannerId,
-    todayGreetingId,
-    todayPrimarySuggestionId,
-    todaySecondarySuggestionsId,
-    todaySummaryId,
-    todayHealthEventId,
-    todayObservationId,
-    todayQuickActionsId,
-    // 健康扩展组件：用药库存可从今日页按需挂载，不改变默认布局。
-    drugBlisterStripId,
-    drugStockCardId,
-  ],
-  defaultLayout: SurfaceLayout(
-    placements: [
-      ComponentPlacement(id: todayPreviewBannerId, size: ComponentSize.compact),
-      // Desktop lays the surface out in two columns, and `regular` spans both
-      // of them — so only `compact` cards actually sit side by side. Every card
-      // except the banner (a full-width notice) and the quick-actions strip
-      // (a full-width button row) is compact so the surface pairs them up.
-      ComponentPlacement(id: todayGreetingId, size: ComponentSize.compact),
-      ComponentPlacement(
-        id: todayPrimarySuggestionId,
-        size: ComponentSize.compact,
-      ),
-      ComponentPlacement(
-        id: todaySecondarySuggestionsId,
-        size: ComponentSize.compact,
-      ),
-      ComponentPlacement(id: todaySummaryId, size: ComponentSize.compact),
-      ComponentPlacement(id: todayHealthEventId, size: ComponentSize.compact),
-      ComponentPlacement(id: todayObservationId, size: ComponentSize.compact),
-      ComponentPlacement(id: todayQuickActionsId, size: ComponentSize.compact),
-    ],
-  ),
-);
-
 /// Registers every `today` component into [registry].
 ///
 /// [registerCore] corresponds to the builtin plugin `luminous.today-core`.

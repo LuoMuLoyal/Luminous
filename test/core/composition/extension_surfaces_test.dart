@@ -1,15 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/core/composition/composition.dart';
-import 'package:luminous/features/medicine/presentation/components/catalog.dart'
-    as medicine;
-import 'package:luminous/features/record/presentation/components/catalog.dart';
-import 'package:luminous/features/review/presentation/components/catalog.dart';
-import 'package:luminous/features/today/presentation/components/catalog.dart';
 import 'package:luminous/shared/domain/composition/ids.dart';
 
 void main() {
   test('health extensions are reusable across their target surfaces', () {
-    final review = reviewSurfaceDefinition.owned;
+    final catalog = buildSurfaceCatalog();
+    final review = catalog.ownedBy(SurfaceId.review);
     for (final id in const [
       labTrendBandId,
       labResultRowsId,
@@ -23,7 +20,7 @@ void main() {
       expect(review, contains(id), reason: 'review 应可挂载 ${id.value}');
     }
 
-    final medicineOwned = medicine.medicineSurfaceDefinition.owned;
+    final medicineOwned = catalog.ownedBy(SurfaceId.medicine);
     for (final id in const [
       drugBlisterStripId,
       doseTaperTimelineId,
@@ -32,7 +29,7 @@ void main() {
       expect(medicineOwned, contains(id), reason: 'medicine 应可挂载 ${id.value}');
     }
 
-    expect(todaySurfaceDefinition.owned, contains(drugBlisterStripId));
+    expect(catalog.ownedBy(SurfaceId.today), contains(drugBlisterStripId));
 
     // Opt-in only: none of the new extensions may alter the default layouts.
     const extensions = <ComponentId>[
@@ -50,20 +47,22 @@ void main() {
       cycleSymptomChipsId,
       cycleFlowPickerId,
     ];
-    for (final definition in const [
-      recordSurfaceDefinition,
-      reviewSurfaceDefinition,
-      medicine.medicineSurfaceDefinition,
-      todaySurfaceDefinition,
+    for (final surface in const [
+      SurfaceId.record,
+      SurfaceId.review,
+      SurfaceId.medicine,
+      SurfaceId.today,
     ]) {
-      final defaults = definition.defaultLayout.placements
+      final defaults = catalog
+          .defaultLayoutOf(surface)
+          .placements
           .map((placement) => placement.id)
           .toSet();
       for (final id in extensions) {
         expect(
           defaults,
           isNot(contains(id)),
-          reason: '${definition.surface.wireValue} 默认布局不应包含 ${id.value}',
+          reason: '${surface.wireValue} 默认布局不应包含 ${id.value}',
         );
       }
     }

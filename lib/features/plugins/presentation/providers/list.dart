@@ -1,3 +1,4 @@
+import 'package:luminous/features/plugins/data/bundled_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
@@ -6,22 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'list.g.dart';
 
 bool builtinPluginDefaultEnabled(String pluginId) {
-  return switch (pluginId) {
-    OfficialPluginIds.ocr => true,
-    OfficialPluginIds.safetyTip => false,
-    OfficialPluginIds.healthKit => false,
-    OfficialPluginIds.mealKit => false,
-    OfficialPluginIds.workoutKit => false,
-    OfficialPluginIds.labsKit => false,
-    OfficialPluginIds.medsKit => false,
-    OfficialPluginIds.cycleKit => false,
-    OfficialPluginIds.todayCore => true,
-    OfficialPluginIds.recordCore => true,
-    OfficialPluginIds.medicineCore => true,
-    OfficialPluginIds.reviewCore => true,
-    OfficialPluginIds.mineCore => true,
-    _ => false,
-  };
+  return BundledPluginCatalog.defaultEnabled(pluginId);
 }
 
 @riverpod

@@ -6,7 +6,6 @@ import 'package:luminous/features/medicine/presentation/widgets/sections/drug_bo
 import 'package:luminous/features/medicine/presentation/widgets/sections/quick_operation.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/records.dart';
 import 'package:luminous/features/medicine/presentation/widgets/sections/safety_engine.dart';
-import 'package:luminous/shared/domain/composition/ids.dart';
 
 /// `medicine` 表面的组件。
 ///
@@ -30,65 +29,6 @@ const medicineTransportRoutesId = ComponentId('dose.transport_routes');
 const medicineSubstitutesId = ComponentId('dose.substitutes');
 const medicineShortestRoutesId = ComponentId('dose.shortest_routes');
 const medicineTargetDrugsId = ComponentId('dose.target_drugs');
-
-/// 表面定义：`medicine` 可挂哪些组件、默认顺序是什么。
-///
-/// ## 关系图组件为什么全部不进默认布局
-///
-/// 十个关系图组件进目录、**不进**默认布局，理由有三条：
-///
-/// 1. **依赖是一条额外链**。它们要先拿到用药组合（health_context 快照）才能问
-///    知识库。默认挂上去等于让每次打开用药页都多一次快照依赖，而药箱 / 今日计划 /
-///    风险检查这三张主干卡片本身已经在了——补充信息不该拖住主干。
-/// 2. **五个需要入参**。替代候选要指定「避开哪个酶」、最短路径要指定起止药、
-///    靶点用药要指定基因。默认挂上去只会渲染一排「请选择…」的空态。
-/// 3. **「用药安全工作台」是用户编排出的一页**，不是开发者预设的一页。计划 §0
-///    第 4 条要的正是「用户可自建工作台」；把十张知识库卡片硬塞进默认布局，
-///    等于替用户做了他正想自己做的决定。
-///
-/// 因此默认布局与改造前**完全一致**（药箱 → 今日计划 → 安全引擎 → 快捷操作），
-/// 老用户升级后看到的页面不变，想要的人从「＋ 添加组件」里自己挂。
-const medicineSurfaceDefinition = SurfaceDefinition(
-  surface: SurfaceId.medicine,
-  owned: [
-    medicineDrugBoxId,
-    medicineRecordsId,
-    medicineSafetyEngineId,
-    medicineQuickOperationId,
-    medicineSafetyTipId,
-    medicineMedicationOverviewId,
-    medicineMechanismPathsId,
-    medicineSharedTargetsId,
-    medicineCascadePathsId,
-    medicineEnzymeDuelsId,
-    medicineDrugActionsId,
-    medicineTransportRoutesId,
-    medicineSubstitutesId,
-    medicineShortestRoutesId,
-    medicineTargetDrugsId,
-    // 健康扩展组件：仅进目录，默认布局保持原主干四卡。
-    drugBlisterStripId,
-    drugStockCardId,
-    doseTaperTimelineId,
-    doseHistoryCalendarId,
-  ],
-  defaultLayout: SurfaceLayout(
-    placements: [
-      ComponentPlacement(id: medicineDrugBoxId, size: ComponentSize.compact),
-      // Desktop renders two columns and `regular` spans both, so the medicine
-      // records list and the safety engine only sit side by side when compact.
-      ComponentPlacement(id: medicineRecordsId, size: ComponentSize.compact),
-      ComponentPlacement(
-        id: medicineSafetyEngineId,
-        size: ComponentSize.compact,
-      ),
-      ComponentPlacement(
-        id: medicineQuickOperationId,
-        size: ComponentSize.compact,
-      ),
-    ],
-  ),
-);
 
 /// Registers every `medicine` component into [registry].
 ///

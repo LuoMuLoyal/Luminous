@@ -35,7 +35,6 @@ import 'package:luminous/features/review/presentation/widgets/sections/preview/m
 import 'package:luminous/features/review/presentation/widgets/sections/preview/preview_locked.dart';
 import 'package:luminous/features/review/presentation/widgets/sections/preview/trend.dart';
 import 'package:luminous/features/settings/presentation/providers/user_settings.dart';
-import 'package:luminous/shared/domain/composition/ids.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Components of the `review` surface.
@@ -85,101 +84,6 @@ const reviewDigestSummaryId = ComponentId('digest.event');
 const reviewPreviewOverviewId = ComponentId('preview.overview');
 const reviewNoEventExplanationId = ComponentId('preview.no_event_note');
 const reviewStaleBannerId = ComponentId('status.stale_banner');
-
-/// Surface definition: what `review` may host and what it shows by default.
-///
-/// The default layout is the pre-composition render order of `ReviewView`, so
-/// this phase is a pure refactor — a user who never edits anything sees the
-/// same page in the same order.
-const reviewSurfaceDefinition = SurfaceDefinition(
-  surface: SurfaceId.review,
-  owned: [
-    reviewPeriodSwitchId,
-    authPreviewBannerId,
-    reviewTrendId,
-    reviewMultiTrendId,
-    reviewMetricGridId,
-    reviewCoverageStripId,
-    reviewEventHeaderId,
-    reviewWhatHappenedId,
-    reviewKeyChangesId,
-    reviewCompletedActionsId,
-    reviewNextStepId,
-    reviewNoteworthyId,
-    reviewRecordGuideId,
-    reviewHistoryId,
-    reviewDigestSummaryId,
-    reviewPreviewOverviewId,
-    reviewNoEventExplanationId,
-    reviewStaleBannerId,
-    // 周期视角组件：可被用户选中编排，但不进默认布局（默认布局必须等于
-    // 组件化前的事件优先页面）。它们不是 legacy 页面，只是默认不上屏。
-    ...reviewPeriodComponentIds,
-    // 健康扩展组件：同样只进目录，由用户按需编排，不改变默认布局。
-    labTrendBandId,
-    labResultRowsId,
-    labDocumentRowId,
-    timelineDocumentsId,
-    labBiomarkerCardId,
-    labComparisonTableId,
-    vitalsTrendChartId,
-    doseHistoryCalendarId,
-    reviewAdherenceId,
-  ],
-  defaultLayout: SurfaceLayout(
-    placements: [
-      // P0-1 周期开关：顶栏下首行。
-      ComponentPlacement(id: reviewPeriodSwitchId, size: ComponentSize.compact),
-      // 登录提示由组件自行判断是否出现。
-      // 未登录预览横幅是全局登录提示，不属于任何单一页面：today 与 review
-      // 挂的是**同一个组件**（同 id），因此这里只引用今日目录导出的 id，不重复
-      // 注册——否则注册表会因为重复 id 直接抛错。
-      // 文案由 today 的组件统一提供（全局登录提示只说一句话），review 不再
-      // 自定义，避免用户在编排界面看到两个几乎一样的「登录提示」选项。
-      //
-      // 尺寸显式写成 `wide`：这是全程满宽的提示条，组件也只声明支持 `wide`。
-      // 省略 size 会用默认的 `regular`，再被 `_spanOf` 回退成组件支持的最小
-      // 尺寸——结果虽然正确，但依赖的是降级路径而不是声明。
-      ComponentPlacement(id: authPreviewBannerId, size: ComponentSize.compact),
-      // 覆盖率概览行：空列表时不渲染。
-      ComponentPlacement(
-        id: reviewCoverageStripId,
-        size: ComponentSize.compact,
-      ),
-      // 值得注意区：空 findings 时展示弃权占位（始终出现）。
-      ComponentPlacement(id: reviewNoteworthyId, size: ComponentSize.compact),
-      // 无进行中事件时：数据过稀 → 记录引导卡，否则由页面级解释卡承接。
-      ComponentPlacement(id: reviewRecordGuideId, size: ComponentSize.compact),
-      // 无事件时：轻量解释卡之后的「记录后可看到什么」预告卡；有事件时不出现。
-      ComponentPlacement(
-        id: reviewNoEventExplanationId,
-        size: ComponentSize.compact,
-      ),
-      ComponentPlacement(
-        id: reviewPreviewOverviewId,
-        size: ComponentSize.compact,
-      ),
-      ComponentPlacement(id: reviewStaleBannerId, size: ComponentSize.compact),
-      // 有进行中/最近事件时：事件头部 + 四段。
-      ComponentPlacement(id: reviewEventHeaderId, size: ComponentSize.compact),
-      // Desktop renders two columns and `regular` spans both, so these pairs
-      // only sit side by side when compact. The four event sections are
-      // short, parallel blocks meant to be scanned together.
-      ComponentPlacement(id: reviewWhatHappenedId, size: ComponentSize.compact),
-      ComponentPlacement(id: reviewKeyChangesId, size: ComponentSize.compact),
-      ComponentPlacement(
-        id: reviewCompletedActionsId,
-        size: ComponentSize.compact,
-      ),
-      ComponentPlacement(id: reviewNextStepId, size: ComponentSize.compact),
-      // 纵向洞察折线图：空趋势时不渲染。
-      ComponentPlacement(id: reviewTrendId, size: ComponentSize.compact),
-      // 多维度趋势：单维之后。空趋势时同样不渲染。
-      ComponentPlacement(id: reviewMultiTrendId, size: ComponentSize.compact),
-      ComponentPlacement(id: reviewHistoryId, size: ComponentSize.compact),
-    ],
-  ),
-);
 
 /// Registers every `review` component into [registry].
 void registerReviewComponents(

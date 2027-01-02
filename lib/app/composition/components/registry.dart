@@ -25,10 +25,10 @@ import 'package:luminous/features/medicine/presentation/components/catalog.dart'
 import 'package:luminous/features/meds/presentation/components/catalog.dart';
 import 'package:luminous/features/mine/presentation/components/catalog.dart';
 import 'package:luminous/features/plan/presentation/components/catalog.dart';
-import 'package:luminous/features/plugins/domain/entities/plugin.dart'
-    show OfficialPluginIds;
+import 'package:luminous/features/plugins/data/bundled_catalog.dart';
+import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart'
-    show builtinPluginDefaultEnabled, pluginsListProvider;
+    show pluginsListProvider;
 import 'package:luminous/features/record/presentation/components/catalog.dart';
 import 'package:luminous/features/review/presentation/components/catalog.dart';
 import 'package:luminous/features/safety/presentation/components/catalog.dart';
@@ -42,10 +42,11 @@ import 'package:luminous/features/workout/presentation/components/catalog.dart';
 /// concrete components therefore happens here, where `app/` is allowed to know
 /// both core and features.
 ///
-/// This file is the single aggregation point: each feature owns its own
-/// `components/catalog.dart` (registration function + surface definition), and
-/// wiring a new surface is one line here. Component implementations never go in
-/// this file.
+/// This file is the single aggregation point: each feature owns its
+/// `components/catalog.dart` registration function, while component
+/// ownership, surface placement and default layouts come from plugin manifests
+/// (`BundledPluginCatalog` / Lucent directory). Component implementations never
+/// go in this file.
 ///
 /// **生成式 UI 是实验性功能，默认关闭。** `registerGenerative` 为假的构建里
 /// 根本不注册 `generative.<surface>`，于是：
@@ -120,47 +121,40 @@ ComponentRegistry buildComponentRegistry({
 /// 不该插到既有组件前面改变默认观感。
 SurfaceCatalog buildSurfaceCatalog({
   bool registerGenerative = false,
-  Map<SurfaceId, List<ComponentId>> extraOwned = const {},
+  Iterable<PluginListEntry>? entries,
 }) {
-  const bases = [
-    todaySurfaceDefinition,
-    recordSurfaceDefinition,
-    medicineSurfaceDefinition,
-    reviewSurfaceDefinition,
-    mineSurfaceDefinition,
-  ];
-  return SurfaceCatalog([
-    for (final base in bases)
+  final resolvedEntries = entries ?? BundledPluginCatalog.entries;
+  final definitions = <SurfaceDefinition>[];
+  for (final surface in SurfaceId.values) {
+    if (surface == SurfaceId.tab) continue;
+    final owned = <ComponentId>[];
+    final seen = <ComponentId>{};
+    for (final entry in resolvedEntries) {
+      for (final component in entry.directory.contributions.components) {
+        if (!component.surfaces.contains(surface.wireValue)) continue;
+        final id = ComponentId(component.id);
+        if (!id.isValid || !seen.add(id)) continue;
+        owned.add(id);
+      }
+    }
+    if (registerGenerative) {
+      final generative = generativeSurfaceComponentId(surface);
+      if (seen.add(generative)) owned.add(generative);
+    }
+    definitions.add(
       SurfaceDefinition(
-        surface: base.surface,
-        owned: _mergeOwned(
-          base,
-          extraOwned[base.surface] ?? const [],
-          registerGenerative: registerGenerative,
-        ),
-        defaultLayout: base.defaultLayout,
+        surface: surface,
+        owned: owned,
+        defaultLayout:
+            BundledPluginCatalog.defaultLayoutFor(
+              surface,
+              entries: resolvedEntries,
+            ) ??
+            SurfaceLayout.empty,
       ),
-  ]);
-}
-
-List<ComponentId> _mergeOwned(
-  SurfaceDefinition base,
-  List<ComponentId> extra, {
-  required bool registerGenerative,
-}) {
-  final seen = <ComponentId>{};
-  final owned = <ComponentId>[];
-  for (final id in base.owned) {
-    if (seen.add(id)) owned.add(id);
+    );
   }
-  for (final id in extra) {
-    if (seen.add(id)) owned.add(id);
-  }
-  if (registerGenerative && base.surface != SurfaceId.tab) {
-    final generative = generativeSurfaceComponentId(base.surface);
-    if (seen.add(generative)) owned.add(generative);
-  }
-  return owned;
+  return SurfaceCatalog(definitions);
 }
 
 /// Provider overrides that install the composition root into the app container.
@@ -177,34 +171,15 @@ List<ComponentId> _mergeOwned(
 ///   domain items (`metric_card` / `trend_chart` / `finding`). `CatalogItem` is
 ///   a `genui` type, so it may only be constructed here — this override is the
 ///   whole reason the feature can stay free of the render engine.
-ComponentRegistry _defaultComponentRegistry(bool generative) {
-  return buildComponentRegistry(
-    registerGenerative: generative,
-    registerTodayCore: builtinPluginDefaultEnabled(OfficialPluginIds.todayCore),
-    registerRecordCore: builtinPluginDefaultEnabled(
-      OfficialPluginIds.recordCore,
-    ),
-    registerMedicineCore: builtinPluginDefaultEnabled(
-      OfficialPluginIds.medicineCore,
-    ),
-    registerReviewCore: builtinPluginDefaultEnabled(
-      OfficialPluginIds.reviewCore,
-    ),
-    registerMineCore: builtinPluginDefaultEnabled(OfficialPluginIds.mineCore),
-    registerSafetyTip: builtinPluginDefaultEnabled(OfficialPluginIds.safetyTip),
-    registerMedicineGraph: builtinPluginDefaultEnabled(
-      OfficialPluginIds.medicineGraph,
-    ),
-    registerHealthKit: builtinPluginDefaultEnabled(OfficialPluginIds.healthKit),
-    registerMealKit: builtinPluginDefaultEnabled(OfficialPluginIds.mealKit),
-    registerWorkoutKit: builtinPluginDefaultEnabled(
-      OfficialPluginIds.workoutKit,
-    ),
-    registerLabsKit: builtinPluginDefaultEnabled(OfficialPluginIds.labsKit),
-    registerMedsKit: builtinPluginDefaultEnabled(OfficialPluginIds.medsKit),
-    registerCycleKit: builtinPluginDefaultEnabled(OfficialPluginIds.cycleKit),
-    registerAdherence: builtinPluginDefaultEnabled(OfficialPluginIds.adherence),
-  );
+List<PluginListEntry> _effectivePluginEntries(
+  AsyncValue<List<PluginListEntry>> asyncEntries,
+) {
+  final entries = asyncEntries.asData?.value;
+  if (entries == null ||
+      !entries.any((entry) => entry.directory.componentIds.isNotEmpty)) {
+    return BundledPluginCatalog.entries;
+  }
+  return entries;
 }
 
 List<Override> compositionProviderOverrides() {
@@ -225,11 +200,7 @@ List<Override> compositionProviderOverrides() {
     // 用 `overrideWith` 是允许的（下面的 layout / catalog 就是这样）。
     componentRegistryProvider.overrideWith((ref) {
       final generative = ref.watch(genUiEnabledProvider);
-      final entries = ref.watch(pluginsListProvider).asData?.value;
-      if (entries == null ||
-          !entries.any((e) => e.directory.componentIds.isNotEmpty)) {
-        return _defaultComponentRegistry(generative);
-      }
+      final entries = _effectivePluginEntries(ref.watch(pluginsListProvider));
       final registry = buildComponentRegistry(registerGenerative: generative);
       registerDeclarativePluginComponents(registry, entries);
       final enabledComponentIds = <String>{
@@ -244,23 +215,10 @@ List<Override> compositionProviderOverrides() {
       return registry;
     }),
     surfaceCatalogProvider.overrideWith((ref) {
-      final entries = ref.watch(pluginsListProvider).asData?.value ?? const [];
-      final extraOwned = <SurfaceId, List<ComponentId>>{};
-      for (final entry in entries) {
-        if (!entry.enabled) continue;
-        for (final component in entry.directory.contributions.components) {
-          for (final wire in component.surfaces) {
-            final surface = SurfaceId.fromWire(wire);
-            if (surface == null || surface == SurfaceId.tab) continue;
-            extraOwned
-                .putIfAbsent(surface, () => <ComponentId>[])
-                .add(ComponentId(component.id));
-          }
-        }
-      }
+      final entries = _effectivePluginEntries(ref.watch(pluginsListProvider));
       return buildSurfaceCatalog(
         registerGenerative: ref.watch(genUiEnabledProvider),
-        extraOwned: extraOwned,
+        entries: entries,
       );
     }),
     defaultLayout.overrideWith((ref, surface) => ref.watch(store(surface))),
