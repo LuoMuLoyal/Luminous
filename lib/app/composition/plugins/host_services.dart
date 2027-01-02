@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/auth_session_adapter.dart'
@@ -5,6 +7,8 @@ import 'package:luminous/app/auth_session_adapter.dart'
 import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/database/database.dart';
+import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/session_store.dart';
@@ -24,7 +28,14 @@ import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 void _bindStorageService(PluginContext context, Ref ref) {
-  context.provide(kvStoreToken, const DeferredKvStoreService());
+  AppDatabase? database;
+  context
+    ..provide(kvStoreToken, const DeferredKvStoreService())
+    ..provideLazy(databaseToken, () => database ??= AppDatabase());
+  context.addDisposer(() {
+    final created = database;
+    if (created != null) unawaited(created.close());
+  });
 }
 
 class _LazyAuthSessionGateway implements AuthSessionGateway {

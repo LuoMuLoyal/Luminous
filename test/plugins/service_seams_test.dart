@@ -7,6 +7,9 @@ import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/database/connection_providers.dart';
+import 'package:luminous/core/database/database.dart';
+import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/session_store.dart';
@@ -87,6 +90,8 @@ class _MemorySessionStore implements LucentSessionStore {
 }
 
 class _FakeSyncWorker extends Mock implements SyncWorker {}
+
+class _FakeDatabase extends Mock implements AppDatabase {}
 
 class _FakeSafetyRepository extends Mock
     implements MedicineRiskCheckRepository {}
@@ -612,4 +617,83 @@ void main() {
       );
     },
   );
+
+  test('database is a replaceable storage-core plugin service', () async {
+    var current = _entries();
+    final fakeDatabase = _FakeDatabase();
+    final customStore = MemoryKvStore();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.storageCore,
+              bind: (context, ref) {
+                context
+                  ..provide(kvStoreToken, customStore)
+                  ..provide(databaseToken, fakeDatabase);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(appDatabaseProvider), fakeDatabase),
+      isTrue,
+    );
+    expect(
+      container.read(pluginRuntimeSyncProvider).providerOf(databaseToken),
+      OfficialPluginIds.storageCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.storageCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(pluginRuntimeSyncProvider).maybeService(databaseToken),
+      isNull,
+    );
+    for (final read in <Object Function()>[
+      () => container.read(appDatabaseProvider),
+      () => container.read(kvStoreProvider),
+    ]) {
+      Object? error;
+      try {
+        read();
+      } catch (e) {
+        error = e;
+      }
+      expect(error, isNotNull);
+    }
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(appDatabaseProvider), fakeDatabase),
+      isTrue,
+    );
+  });
+
+  test('default binders register database lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(pluginRuntimeSyncProvider).providerOf(databaseToken),
+      OfficialPluginIds.storageCore,
+    );
+  });
 }

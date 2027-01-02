@@ -4,6 +4,9 @@ import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
+import 'package:luminous/core/database/connection_providers.dart';
+import 'package:luminous/core/database/database.dart';
+import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/session_store.dart';
@@ -36,6 +39,24 @@ final kvStoreProvider = Provider<KvStore>((ref) {
   }
   return service;
 }, name: 'kvStore');
+
+/// Resolved local SQLite database from the active plugin runtime.
+final resolvedDatabaseProvider = Provider<AppDatabase>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresStoragePlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.storageCore,
+  );
+  if (!declaresStoragePlugin) {
+    final database = AppDatabase();
+    ref.onDispose(database.close);
+    return database;
+  }
+  final service = pluginServiceOrNull(ref, databaseToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the storage.database service');
+  }
+  return service;
+}, name: 'resolvedDatabase');
 
 /// Resolved session token store from the active plugin runtime.
 final resolvedSessionStoreProvider = Provider<LucentSessionStore>((ref) {
@@ -163,5 +184,8 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   assistantModelsRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedAssistantModelsProvider),
+  ),
+  appDatabaseProvider.overrideWith(
+    (ref) => ref.watch(resolvedDatabaseProvider),
   ),
 ];
