@@ -64,6 +64,8 @@ import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
+import 'package:luminous/features/plugins/presentation/providers/services.dart'
+    show executablePluginLoaderToken;
 import 'package:luminous/features/record/domain/repositories/daily.dart';
 import 'package:luminous/features/record/domain/repositories/record.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'

@@ -56,7 +56,8 @@ import 'package:luminous/features/notification/presentation/providers/data_acces
 import 'package:luminous/features/plugins/data/executable_loader.dart'
     show JsExecutablePluginLoader;
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
-import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
+import 'package:luminous/features/plugins/presentation/providers/services.dart'
+    show executablePluginLoaderToken;
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
     show recordDailyRepositoryToken, recordRepositoryToken;
 import 'package:luminous/features/review/data/repositories/lucent_digest.dart'

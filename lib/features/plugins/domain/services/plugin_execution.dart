@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:luminous/core/plugins/runtime.dart';
-
 /// Runtime family that an isolated executable plugin runs inside.
 enum ExecutablePluginRuntime { wasm, javascript }
 
@@ -84,7 +82,3 @@ final class FailClosedExecutablePluginLoader implements ExecutablePluginLoader {
     return ExecutablePluginLoadRejected(reason);
   }
 }
-
-/// Typed capability token for the host's executable plugin loader boundary.
-const PluginServiceToken<ExecutablePluginLoader> executablePluginLoaderToken =
-    PluginServiceToken<ExecutablePluginLoader>('plugins.executable_loader');
