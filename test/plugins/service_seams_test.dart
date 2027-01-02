@@ -48,6 +48,17 @@ import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
     show recordDailyRepositoryToken, dailyRecordRepositoryProvider;
+import 'package:luminous/features/review/domain/repositories/dashboard.dart';
+import 'package:luminous/features/review/domain/repositories/digest.dart';
+import 'package:luminous/features/review/domain/repositories/review.dart';
+import 'package:luminous/features/review/presentation/providers/data_access.dart'
+    show
+        reviewDashboardRepositoryProvider,
+        reviewDashboardRepositoryToken,
+        reviewDigestRepositoryProvider,
+        reviewDigestRepositoryToken,
+        reviewRepositoryProvider,
+        reviewRepositoryToken;
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
@@ -131,6 +142,14 @@ class _FakeDailyRecordRepository extends Mock
 
 class _FakeMedicineWorkspaceRepository extends Mock
     implements MedicineWorkspaceRepository {}
+
+class _FakeReviewRepository extends Mock implements ReviewRepository {}
+
+class _FakeReviewDashboardRepository extends Mock
+    implements ReviewDashboardRepository {}
+
+class _FakeReviewDigestRepository extends Mock
+    implements ReviewDigestRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1605,4 +1624,119 @@ void main() {
       );
     },
   );
+
+  test(
+    'review repositories are replaceable review-core plugin services',
+    () async {
+      var current = _entries();
+      final repository = _FakeReviewRepository();
+      final dashboard = _FakeReviewDashboardRepository();
+      final digest = _FakeReviewDigestRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.reviewCore,
+                bind: (context, ref) {
+                  context
+                    ..provide(reviewRepositoryToken, repository)
+                    ..provide(reviewDashboardRepositoryToken, dashboard)
+                    ..provide(reviewDigestRepositoryToken, digest);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(reviewRepositoryProvider), repository),
+        isTrue,
+      );
+      expect(
+        identical(container.read(reviewDashboardRepositoryProvider), dashboard),
+        isTrue,
+      );
+      expect(
+        identical(container.read(reviewDigestRepositoryProvider), digest),
+        isTrue,
+      );
+      final runtime = container.read(pluginRuntimeSyncProvider);
+      expect(
+        runtime.providerOf(reviewRepositoryToken),
+        OfficialPluginIds.reviewCore,
+      );
+      expect(
+        runtime.providerOf(reviewDashboardRepositoryToken),
+        OfficialPluginIds.reviewCore,
+      );
+      expect(
+        runtime.providerOf(reviewDigestRepositoryToken),
+        OfficialPluginIds.reviewCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.reviewCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      final disabled = container.read(pluginRuntimeSyncProvider);
+      expect(disabled.maybeService(reviewRepositoryToken), isNull);
+      expect(disabled.maybeService(reviewDashboardRepositoryToken), isNull);
+      expect(disabled.maybeService(reviewDigestRepositoryToken), isNull);
+      expect(() => container.read(reviewRepositoryProvider), throwsA(anything));
+      expect(
+        () => container.read(reviewDashboardRepositoryProvider),
+        throwsA(anything),
+      );
+      expect(
+        () => container.read(reviewDigestRepositoryProvider),
+        throwsA(anything),
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(reviewRepositoryProvider), repository),
+        isTrue,
+      );
+      expect(
+        identical(container.read(reviewDashboardRepositoryProvider), dashboard),
+        isTrue,
+      );
+      expect(
+        identical(container.read(reviewDigestRepositoryProvider), digest),
+        isTrue,
+      );
+    },
+  );
+
+  test('default binders register review repositories lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    final runtime = container.read(pluginRuntimeSyncProvider);
+    expect(
+      runtime.providerOf(reviewRepositoryToken),
+      OfficialPluginIds.reviewCore,
+    );
+    expect(
+      runtime.providerOf(reviewDashboardRepositoryToken),
+      OfficialPluginIds.reviewCore,
+    );
+    expect(
+      runtime.providerOf(reviewDigestRepositoryToken),
+      OfficialPluginIds.reviewCore,
+    );
+  });
 }

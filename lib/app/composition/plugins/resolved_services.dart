@@ -7,12 +7,16 @@ import 'package:luminous/app/auth_session_adapter.dart'
 import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/app/composition/record/record_access.dart'
     show createHostDailyRecordRepository, dailyRecordRepositoryProvider;
+import 'package:luminous/app/composition/review/review.dart'
+    show createHostReviewRepository, reviewRepositoryProvider;
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
     show
         createHostMedicineWorkspaceRepository,
         medicineWorkspaceRepositoryProvider;
+import 'package:luminous/app/composition/tokens/review_dashboard.dart'
+    show createHostReviewDashboardRepository, reviewDashboardRepositoryProvider;
 
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
@@ -44,6 +48,17 @@ import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
     show recordDailyRepositoryToken;
+import 'package:luminous/features/review/data/repositories/lucent_digest.dart'
+    show createHostReviewDigestRepository;
+import 'package:luminous/features/review/domain/repositories/dashboard.dart';
+import 'package:luminous/features/review/domain/repositories/digest.dart';
+import 'package:luminous/features/review/domain/repositories/review.dart';
+import 'package:luminous/features/review/presentation/providers/data_access.dart'
+    show
+        reviewDashboardRepositoryToken,
+        reviewDigestRepositoryProvider,
+        reviewDigestRepositoryToken,
+        reviewRepositoryToken;
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
@@ -118,6 +133,62 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved health-event review repository from the active plugin runtime.
+final resolvedReviewRepositoryProvider = Provider<ReviewRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresReviewPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.reviewCore,
+  );
+  if (!declaresReviewPlugin) {
+    return createHostReviewRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, reviewRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the review.repository service');
+  }
+  return service;
+}, name: 'resolvedReviewRepository');
+
+/// Resolved review dashboard repository from the active plugin runtime.
+final resolvedReviewDashboardRepositoryProvider =
+    Provider<ReviewDashboardRepository>((ref) {
+      final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+      final declaresReviewPlugin = entries.any(
+        (entry) => entry.directory.id == OfficialPluginIds.reviewCore,
+      );
+      if (!declaresReviewPlugin) {
+        return createHostReviewDashboardRepository(ref);
+      }
+      final service = pluginServiceOrNull(ref, reviewDashboardRepositoryToken);
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the review.dashboard_repository service',
+        );
+      }
+      return service;
+    }, name: 'resolvedReviewDashboardRepository');
+
+/// Resolved review digest repository from the active plugin runtime.
+final resolvedReviewDigestRepositoryProvider = Provider<ReviewDigestRepository>(
+  (ref) {
+    final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+    final declaresReviewPlugin = entries.any(
+      (entry) => entry.directory.id == OfficialPluginIds.reviewCore,
+    );
+    if (!declaresReviewPlugin) {
+      return createHostReviewDigestRepository(ref);
+    }
+    final service = pluginServiceOrNull(ref, reviewDigestRepositoryToken);
+    if (service == null) {
+      throw StateError(
+        'No active plugin provides the review.digest_repository service',
+      );
+    }
+    return service;
+  },
+  name: 'resolvedReviewDigestRepository',
+);
 
 /// Resolved medicine workspace repository from the active plugin runtime.
 final resolvedMedicineWorkspaceRepositoryProvider =
@@ -409,6 +480,15 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   medicineWorkspaceRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedMedicineWorkspaceRepositoryProvider),
+  ),
+  reviewRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedReviewRepositoryProvider),
+  ),
+  reviewDashboardRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedReviewDashboardRepositoryProvider),
+  ),
+  reviewDigestRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedReviewDigestRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),

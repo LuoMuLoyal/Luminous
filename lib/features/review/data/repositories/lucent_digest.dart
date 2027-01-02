@@ -16,11 +16,19 @@ ReviewDigestRemoteDataSource reviewDigestRemoteDataSource(Ref ref) {
   return ReviewDigestRemoteDataSource(api: api, dio: dio);
 }
 
-@riverpod
-ReviewDigestRepository reviewDigestRepository(Ref ref) {
-  final dataSource = ref.watch(reviewDigestRemoteDataSourceProvider);
+ReviewDigestRepository createHostReviewDigestRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final dataSource = watch
+      ? ref.watch(reviewDigestRemoteDataSourceProvider)
+      : ref.read(reviewDigestRemoteDataSourceProvider);
   return LucentReviewDigestRepository(dataSource: dataSource);
 }
+
+@riverpod
+ReviewDigestRepository reviewDigestRepository(Ref ref) =>
+    createHostReviewDigestRepository(ref);
 
 class LucentReviewDigestRepository implements ReviewDigestRepository {
   LucentReviewDigestRepository({required this.dataSource});

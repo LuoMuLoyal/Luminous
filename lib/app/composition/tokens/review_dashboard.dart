@@ -28,13 +28,23 @@ ReviewDashboardRemoteDataSource reviewDashboardRemoteDataSource(Ref ref) {
   return ReviewDashboardRemoteDataSource(api: api, dio: dio);
 }
 
-@riverpod
-ReviewDashboardRepository reviewDashboardRepository(Ref ref) {
-  final dataSource = ref.watch(reviewDashboardRemoteDataSourceProvider);
-  final dao = ref.watch(reviewDashboardDaoProvider);
+ReviewDashboardRepository createHostReviewDashboardRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final dataSource = watch
+      ? ref.watch(reviewDashboardRemoteDataSourceProvider)
+      : ref.read(reviewDashboardRemoteDataSourceProvider);
+  final dao = watch
+      ? ref.watch(reviewDashboardDaoProvider)
+      : ref.read(reviewDashboardDaoProvider);
   return LucentReviewDashboardRepository(
     dataSource: dataSource,
     dao: dao,
     style: const ReviewDashboardStyle(),
   );
 }
+
+@riverpod
+ReviewDashboardRepository reviewDashboardRepository(Ref ref) =>
+    createHostReviewDashboardRepository(ref);

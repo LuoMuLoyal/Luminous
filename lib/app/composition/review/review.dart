@@ -23,9 +23,15 @@ ReviewRemoteDataSource reviewRemoteDataSource(Ref ref) {
   return ReviewRemoteDataSource(api: api);
 }
 
-@riverpod
-ReviewRepository reviewRepository(Ref ref) {
-  final dataSource = ref.watch(reviewRemoteDataSourceProvider);
-  final dao = ref.watch(reviewDaoProvider);
+ReviewRepository createHostReviewRepository(Ref ref, {bool watch = true}) {
+  final dataSource = watch
+      ? ref.watch(reviewRemoteDataSourceProvider)
+      : ref.read(reviewRemoteDataSourceProvider);
+  final dao = watch
+      ? ref.watch(reviewDaoProvider)
+      : ref.read(reviewDaoProvider);
   return LucentReviewRepository(dataSource: dataSource, dao: dao);
 }
+
+@riverpod
+ReviewRepository reviewRepository(Ref ref) => createHostReviewRepository(ref);
