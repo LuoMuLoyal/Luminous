@@ -42,6 +42,9 @@ import 'package:luminous/features/plugins/domain/services/plugin_dependencies.da
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
+import 'package:luminous/features/record/domain/repositories/daily.dart';
+import 'package:luminous/features/record/presentation/providers/data_access.dart'
+    show recordDailyRepositoryToken, dailyRecordRepositoryProvider;
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
@@ -119,6 +122,9 @@ class _FakeProductEventService extends Mock implements ProductEventService {}
 class _FakeLocalAssistant extends Mock implements LocalAssistant {}
 
 class _FakeTodayRepository extends Mock implements TodayRepository {}
+
+class _FakeDailyRecordRepository extends Mock
+    implements DailyRecordRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1434,6 +1440,83 @@ void main() {
           .read(pluginRuntimeSyncProvider)
           .providerOf(todayRepositoryToken),
       OfficialPluginIds.todayCore,
+    );
+  });
+
+  test(
+    'daily record repository is a replaceable record-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeDailyRecordRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.recordCore,
+                bind: (context, ref) {
+                  context.provide(recordDailyRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(dailyRecordRepositoryProvider), fake),
+        isTrue,
+      );
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(recordDailyRepositoryToken),
+        OfficialPluginIds.recordCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.recordCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(recordDailyRepositoryToken),
+        isNull,
+      );
+      expect(
+        () => container.read(dailyRecordRepositoryProvider),
+        throwsA(anything),
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(dailyRecordRepositoryProvider), fake),
+        isTrue,
+      );
+    },
+  );
+
+  test('default binders register record repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(recordDailyRepositoryToken),
+      OfficialPluginIds.recordCore,
     );
   });
 }

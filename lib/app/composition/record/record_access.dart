@@ -27,13 +27,25 @@ final mealRemoteDataSourceProvider = Provider<MealRemoteDataSource>((ref) {
   return MealRemoteDataSource(api: ref.watch(lucentClientProvider).meal);
 });
 
-@riverpod
-DailyRecordRepository dailyRecordRepository(Ref ref) {
-  final dataSource = ref.watch(dailyRecordRemoteDataSourceProvider);
-  final dao = ref.watch(dailyRecordDaoProvider);
-  final summaryDao = ref.watch(dailyRecordSummaryDaoProvider);
-  final pendingSyncDao = ref.watch(pendingSyncDaoProvider);
-  final syncWorker = ref.watch(syncWorkerProvider);
+DailyRecordRepository createHostDailyRecordRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final dataSource = watch
+      ? ref.watch(dailyRecordRemoteDataSourceProvider)
+      : ref.read(dailyRecordRemoteDataSourceProvider);
+  final dao = watch
+      ? ref.watch(dailyRecordDaoProvider)
+      : ref.read(dailyRecordDaoProvider);
+  final summaryDao = watch
+      ? ref.watch(dailyRecordSummaryDaoProvider)
+      : ref.read(dailyRecordSummaryDaoProvider);
+  final pendingSyncDao = watch
+      ? ref.watch(pendingSyncDaoProvider)
+      : ref.read(pendingSyncDaoProvider);
+  final syncWorker = watch
+      ? ref.watch(syncWorkerProvider)
+      : ref.read(syncWorkerProvider);
 
   // Register replay handler for daily_record entity type
   registerDailyRecordSyncHandler(
@@ -52,6 +64,10 @@ DailyRecordRepository dailyRecordRepository(Ref ref) {
     syncWorker: syncWorker,
   );
 }
+
+@riverpod
+DailyRecordRepository dailyRecordRepository(Ref ref) =>
+    createHostDailyRecordRepository(ref);
 
 /// Server-backed trend reads reuse the same typed remote data source as the
 /// daily-record write path.

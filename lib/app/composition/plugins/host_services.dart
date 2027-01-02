@@ -5,6 +5,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/app/composition/record/record_access.dart'
+    show createHostDailyRecordRepository;
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
@@ -29,6 +31,8 @@ import 'package:luminous/features/assistant/presentation/providers/data_access.d
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/record/presentation/providers/data_access.dart'
+    show recordDailyRepositoryToken;
 import 'package:luminous/features/safety/data/datasources/check_remote.dart';
 import 'package:luminous/features/safety/data/mappers/check.dart';
 import 'package:luminous/features/safety/data/repositories/check.dart';
@@ -150,6 +154,13 @@ void _bindNotificationService(PluginContext context, Ref ref) {
   context.addDisposer(() => gateway?.dispose());
 }
 
+void _bindRecordService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    recordDailyRepositoryToken,
+    () => createHostDailyRecordRepository(ref, watch: false),
+  );
+}
+
 void _bindTodayService(PluginContext context, Ref ref) {
   context.provideLazy(
     todayRepositoryToken,
@@ -248,6 +259,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.todayCore,
       bind: _bindTodayService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.recordCore,
+      bind: _bindRecordService,
     ),
   ],
   name: 'hostPluginServiceBinders',

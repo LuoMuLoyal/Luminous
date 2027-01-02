@@ -1,6 +1,9 @@
 /// record feature 展示层的数据接缝。
 library;
 
+import 'package:luminous/core/plugins/runtime.dart';
+import 'package:luminous/features/record/domain/repositories/daily.dart';
+
 export 'package:luminous/app/composition/record/record_access.dart';
 export 'package:luminous/app/composition/record/symptom_catalog.dart'
     show symptomCatalogProvider;
@@ -20,3 +23,7 @@ export 'package:luminous/features/record/data/datasources/quick_entry_preference
 export 'package:luminous/features/record/domain/entities/quick_entry_preferences.dart';
 export 'package:luminous/features/record/presentation/providers/meal_analysis.dart'
     show mealAnalysisProvider;
+
+/// Typed capability token for the daily-record repository.
+const PluginServiceToken<DailyRecordRepository> recordDailyRepositoryToken =
+    PluginServiceToken<DailyRecordRepository>('record.daily_repository');
