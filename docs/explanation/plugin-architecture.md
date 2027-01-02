@@ -45,6 +45,8 @@ feature 以 builtin 插件模块接入，声明式插件以数据驱动 UI 与�
   签名不匹配、缺失权限或运行时拒绝都会失败关闭且不保存安装记录。
 - 可执行插件启用时创建隔离 QuickJS 会话，禁用/卸载时关闭会话；应用启动会恢复已启用可执行插件的
   会话。运行时通过 `invokeExecutable` 以 JSON 字符串调用插件导出的函数。
+- 可执行插件声明的 `contributes.actions` 在宿主没有 builtin handler 时由 `pluginActionHandlerProvider`
+  派发到插件的 `onAction` 导出，payload 为 `{action, arguments}` JSON；插件禁用后 handler 立即失效。
 - 插件设置页提供 profile 选择、插件包导入与外部插件卸载入口。
 
 ## 可执行插件边界（隔离加载器）

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -14,10 +15,12 @@ import 'package:luminous/features/plugins/presentation/providers/contributions.d
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/presentation/providers/externals.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
+import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
 import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../helpers/kv_test_store.dart';
@@ -115,6 +118,8 @@ PluginDirectoryItem _externalPlugin({
     ),
   );
 }
+
+class _FakeBuildContext extends Mock implements BuildContext {}
 
 class _EmptyPluginsRepository implements PluginsRepository {
   @override
@@ -665,6 +670,18 @@ void main() {
         container.read(pluginActionEnabledProvider('demo.exec_action')),
         isTrue,
       );
+      final actionHandler = container.read(
+        pluginActionHandlerProvider('demo.exec_action'),
+      );
+      expect(actionHandler, isNotNull);
+      await actionHandler!(_FakeBuildContext(), {'source': 'test'});
+      expect(firstSession.invocations.length, 2);
+      final actionCall = firstSession.invocations.last;
+      expect(actionCall.$1, 'onAction');
+      expect(jsonDecode(actionCall.$2), {
+        'action': 'demo.exec_action',
+        'arguments': {'source': 'test'},
+      });
 
       expect(await controller.setEnabled('acme.exec-plugin', false), isTrue);
       expect(firstSession.closed, isTrue);
@@ -679,6 +696,10 @@ void main() {
       expect(
         container.read(pluginActionEnabledProvider('demo.exec_action')),
         isFalse,
+      );
+      expect(
+        container.read(pluginActionHandlerProvider('demo.exec_action')),
+        isNull,
       );
 
       expect(await controller.setEnabled('acme.exec-plugin', true), isTrue);
