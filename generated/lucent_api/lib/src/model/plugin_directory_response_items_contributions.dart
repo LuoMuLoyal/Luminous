@@ -4,11 +4,13 @@
 
 // ignore_for_file: unused_element
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_layout_templates.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_assets.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_components.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_connectors.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_rules.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_skills.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_tools.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_settings.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -63,13 +65,13 @@ class PluginDirectoryResponseItemsContributions {
   final List<PluginDirectoryResponseItemsContributionsRules> rules;
 
   @JsonKey(name: r'settings', required: true, includeIfNull: false)
-  final List<Map<String, Object>> settings;
+  final List<PluginDirectoryResponseItemsContributionsSettings> settings;
 
   @JsonKey(name: r'models', required: true, includeIfNull: false)
   final List<Map<String, Object>> models;
 
   @JsonKey(name: r'assets', required: true, includeIfNull: false)
-  final List<Map<String, Object>> assets;
+  final List<PluginDirectoryResponseItemsContributionsAssets> assets;
 
   @override
   bool operator ==(Object other) =>

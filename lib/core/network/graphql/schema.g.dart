@@ -55,6 +55,26 @@ enum Transport3 {
   }
 }
 
+enum Type4 {
+  boolean('BOOLEAN'),
+  string('STRING'),
+  number('NUMBER'),
+  select('SELECT');
+
+  const Type4(this.wire);
+  final String wire;
+
+  static Type4 fromJson(Object? value) {
+    return switch (value) {
+      'BOOLEAN' => Type4.boolean,
+      'STRING' => Type4.string,
+      'NUMBER' => Type4.number,
+      'SELECT' => Type4.select,
+      _ => throw FormatException('Unknown Type4: $value'),
+    };
+  }
+}
+
 enum Kind19 {
   builtin('BUILTIN'),
   declarative('DECLARATIVE'),
@@ -230,14 +250,14 @@ class PluginDirectoryResponseItemsContributions {
     required this.tools,
   });
 
-  final List<Object?> assets;
+  final List<PluginDirectoryResponseItemsContributionsAssets?> assets;
   final List<PluginDirectoryResponseItemsContributionsComponents?> components;
   final List<PluginDirectoryResponseItemsContributionsConnectors?> connectors;
   final List<PluginDirectoryResponseItemsContributionsLayoutTemplates?>
   layoutTemplates;
   final List<Object?> models;
   final List<PluginDirectoryResponseItemsContributionsRules?> rules;
-  final List<Object?> settings;
+  final List<PluginDirectoryResponseItemsContributionsSettings?> settings;
   final List<PluginDirectoryResponseItemsContributionsSkills?> skills;
   final List<PluginDirectoryResponseItemsContributionsTools?> tools;
 
@@ -245,7 +265,13 @@ class PluginDirectoryResponseItemsContributions {
     Map<String, dynamic> json,
   ) => PluginDirectoryResponseItemsContributions(
     assets: (json['assets'] as List<dynamic>? ?? const [])
-        .map((dynamic item) => item)
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsAssets.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
         .toList(growable: false),
     components: (json['components'] as List<dynamic>? ?? const [])
         .map(
@@ -287,7 +313,13 @@ class PluginDirectoryResponseItemsContributions {
         )
         .toList(growable: false),
     settings: (json['settings'] as List<dynamic>? ?? const [])
-        .map((dynamic item) => item)
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsSettings.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
         .toList(growable: false),
     skills: (json['skills'] as List<dynamic>? ?? const [])
         .map(
@@ -307,6 +339,29 @@ class PluginDirectoryResponseItemsContributions {
                 ),
         )
         .toList(growable: false),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsAssets {
+  const PluginDirectoryResponseItemsContributionsAssets({
+    required this.id,
+    this.kind,
+    required this.path,
+    this.sha256,
+  });
+
+  final String id;
+  final String? kind;
+  final String path;
+  final String? sha256;
+
+  factory PluginDirectoryResponseItemsContributionsAssets.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsAssets(
+    id: json['id'] as String,
+    kind: json['kind'] == null ? null : json['kind'] as String,
+    path: json['path'] as String,
+    sha256: json['sha256'] == null ? null : json['sha256'] as String,
   );
 }
 
@@ -428,6 +483,63 @@ class PluginDirectoryResponseItemsContributionsRules {
         : (json['ruleIds'] as List<dynamic>? ?? const [])
               .map((dynamic item) => item == null ? null : item as String)
               .toList(growable: false),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsSettings {
+  const PluginDirectoryResponseItemsContributionsSettings({
+    this.defaultValue,
+    this.description,
+    required this.key,
+    this.options,
+    required this.title,
+    required this.type,
+  });
+
+  final Object? defaultValue;
+  final Object? description;
+  final String key;
+  final List<PluginDirectoryResponseItemsContributionsSettingsOptions?>?
+  options;
+  final Object title;
+  final Type4 type;
+
+  factory PluginDirectoryResponseItemsContributionsSettings.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsSettings(
+    defaultValue: json['defaultValue'],
+    description: json['description'],
+    key: json['key'] as String,
+    options: json['options'] == null
+        ? null
+        : (json['options'] as List<dynamic>? ?? const [])
+              .map(
+                (dynamic item) => item == null
+                    ? null
+                    : PluginDirectoryResponseItemsContributionsSettingsOptions.fromJson(
+                        Map<String, dynamic>.from(item as Map),
+                      ),
+              )
+              .toList(growable: false),
+    title: json['title'],
+    type: Type4.fromJson(json['type']),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsSettingsOptions {
+  const PluginDirectoryResponseItemsContributionsSettingsOptions({
+    required this.label,
+    required this.value,
+  });
+
+  final Object label;
+  final String value;
+
+  factory PluginDirectoryResponseItemsContributionsSettingsOptions.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsSettingsOptions(
+    label: json['label'],
+    value: json['value'] as String,
   );
 }
 
@@ -601,7 +713,12 @@ abstract final class GraphqlDocuments {
       }
       items {
         contributions {
-          assets
+          assets {
+            id
+            kind
+            path
+            sha256
+          }
           components {
             configSchema
             data
@@ -629,7 +746,17 @@ abstract final class GraphqlDocuments {
             path
             ruleIds
           }
-          settings
+          settings {
+            defaultValue
+            description
+            key
+            options {
+              label
+              value
+            }
+            title
+            type
+          }
           skills {
             path
           }

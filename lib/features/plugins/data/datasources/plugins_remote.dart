@@ -237,16 +237,54 @@ class PluginsRemoteDataSource {
             ),
       ],
       settings: [
-        for (final raw in contributions.settings)
-          if (raw is Map) Map<String, Object>.from(raw),
+        for (final item in contributions.settings)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsSettings(
+              key: item.key,
+              type: switch (item.type) {
+                gql.Type4.boolean =>
+                  PluginDirectoryResponseItemsContributionsSettingsTypeEnum
+                      .boolean,
+                gql.Type4.string =>
+                  PluginDirectoryResponseItemsContributionsSettingsTypeEnum
+                      .string,
+                gql.Type4.number =>
+                  PluginDirectoryResponseItemsContributionsSettingsTypeEnum
+                      .number,
+                gql.Type4.select =>
+                  PluginDirectoryResponseItemsContributionsSettingsTypeEnum
+                      .select,
+              },
+              title: _stringMap(item.title),
+              description: item.description == null
+                  ? null
+                  : _stringMap(item.description!),
+              defaultValue: item.defaultValue,
+              options: item.options == null
+                  ? null
+                  : [
+                      for (final option in item.options!)
+                        if (option != null)
+                          PluginDirectoryResponseItemsContributionsSettingsOptions(
+                            value: option.value,
+                            label: _stringMap(option.label),
+                          ),
+                    ],
+            ),
       ],
       models: [
         for (final raw in contributions.models)
           if (raw is Map) Map<String, Object>.from(raw),
       ],
       assets: [
-        for (final raw in contributions.assets)
-          if (raw is Map) Map<String, Object>.from(raw),
+        for (final item in contributions.assets)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsAssets(
+              id: item.id,
+              path: item.path,
+              kind: item.kind,
+              sha256: item.sha256,
+            ),
       ],
     );
   }

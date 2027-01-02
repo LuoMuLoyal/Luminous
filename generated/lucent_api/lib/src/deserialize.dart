@@ -490,10 +490,13 @@ import 'package:lucent_api/src/model/plugin_directory_response.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_blocked.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_assets.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_components.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_connectors.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_layout_templates.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_rules.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_settings.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_settings_options.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_skills.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_tools.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_network.dart';
@@ -2744,6 +2747,11 @@ ReturnType deserialize<ReturnType, BaseType>(
             value as Map<String, dynamic>,
           )
           as ReturnType;
+    case 'PluginDirectoryResponseItemsContributionsAssets':
+      return PluginDirectoryResponseItemsContributionsAssets.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
     case 'PluginDirectoryResponseItemsContributionsComponents':
       return PluginDirectoryResponseItemsContributionsComponents.fromJson(
             value as Map<String, dynamic>,
@@ -2761,6 +2769,16 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'PluginDirectoryResponseItemsContributionsRules':
       return PluginDirectoryResponseItemsContributionsRules.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'PluginDirectoryResponseItemsContributionsSettings':
+      return PluginDirectoryResponseItemsContributionsSettings.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'PluginDirectoryResponseItemsContributionsSettingsOptions':
+      return PluginDirectoryResponseItemsContributionsSettingsOptions.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;

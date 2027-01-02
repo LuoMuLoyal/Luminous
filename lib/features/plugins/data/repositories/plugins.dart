@@ -185,7 +185,21 @@ PluginContributions _mapContributions(
     ],
     settings: [
       for (final entry in contributions.settings)
-        Map<String, Object?>.from(entry),
+        PluginSettingContribution(
+          key: entry.key,
+          type: entry.type.value,
+          title: entry.title,
+          description: entry.description,
+          defaultValue: entry.defaultValue,
+          options: [
+            for (final option
+                in entry.options ??
+                    const <
+                      lucent.PluginDirectoryResponseItemsContributionsSettingsOptions
+                    >[])
+              PluginSettingOption(value: option.value, label: option.label),
+          ],
+        ),
     ],
     models: [
       for (final entry in contributions.models)
@@ -193,7 +207,12 @@ PluginContributions _mapContributions(
     ],
     assets: [
       for (final entry in contributions.assets)
-        Map<String, Object?>.from(entry),
+        PluginAssetContribution(
+          id: entry.id,
+          path: entry.path,
+          kind: entry.kind,
+          sha256: entry.sha256,
+        ),
     ],
   );
 }

@@ -100,6 +100,45 @@ abstract class PluginRuleContribution with _$PluginRuleContribution {
 }
 
 @freezed
+abstract class PluginSettingOption with _$PluginSettingOption {
+  const factory PluginSettingOption({
+    required String value,
+    required Map<String, String> label,
+  }) = _PluginSettingOption;
+
+  factory PluginSettingOption.fromJson(Map<String, Object?> json) =>
+      _$PluginSettingOptionFromJson(json);
+}
+
+@freezed
+abstract class PluginSettingContribution with _$PluginSettingContribution {
+  const factory PluginSettingContribution({
+    required String key,
+    required String type,
+    required Map<String, String> title,
+    Map<String, String>? description,
+    Object? defaultValue,
+    @Default(<PluginSettingOption>[]) List<PluginSettingOption> options,
+  }) = _PluginSettingContribution;
+
+  factory PluginSettingContribution.fromJson(Map<String, Object?> json) =>
+      _$PluginSettingContributionFromJson(json);
+}
+
+@freezed
+abstract class PluginAssetContribution with _$PluginAssetContribution {
+  const factory PluginAssetContribution({
+    required String id,
+    required String path,
+    String? kind,
+    String? sha256,
+  }) = _PluginAssetContribution;
+
+  factory PluginAssetContribution.fromJson(Map<String, Object?> json) =>
+      _$PluginAssetContributionFromJson(json);
+}
+
+@freezed
 abstract class PluginNetworkDeclaration with _$PluginNetworkDeclaration {
   const factory PluginNetworkDeclaration({
     @Default(<String>[]) List<String> allowedDomains,
@@ -122,9 +161,10 @@ abstract class PluginContributions with _$PluginContributions {
     List<PluginConnectorContribution> connectors,
     @Default(<PluginToolContribution>[]) List<PluginToolContribution> tools,
     @Default(<PluginRuleContribution>[]) List<PluginRuleContribution> rules,
-    @Default(<Map<String, Object?>>[]) List<Map<String, Object?>> settings,
+    @Default(<PluginSettingContribution>[])
+    List<PluginSettingContribution> settings,
     @Default(<Map<String, Object?>>[]) List<Map<String, Object?>> models,
-    @Default(<Map<String, Object?>>[]) List<Map<String, Object?>> assets,
+    @Default(<PluginAssetContribution>[]) List<PluginAssetContribution> assets,
   }) = _PluginContributions;
 
   factory PluginContributions.fromJson(Map<String, Object?> json) =>

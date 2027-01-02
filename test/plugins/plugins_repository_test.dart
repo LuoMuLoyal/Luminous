@@ -69,17 +69,32 @@ lucent.PluginDirectoryResponseItems _directoryItem({
     network: lucent.PluginDirectoryResponseItemsNetwork(
       allowedDomains: const [],
     ),
-    contributions: lucent.PluginDirectoryResponseItemsContributions(
-      components: const [],
-      layoutTemplates: const [],
-      skills: const [],
-      connectors: const [],
-      tools: const [],
-      rules: const [],
-      settings: const [],
-      models: const [],
-      assets: const [],
-    ),
+    contributions: lucent.PluginDirectoryResponseItemsContributions.fromJson({
+      'components': <dynamic>[],
+      'layoutTemplates': <dynamic>[],
+      'skills': <dynamic>[],
+      'connectors': <dynamic>[],
+      'tools': <dynamic>[],
+      'rules': <dynamic>[],
+      'settings': <dynamic>[
+        {
+          'key': 'mode',
+          'type': 'select',
+          'title': {'zh-CN': '模式', 'en-US': 'Mode'},
+          'defaultValue': 'a',
+          'options': [
+            {
+              'value': 'a',
+              'label': {'zh-CN': '模式 A', 'en-US': 'Mode A'},
+            },
+          ],
+        },
+      ],
+      'models': <dynamic>[],
+      'assets': <dynamic>[
+        {'id': 'layout', 'path': 'layouts/default.json', 'kind': 'layout'},
+      ],
+    }),
   );
 }
 
@@ -112,6 +127,12 @@ void main() {
     expect(item.permissions.single.scope, 'device.camera');
     expect(item.permissions.single.resources, ['ocr-models']);
     expect(item.localizedName('zh-CN'), '测试插件');
+    expect(item.contributions.settings.single.key, 'mode');
+    expect(item.contributions.settings.single.type, 'select');
+    expect(item.contributions.settings.single.defaultValue, 'a');
+    expect(item.contributions.settings.single.options.single.value, 'a');
+    expect(item.contributions.assets.single.id, 'layout');
+    expect(item.contributions.assets.single.kind, 'layout');
   });
 
   test('listInstalls maps revision and enabled', () async {
