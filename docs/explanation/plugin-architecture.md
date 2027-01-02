@@ -47,6 +47,10 @@ feature 以 builtin 插件模块接入，声明式插件以数据驱动 UI 与�
   会话。运行时通过 `invokeExecutable` 以 JSON 字符串调用插件导出的函数。
 - 可执行插件声明的 `contributes.actions` 在宿主没有 builtin handler 时由 `pluginActionHandlerProvider`
   派发到插件的 `onAction` 导出，payload 为 `{action, arguments}` JSON；插件禁用后 handler 立即失效。
+- 受控能力注入：加载器注册 `globalThis.lumenHost.call(capability, method, payloadJson)` 受控桥；
+  只有 manifest 声明 `plugin.capability` 对应资源的能力才会注入（如 `storage.kv`、`core.logger`）。
+  `storage.kv` 的键自动隔离到 `plugin.<pluginId>.exec.<key>`，所有参数/返回值只走 JSON 字符串，
+  未授权能力、非法键或未知方法立即失败。
 - 插件设置页提供 profile 选择、插件包导入与外部插件卸载入口。
 
 ## 可执行插件边界（隔离加载器）

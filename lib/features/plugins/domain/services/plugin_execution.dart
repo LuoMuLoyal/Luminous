@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:luminous/features/plugins/domain/services/plugin_capabilities.dart';
+
 /// Runtime family that an isolated executable plugin runs inside.
 enum ExecutablePluginRuntime { wasm, javascript }
 
@@ -12,12 +14,16 @@ class ExecutablePluginPackageRequest {
     required this.runtime,
     required this.moduleBytes,
     this.entrypoint = 'activate',
+    this.hostCapabilities = const <String, ExecutablePluginCapabilityHandler>{},
   });
 
   final String pluginId;
   final ExecutablePluginRuntime runtime;
   final Uint8List moduleBytes;
   final String entrypoint;
+
+  /// Capabilities explicitly granted to this plugin, keyed by capability id.
+  final Map<String, ExecutablePluginCapabilityHandler> hostCapabilities;
 }
 
 /// Active isolated instance of an executable plugin.

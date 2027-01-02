@@ -2933,4 +2933,59 @@ void main() {
       OfficialPluginIds.searchCore,
     );
   });
+
+  test(
+    'host capabilities are permission-gated and scope storage keys',
+    () async {
+      final store = MemoryKvStore();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          kvStoreProvider.overrideWithValue(store),
+          pluginsListProvider.overrideWith((ref) async => _entries()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      final capabilities = container.read(pluginHostCapabilitiesProvider);
+      expect(
+        capabilities.map((capability) => capability.id),
+        containsAll(<String>['storage.kv', 'core.logger']),
+      );
+      final storage = capabilities.firstWhere(
+        (capability) => capability.id == 'storage.kv',
+      );
+      const granted = [
+        PluginPermission(
+          scope: 'plugin.capability',
+          resources: ['storage.kv'],
+          reason: 'storage',
+        ),
+      ];
+      expect(storage.isGrantedBy(granted), isTrue);
+      expect(storage.isGrantedBy(const []), isFalse);
+      expect(
+        await storage.handler('acme.demo', 'get', '{"key":"draft"}'),
+        '{"value":null}',
+      );
+      expect(
+        await storage.handler(
+          'acme.demo',
+          'set',
+          '{"key":"draft","value":"saved"}',
+        ),
+        '{"ok":true}',
+      );
+      expect(store.getOrNull<String>('plugin.acme.demo.exec.draft'), 'saved');
+      expect(
+        await storage.handler('acme.demo', 'get', '{"key":"draft"}'),
+        '{"value":"saved"}',
+      );
+      await expectLater(
+        storage.handler('acme.demo', 'get', '{"key":"../escape"}'),
+        throwsA(isA<FormatException>()),
+      );
+    },
+  );
 }

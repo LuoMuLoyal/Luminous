@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_capabilities.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_permissions.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
@@ -309,6 +310,11 @@ class ExternalPluginsController extends Notifier<List<ExternalPluginRecord>> {
     final executable = record.executable;
     if (executable == null) return null;
     try {
+      final hostCapabilities = <String, ExecutablePluginCapabilityHandler>{
+        for (final capability in ref.read(pluginHostCapabilitiesProvider))
+          if (capability.isGrantedBy(record.directory.permissions))
+            capability.id: capability.handler,
+      };
       final result = await ref
           .read(pluginExecutableLoaderProvider)
           .load(
@@ -317,6 +323,7 @@ class ExternalPluginsController extends Notifier<List<ExternalPluginRecord>> {
               runtime: executable.runtime,
               moduleBytes: executablePluginSourceBytes(executable.source),
               entrypoint: executable.entrypoint,
+              hostCapabilities: hostCapabilities,
             ),
           );
       return switch (result) {

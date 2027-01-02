@@ -59,6 +59,7 @@ owner: frontend
 - `luminous.settings-core` 通过 `userSettingsRepositoryToken`（`settings.user_settings_repository`）懒提供 `UserSettingsRepository`，核心 provider 由插件服务覆盖解析。
 - `luminous.plugins-core` 通过 `executablePluginLoaderToken`（`plugins.executable_loader`）提供隔离可执行插件加载边界：`JsExecutablePluginLoader` 使用 `jsf` QuickJS 独立运行时、JSON-only 调用、资源上限与失败自动销毁；Web 与未配置 Wasm 运行时失败关闭。
 - 外部可执行插件包：`{manifest, assets, executable}` 的可执行段携带 `runtime=javascript`、`entrypoint`、`source` 与 Ed25519 签名字段；安装要求 `plugin.execute` 权限与信任键（`LUMINOUS_PLUGIN_TRUST_KEYS`）验签，启用创建隔离会话、禁用/卸载关闭、启动恢复会话，拒绝未签名/篡改/无权限/运行时不可用包且不落盘。
+- 可执行插件能力注入：宿主通过 `lumenHost.call(capability, method, payloadJson)` 暴露受控 JSON 能力；只有 manifest 声明 `plugin.capability` 对应资源的能力（当前内置 `storage.kv` 与 `core.logger`）才会注入，`storage.kv` 键自动隔离到 `plugin.<pluginId>.exec.*`，未授权/非法参数失败。
 - 可执行插件动作派发：`pluginActionHandlerProvider` 在无 builtin handler 时将 `contributes.actions` 派发到已启用可执行插件的 `onAction` JSON 函数；禁用插件后 action 与 handler 同步失效。
 - `luminous.safety-core` 通过 `medicineRelationsRepositoryToken`（`safety.relations_repository`）懒提供药品关系图仓库，核心 `medicineRelationsRepositoryProvider` 由插件服务覆盖解析。
 - `luminous.connectors-core` / `luminous.skills-core` / `luminous.runners-core` / `luminous.channels-core` 分别通过 `connectorsRepositoryToken`（`connectors.repository`）、`skillsRepositoryToken`（`skills.repository`）、`runnersRepositoryToken`（`runners.repository`）、`channelsRepositoryToken`（`channels.repository`）懒提供对应仓库；核心 providers 由插件服务覆盖解析，禁用插件即撤销。

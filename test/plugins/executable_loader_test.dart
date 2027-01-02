@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jsf/jsf.dart' show JsException;
 import 'package:luminous/features/plugins/data/executable_loader.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_capabilities.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 
 class _FakeScriptRuntime implements ExecutableScriptRuntime {
@@ -20,13 +21,25 @@ class _FakeScriptRuntime implements ExecutableScriptRuntime {
   int evalCalls = 0;
   int evalAsyncCalls = 0;
   int disposeCalls = 0;
+  final List<String> evalSources = <String>[];
+  final Map<String, Object? Function(List<Object?>)> callbacks =
+      <String, Object? Function(List<Object?>)>{};
   final List<String> evalAsyncSources = <String>[];
 
   @override
   Object? eval(String source, {String filename = '<eval>'}) {
     evalCalls++;
+    evalSources.add(source);
     if (evalError != null) throw evalError!;
     return true;
+  }
+
+  @override
+  void registerFunction(
+    String name,
+    Object? Function(List<Object?> arguments) callback,
+  ) {
+    callbacks[name] = callback;
   }
 
   @override
@@ -78,6 +91,8 @@ ExecutablePluginPackageRequest _request(
   ExecutablePluginRuntime runtime = ExecutablePluginRuntime.javascript,
   String entrypoint = 'activate',
   List<int>? bytes,
+  Map<String, ExecutablePluginCapabilityHandler> hostCapabilities =
+      const <String, ExecutablePluginCapabilityHandler>{},
 }) {
   return ExecutablePluginPackageRequest(
     pluginId: pluginId,
@@ -86,6 +101,7 @@ ExecutablePluginPackageRequest _request(
         ? executablePluginSourceBytes(source)
         : Uint8List.fromList(bytes),
     entrypoint: entrypoint,
+    hostCapabilities: hostCapabilities,
   );
 }
 
@@ -155,7 +171,8 @@ void main() {
     expect(factory.maxCallbacks, 7);
     expect(factory.maxPendingFutures, 3);
     expect(factory.maxModuleSourceBytes, 4096);
-    expect(fake.evalCalls, 1);
+    expect(fake.evalCalls, 2);
+    expect(fake.evalSources.first, contains('lumenHost'));
     expect(fake.evalAsyncCalls, 1);
 
     final session = (result as ExecutablePluginLoadAccepted).session;
@@ -225,6 +242,44 @@ void main() {
     expect(invokeFailure.disposeCalls, 1);
   });
 
+  test('host capability bridge exposes only granted JSON handlers', () async {
+    final fake = _FakeScriptRuntime();
+    final loader = JsExecutablePluginLoader(
+      runtimeFactory: _RecordingFactory(fake).call,
+    );
+    final calls = <String>[];
+    final accepted =
+        await loader.load(
+              _request(
+                'globalThis.lumenPlugin = {};',
+                hostCapabilities: {
+                  'storage.kv': (pluginId, method, payload) async {
+                    calls.add('$pluginId|$method|$payload');
+                    return '{"value":"ok"}';
+                  },
+                },
+              ),
+            )
+            as ExecutablePluginLoadAccepted;
+    final bridge = fake.callbacks['__lumenHostCall'];
+    expect(bridge, isNotNull);
+    final bridgeResult = bridge!(['storage.kv', 'get', '{"key":"demo"}']);
+    expect(bridgeResult, isA<Future<Object?>>());
+    expect(await (bridgeResult as Future<Object?>), '{"value":"ok"}');
+    expect(calls.single, 'acme.demo|get|{"key":"demo"}');
+    await expectLater(
+      Future<Object?>.sync(
+        () => bridge(['core.logger', 'info', '{"message":"x"}']),
+      ),
+      throwsStateError,
+    );
+    await expectLater(
+      Future<Object?>.sync(() => bridge(['storage.kv', 1, '{}'])),
+      throwsStateError,
+    );
+    await accepted.session.close();
+  });
+
   test('fail-closed loader never touches source bytes', () async {
     const loader = FailClosedExecutablePluginLoader();
     final result = await loader.load(_request('globalThis.lumenPlugin = {};'));
@@ -243,9 +298,11 @@ void main() {
         timeout: const Duration(seconds: 1),
         memoryLimitBytes: 8 * 1024 * 1024,
       );
+      final hostCalls = <String>[];
       final accepted =
           await loader.load(
-                _request('''
+                _request(
+                  '''
 globalThis.lumenPlugin = {
   activate(input) {
     return JSON.stringify({ready: true, input: JSON.parse(input)});
@@ -254,12 +311,27 @@ globalThis.lumenPlugin = {
     const value = JSON.parse(input);
     return JSON.stringify({sum: value.a + value.b});
   },
+  async callHost(input) {
+    return await lumenHost.call('core.logger', 'info', input);
+  },
 };
-'''),
+''',
+                  hostCapabilities: {
+                    'core.logger': (pluginId, method, payload) async {
+                      hostCalls.add('$pluginId|$method|$payload');
+                      return '{"ok":true}';
+                    },
+                  },
+                ),
               )
               as ExecutablePluginLoadAccepted;
       final session = accepted.session;
       expect(await session.invoke('add', '{"a":2,"b":3}'), '{"sum":5}');
+      expect(
+        await session.invoke('callHost', '{"message":"hello"}'),
+        '{"ok":true}',
+      );
+      expect(hostCalls.single, 'acme.demo|info|{"message":"hello"}');
       await session.close();
     },
     skip: jsfPath == null

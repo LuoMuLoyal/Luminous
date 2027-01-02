@@ -11,6 +11,11 @@ abstract interface class ExecutableScriptRuntime {
 
   Future<Object?> evalAsync(String source, {Duration? timeout});
 
+  void registerFunction(
+    String name,
+    Object? Function(List<Object?> arguments) callback,
+  );
+
   void dispose();
 }
 
@@ -41,6 +46,14 @@ final class _JsfScriptRuntime implements ExecutableScriptRuntime {
   }
 
   @override
+  void registerFunction(
+    String name,
+    Object? Function(List<Object?> arguments) callback,
+  ) {
+    _runtime.registerFunction(name, callback);
+  }
+
+  @override
   void dispose() => _runtime.dispose();
 }
 
@@ -66,6 +79,25 @@ ExecutableScriptRuntime _createJsfRuntime({
     ),
   );
 }
+
+const String _hostBridgeBootstrapScript = '''
+Object.defineProperty(globalThis, 'lumenHost', {
+  value: Object.freeze({
+    call(capability, method, payloadJson) {
+      if (typeof capability !== 'string' ||
+          typeof method !== 'string' ||
+          typeof payloadJson !== 'string') {
+        return Promise.reject(new Error(
+          'lumenHost.call expects string arguments'));
+      }
+      return Promise.resolve(
+        globalThis.__lumenHostCall(capability, method, payloadJson));
+    }
+  }),
+  writable: false,
+  configurable: false
+});
+''';
 
 /// Isolated JavaScript executable plugin loader backed by QuickJS via `jsf`.
 ///
@@ -157,6 +189,27 @@ final class JsExecutablePluginLoader implements ExecutablePluginLoader {
       timeout,
     );
     try {
+      runtime.registerFunction('__lumenHostCall', (arguments) async {
+        if (arguments.length != 3 ||
+            arguments[0] is! String ||
+            arguments[1] is! String ||
+            arguments[2] is! String) {
+          throw StateError(
+            'lumenHost.call requires (capability, method, payloadJson) strings',
+          );
+        }
+        final capabilityId = arguments[0] as String;
+        final method = arguments[1] as String;
+        final payloadJson = arguments[2] as String;
+        final handler = request.hostCapabilities[capabilityId];
+        if (handler == null) {
+          throw StateError(
+            'Capability "$capabilityId" is not granted to ${request.pluginId}',
+          );
+        }
+        return await handler(request.pluginId, method, payloadJson);
+      });
+      runtime.eval(_hostBridgeBootstrapScript, filename: '<lumen_host>');
       runtime.eval(source, filename: '${request.pluginId}.js');
       await session.invoke(request.entrypoint, '{}');
       return ExecutablePluginLoadAccepted(session);

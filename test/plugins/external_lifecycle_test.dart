@@ -10,6 +10,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/repositories/plugins.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_capabilities.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
@@ -143,6 +144,7 @@ class _EmptyPluginsRepository implements PluginsRepository {
 List<Override> _overrides({
   PluginSignatureVerifier? verifier,
   ExecutablePluginLoader? executableLoader,
+  List<ExecutablePluginCapability>? hostCapabilities,
 }) {
   return [
     ...compositionProviderOverrides(),
@@ -150,6 +152,8 @@ List<Override> _overrides({
       pluginSignatureVerifierProvider.overrideWithValue(verifier),
     if (executableLoader != null)
       pluginExecutableLoaderProvider.overrideWithValue(executableLoader),
+    if (hostCapabilities != null)
+      pluginHostCapabilitiesProvider.overrideWithValue(hostCapabilities),
     packageInfoProvider.overrideWith(
       (ref) async => PackageInfo(
         appName: 'Luminous',
@@ -165,11 +169,13 @@ List<Override> _overrides({
 Future<ProviderContainer> _container({
   PluginSignatureVerifier? verifier,
   ExecutablePluginLoader? executableLoader,
+  List<ExecutablePluginCapability>? hostCapabilities,
 }) async {
   final container = ProviderContainer(
     overrides: _overrides(
       verifier: verifier,
       executableLoader: executableLoader,
+      hostCapabilities: hostCapabilities,
     ),
   );
   addTearDown(container.dispose);
@@ -234,6 +240,7 @@ globalThis.lumenPlugin = {
 
 Map<String, dynamic> _executableManifest({
   bool includeExecutePermission = true,
+  bool includeCapabilityPermission = false,
 }) {
   return <String, dynamic>{
     'schemaVersion': 1,
@@ -255,6 +262,12 @@ Map<String, dynamic> _executableManifest({
           'scope': 'plugin.execute',
           'resources': ['javascript'],
           'reason': 'run isolated executable module',
+        },
+      if (includeCapabilityPermission)
+        {
+          'scope': 'plugin.capability',
+          'resources': ['storage.kv'],
+          'reason': 'use plugin-scoped storage',
         },
     ],
     'contributes': {
@@ -305,12 +318,16 @@ Future<ExternalPluginPackage> _signedExecutablePackage({
   String source = _execSource,
   String? signatureOverride,
   bool includeExecutePermission = true,
+  bool includeCapabilityPermission = false,
   Map<String, dynamic>? manifest,
 }) async {
   const codec = ExternalPluginPackageCodec();
   final pluginManifest =
       manifest ??
-      _executableManifest(includeExecutePermission: includeExecutePermission);
+      _executableManifest(
+        includeExecutePermission: includeExecutePermission,
+        includeCapabilityPermission: includeCapabilityPermission,
+      );
   final executable = <String, dynamic>{
     'runtime': 'javascript',
     'entrypoint': 'activate',
@@ -846,4 +863,62 @@ void main() {
       isTrue,
     );
   });
+
+  test(
+    'executable plugin receives only permission-granted host capabilities',
+    () async {
+      final key = await _newSigningKey();
+      final verifier = await _verifierForKey(key.keyPair);
+      final grantedLoader = _FakeExecutableLoader();
+      final capability = ExecutablePluginCapability(
+        id: 'storage.kv',
+        permissionScope: 'plugin.capability',
+        permissionResources: const ['storage.kv'],
+        handler: (pluginId, method, payload) async => '{"ok":true}',
+      );
+      final grantedContainer = await _container(
+        verifier: verifier,
+        executableLoader: grantedLoader,
+        hostCapabilities: [capability],
+      );
+      final grantedPackage = await _signedExecutablePackage(
+        algorithm: key.algorithm,
+        keyPair: key.keyPair,
+        includeCapabilityPermission: true,
+      );
+      expect(
+        await grantedContainer
+            .read(externalPluginsProvider.notifier)
+            .installPackage(grantedPackage),
+        ExternalPluginInstallStatus.installed,
+      );
+      expect(grantedLoader.requests.single.hostCapabilities.keys, [
+        'storage.kv',
+      ]);
+      expect(
+        await grantedContainer
+            .read(externalPluginsProvider.notifier)
+            .uninstall('acme.exec-plugin'),
+        isTrue,
+      );
+
+      final deniedLoader = _FakeExecutableLoader();
+      final deniedContainer = await _container(
+        verifier: verifier,
+        executableLoader: deniedLoader,
+        hostCapabilities: [capability],
+      );
+      final deniedPackage = await _signedExecutablePackage(
+        algorithm: key.algorithm,
+        keyPair: key.keyPair,
+      );
+      expect(
+        await deniedContainer
+            .read(externalPluginsProvider.notifier)
+            .installPackage(deniedPackage),
+        ExternalPluginInstallStatus.installed,
+      );
+      expect(deniedLoader.requests.single.hostCapabilities, isEmpty);
+    },
+  );
 }
