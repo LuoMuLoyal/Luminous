@@ -10,14 +10,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'skills.g.dart';
 
-@riverpod
-SkillsRepository skillsRepository(Ref ref) {
+SkillsRepository createHostSkillsRepository(Ref ref, {bool watch = true}) {
+  final client = watch
+      ? ref.watch(lucentClientProvider)
+      : ref.read(lucentClientProvider);
   return LucentSkillsRepository(
-    dataSource: SkillsRemoteDataSource(
-      api: ref.watch(lucentClientProvider).skills,
-    ),
+    dataSource: SkillsRemoteDataSource(api: client.skills),
   );
 }
+
+@riverpod
+SkillsRepository skillsRepository(Ref ref) => createHostSkillsRepository(ref);
 
 /// Lucent-backed [SkillsRepository].
 class LucentSkillsRepository implements SkillsRepository {

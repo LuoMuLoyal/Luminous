@@ -10,13 +10,18 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'channels.g.dart';
 
-@riverpod
-ChannelsRepository channelsRepository(Ref ref) {
-  final client = ref.watch(lucentClientProvider);
+ChannelsRepository createHostChannelsRepository(Ref ref, {bool watch = true}) {
+  final client = watch
+      ? ref.watch(lucentClientProvider)
+      : ref.read(lucentClientProvider);
   return LucentChannelsRepository(
     dataSource: ChannelsRemoteDataSource(api: client.channels),
   );
 }
+
+@riverpod
+ChannelsRepository channelsRepository(Ref ref) =>
+    createHostChannelsRepository(ref);
 
 /// Lucent-backed [ChannelsRepository].
 class LucentChannelsRepository implements ChannelsRepository {

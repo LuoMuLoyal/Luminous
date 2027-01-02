@@ -38,6 +38,12 @@ import 'package:luminous/core/theme/preference.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/channels/domain/repositories/channels.dart';
+import 'package:luminous/features/channels/presentation/providers/data_access.dart'
+    show channelsRepositoryProvider, channelsRepositoryToken;
+import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
+import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
+    show connectorsRepositoryProvider, connectorsRepositoryToken;
 import 'package:luminous/features/legal/domain/repositories/documents.dart';
 import 'package:luminous/features/legal/presentation/providers/data_access.dart'
     show legalRepositoryToken;
@@ -78,6 +84,9 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
         reviewDigestRepositoryToken,
         reviewRepositoryProvider,
         reviewRepositoryToken;
+import 'package:luminous/features/runners/domain/repositories/runners.dart';
+import 'package:luminous/features/runners/presentation/providers/data_access.dart'
+    show runnersRepositoryProvider, runnersRepositoryToken;
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/data/repositories/relations.dart'
     show medicineRelationsRepositoryProvider;
@@ -88,6 +97,9 @@ import 'package:luminous/features/settings/domain/repositories/user_settings.dar
 import 'package:luminous/features/settings/presentation/providers/data_access.dart'
     show userSettingsRepositoryProvider, userSettingsRepositoryToken;
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
+import 'package:luminous/features/skills/domain/repositories/skills.dart';
+import 'package:luminous/features/skills/presentation/providers/data_access.dart'
+    show skillsRepositoryProvider, skillsRepositoryToken;
 import 'package:luminous/features/today/domain/repositories/dashboard.dart';
 import 'package:luminous/features/today/presentation/providers/data_access.dart';
 import 'package:luminous/features/today/presentation/providers/services.dart';
@@ -234,6 +246,14 @@ class _FakeSafetyRepository extends Mock
 
 class _FakeMedicineRelationsRepository extends Mock
     implements MedicineRelationsRepository {}
+
+class _FakeChannelsRepository extends Mock implements ChannelsRepository {}
+
+class _FakeConnectorsRepository extends Mock implements ConnectorsRepository {}
+
+class _FakeRunnersRepository extends Mock implements RunnersRepository {}
+
+class _FakeSkillsRepository extends Mock implements SkillsRepository {}
 
 class _FakeAssistantRepository extends Mock implements AssistantRepository {}
 
@@ -2273,4 +2293,265 @@ void main() {
       );
     },
   );
+
+  test('connectors repository is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeConnectorsRepository();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.connectorsCore,
+              bind: (context, ref) {
+                context.provide(connectorsRepositoryToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(connectorsRepositoryProvider), fake),
+      isTrue,
+    );
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(connectorsRepositoryToken),
+      OfficialPluginIds.connectorsCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.connectorsCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(connectorsRepositoryToken),
+      isNull,
+    );
+    expect(
+      () => container.read(connectorsRepositoryProvider),
+      throwsA(anything),
+    );
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(connectorsRepositoryProvider), fake),
+      isTrue,
+    );
+
+    final defaultContainer = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(defaultContainer.dispose);
+    await defaultContainer.read(pluginsListProvider.future);
+    expect(
+      defaultContainer
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(connectorsRepositoryToken),
+      OfficialPluginIds.connectorsCore,
+    );
+  });
+
+  test('skills repository is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeSkillsRepository();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.skillsCore,
+              bind: (context, ref) {
+                context.provide(skillsRepositoryToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(skillsRepositoryProvider), fake), isTrue);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(skillsRepositoryToken),
+      OfficialPluginIds.skillsCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.skillsCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(skillsRepositoryToken),
+      isNull,
+    );
+    expect(() => container.read(skillsRepositoryProvider), throwsA(anything));
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(skillsRepositoryProvider), fake), isTrue);
+
+    final defaultContainer = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(defaultContainer.dispose);
+    await defaultContainer.read(pluginsListProvider.future);
+    expect(
+      defaultContainer
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(skillsRepositoryToken),
+      OfficialPluginIds.skillsCore,
+    );
+  });
+
+  test('runners repository is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeRunnersRepository();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.runnersCore,
+              bind: (context, ref) {
+                context.provide(runnersRepositoryToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(runnersRepositoryProvider), fake), isTrue);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(runnersRepositoryToken),
+      OfficialPluginIds.runnersCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.runnersCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(runnersRepositoryToken),
+      isNull,
+    );
+    expect(() => container.read(runnersRepositoryProvider), throwsA(anything));
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(runnersRepositoryProvider), fake), isTrue);
+
+    final defaultContainer = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(defaultContainer.dispose);
+    await defaultContainer.read(pluginsListProvider.future);
+    expect(
+      defaultContainer
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(runnersRepositoryToken),
+      OfficialPluginIds.runnersCore,
+    );
+  });
+
+  test('channels repository is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeChannelsRepository();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.channelsCore,
+              bind: (context, ref) {
+                context.provide(channelsRepositoryToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(channelsRepositoryProvider), fake), isTrue);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(channelsRepositoryToken),
+      OfficialPluginIds.channelsCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.channelsCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(channelsRepositoryToken),
+      isNull,
+    );
+    expect(() => container.read(channelsRepositoryProvider), throwsA(anything));
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(channelsRepositoryProvider), fake), isTrue);
+
+    final defaultContainer = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(defaultContainer.dispose);
+    await defaultContainer.read(pluginsListProvider.future);
+    expect(
+      defaultContainer
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(channelsRepositoryToken),
+      OfficialPluginIds.channelsCore,
+    );
+  });
 }

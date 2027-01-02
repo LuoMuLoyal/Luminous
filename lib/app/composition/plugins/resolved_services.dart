@@ -23,7 +23,6 @@ import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
         medicineWorkspaceRepositoryProvider;
 import 'package:luminous/app/composition/tokens/review_dashboard.dart'
     show createHostReviewDashboardRepository, reviewDashboardRepositoryProvider;
-
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/database/connection_providers.dart';
@@ -43,6 +42,16 @@ import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/channels/data/repositories/channels.dart'
+    show createHostChannelsRepository, channelsRepositoryProvider;
+import 'package:luminous/features/channels/domain/repositories/channels.dart';
+import 'package:luminous/features/channels/presentation/providers/data_access.dart'
+    show channelsRepositoryToken;
+import 'package:luminous/features/connectors/data/repositories/connectors.dart'
+    show createHostConnectorsRepository, connectorsRepositoryProvider;
+import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
+import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
+    show connectorsRepositoryToken;
 import 'package:luminous/features/legal/domain/repositories/documents.dart';
 import 'package:luminous/features/legal/presentation/providers/data_access.dart'
     show legalRepositoryToken;
@@ -81,6 +90,11 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
         reviewDigestRepositoryProvider,
         reviewDigestRepositoryToken,
         reviewRepositoryToken;
+import 'package:luminous/features/runners/data/repositories/runners.dart'
+    show createHostRunnersRepository, runnersRepositoryProvider;
+import 'package:luminous/features/runners/domain/repositories/runners.dart';
+import 'package:luminous/features/runners/presentation/providers/data_access.dart'
+    show runnersRepositoryToken;
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/data/repositories/relations.dart'
     show
@@ -95,6 +109,11 @@ import 'package:luminous/features/settings/domain/repositories/user_settings.dar
 import 'package:luminous/features/settings/presentation/providers/data_access.dart'
     show userSettingsRepositoryToken;
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
+import 'package:luminous/features/skills/data/repositories/skills.dart'
+    show createHostSkillsRepository, skillsRepositoryProvider;
+import 'package:luminous/features/skills/domain/repositories/skills.dart';
+import 'package:luminous/features/skills/presentation/providers/data_access.dart'
+    show skillsRepositoryToken;
 import 'package:luminous/features/today/domain/repositories/dashboard.dart';
 import 'package:luminous/features/today/presentation/providers/services.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
@@ -208,6 +227,78 @@ final resolvedMedicineRelationsRepositoryProvider =
       }
       return service;
     }, name: 'resolvedMedicineRelationsRepository');
+
+/// Resolved connectors repository from the active plugin runtime.
+final resolvedConnectorsRepositoryProvider = Provider<ConnectorsRepository>((
+  ref,
+) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.connectorsCore,
+  );
+  if (!declaresPlugin) {
+    return createHostConnectorsRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, connectorsRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the connectors.repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedConnectorsRepository');
+
+/// Resolved skills repository from the active plugin runtime.
+final resolvedSkillsRepositoryProvider = Provider<SkillsRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.skillsCore,
+  );
+  if (!declaresPlugin) {
+    return createHostSkillsRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, skillsRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the skills.repository service');
+  }
+  return service;
+}, name: 'resolvedSkillsRepository');
+
+/// Resolved runners repository from the active plugin runtime.
+final resolvedRunnersRepositoryProvider = Provider<RunnersRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.runnersCore,
+  );
+  if (!declaresPlugin) {
+    return createHostRunnersRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, runnersRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the runners.repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedRunnersRepository');
+
+/// Resolved channels repository from the active plugin runtime.
+final resolvedChannelsRepositoryProvider = Provider<ChannelsRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.channelsCore,
+  );
+  if (!declaresPlugin) {
+    return createHostChannelsRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, channelsRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the channels.repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedChannelsRepository');
 
 /// Resolved user-settings repository from the active plugin runtime.
 final resolvedUserSettingsRepositoryProvider = Provider<UserSettingsRepository>((
@@ -669,6 +760,18 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   medicineRelationsRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedMedicineRelationsRepositoryProvider),
+  ),
+  channelsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedChannelsRepositoryProvider),
+  ),
+  runnersRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedRunnersRepositoryProvider),
+  ),
+  skillsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedSkillsRepositoryProvider),
+  ),
+  connectorsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedConnectorsRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),

@@ -21,7 +21,6 @@ import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
     show createHostMedicineWorkspaceRepository;
 import 'package:luminous/app/composition/tokens/review_dashboard.dart'
     show createHostReviewDashboardRepository;
-
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
@@ -41,6 +40,14 @@ import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/channels/data/repositories/channels.dart'
+    show createHostChannelsRepository;
+import 'package:luminous/features/channels/presentation/providers/data_access.dart'
+    show channelsRepositoryToken;
+import 'package:luminous/features/connectors/data/repositories/connectors.dart'
+    show createHostConnectorsRepository;
+import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
+    show connectorsRepositoryToken;
 import 'package:luminous/features/legal/presentation/providers/data_access.dart'
     show legalRepositoryToken;
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
@@ -67,6 +74,10 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
         reviewDashboardRepositoryToken,
         reviewDigestRepositoryToken,
         reviewRepositoryToken;
+import 'package:luminous/features/runners/data/repositories/runners.dart'
+    show createHostRunnersRepository;
+import 'package:luminous/features/runners/presentation/providers/data_access.dart'
+    show runnersRepositoryToken;
 import 'package:luminous/features/safety/data/datasources/check_remote.dart';
 import 'package:luminous/features/safety/data/mappers/check.dart';
 import 'package:luminous/features/safety/data/repositories/check.dart';
@@ -80,6 +91,10 @@ import 'package:luminous/features/settings/data/repositories/lucent.dart'
 import 'package:luminous/features/settings/presentation/providers/data_access.dart'
     show userSettingsRepositoryToken;
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
+import 'package:luminous/features/skills/data/repositories/skills.dart'
+    show createHostSkillsRepository;
+import 'package:luminous/features/skills/presentation/providers/data_access.dart'
+    show skillsRepositoryToken;
 import 'package:luminous/features/today/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
@@ -255,6 +270,34 @@ void _bindMedicineService(PluginContext context, Ref ref) {
   );
 }
 
+void _bindConnectorsService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    connectorsRepositoryToken,
+    () => createHostConnectorsRepository(ref, watch: false),
+  );
+}
+
+void _bindSkillsService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    skillsRepositoryToken,
+    () => createHostSkillsRepository(ref, watch: false),
+  );
+}
+
+void _bindRunnersService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    runnersRepositoryToken,
+    () => createHostRunnersRepository(ref, watch: false),
+  );
+}
+
+void _bindChannelsService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    channelsRepositoryToken,
+    () => createHostChannelsRepository(ref, watch: false),
+  );
+}
+
 void _bindRecordService(PluginContext context, Ref ref) {
   context
     ..provideLazy(
@@ -397,6 +440,22 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.pluginsCore,
       bind: _bindPluginsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.connectorsCore,
+      bind: _bindConnectorsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.skillsCore,
+      bind: _bindSkillsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.runnersCore,
+      bind: _bindRunnersService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.channelsCore,
+      bind: _bindChannelsService,
     ),
   ],
   name: 'hostPluginServiceBinders',

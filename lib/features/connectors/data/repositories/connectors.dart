@@ -10,14 +10,21 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'connectors.g.dart';
 
-@riverpod
-ConnectorsRepository connectorsRepository(Ref ref) {
+ConnectorsRepository createHostConnectorsRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final client = watch
+      ? ref.watch(lucentClientProvider)
+      : ref.read(lucentClientProvider);
   return LucentConnectorsRepository(
-    dataSource: ConnectorsRemoteDataSource(
-      api: ref.watch(lucentClientProvider).connectors,
-    ),
+    dataSource: ConnectorsRemoteDataSource(api: client.connectors),
   );
 }
+
+@riverpod
+ConnectorsRepository connectorsRepository(Ref ref) =>
+    createHostConnectorsRepository(ref);
 
 /// Lucent-backed [ConnectorsRepository].
 class LucentConnectorsRepository implements ConnectorsRepository {

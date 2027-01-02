@@ -12,14 +12,18 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'runners.g.dart';
 
-@riverpod
-RunnersRepository runnersRepository(Ref ref) {
+RunnersRepository createHostRunnersRepository(Ref ref, {bool watch = true}) {
+  final client = watch
+      ? ref.watch(lucentClientProvider)
+      : ref.read(lucentClientProvider);
   return LucentRunnersRepository(
-    dataSource: RunnersRemoteDataSource(
-      api: ref.watch(lucentClientProvider).runners,
-    ),
+    dataSource: RunnersRemoteDataSource(api: client.runners),
   );
 }
+
+@riverpod
+RunnersRepository runnersRepository(Ref ref) =>
+    createHostRunnersRepository(ref);
 
 /// Lucent-backed [RunnersRepository].
 class LucentRunnersRepository implements RunnersRepository {
