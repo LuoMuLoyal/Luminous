@@ -24,7 +24,7 @@ import 'package:luminous/features/settings/domain/local_model/context_budget.dar
 /// A model is gigabytes of resident memory. Loading because a settings screen was
 /// opened would be wrong, so [load] is a separate call made at the point the model
 /// is actually needed, and [unload] gives it back.
-final class LocalAssistant {
+class LocalAssistant {
   LocalAssistant({
     required ModelStore store,
     required ModelSourceResolver resolver,

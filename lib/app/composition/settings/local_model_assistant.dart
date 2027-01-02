@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:llama_native/llama_native.dart';
-import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/settings/data/local_model/assistant.dart';
 import 'package:luminous/features/settings/data/local_model/device_memory_probe.dart';
 import 'package:luminous/features/settings/data/local_model/platform_support.dart';
@@ -51,20 +51,29 @@ Future<ModelStore> modelStore(Ref ref) => ModelStore.create();
 ///
 /// `keepAlive` because the engine holds gigabytes of resident memory: recreating it
 /// whenever a dependency rebuilds would reload the model each time.
-@Riverpod(keepAlive: true)
-LocalAssistant localAssistant(Ref ref) {
-  final store = ref.watch(modelStoreProvider).requireValue;
-  final resolver = ref.watch(modelSourceResolverProvider);
+LocalAssistant createHostLocalAssistant(Ref ref, {bool watch = true}) {
+  final store = watch
+      ? ref.watch(modelStoreProvider).requireValue
+      : ref.read(modelStoreProvider).requireValue;
+  final resolver = watch
+      ? ref.watch(modelSourceResolverProvider)
+      : ref.read(modelSourceResolverProvider);
+  final memoryProbe = watch
+      ? ref.watch(localModelMemoryProvider)
+      : ref.read(localModelMemoryProvider);
   return LocalAssistant(
     store: store,
     resolver: resolver,
-    memoryProbe: ref.watch(localModelMemoryProvider),
+    memoryProbe: memoryProbe,
     // Constructing the bindings does not load the native library; that happens on
     // the first call, keeping a cold start from paying for Rust when the assistant
     // is never opened.
     bridge: RustBridgeBindings(),
   );
 }
+
+@Riverpod(keepAlive: true)
+LocalAssistant localAssistant(Ref ref) => createHostLocalAssistant(ref);
 
 /// Whether this platform/ABI has a native llama runtime to load.
 @Riverpod(keepAlive: true)
@@ -78,7 +87,7 @@ LocalModelPlatformProbe localModelPlatform(Ref ref) =>
 @riverpod
 ModelSource? selectedModelSource(Ref ref) {
   final stored = ref
-      .watch(kvStoreProvider)
+      .watch(kvStoreServiceProvider)
       .getOrNull<String>(PrefKeys.localModelId);
   if (stored == null || stored.isEmpty) return null;
   for (final source in availableModels) {
@@ -96,7 +105,7 @@ ModelSource? selectedModelSource(Ref ref) {
 /// size are re-read from the host on each run, and persisting them would freeze a
 /// value that is supposed to track the served bytes.
 Future<void> persistSelectedModel(Ref ref, ModelSource source) async {
-  await ref.read(kvStoreProvider).set(PrefKeys.localModelId, source.id);
+  await ref.read(kvStoreServiceProvider).set(PrefKeys.localModelId, source.id);
   ref.invalidate(selectedModelSourceProvider);
 }
 
@@ -118,7 +127,7 @@ class LocalModelSelection extends _$LocalModelSelection {
   @override
   ModelSource? build() {
     final stored = ref
-        .watch(kvStoreProvider)
+        .watch(kvStoreServiceProvider)
         .getOrNull<String>(PrefKeys.localModelId);
     if (stored == null || stored.isEmpty) return null;
     for (final source in availableModels) {
@@ -132,11 +141,13 @@ class LocalModelSelection extends _$LocalModelSelection {
 
   Future<void> remember(ModelSource source) async {
     state = source;
-    await ref.read(kvStoreProvider).set(PrefKeys.localModelId, source.id);
+    await ref
+        .read(kvStoreServiceProvider)
+        .set(PrefKeys.localModelId, source.id);
   }
 
   Future<void> forget() async {
     state = null;
-    await ref.read(kvStoreProvider).set(PrefKeys.localModelId, null);
+    await ref.read(kvStoreServiceProvider).set(PrefKeys.localModelId, null);
   }
 }

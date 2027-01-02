@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/database/connection_providers.dart';
@@ -26,6 +29,7 @@ import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
 
 /// Resolved local key-value storage capability from the active plugin runtime.
 final kvStoreProvider = Provider<KvStore>((ref) {
@@ -152,6 +156,26 @@ final resolvedSyncWorkerProvider = Provider<SyncWorker>((ref) {
   return service;
 }, name: 'resolvedSyncWorker');
 
+/// Resolved on-device assistant runtime from the plugin runtime.
+final resolvedLocalAssistantProvider = Provider<LocalAssistant>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresModelsPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.modelsCore,
+  );
+  if (!declaresModelsPlugin) {
+    final assistant = createHostLocalAssistant(ref);
+    ref.onDispose(() {
+      unawaited(assistant.unload());
+    });
+    return assistant;
+  }
+  final service = pluginServiceOrNull(ref, localAssistantToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the local.assistant service');
+  }
+  return service;
+}, name: 'resolvedLocalAssistant');
+
 /// Resolved assistant conversation repository from the plugin runtime.
 final resolvedAssistantRepositoryProvider = Provider<AssistantRepository>((
   ref,
@@ -225,6 +249,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   assistantModelsRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedAssistantModelsProvider),
+  ),
+  localAssistantProvider.overrideWith(
+    (ref) => ref.watch(resolvedLocalAssistantProvider),
   ),
   appDatabaseProvider.overrideWith(
     (ref) => ref.watch(resolvedDatabaseProvider),

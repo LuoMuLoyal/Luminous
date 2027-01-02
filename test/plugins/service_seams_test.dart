@@ -5,6 +5,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/app/composition/plugins/resolved_services.dart';
+import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/core/accessibility/settings.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
@@ -38,6 +39,7 @@ import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -103,6 +105,8 @@ class _FakeSyncWorker extends Mock implements SyncWorker {}
 class _FakeDioClient extends Mock implements LucentDioClient {}
 
 class _FakeProductEventService extends Mock implements ProductEventService {}
+
+class _FakeLocalAssistant extends Mock implements LocalAssistant {}
 
 class _FakeNetworkFactory implements LucentClientFactory {
   _FakeNetworkFactory(this.client);
@@ -970,6 +974,78 @@ void main() {
           .read(pluginRuntimeSyncProvider)
           .providerOf(productEventServiceToken),
       OfficialPluginIds.analyticsCore,
+    );
+  });
+
+  test(
+    'local assistant runtime is a replaceable model plugin service',
+    () async {
+      var current = _entries();
+      final fake = _FakeLocalAssistant();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.modelsCore,
+                bind: (context, ref) {
+                  context.provide(localAssistantToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(localAssistantProvider), fake), isTrue);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(localAssistantToken),
+        OfficialPluginIds.modelsCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.modelsCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(localAssistantToken),
+        isNull,
+      );
+      Object? error;
+      try {
+        container.read(localAssistantProvider);
+      } catch (e) {
+        error = e;
+      }
+      expect(error, isNotNull);
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(localAssistantProvider), fake), isTrue);
+    },
+  );
+
+  test('default binders register local assistant lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(pluginRuntimeSyncProvider).providerOf(localAssistantToken),
+      OfficialPluginIds.modelsCore,
     );
   });
 }

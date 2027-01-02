@@ -5,6 +5,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
@@ -28,6 +29,7 @@ import 'package:luminous/features/safety/data/mappers/check.dart';
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 void _bindStorageService(PluginContext context, Ref ref) {
@@ -82,6 +84,16 @@ void _bindModelsService(PluginContext context, Ref ref) {
       api: ref.read(lucentClientProvider).userModels,
     ),
   );
+  LocalAssistant? assistant;
+  context.provideLazy(localAssistantToken, () {
+    final created = createHostLocalAssistant(ref, watch: false);
+    assistant = created;
+    return created;
+  });
+  context.addDisposer(() {
+    final created = assistant;
+    if (created != null) unawaited(created.unload());
+  });
 }
 
 MedicineRiskCheckRepository _createSafetyRiskRepository(Ref ref) {
