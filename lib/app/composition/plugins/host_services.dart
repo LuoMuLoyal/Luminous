@@ -11,7 +11,7 @@ import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
-import 'package:luminous/core/network/client/service.dart';
+import 'package:luminous/core/network/client/contract/client_factory.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/plugins/runtime.dart';

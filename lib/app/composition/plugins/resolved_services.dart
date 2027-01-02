@@ -10,7 +10,7 @@ import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/i18n/locale.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
-import 'package:luminous/core/network/client/service.dart';
+import 'package:luminous/core/network/client/contract/client_factory.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/network/client/trace/trace_context.dart';
 import 'package:luminous/core/storage/kv_store.dart';
