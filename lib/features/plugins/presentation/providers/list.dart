@@ -47,12 +47,16 @@ Future<List<PluginListEntry>> pluginsList(Ref ref) async {
     (items) => items,
   );
   final byId = {for (final install in installs) install.pluginId: install};
+  final composition = ref.watch(pluginCompositionProvider);
   return resolvePluginDependencies([
     for (final item in directory)
       PluginListEntry(
         directory: item,
         install: byId[item.id],
-        enabled: byId[item.id]?.enabled ?? item.defaultEnabled,
+        enabled:
+            byId[item.id]?.enabled ??
+            composition.enabledByPlugin[item.id] ??
+            false,
       ),
   ]);
 }

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "luminous.assistant",
+  "name": {
+    "zh-CN": "助手层",
+    "en-US": "Assistant layer"
+  },
+  "description": {
+    "zh-CN": "助手页面与模型配置插件。",
+    "en-US": "Assistant and model configuration plugins."
+  },
+  "entries": [
+    {
+      "pluginId": "luminous.assistant-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.models-core",
+      "enabled": true
+    }
+  ]
+}

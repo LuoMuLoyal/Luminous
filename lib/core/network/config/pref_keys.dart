@@ -50,6 +50,11 @@ abstract final class PrefKeys {
   /// 存下来会把一个本该跟随实际文件的値冻结住。
   static const localModelId = 'localModel.id';
 
+  // ── Plugins ────────────────────────────────────────────────────────────
+
+  /// 当前选中的插件 profile id（`plugins/profiles/*.json`）。
+  static const pluginProfileId = 'plugins.profile.id';
+
   // ── Shell / Navigation ─────────────────────────────────────────────────
 
   /// 底部导航的用户配置（`NavConfig.toJson()`）。

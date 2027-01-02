@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "luminous.base",
+  "name": {
+    "zh-CN": "基础层",
+    "en-US": "Base layer"
+  },
+  "description": {
+    "zh-CN": "存储、同步、鉴权、外壳与设置等基础能力插件。",
+    "en-US": "Storage, sync, auth, shell and settings foundation plugins."
+  },
+  "entries": [
+    {
+      "pluginId": "luminous.auth-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.storage-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.sync-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.shell-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.customizer-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.settings-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.plugins-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.legal-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.onboarding-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.safety-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.health-data-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.connectors-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.skills-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.runners-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.channels-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.notification-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.search-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.clinic-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.ocr",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.lifestyle-rules",
+      "enabled": true
+    }
+  ]
+}

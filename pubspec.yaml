@@ -270,6 +270,8 @@ flutter:
     - assets/faq/
     - plugins/index.json
     - plugins/schemas/
+    - plugins/bundles/
+    - plugins/profiles/
     - plugins/luminous.safety-tip/
     - plugins/luminous.ocr/
     - plugins/luminous.medication-skill/

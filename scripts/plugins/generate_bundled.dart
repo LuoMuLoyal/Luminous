@@ -69,11 +69,18 @@ void main() {
     });
   }
 
+  final bundleItems = _readJsonList(Directory('$repoRoot/plugins/bundles'));
+  final profileItems = _readJsonList(Directory('$repoRoot/plugins/profiles'));
+
   final directoryJson = jsonEncode(directoryItems);
   _assertRawSafe(directoryJson, 'directory');
   for (final value in layoutJson.values) {
     _assertRawSafe(value, 'layout');
   }
+  final bundlesJson = jsonEncode(bundleItems);
+  final profilesJson = jsonEncode(profileItems);
+  _assertRawSafe(bundlesJson, 'bundles');
+  _assertRawSafe(profilesJson, 'profiles');
 
   final out = StringBuffer()
     ..writeln('// GENERATED CODE - DO NOT MODIFY BY HAND.')
@@ -89,6 +96,10 @@ void main() {
     out.writeln("  '${entry.key}': r'''${entry.value}''',");
   }
   out.writeln('};');
+  out.writeln();
+  out.writeln("const String bundledBundlesJson = r'''$bundlesJson''';");
+  out.writeln();
+  out.writeln("const String bundledProfilesJson = r'''$profilesJson''';");
 
   final target = File(
     '$repoRoot/lib/features/plugins/data/bundled_catalog.generated.dart',
@@ -96,7 +107,8 @@ void main() {
   target.parent.createSync(recursive: true);
   target.writeAsStringSync(out.toString());
   stdout.writeln(
-    'Generated ${directoryItems.length} plugins, ${layoutJson.length} layouts -> ${target.path}',
+    'Generated ${directoryItems.length} plugins, ${layoutJson.length} layouts, '
+    '${bundleItems.length} bundles, ${profileItems.length} profiles -> ${target.path}',
   );
 }
 
@@ -113,4 +125,19 @@ void _assertRawSafe(String content, String label) {
   if (content.contains("'''")) {
     throw StateError('$label JSON contains a raw triple quote');
   }
+}
+
+List<Map<String, dynamic>> _readJsonList(Directory dir) {
+  if (!dir.existsSync()) return const [];
+  final files =
+      dir
+          .listSync()
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.json'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  return [
+    for (final file in files)
+      jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+  ];
 }

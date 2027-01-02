@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "default",
+  "name": {
+    "zh-CN": "默认组合",
+    "en-US": "Default composition"
+  },
+  "description": {
+    "zh-CN": "完整默认 profile：基础层 + 表面层 + 助手层。",
+    "en-US": "Full default profile: base + surfaces + assistant."
+  },
+  "bundles": [
+    "luminous.base",
+    "luminous.surfaces",
+    "luminous.assistant"
+  ],
+  "patches": []
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "minimal",
+  "name": {
+    "zh-CN": "精简组合",
+    "en-US": "Minimal composition"
+  },
+  "description": {
+    "zh-CN": "基础层 + 表面层，并通过 patch 关闭 OCR、生活方式规则与搜索。",
+    "en-US": "Base + surfaces with OCR, lifestyle rules and search disabled via patches."
+  },
+  "bundles": [
+    "luminous.base",
+    "luminous.surfaces"
+  ],
+  "patches": [
+    {
+      "pluginId": "luminous.ocr",
+      "enabled": false
+    },
+    {
+      "pluginId": "luminous.lifestyle-rules",
+      "enabled": false
+    },
+    {
+      "pluginId": "luminous.search-core",
+      "enabled": false
+    }
+  ]
+}

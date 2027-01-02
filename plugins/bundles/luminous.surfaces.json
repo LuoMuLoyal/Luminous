@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "luminous.surfaces",
+  "name": {
+    "zh-CN": "表面层",
+    "en-US": "Surfaces layer"
+  },
+  "description": {
+    "zh-CN": "今日、记录、用药、回顾与我的五个核心表面插件。",
+    "en-US": "Today, Record, Medicine, Review and Mine surface plugins."
+  },
+  "entries": [
+    {
+      "pluginId": "luminous.today-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.record-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.medicine-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.review-core",
+      "enabled": true
+    },
+    {
+      "pluginId": "luminous.mine-core",
+      "enabled": true
+    }
+  ]
+}
