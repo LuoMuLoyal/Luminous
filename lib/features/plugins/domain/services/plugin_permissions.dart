@@ -1,13 +1,13 @@
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 
-/// Returns human-readable permission violations for a plugin manifest's
-/// `contributes` block against its declared [permissions].
+/// Returns human-readable permission violations for a plugin's [contributions]
+/// against its declared [permissions].
 ///
 /// Contributions are only allowed when the manifest declares the matching
 /// scope (and resource, when the contribution has a stable identifier). An
 /// empty list means every contribution is covered.
 List<String> pluginContributionPermissionViolations({
-  required Map<String, dynamic> contributes,
+  required PluginContributions contributions,
   required List<PluginPermission> permissions,
 }) {
   bool allows(String scope, [String? resource]) {
@@ -21,8 +21,7 @@ List<String> pluginContributionPermissionViolations({
 
   final violations = <String>[];
 
-  final components = contributes['components'];
-  if (components is List && components.isNotEmpty) {
+  if (contributions.components.isNotEmpty) {
     final hasReadScope = permissions.any(
       (permission) => permission.scope.endsWith('.read'),
     );
@@ -31,76 +30,56 @@ List<String> pluginContributionPermissionViolations({
     }
   }
 
-  final layoutTemplates = contributes['layoutTemplates'];
-  if (layoutTemplates is List) {
-    for (final raw in layoutTemplates) {
-      if (raw is! Map) continue;
-      final surface = raw['surface'] as String?;
-      if (!allows('layout.write', surface)) {
-        violations.add(
-          'layoutTemplates[${raw['id'] ?? '?'}] requires layout.write'
-          '${surface == null ? '' : ' for $surface'}',
-        );
-      }
+  for (final layout in contributions.layoutTemplates) {
+    if (!allows('layout.write', layout.surface)) {
+      violations.add(
+        'layoutTemplates[${layout.id}] requires layout.write for '
+        '${layout.surface}',
+      );
     }
   }
 
-  final skills = contributes['skills'];
-  if (skills is List) {
-    for (final raw in skills) {
-      if (raw is! Map) continue;
-      final path = raw['path'] as String?;
-      final slug = _skillSlug(path);
-      if (!allows('assistant.skills', slug)) {
-        violations.add('skills[$path] requires assistant.skills for $slug');
-      }
+  for (final skill in contributions.skills) {
+    final slug = _skillSlug(skill.path);
+    if (!allows('assistant.skills', slug)) {
+      violations.add(
+        'skills[${skill.path}] requires assistant.skills for $slug',
+      );
     }
   }
 
-  final connectors = contributes['connectors'];
-  if (connectors is List) {
-    for (final raw in connectors) {
-      if (raw is! Map) continue;
-      final slug = raw['slug'] as String?;
-      if (!allows('assistant.connectors', slug)) {
-        violations.add(
-          'connectors[$slug] requires assistant.connectors for $slug',
-        );
-      }
+  for (final connector in contributions.connectors) {
+    if (!allows('assistant.connectors', connector.slug)) {
+      violations.add(
+        'connectors[${connector.slug}] requires assistant.connectors for '
+        '${connector.slug}',
+      );
     }
   }
 
-  final tools = contributes['tools'];
-  if (tools is List) {
-    for (final raw in tools) {
-      if (raw is! Map) continue;
-      final name = raw['name'] as String?;
-      if (!allows('assistant.tools', name)) {
-        violations.add('tools[$name] requires assistant.tools for $name');
-      }
+  for (final tool in contributions.tools) {
+    if (!allows('assistant.tools', tool.name)) {
+      violations.add(
+        'tools[${tool.name}] requires assistant.tools for ${tool.name}',
+      );
     }
   }
 
-  final rules = contributes['rules'];
-  if (rules is List) {
-    for (final raw in rules) {
-      if (raw is! Map) continue;
-      final path = raw['path'] as String?;
-      final packId = raw['id'] as String? ?? _rulePackId(path);
-      if (!allows('suggestion.rules', packId)) {
-        violations.add(
-          'rules[${packId ?? '?'}] requires suggestion.rules'
-          '${packId == null ? '' : ' for $packId'}',
-        );
-      }
+  for (final rule in contributions.rules) {
+    final packId = rule.id ?? _rulePackId(rule.path);
+    if (!allows('suggestion.rules', packId)) {
+      violations.add(
+        'rules[${packId ?? '?'}] requires suggestion.rules'
+        '${packId == null ? '' : ' for $packId'}',
+      );
     }
   }
 
   return violations;
 }
 
-String? _skillSlug(String? path) {
-  if (path == null || path.isEmpty) return null;
+String? _skillSlug(String path) {
+  if (path.isEmpty) return null;
   final parts = path.split('/').where((part) => part.isNotEmpty).toList();
   if (parts.length >= 2 && parts.first == 'skills') return parts[1];
   return parts.isEmpty ? null : parts.first;

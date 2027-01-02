@@ -141,7 +141,138 @@ class PluginsRemoteDataSource {
       removable: item.removable,
       safetyCritical: item.safetyCritical,
       defaultEnabled: item.defaultEnabled,
+      network: PluginDirectoryResponseItemsNetwork(
+        allowedDomains: item.network.allowedDomains.whereType<String>().toList(
+          growable: false,
+        ),
+      ),
+      contributions: _toLucentContributions(item.contributions),
     );
+  }
+
+  PluginDirectoryResponseItemsContributions _toLucentContributions(
+    gql.PluginDirectoryResponseItemsContributions contributions,
+  ) {
+    return PluginDirectoryResponseItemsContributions(
+      components: [
+        for (final item in contributions.components)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsComponents(
+              id: item.id,
+              surfaces: item.surfaces?.whereType<String>().toList(
+                growable: false,
+              ),
+              sizes: item.sizes == null
+                  ? null
+                  : [
+                      for (final size in item.sizes!)
+                        if (size != null) _toLucentSize(size),
+                    ],
+              render: item.render is Map
+                  ? Map<String, Object>.from(item.render as Map)
+                  : null,
+              configSchema: item.configSchema,
+              data: item.data == null
+                  ? null
+                  : [
+                      for (final raw in item.data!)
+                        if (raw is Map) Map<String, Object>.from(raw),
+                    ],
+            ),
+      ],
+      layoutTemplates: [
+        for (final item in contributions.layoutTemplates)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsLayoutTemplates(
+              id: item.id,
+              surface: item.surface,
+              path: item.path,
+            ),
+      ],
+      skills: [
+        for (final item in contributions.skills)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsSkills(path: item.path),
+      ],
+      connectors: [
+        for (final item in contributions.connectors)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsConnectors(
+              slug: item.slug,
+              displayName: item.displayName,
+              url: item.url,
+              authMode: _toLucentAuthMode(item.authMode),
+              transport: switch (item.transport) {
+                gql.Transport3.sse =>
+                  PluginDirectoryResponseItemsContributionsConnectorsTransportEnum
+                      .sse,
+                gql.Transport3.streamablehttp =>
+                  PluginDirectoryResponseItemsContributionsConnectorsTransportEnum
+                      .streamableHttp,
+                null => null,
+              },
+            ),
+      ],
+      tools: [
+        for (final item in contributions.tools)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsTools(
+              name: item.name,
+              description: item.description,
+              inputSchema: item.inputSchema is Map
+                  ? Map<String, Object>.from(item.inputSchema as Map)
+                  : const <String, Object>{},
+            ),
+      ],
+      rules: [
+        for (final item in contributions.rules)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsRules(
+              id: item.id,
+              path: item.path,
+              ruleIds: item.ruleIds?.whereType<String>().toList(
+                growable: false,
+              ),
+            ),
+      ],
+      settings: [
+        for (final raw in contributions.settings)
+          if (raw is Map) Map<String, Object>.from(raw),
+      ],
+      models: [
+        for (final raw in contributions.models)
+          if (raw is Map) Map<String, Object>.from(raw),
+      ],
+      assets: [
+        for (final raw in contributions.assets)
+          if (raw is Map) Map<String, Object>.from(raw),
+      ],
+    );
+  }
+
+  PluginDirectoryResponseItemsContributionsComponentsSizesEnum _toLucentSize(
+    gql.SizesListItem size,
+  ) {
+    return switch (size) {
+      gql.SizesListItem.compact =>
+        PluginDirectoryResponseItemsContributionsComponentsSizesEnum.compact,
+      gql.SizesListItem.regular =>
+        PluginDirectoryResponseItemsContributionsComponentsSizesEnum.regular,
+      gql.SizesListItem.wide =>
+        PluginDirectoryResponseItemsContributionsComponentsSizesEnum.wide,
+    };
+  }
+
+  PluginDirectoryResponseItemsContributionsConnectorsAuthModeEnum
+  _toLucentAuthMode(gql.AuthMode2 authMode) {
+    return switch (authMode) {
+      gql.AuthMode2.none =>
+        PluginDirectoryResponseItemsContributionsConnectorsAuthModeEnum.none,
+      gql.AuthMode2.token =>
+        PluginDirectoryResponseItemsContributionsConnectorsAuthModeEnum.token,
+      gql.AuthMode2.oauth =>
+        PluginDirectoryResponseItemsContributionsConnectorsAuthModeEnum.oauth,
+    };
   }
 
   PluginInstallListResponse _toLucentInstallList(

@@ -86,11 +86,13 @@ class PluginsLocalCatalog {
         );
       }
       final contributes = manifestJson['contributes'];
+      final contributions = contributes is Map
+          ? PluginContributions.fromJson(Map<String, Object?>.from(contributes))
+          : PluginContributions.empty;
+      final permissions = _permissions(manifestJson['permissions']);
       final violations = pluginContributionPermissionViolations(
-        contributes: contributes is Map<String, dynamic>
-            ? contributes
-            : const {},
-        permissions: _permissions(manifestJson['permissions']),
+        contributions: contributions,
+        permissions: permissions,
       );
       if (violations.isNotEmpty) {
         throw StateError(
@@ -108,7 +110,7 @@ class PluginsLocalCatalog {
           tier: _tier(entry['tier'] as String),
           kind: _kind(entry['kind'] as String),
           chosen: chosen,
-          permissions: _permissions(manifestJson['permissions']),
+          permissions: permissions,
           removable:
               (manifestJson['distribution']
                       as Map<String, dynamic>)['removable']
@@ -121,7 +123,12 @@ class PluginsLocalCatalog {
               (manifestJson['distribution']
                       as Map<String, dynamic>)['defaultEnabled']
                   as bool,
-          componentIds: _componentIds(manifestJson['contributes']),
+          network: manifestJson['network'] is Map
+              ? PluginNetworkDeclaration.fromJson(
+                  Map<String, Object?>.from(manifestJson['network'] as Map),
+                )
+              : const PluginNetworkDeclaration(),
+          contributions: contributions,
         ),
       );
     }
@@ -156,17 +163,6 @@ class PluginsLocalCatalog {
               .map((value) => value as String)
               .toList(growable: false),
         ),
-    ];
-  }
-
-  static List<String> _componentIds(Object? contributes) {
-    if (contributes is! Map<String, dynamic>) return const [];
-    final components = contributes['components'];
-    if (components is! List<dynamic>) return const [];
-    return [
-      for (final raw in components)
-        if (raw is Map<String, dynamic> && raw['id'] is String)
-          raw['id'] as String,
     ];
   }
 

@@ -66,6 +66,20 @@ lucent.PluginDirectoryResponseItems _directoryItem({
     removable: true,
     safetyCritical: false,
     defaultEnabled: defaultEnabled,
+    network: lucent.PluginDirectoryResponseItemsNetwork(
+      allowedDomains: const [],
+    ),
+    contributions: lucent.PluginDirectoryResponseItemsContributions(
+      components: const [],
+      layoutTemplates: const [],
+      skills: const [],
+      connectors: const [],
+      tools: const [],
+      rules: const [],
+      settings: const [],
+      models: const [],
+      assets: const [],
+    ),
   );
 }
 

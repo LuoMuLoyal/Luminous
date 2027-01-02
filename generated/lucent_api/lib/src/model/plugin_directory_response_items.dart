@@ -3,6 +3,8 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_network.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_permissions.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -50,6 +52,10 @@ class PluginDirectoryResponseItems {
     required this.safetyCritical,
 
     required this.defaultEnabled,
+
+    required this.network,
+
+    required this.contributions,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -114,6 +120,12 @@ class PluginDirectoryResponseItems {
   @JsonKey(name: r'defaultEnabled', required: true, includeIfNull: false)
   final bool defaultEnabled;
 
+  @JsonKey(name: r'network', required: true, includeIfNull: false)
+  final PluginDirectoryResponseItemsNetwork network;
+
+  @JsonKey(name: r'contributions', required: true, includeIfNull: false)
+  final PluginDirectoryResponseItemsContributions contributions;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -133,7 +145,9 @@ class PluginDirectoryResponseItems {
           other.permissions == permissions &&
           other.removable == removable &&
           other.safetyCritical == safetyCritical &&
-          other.defaultEnabled == defaultEnabled;
+          other.defaultEnabled == defaultEnabled &&
+          other.network == network &&
+          other.contributions == contributions;
 
   @override
   int get hashCode =>
@@ -152,7 +166,9 @@ class PluginDirectoryResponseItems {
       permissions.hashCode +
       removable.hashCode +
       safetyCritical.hashCode +
-      defaultEnabled.hashCode;
+      defaultEnabled.hashCode +
+      network.hashCode +
+      contributions.hashCode;
 
   factory PluginDirectoryResponseItems.fromJson(Map<String, dynamic> json) =>
       _$PluginDirectoryResponseItemsFromJson(json);

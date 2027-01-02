@@ -41,8 +41,8 @@ Future<List<PluginListEntry>> pluginsList(Ref ref) async {
   } catch (_) {
     localItems = const [];
   }
-  final localComponents = {
-    for (final item in localItems) item.id: item.componentIds,
+  final localContributions = {
+    for (final item in localItems) item.id: item.contributions,
   };
 
   final directoryEither = await repository
@@ -52,7 +52,9 @@ Future<List<PluginListEntry>> pluginsList(Ref ref) async {
     (_) => localItems,
     (items) => [
       for (final item in items)
-        item.withComponentIds(localComponents[item.id] ?? item.componentIds),
+        item.withContributions(
+          localContributions[item.id] ?? item.contributions,
+        ),
     ],
   );
 

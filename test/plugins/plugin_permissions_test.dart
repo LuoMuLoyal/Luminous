@@ -5,11 +5,15 @@ import 'package:luminous/features/plugins/domain/services/plugin_permissions.dar
 void main() {
   test('layout template requires layout.write for its surface', () {
     final violations = pluginContributionPermissionViolations(
-      contributes: {
-        'layoutTemplates': [
-          {'id': 'focus', 'surface': 'today', 'path': 'layouts/today.json'},
+      contributions: const PluginContributions(
+        layoutTemplates: [
+          PluginLayoutTemplateContribution(
+            id: 'focus',
+            surface: 'today',
+            path: 'layouts/today.json',
+          ),
         ],
-      },
+      ),
       permissions: const [
         PluginPermission(
           scope: 'layout.write',
@@ -27,20 +31,25 @@ void main() {
     'skill, connector, tool and rule contributions require matching scope',
     () {
       final violations = pluginContributionPermissionViolations(
-        contributes: {
-          'skills': [
-            {'path': 'skills/coach/SKILL.md'},
+        contributions: const PluginContributions(
+          skills: [PluginSkillContribution(path: 'skills/coach/SKILL.md')],
+          connectors: [
+            PluginConnectorContribution(
+              slug: 'notes',
+              displayName: 'Notes',
+              url: 'https://mcp.example.com/notes',
+              authMode: 'oauth',
+            ),
           ],
-          'connectors': [
-            {'slug': 'notes'},
+          tools: [
+            PluginToolContribution(
+              name: 'plugin_ping',
+              description: 'Ping',
+              inputSchema: {},
+            ),
           ],
-          'tools': [
-            {'name': 'plugin_ping'},
-          ],
-          'rules': [
-            {'path': 'rules/lifestyle.json'},
-          ],
-        },
+          rules: [PluginRuleContribution(path: 'rules/lifestyle.json')],
+        ),
         permissions: const [
           PluginPermission(
             scope: 'assistant.skills',
@@ -70,26 +79,33 @@ void main() {
   test('matching permissions pass and components require a read scope', () {
     expect(
       pluginContributionPermissionViolations(
-        contributes: {
-          'components': [
-            {'id': 'daily.greeting'},
+        contributions: const PluginContributions(
+          components: [PluginComponentContribution(id: 'daily.greeting')],
+          layoutTemplates: [
+            PluginLayoutTemplateContribution(
+              id: 'focus',
+              surface: 'today',
+              path: 'layouts/today.json',
+            ),
           ],
-          'layoutTemplates': [
-            {'id': 'focus', 'surface': 'today', 'path': 'layouts/today.json'},
+          skills: [PluginSkillContribution(path: 'skills/coach/SKILL.md')],
+          connectors: [
+            PluginConnectorContribution(
+              slug: 'notes',
+              displayName: 'Notes',
+              url: 'https://mcp.example.com/notes',
+              authMode: 'oauth',
+            ),
           ],
-          'skills': [
-            {'path': 'skills/coach/SKILL.md'},
+          tools: [
+            PluginToolContribution(
+              name: 'plugin_ping',
+              description: 'Ping',
+              inputSchema: {},
+            ),
           ],
-          'connectors': [
-            {'slug': 'notes'},
-          ],
-          'tools': [
-            {'name': 'plugin_ping'},
-          ],
-          'rules': [
-            {'path': 'rules/lifestyle.json'},
-          ],
-        },
+          rules: [PluginRuleContribution(path: 'rules/lifestyle.json')],
+        ),
         permissions: const [
           PluginPermission(scope: 'today.read', reason: 'read'),
           PluginPermission(
@@ -124,11 +140,9 @@ void main() {
 
     expect(
       pluginContributionPermissionViolations(
-        contributes: {
-          'components': [
-            {'id': 'daily.greeting'},
-          ],
-        },
+        contributions: const PluginContributions(
+          components: [PluginComponentContribution(id: 'daily.greeting')],
+        ),
         permissions: const [
           PluginPermission(scope: 'assistant.skills', reason: 'skills'),
         ],

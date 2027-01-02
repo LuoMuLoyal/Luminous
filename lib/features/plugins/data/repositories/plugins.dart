@@ -110,6 +110,90 @@ PluginDirectoryItem _mapDirectoryItem(
     removable: item.removable,
     safetyCritical: item.safetyCritical,
     defaultEnabled: item.defaultEnabled,
+    network: PluginNetworkDeclaration(
+      allowedDomains: item.network.allowedDomains,
+    ),
+    contributions: _mapContributions(item.contributions),
+  );
+}
+
+PluginContributions _mapContributions(
+  lucent.PluginDirectoryResponseItemsContributions contributions,
+) {
+  return PluginContributions(
+    components: [
+      for (final item in contributions.components)
+        PluginComponentContribution(
+          id: item.id,
+          surfaces: item.surfaces ?? const [],
+          sizes: [
+            for (final size
+                in item.sizes ??
+                    const <
+                      lucent.PluginDirectoryResponseItemsContributionsComponentsSizesEnum
+                    >[])
+              size.value,
+          ],
+          render: item.render == null
+              ? null
+              : Map<String, Object?>.from(item.render!),
+          configSchema: item.configSchema,
+          data: [
+            for (final entry in item.data ?? const <Map<String, Object>>[])
+              Map<String, Object?>.from(entry),
+          ],
+        ),
+    ],
+    layoutTemplates: [
+      for (final item in contributions.layoutTemplates)
+        PluginLayoutTemplateContribution(
+          id: item.id,
+          surface: item.surface,
+          path: item.path,
+        ),
+    ],
+    skills: [
+      for (final item in contributions.skills)
+        PluginSkillContribution(path: item.path),
+    ],
+    connectors: [
+      for (final item in contributions.connectors)
+        PluginConnectorContribution(
+          slug: item.slug,
+          displayName: item.displayName,
+          url: item.url,
+          authMode: item.authMode.value,
+          transport: item.transport?.value,
+        ),
+    ],
+    tools: [
+      for (final item in contributions.tools)
+        PluginToolContribution(
+          name: item.name,
+          description: item.description,
+          inputSchema: Map<String, Object?>.from(item.inputSchema),
+        ),
+    ],
+    rules: [
+      for (final item in contributions.rules)
+        PluginRuleContribution(
+          id: item.id,
+          path: item.path,
+          ruleIds: item.ruleIds ?? const [],
+        ),
+    ],
+    settings: [
+      for (final entry in contributions.settings)
+        Map<String, Object?>.from(entry),
+    ],
+    models: [
+      for (final entry in contributions.models)
+        Map<String, Object?>.from(entry),
+    ],
+    assets: [
+      for (final entry in contributions.assets)
+        Map<String, Object?>.from(entry),
+    ],
   );
 }
 

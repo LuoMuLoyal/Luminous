@@ -61,6 +61,13 @@ migration log, not in the commit message.
 - 本地存储：原生平台 drift + **SQLCipher 加密**（密钥在平台安全存储）；Web 端不加密；
   键值偏好走 `hive_ce`（`lib/core/storage/kv_store.dart`）。
 
+### Serialization
+
+- API request/response models come from the contract generators (`lucent_api`, GraphQL `schema.g.dart`); never hand-write `fromJson`/`toJson` or `Map<String, dynamic>` parsing for generated responses.
+- Domain value objects that need JSON (for example plugin contribution records) use `freezed` + `json_serializable` codegen (`@freezed` + generated `fromJson`/`toJson`); never hand-write map/list casts or string-key parsing.
+- Data-layer mappers convert generated models to domain models field-by-field; do not round-trip a generated model through `.toJson()` to feed a handwritten parser.
+- Backend manifest/contract JSON is parsed by Ajv/zod schemas (including schema defaults), not ad-hoc normalization maps.
+
 ## Commands
 
 ```powershell

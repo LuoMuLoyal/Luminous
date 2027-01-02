@@ -3,6 +3,58 @@
 // Generator: scripts/contract/generate_graphql.dart
 // ignore_for_file: lines_longer_than_80_chars, prefer_single_quotes, require_trailing_commas, type_annotate_public_apis, sort_constructors_first
 
+enum SizesListItem {
+  compact('COMPACT'),
+  regular('REGULAR'),
+  wide('WIDE');
+
+  const SizesListItem(this.wire);
+  final String wire;
+
+  static SizesListItem fromJson(Object? value) {
+    return switch (value) {
+      'COMPACT' => SizesListItem.compact,
+      'REGULAR' => SizesListItem.regular,
+      'WIDE' => SizesListItem.wide,
+      _ => throw FormatException('Unknown SizesListItem: $value'),
+    };
+  }
+}
+
+enum AuthMode2 {
+  none('NONE'),
+  token('TOKEN'),
+  oauth('OAUTH');
+
+  const AuthMode2(this.wire);
+  final String wire;
+
+  static AuthMode2 fromJson(Object? value) {
+    return switch (value) {
+      'NONE' => AuthMode2.none,
+      'TOKEN' => AuthMode2.token,
+      'OAUTH' => AuthMode2.oauth,
+      _ => throw FormatException('Unknown AuthMode2: $value'),
+    };
+  }
+}
+
+enum Transport3 {
+  streamablehttp('STREAMABLEHTTP'),
+  sse('SSE');
+
+  const Transport3(this.wire);
+  final String wire;
+
+  static Transport3 fromJson(Object? value) {
+    return switch (value) {
+      'STREAMABLEHTTP' => Transport3.streamablehttp,
+      'SSE' => Transport3.sse,
+      _ => throw FormatException('Unknown Transport3: $value'),
+    };
+  }
+}
+
 enum Kind19 {
   builtin('BUILTIN'),
   declarative('DECLARATIVE'),
@@ -89,12 +141,14 @@ class PluginDirectoryResponseBlocked {
 
 class PluginDirectoryResponseItems {
   const PluginDirectoryResponseItems({
+    required this.contributions,
     required this.defaultEnabled,
     this.description,
     required this.id,
     required this.kind,
     required this.minAppVersion,
     required this.name,
+    required this.network,
     required this.path,
     required this.permissions,
     required this.pluginApi,
@@ -107,12 +161,14 @@ class PluginDirectoryResponseItems {
     required this.version,
   });
 
+  final PluginDirectoryResponseItemsContributions contributions;
   final bool defaultEnabled;
   final Object? description;
   final String id;
   final Kind19 kind;
   final String minAppVersion;
   final Object name;
+  final PluginDirectoryResponseItemsNetwork network;
   final String path;
   final List<PluginDirectoryResponseItemsPermissions?> permissions;
   final String pluginApi;
@@ -126,12 +182,18 @@ class PluginDirectoryResponseItems {
 
   factory PluginDirectoryResponseItems.fromJson(Map<String, dynamic> json) =>
       PluginDirectoryResponseItems(
+        contributions: PluginDirectoryResponseItemsContributions.fromJson(
+          Map<String, dynamic>.from(json['contributions'] as Map),
+        ),
         defaultEnabled: json['defaultEnabled'] as bool,
         description: json['description'],
         id: json['id'] as String,
         kind: Kind19.fromJson(json['kind']),
         minAppVersion: json['minAppVersion'] as String,
         name: json['name'],
+        network: PluginDirectoryResponseItemsNetwork.fromJson(
+          Map<String, dynamic>.from(json['network'] as Map),
+        ),
         path: json['path'] as String,
         permissions: (json['permissions'] as List<dynamic>? ?? const [])
             .map(
@@ -153,6 +215,263 @@ class PluginDirectoryResponseItems {
         tier: Tier.fromJson(json['tier']),
         version: json['version'] as String,
       );
+}
+
+class PluginDirectoryResponseItemsContributions {
+  const PluginDirectoryResponseItemsContributions({
+    required this.assets,
+    required this.components,
+    required this.connectors,
+    required this.layoutTemplates,
+    required this.models,
+    required this.rules,
+    required this.settings,
+    required this.skills,
+    required this.tools,
+  });
+
+  final List<Object?> assets;
+  final List<PluginDirectoryResponseItemsContributionsComponents?> components;
+  final List<PluginDirectoryResponseItemsContributionsConnectors?> connectors;
+  final List<PluginDirectoryResponseItemsContributionsLayoutTemplates?>
+  layoutTemplates;
+  final List<Object?> models;
+  final List<PluginDirectoryResponseItemsContributionsRules?> rules;
+  final List<Object?> settings;
+  final List<PluginDirectoryResponseItemsContributionsSkills?> skills;
+  final List<PluginDirectoryResponseItemsContributionsTools?> tools;
+
+  factory PluginDirectoryResponseItemsContributions.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributions(
+    assets: (json['assets'] as List<dynamic>? ?? const [])
+        .map((dynamic item) => item)
+        .toList(growable: false),
+    components: (json['components'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsComponents.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+    connectors: (json['connectors'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsConnectors.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+    layoutTemplates: (json['layoutTemplates'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsLayoutTemplates.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+    models: (json['models'] as List<dynamic>? ?? const [])
+        .map((dynamic item) => item)
+        .toList(growable: false),
+    rules: (json['rules'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsRules.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+    settings: (json['settings'] as List<dynamic>? ?? const [])
+        .map((dynamic item) => item)
+        .toList(growable: false),
+    skills: (json['skills'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsSkills.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+    tools: (json['tools'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsTools.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsComponents {
+  const PluginDirectoryResponseItemsContributionsComponents({
+    this.configSchema,
+    this.data,
+    required this.id,
+    this.render,
+    this.sizes,
+    this.surfaces,
+  });
+
+  final String? configSchema;
+  final List<Object?>? data;
+  final String id;
+  final Object? render;
+  final List<SizesListItem?>? sizes;
+  final List<String?>? surfaces;
+
+  factory PluginDirectoryResponseItemsContributionsComponents.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsComponents(
+    configSchema: json['configSchema'] == null
+        ? null
+        : json['configSchema'] as String,
+    data: json['data'] == null
+        ? null
+        : (json['data'] as List<dynamic>? ?? const [])
+              .map((dynamic item) => item)
+              .toList(growable: false),
+    id: json['id'] as String,
+    render: json['render'],
+    sizes: json['sizes'] == null
+        ? null
+        : (json['sizes'] as List<dynamic>? ?? const [])
+              .map(
+                (dynamic item) =>
+                    item == null ? null : SizesListItem.fromJson(item),
+              )
+              .toList(growable: false),
+    surfaces: json['surfaces'] == null
+        ? null
+        : (json['surfaces'] as List<dynamic>? ?? const [])
+              .map((dynamic item) => item == null ? null : item as String)
+              .toList(growable: false),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsConnectors {
+  const PluginDirectoryResponseItemsContributionsConnectors({
+    required this.authMode,
+    required this.displayName,
+    required this.slug,
+    this.transport,
+    required this.url,
+  });
+
+  final AuthMode2 authMode;
+  final String displayName;
+  final String slug;
+  final Transport3? transport;
+  final String url;
+
+  factory PluginDirectoryResponseItemsContributionsConnectors.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsConnectors(
+    authMode: AuthMode2.fromJson(json['authMode']),
+    displayName: json['displayName'] as String,
+    slug: json['slug'] as String,
+    transport: json['transport'] == null
+        ? null
+        : Transport3.fromJson(json['transport']),
+    url: json['url'] as String,
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsLayoutTemplates {
+  const PluginDirectoryResponseItemsContributionsLayoutTemplates({
+    required this.id,
+    required this.path,
+    required this.surface,
+  });
+
+  final String id;
+  final String path;
+  final String surface;
+
+  factory PluginDirectoryResponseItemsContributionsLayoutTemplates.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsLayoutTemplates(
+    id: json['id'] as String,
+    path: json['path'] as String,
+    surface: json['surface'] as String,
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsRules {
+  const PluginDirectoryResponseItemsContributionsRules({
+    this.id,
+    this.path,
+    this.ruleIds,
+  });
+
+  final String? id;
+  final String? path;
+  final List<String?>? ruleIds;
+
+  factory PluginDirectoryResponseItemsContributionsRules.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsRules(
+    id: json['id'] == null ? null : json['id'] as String,
+    path: json['path'] == null ? null : json['path'] as String,
+    ruleIds: json['ruleIds'] == null
+        ? null
+        : (json['ruleIds'] as List<dynamic>? ?? const [])
+              .map((dynamic item) => item == null ? null : item as String)
+              .toList(growable: false),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsSkills {
+  const PluginDirectoryResponseItemsContributionsSkills({required this.path});
+
+  final String path;
+
+  factory PluginDirectoryResponseItemsContributionsSkills.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsSkills(
+    path: json['path'] as String,
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsTools {
+  const PluginDirectoryResponseItemsContributionsTools({
+    required this.description,
+    required this.inputSchema,
+    required this.name,
+  });
+
+  final String description;
+  final Object inputSchema;
+  final String name;
+
+  factory PluginDirectoryResponseItemsContributionsTools.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsTools(
+    description: json['description'] as String,
+    inputSchema: json['inputSchema'],
+    name: json['name'] as String,
+  );
+}
+
+class PluginDirectoryResponseItemsNetwork {
+  const PluginDirectoryResponseItemsNetwork({required this.allowedDomains});
+
+  final List<String?> allowedDomains;
+
+  factory PluginDirectoryResponseItemsNetwork.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsNetwork(
+    allowedDomains: (json['allowedDomains'] as List<dynamic>? ?? const [])
+        .map((dynamic item) => item == null ? null : item as String)
+        .toList(growable: false),
+  );
 }
 
 class PluginDirectoryResponseItemsPermissions {
@@ -278,12 +597,53 @@ abstract final class GraphqlDocuments {
         versions
       }
       items {
+        contributions {
+          assets
+          components {
+            configSchema
+            data
+            id
+            render
+            sizes
+            surfaces
+          }
+          connectors {
+            authMode
+            displayName
+            slug
+            transport
+            url
+          }
+          layoutTemplates {
+            id
+            path
+            surface
+          }
+          models
+          rules {
+            id
+            path
+            ruleIds
+          }
+          settings
+          skills {
+            path
+          }
+          tools {
+            description
+            inputSchema
+            name
+          }
+        }
         defaultEnabled
         description
         id
         kind
         minAppVersion
         name
+        network {
+          allowedDomains
+        }
         path
         permissions {
           reason

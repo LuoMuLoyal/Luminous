@@ -110,6 +110,7 @@
       "properties": {
         "components": {
           "type": "array",
+          "default": [],
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -144,6 +145,7 @@
         },
         "layoutTemplates": {
           "type": "array",
+          "default": [],
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -164,6 +166,7 @@
         },
         "skills": {
           "type": "array",
+          "default": [],
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -179,6 +182,7 @@
         },
         "connectors": {
           "type": "array",
+          "default": [],
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -200,6 +204,7 @@
         },
         "tools": {
           "type": "array",
+          "default": [],
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -220,6 +225,7 @@
         },
         "rules": {
           "type": "array",
+          "default": [],
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -243,9 +249,9 @@
             ]
           }
         },
-        "settings": { "type": "array" },
-        "models": { "type": "array" },
-        "assets": { "type": "array" }
+        "settings": { "type": "array", "default": [] },
+        "models": { "type": "array", "default": [] },
+        "assets": { "type": "array", "default": [] }
       }
     },
     "dependencies": {

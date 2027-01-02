@@ -69,6 +69,29 @@ Map<String, dynamic> _directoryPayload() => <String, dynamic>{
           'signature': null,
           'tier': 'OFFICIAL',
           'version': '1.0.0',
+          'network': {
+            'allowedDomains': <String>['example.com'],
+          },
+          'contributions': <String, dynamic>{
+            'components': <dynamic>[
+              <String, dynamic>{
+                'id': 'calendar.heatmap',
+                'surfaces': <String>['record'],
+                'sizes': <String>['COMPACT', 'REGULAR', 'WIDE'],
+                'render': <String, dynamic>{'engine': 'a2ui'},
+                'configSchema': null,
+                'data': <dynamic>[],
+              },
+            ],
+            'layoutTemplates': <dynamic>[],
+            'skills': <dynamic>[],
+            'connectors': <dynamic>[],
+            'tools': <dynamic>[],
+            'rules': <dynamic>[],
+            'settings': <dynamic>[],
+            'models': <dynamic>[],
+            'assets': <dynamic>[],
+          },
         },
       ],
     },
@@ -146,6 +169,9 @@ void main() {
     expect(item.kind, PluginKind.builtin);
     expect(item.permissions.single.scope, 'device.camera');
     expect(item.permissions.single.resources, ['ocr-models']);
+    expect(item.network.allowedDomains, ['example.com']);
+    expect(item.contributions.componentIds, ['calendar.heatmap']);
+    expect(item.contributions.components.single.render?['engine'], 'a2ui');
   });
 
   test('listInstalls reads the generated GraphQL install list', () async {

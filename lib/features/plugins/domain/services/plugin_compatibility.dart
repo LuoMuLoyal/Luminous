@@ -63,7 +63,8 @@ PluginDirectoryItem directoryItemFromManifest({
   required bool removable,
   required bool safetyCritical,
   required bool defaultEnabled,
-  List<String> componentIds = const [],
+  PluginNetworkDeclaration network = const PluginNetworkDeclaration(),
+  PluginContributions contributions = PluginContributions.empty,
 }) {
   return PluginDirectoryItem(
     id: id,
@@ -80,7 +81,8 @@ PluginDirectoryItem directoryItemFromManifest({
     removable: removable,
     safetyCritical: safetyCritical,
     defaultEnabled: defaultEnabled,
-    componentIds: componentIds,
+    network: network,
+    contributions: contributions,
   );
 }
 
