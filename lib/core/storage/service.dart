@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 
@@ -38,3 +39,10 @@ class DeferredKvStoreService implements KvStore {
   @override
   Map<String, Object?> snapshot() => _delegate.snapshot();
 }
+
+/// Core preference store seam. Defaults to the process-wide KV store; the app
+/// composition root overrides it with the active plugin storage service.
+final kvStoreServiceProvider = Provider<KvStore>(
+  (ref) => KvStore.instance,
+  name: 'kvStoreService',
+);

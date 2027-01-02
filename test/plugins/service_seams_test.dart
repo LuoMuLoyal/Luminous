@@ -5,19 +5,25 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/app/composition/plugins/resolved_services.dart';
+import 'package:luminous/core/accessibility/settings.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/config/developer_settings.dart';
+import 'package:luminous/core/config/feature_flags.dart';
 import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
+import 'package:luminous/core/i18n/locale.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/contract/client_factory.dart';
 import 'package:luminous/core/network/client/dio_client.dart';
 import 'package:luminous/core/network/client/session_store.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/storage/service.dart';
+import 'package:luminous/core/theme/preference.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/features/models/domain/repositories/models.dart';
@@ -813,4 +819,77 @@ void main() {
       OfficialPluginIds.networkCore,
     );
   });
+
+  test(
+    'preference controllers read and persist through storage plugin service',
+    () async {
+      final store = MemoryKvStore();
+      var current = _entries();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.storageCore,
+                bind: (context, ref) {
+                  context.provide(kvStoreToken, store);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      await container.read(themeControllerProvider.future);
+      await container.read(localeControllerProvider.future);
+      await container.read(accessibilitySettingsControllerProvider.future);
+      await container.read(featureFlagsControllerProvider.future);
+      await container.read(developerSettingsControllerProvider.future);
+
+      await container
+          .read(themeControllerProvider.notifier)
+          .setMode(AppThemeModePreference.dark);
+      await container
+          .read(localeControllerProvider.notifier)
+          .setLocale(AppLocale.en);
+      await container
+          .read(accessibilitySettingsControllerProvider.notifier)
+          .setHighContrast(true);
+      await container
+          .read(featureFlagsControllerProvider.notifier)
+          .setGenUiEnabled(true);
+      expect(store.getOrNull<String>(PrefKeys.themeMode), 'dark');
+      expect(store.getOrNull<String>(PrefKeys.appLocale), 'en');
+      expect(store.getOrNull<bool>(PrefKeys.accessibilityHighContrast), isTrue);
+      expect(store.getOrNull<bool>(PrefKeys.featureFlagsGenUiEnabled), isTrue);
+
+      current = _entries(disabled: {OfficialPluginIds.storageCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      Object? error;
+      try {
+        container.read(kvStoreServiceProvider);
+      } catch (e) {
+        error = e;
+      }
+      expect(error, isNotNull);
+      Object? themeError;
+      try {
+        await container.read(themeControllerProvider.future);
+      } catch (e) {
+        themeError = e;
+      }
+      expect(themeError, isNotNull);
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      final restored = await container.read(themeControllerProvider.future);
+      expect(restored.mode, AppThemeModePreference.dark);
+    },
+  );
 }

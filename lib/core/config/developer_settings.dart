@@ -4,7 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/client/base_url.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
-import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker;
 
 part 'developer_settings.freezed.dart';
@@ -121,7 +121,7 @@ class DeveloperSettingsController
 
   @override
   Future<DeveloperSettingsState> build() async {
-    final preferences = KvStore.instance;
+    final preferences = ref.watch(kvStoreServiceProvider);
     final storedEndpoint = preferences.getOrNull<String>(_apiEndpointKey);
     final endpoint = storedEndpoint == null
         ? _defaultEndpoint
@@ -146,7 +146,7 @@ class DeveloperSettingsController
     final current = state.asData?.value ?? const DeveloperSettingsState();
     final next = current.copyWith(apiEndpoint: endpoint);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_apiEndpointKey, endpoint.storageValue);
   }
 
@@ -154,7 +154,7 @@ class DeveloperSettingsController
     final current = state.asData?.value ?? const DeveloperSettingsState();
     final next = current.copyWith(customApiUrl: url);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_customApiUrlKey, url);
   }
 
@@ -163,14 +163,14 @@ class DeveloperSettingsController
     final next = current.copyWith(logLevel: level);
     state = AsyncData(next);
     _applyLogLevel(level);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_logLevelKey, level.name);
   }
 
   Future<void> reset() async {
     state = AsyncData(_defaultState);
     _applyLogLevel(LogLevel.info);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.remove(_apiEndpointKey);
     await preferences.remove(_customApiUrlKey);
     await preferences.remove(_logLevelKey);

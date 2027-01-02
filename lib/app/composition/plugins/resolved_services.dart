@@ -204,6 +204,7 @@ List<Override> pluginServiceProviderOverrides() => [
   appDatabaseProvider.overrideWith(
     (ref) => ref.watch(resolvedDatabaseProvider),
   ),
+  kvStoreServiceProvider.overrideWith((ref) => ref.watch(kvStoreProvider)),
   lucentDioClientProvider.overrideWith((ref) {
     final factory = ref.watch(resolvedNetworkClientFactoryProvider);
     final client = factory.create(

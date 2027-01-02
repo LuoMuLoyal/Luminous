@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/network/i18n/app_locale.dart';
-import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 
 export 'package:luminous/core/network/i18n/app_locale.dart';
 
@@ -10,13 +10,13 @@ class LocaleController extends AsyncNotifier<AppLocale> {
 
   @override
   Future<AppLocale> build() async {
-    final preferences = KvStore.instance;
+    final preferences = ref.watch(kvStoreServiceProvider);
     return AppLocale.fromStorage(preferences.getOrNull<String>(_storageKey));
   }
 
   Future<void> setLocale(AppLocale locale) async {
     state = AsyncData(locale);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_storageKey, locale.storageValue);
   }
 }

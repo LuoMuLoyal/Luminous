@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:luminous/core/experiments/runtime/config.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
-import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 
 part 'feature_flags.freezed.dart';
 
@@ -50,7 +50,7 @@ class FeatureFlagsController extends AsyncNotifier<FeatureFlagsState> {
 
   @override
   Future<FeatureFlagsState> build() async {
-    final preferences = KvStore.instance;
+    final preferences = ref.watch(kvStoreServiceProvider);
 
     // Seed from compile-time env on first launch.
     final envConfig = RuntimeConfig.fromEnvironment(
@@ -86,48 +86,48 @@ class FeatureFlagsController extends AsyncNotifier<FeatureFlagsState> {
   Future<void> setOnDeviceRuntime(bool enabled) async {
     final current = state.asData?.value ?? const FeatureFlagsState();
     state = AsyncData(current.copyWith(onDeviceRuntime: enabled));
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_onDeviceRuntimeKey, enabled);
   }
 
   Future<void> setRuntimeProvider(RuntimeProviderKind provider) async {
     final current = state.asData?.value ?? const FeatureFlagsState();
     state = AsyncData(current.copyWith(runtimeProvider: provider));
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_aiProviderKey, provider.name);
   }
 
   Future<void> setGenUiEnabled(bool enabled) async {
     final current = state.asData?.value ?? const FeatureFlagsState();
     state = AsyncData(current.copyWith(genUiEnabled: enabled));
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_genUiKey, enabled);
   }
 
   Future<void> setAssistantStreamMode(bool enabled) async {
     final current = state.asData?.value ?? const FeatureFlagsState();
     state = AsyncData(current.copyWith(assistantStreamMode: enabled));
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_streamModeKey, enabled);
   }
 
   Future<void> setMedicineBarcodeScan(bool enabled) async {
     final current = state.asData?.value ?? const FeatureFlagsState();
     state = AsyncData(current.copyWith(medicineBarcodeScan: enabled));
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_barcodeScanKey, enabled);
   }
 
   Future<void> setReportExportPdf(bool enabled) async {
     final current = state.asData?.value ?? const FeatureFlagsState();
     state = AsyncData(current.copyWith(reportExportPdf: enabled));
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_pdfExportKey, enabled);
   }
 
   Future<void> reset() async {
     state = const AsyncData(FeatureFlagsState());
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.remove(_onDeviceRuntimeKey);
     await preferences.remove(_aiProviderKey);
     await preferences.remove(_genUiKey);

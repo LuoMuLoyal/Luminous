@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
-import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 
 part 'settings.freezed.dart';
 
@@ -43,7 +43,7 @@ class AccessibilitySettingsController
 
   @override
   Future<AccessibilitySettingsState> build() async {
-    final preferences = KvStore.instance;
+    final preferences = ref.watch(kvStoreServiceProvider);
     return AccessibilitySettingsState(
       fontSize: FontSizePreference.fromStorage(
         preferences.getOrNull<String>(_fontSizeKey),
@@ -60,7 +60,7 @@ class AccessibilitySettingsController
     final next = (state.asData?.value ?? const AccessibilitySettingsState())
         .copyWith(fontSize: preference);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_fontSizeKey, preference.storageValue);
   }
 
@@ -68,7 +68,7 @@ class AccessibilitySettingsController
     final next = (state.asData?.value ?? const AccessibilitySettingsState())
         .copyWith(reduceAnimations: enabled);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_reduceAnimationsKey, enabled);
   }
 
@@ -76,13 +76,13 @@ class AccessibilitySettingsController
     final next = (state.asData?.value ?? const AccessibilitySettingsState())
         .copyWith(highContrast: enabled);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.set(_highContrastKey, enabled);
   }
 
   Future<void> reset() async {
     state = const AsyncData(AccessibilitySettingsState());
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await preferences.remove(_fontSizeKey);
     await preferences.remove(_reduceAnimationsKey);
     await preferences.remove(_highContrastKey);

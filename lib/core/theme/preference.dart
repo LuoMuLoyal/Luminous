@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
-import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/core/theme/family.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,28 +64,31 @@ class ThemeController extends AsyncNotifier<ThemePreference> {
   static const _modeStorageKey = PrefKeys.themeMode;
   static const _familyStorageKey = PrefKeys.themeFamily;
 
-  KvStore get _store => KvStore.instance;
-
   @override
   Future<ThemePreference> build() async {
+    final store = ref.watch(kvStoreServiceProvider);
     return ThemePreference(
       mode: AppThemeModePreference.fromStorage(
-        _store.getOrNull<String>(_modeStorageKey),
+        store.getOrNull<String>(_modeStorageKey),
       ),
       family: AppThemeFamily.fromStorage(
-        _store.getOrNull<String>(_familyStorageKey),
+        store.getOrNull<String>(_familyStorageKey),
       ),
     );
   }
 
   Future<void> setMode(AppThemeModePreference preference) async {
     state = AsyncData(_currentPreference.copyWith(mode: preference));
-    await _store.set(_modeStorageKey, preference.storageValue);
+    await ref
+        .read(kvStoreServiceProvider)
+        .set(_modeStorageKey, preference.storageValue);
   }
 
   Future<void> setFamily(AppThemeFamily family) async {
     state = AsyncData(_currentPreference.copyWith(family: family));
-    await _store.set(_familyStorageKey, family.storageValue);
+    await ref
+        .read(kvStoreServiceProvider)
+        .set(_familyStorageKey, family.storageValue);
   }
 
   ThemePreference get _currentPreference =>
