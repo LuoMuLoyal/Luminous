@@ -144,6 +144,7 @@ abstract class PluginTabContribution with _$PluginTabContribution {
     required String id,
     required String path,
     required Map<String, String> title,
+    Map<String, String>? group,
     String? icon,
     int? order,
     @Default(true) bool defaultVisible,

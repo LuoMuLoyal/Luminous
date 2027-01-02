@@ -208,14 +208,15 @@ GoRouter appRouter(Ref ref) {
       ...hostRoutes,
       // -- plugin-contributed routes (registered from enabled manifests) --
       for (final resolved in pluginRoutes)
-        GoRoute(
-          path: resolved.route.path,
-          name: resolved.route.id,
-          pageBuilder: (context, state) => slidePage(
-            key: state.pageKey,
-            child: PluginRoutePage(resolved: resolved),
+        if (!pluginTabs.any((active) => active.tab.path == resolved.route.path))
+          GoRoute(
+            path: resolved.route.path,
+            name: resolved.route.id,
+            pageBuilder: (context, state) => slidePage(
+              key: state.pageKey,
+              child: PluginRoutePage(resolved: resolved),
+            ),
           ),
-        ),
     ],
   );
 }

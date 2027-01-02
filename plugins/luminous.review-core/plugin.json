@@ -320,6 +320,10 @@
           "zh-CN": "回顾",
           "en-US": "Review"
         },
+        "group": {
+          "zh-CN": "知识",
+          "en-US": "Knowledge"
+        },
         "icon": "chart-column",
         "order": 3,
         "public": true

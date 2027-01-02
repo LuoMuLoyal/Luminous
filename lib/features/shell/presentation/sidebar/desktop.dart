@@ -16,8 +16,8 @@ import 'package:luminous/core/widgets/common/avatar/avatar_view.dart';
 import 'package:luminous/core/widgets/common/control/brand_icon.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/features/shell/presentation/tab.dart';
-import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -172,9 +172,9 @@ class DesktopSidebarStyle {
 
 /// 侧边栏主体：头部品牌区 + 导航分组 + 底部工具区。
 ///
-/// 导航分组**按注册表的默认分组**切分（`_sidebarGroups`），组内条目顺序与
-/// 显隐完全来自用户配置。分组本身不开放编排：跨组拖拽需要一个专门的编辑器，
-/// 而它解决的诉求用顺序就能满足（见 `nav_config.dart` 里 `NavConfig` 的说明）。
+/// 导航分组来自启用插件 `contributes.tabs[].group`，组内条目顺序与显隐完全
+/// 来自用户配置。分组本身不开放编排：跨组拖拽需要一个专门的编辑器，而它解决
+/// 的诉求用顺序就能满足（见 `nav_config.dart` 里 `NavConfig` 的说明）。
 class DesktopSidebar extends ConsumerWidget {
   const DesktopSidebar({
     super.key,
@@ -200,6 +200,27 @@ class DesktopSidebar extends ConsumerWidget {
     final visibleIndexById = <TabId, int>{
       for (var i = 0; i < tabs.length; i++) tabs[i].id: i,
     };
+    final pluginTabs = ref.watch(activePluginTabsProvider);
+    final groupByTabId = <TabId, Map<String, String>?>{
+      for (final entry in pluginTabs) TabId(entry.tab.id): entry.tab.group,
+    };
+    final groupOrder = <String>[];
+    final groupLabels = <String, Map<String, String>?>{};
+    for (final entry in pluginTabs) {
+      final key = _tabGroupKey(entry.tab.group);
+      if (groupLabels.containsKey(key)) continue;
+      groupOrder.add(key);
+      groupLabels[key] = entry.tab.group;
+    }
+    final groupedTabs = <String, List<ResolvedTab>>{};
+    for (final tab in tabs) {
+      final key = _tabGroupKey(groupByTabId[tab.id]);
+      if (!groupLabels.containsKey(key)) {
+        groupOrder.add(key);
+        groupLabels[key] = groupByTabId[tab.id];
+      }
+      groupedTabs.putIfAbsent(key, () => <ResolvedTab>[]).add(tab);
+    }
 
     FSidebarItem tabItem(ResolvedTab tab) {
       final index = visibleIndexById[tab.id]!;
@@ -223,15 +244,14 @@ class DesktopSidebar extends ConsumerWidget {
       header: _WindowTitleBar(session: session),
       footer: const _SidebarFooter(),
       children: [
-        for (final group in _sidebarGroups)
-          if (group.tabIds.any(visibleIndexById.containsKey))
+        for (final key in groupOrder)
+          if (groupedTabs[key]?.isNotEmpty ?? false)
             FSidebarGroup(
-              label: Text(group.label(l10n)),
+              label: Text(_tabGroupLabel(groupLabels[key], l10n.localeName)),
               children: [
-                // 组内保持用户配置的相对顺序：按 tabs 的全局顺序过滤，
-                // 而不是按 group.tabIds 的顺序——后者会把用户拖过的顺序吃掉。
-                for (final tab in tabs)
-                  if (group.tabIds.contains(tab.id)) tabItem(tab),
+                // 组内保持用户配置的相对顺序：groupedTabs 按 tabs 的全局
+                // 顺序过滤，而不是按插件分组声明重排。
+                for (final tab in groupedTabs[key]!) tabItem(tab),
               ],
             ),
       ],
@@ -239,27 +259,16 @@ class DesktopSidebar extends ConsumerWidget {
   }
 }
 
-/// 桌面侧栏的分组归属。分组是注册表侧的事实，用户配置改不动；组内顺序可配。
-class _SidebarGroup {
-  const _SidebarGroup({required this.tabIds, required this.label});
-
-  final List<TabId> tabIds;
-  final String Function(AppLocalizations l10n) label;
+String _tabGroupKey(Map<String, String>? group) {
+  if (group == null || group.isEmpty) return '';
+  return group['en-US'] ?? group.values.first;
 }
 
-const List<_SidebarGroup> _sidebarGroups = [
-  _SidebarGroup(tabIds: [TabId.today, TabId.record], label: _labelToday),
-  _SidebarGroup(
-    tabIds: [TabId.medicine, TabId.review, TabId.assistant],
-    label: _labelKnowledge,
-  ),
-  _SidebarGroup(tabIds: [TabId.mine], label: _labelAccount),
-];
-
-String _labelToday(AppLocalizations l10n) => l10n.desktopSidebarGroupToday;
-String _labelKnowledge(AppLocalizations l10n) =>
-    l10n.desktopSidebarGroupKnowledge;
-String _labelAccount(AppLocalizations l10n) => l10n.desktopSidebarGroupAccount;
+String _tabGroupLabel(Map<String, String>? group, String localeName) {
+  final localized = group == null ? null : localizedTabText(group, localeName);
+  if (localized != null && localized.isNotEmpty) return localized;
+  return localeName.startsWith('zh') ? '其他' : 'Other';
+}
 
 /// Sidebar header with drag-to-move support.
 ///

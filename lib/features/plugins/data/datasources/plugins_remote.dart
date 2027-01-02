@@ -293,6 +293,7 @@ class PluginsRemoteDataSource {
               id: item.id,
               path: item.path,
               title: _stringMap(item.title),
+              group: item.group == null ? null : _stringMap(item.group!),
               icon: item.icon,
               order: item.order,
               defaultVisible: item.defaultVisible,

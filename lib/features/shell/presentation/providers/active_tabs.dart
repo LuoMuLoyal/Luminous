@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/app/composition/plugins/route_page.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
@@ -21,19 +22,36 @@ class ActivePluginTab {
   final WidgetBuilder builder;
 }
 
-/// Tab contributions from enabled plugins that have a bound host page.
+/// Tab contributions from enabled plugins with a host page or declarative
+/// route matching the tab path.
 final activePluginTabsProvider = Provider<List<ActivePluginTab>>((ref) {
   final bindings = ref.watch(pluginBindingsProvider);
   final tabs = ref.watch(pluginTabsProvider);
-  return [
-    for (final resolved in tabs)
-      if (bindings.tabBuilder(resolved.tab.id) case final builder?)
-        ActivePluginTab(
-          plugin: resolved.plugin,
-          tab: resolved.tab,
-          builder: builder,
-        ),
-  ];
+  final routes = ref.watch(pluginRoutesProvider);
+  final resolved = <ActivePluginTab>[];
+  for (final tab in tabs) {
+    final hostBuilder = bindings.tabBuilder(tab.tab.id);
+    if (hostBuilder != null) {
+      resolved.add(
+        ActivePluginTab(plugin: tab.plugin, tab: tab.tab, builder: hostBuilder),
+      );
+      continue;
+    }
+    for (final route in routes) {
+      if (route.plugin.id == tab.plugin.id &&
+          route.route.path == tab.tab.path) {
+        resolved.add(
+          ActivePluginTab(
+            plugin: tab.plugin,
+            tab: tab.tab,
+            builder: (_) => PluginRoutePage(resolved: route),
+          ),
+        );
+        break;
+      }
+    }
+  }
+  return resolved;
 });
 
 /// Runtime tab registry derived from active plugin tab contributions.

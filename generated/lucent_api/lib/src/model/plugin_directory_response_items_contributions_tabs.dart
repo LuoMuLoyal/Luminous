@@ -24,6 +24,8 @@ class PluginDirectoryResponseItemsContributionsTabs {
 
     required this.title,
 
+    this.group,
+
     this.icon,
 
     this.order,
@@ -44,6 +46,10 @@ class PluginDirectoryResponseItemsContributionsTabs {
   /// Locale → display string map.
   @JsonKey(name: r'title', required: true, includeIfNull: false)
   final Map<String, String> title;
+
+  /// Locale → display string map.
+  @JsonKey(name: r'group', required: false, includeIfNull: false)
+  final Map<String, String>? group;
 
   @JsonKey(name: r'icon', required: false, includeIfNull: false)
   final String? icon;
@@ -69,6 +75,7 @@ class PluginDirectoryResponseItemsContributionsTabs {
           other.id == id &&
           other.path == path &&
           other.title == title &&
+          other.group == group &&
           other.icon == icon &&
           other.order == order &&
           other.defaultVisible == defaultVisible &&
@@ -80,6 +87,7 @@ class PluginDirectoryResponseItemsContributionsTabs {
       id.hashCode +
       path.hashCode +
       title.hashCode +
+      group.hashCode +
       icon.hashCode +
       order.hashCode +
       defaultVisible.hashCode +

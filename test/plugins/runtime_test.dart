@@ -74,6 +74,26 @@ void main() {
     expect(capabilityPlugins, contains(OfficialPluginIds.pluginsCore));
   });
 
+  test('tab contributions carry manifest group metadata', () async {
+    final container = await _container();
+    final tabs = container.read(activePluginTabsProvider);
+    expect(
+      tabs.firstWhere((entry) => entry.tab.id == 'today').tab.group?['zh-CN'],
+      '日常',
+    );
+    expect(
+      tabs
+          .firstWhere((entry) => entry.tab.id == 'medicine')
+          .tab
+          .group?['en-US'],
+      'Knowledge',
+    );
+    expect(
+      tabs.firstWhere((entry) => entry.tab.id == 'mine').tab.group?['en-US'],
+      'Account',
+    );
+  });
+
   test(
     'disabling a core plugin withdraws its tab, routes and components',
     () async {

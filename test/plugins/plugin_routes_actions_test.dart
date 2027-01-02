@@ -8,6 +8,7 @@ import 'package:luminous/app/router.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 
 import '../helpers/kv_test_store.dart';
 import '../helpers/test_forui_app.dart';
@@ -59,6 +60,16 @@ PluginDirectoryItem _routePlugin() => const PluginDirectoryItem(
         },
       ),
     ],
+    tabs: [
+      PluginTabContribution(
+        id: 'demo.tab',
+        path: '/plugin-demo',
+        title: {'zh-CN': '插件页面', 'en-US': 'Plugin page'},
+        group: {'zh-CN': '扩展', 'en-US': 'Extensions'},
+        order: 10,
+        public: true,
+      ),
+    ],
     routes: [
       PluginRouteContribution(
         id: 'demo.page',
@@ -100,6 +111,9 @@ void main() {
       expect(routes, hasLength(1));
       expect(routes.single.route.path, '/plugin-demo');
       expect(routes.single.component.id, 'demo.page_card');
+      final activeTabs = enabledContainer.read(activePluginTabsProvider);
+      expect(activeTabs, hasLength(1));
+      expect(activeTabs.single.tab.id, 'demo.tab');
       expect(
         enabledContainer.read(pluginActionEnabledProvider('demo.action')),
         isTrue,
@@ -110,11 +124,13 @@ void main() {
       );
 
       final enabledRouter = enabledContainer.read(appRouterProvider);
+      final shell = enabledRouter.configuration.routes
+          .whereType<StatefulShellRoute>()
+          .single;
+      expect(shell.branches, hasLength(1));
       expect(
-        enabledRouter.configuration.routes.whereType<GoRoute>().any(
-          (route) => route.path == '/plugin-demo',
-        ),
-        isTrue,
+        (shell.branches.single.routes.single as GoRoute).path,
+        '/plugin-demo',
       );
       expect(
         isPublicLocation(
@@ -134,12 +150,13 @@ void main() {
         disabledContainer.read(pluginActionEnabledProvider('demo.action')),
         isFalse,
       );
+      expect(disabledContainer.read(activePluginTabsProvider), isEmpty);
       final disabledRouter = disabledContainer.read(appRouterProvider);
       expect(
-        disabledRouter.configuration.routes.whereType<GoRoute>().any(
-          (route) => route.path == '/plugin-demo',
-        ),
-        isFalse,
+        disabledRouter.configuration.routes
+            .whereType<StatefulShellRoute>()
+            .isEmpty,
+        isTrue,
       );
     },
   );

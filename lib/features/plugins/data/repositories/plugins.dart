@@ -220,6 +220,7 @@ PluginContributions _mapContributions(
           id: entry.id,
           path: entry.path,
           title: entry.title,
+          group: entry.group,
           icon: entry.icon,
           order: entry.order,
           defaultVisible: entry.defaultVisible ?? true,

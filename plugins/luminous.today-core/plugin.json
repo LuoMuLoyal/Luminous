@@ -167,6 +167,10 @@
           "zh-CN": "今日",
           "en-US": "Today"
         },
+        "group": {
+          "zh-CN": "日常",
+          "en-US": "Daily"
+        },
         "icon": "house",
         "order": 0,
         "public": true

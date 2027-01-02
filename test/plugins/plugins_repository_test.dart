@@ -99,6 +99,7 @@ lucent.PluginDirectoryResponseItems _directoryItem({
           'id': 'today',
           'path': '/',
           'title': {'zh-CN': '今日', 'en-US': 'Today'},
+          'group': {'zh-CN': '日常', 'en-US': 'Daily'},
           'icon': 'house',
           'order': 0,
           'public': true,
@@ -161,6 +162,7 @@ void main() {
     expect(item.contributions.assets.single.kind, 'layout');
     expect(item.contributions.tabs.single.id, 'today');
     expect(item.contributions.tabs.single.order, 0);
+    expect(item.contributions.tabs.single.group?['en-US'], 'Daily');
     expect(item.contributions.tabs.single.public, isTrue);
     expect(item.contributions.routes.single.id, 'demo.page');
     expect(item.contributions.routes.single.path, '/plugin-demo');

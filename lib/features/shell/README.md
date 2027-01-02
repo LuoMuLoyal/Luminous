@@ -64,6 +64,10 @@ owner: frontend
 - 其余导出:`ShellPage` / `DesktopTabShell` / `DesktopDetailPane` / `detailPaneProvider` /
   `ShellDeferredContent` / `ShellTabBranchContainer`
 
+## 插件贡献
+
+- tab 注册表、默认文案/图标、桌面侧栏分组与公开路由都由启用插件的 `contributes.tabs` 派生；不再有硬编码 tab id 分组表。声明式插件 tab 在无宿主页面绑定时回退到同路径 `contributes.routes` 的 A2UI 组件页面。
+
 ## 不变量
 - **branch 数量与顺序是编译期的**。`shellTabRegistry` 的 `branchIndex` 必须与
   `router.dart` 里 `StatefulShellRoute` 的 branches 列表下标一致;两者一起改。

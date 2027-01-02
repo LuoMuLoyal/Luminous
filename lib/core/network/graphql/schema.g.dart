@@ -640,6 +640,7 @@ class PluginDirectoryResponseItemsContributionsSkills {
 class PluginDirectoryResponseItemsContributionsTabs {
   const PluginDirectoryResponseItemsContributionsTabs({
     this.defaultVisible,
+    this.group,
     this.icon,
     required this.id,
     this.order,
@@ -650,6 +651,7 @@ class PluginDirectoryResponseItemsContributionsTabs {
   });
 
   final bool? defaultVisible;
+  final Object? group;
   final String? icon;
   final String id;
   final int? order;
@@ -664,6 +666,7 @@ class PluginDirectoryResponseItemsContributionsTabs {
     defaultVisible: json['defaultVisible'] == null
         ? null
         : json['defaultVisible'] as bool,
+    group: json['group'],
     icon: json['icon'] == null ? null : json['icon'] as String,
     id: json['id'] as String,
     order: json['order'] == null ? null : json['order'] as int,
@@ -894,6 +897,7 @@ abstract final class GraphqlDocuments {
           }
           tabs {
             defaultVisible
+            group
             icon
             id
             order

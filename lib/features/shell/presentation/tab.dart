@@ -85,7 +85,7 @@ class ShellTabStyle {
           ? 'shell-tab-report'
           : 'shell-tab-${tab.id}',
       defaultLabel: (l10n) =>
-          _localizedTabTitle(tab.title, l10n.localeName) ??
+          localizedTabText(tab.title, l10n.localeName) ??
           fallback?.defaultLabel(l10n) ??
           tab.id,
     );
@@ -143,7 +143,7 @@ class ShellTabStyle {
   };
 }
 
-String? _localizedTabTitle(Map<String, String> title, String localeName) {
+String? localizedTabText(Map<String, String> title, String localeName) {
   final exact = title[localeName];
   if (exact != null) return exact;
   final language = localeName.split('-').first;
