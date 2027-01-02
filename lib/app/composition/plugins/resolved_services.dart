@@ -12,6 +12,9 @@ import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
+import 'package:luminous/features/safety/data/repositories/check.dart';
+import 'package:luminous/features/safety/domain/repositories/check.dart';
+import 'package:luminous/features/safety/presentation/providers/services.dart';
 
 /// Resolved local key-value storage capability from the active plugin runtime.
 final kvStoreProvider = Provider<KvStore>((ref) {
@@ -83,6 +86,18 @@ final resolvedSyncWorkerProvider = Provider<SyncWorker>((ref) {
   return service;
 }, name: 'resolvedSyncWorker');
 
+/// Resolved medication risk-check engine repository from the plugin runtime.
+final resolvedSafetyRiskRepositoryProvider =
+    Provider<MedicineRiskCheckRepository>((ref) {
+      final service = pluginServiceOrNull(ref, safetyRiskRepositoryToken);
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the safety.risk_repository service',
+        );
+      }
+      return service;
+    }, name: 'resolvedSafetyRiskRepository');
+
 /// Binds core auth/session seams to plugin-provided services in the app root.
 List<Override> pluginServiceProviderOverrides() => [
   lucentSessionStoreProvider.overrideWith(
@@ -93,5 +108,8 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   syncWorkerProvider.overrideWith(
     (ref) => ref.watch(resolvedSyncWorkerProvider),
+  ),
+  medicineRiskCheckRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedSafetyRiskRepositoryProvider),
   ),
 ];

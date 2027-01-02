@@ -19,6 +19,9 @@ import 'package:luminous/features/plugins/domain/services/plugin_dependencies.da
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
+import 'package:luminous/features/safety/data/repositories/check.dart';
+import 'package:luminous/features/safety/domain/repositories/check.dart';
+import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -80,6 +83,9 @@ class _MemorySessionStore implements LucentSessionStore {
 }
 
 class _FakeSyncWorker extends Mock implements SyncWorker {}
+
+class _FakeSafetyRepository extends Mock
+    implements MedicineRiskCheckRepository {}
 
 class _FakeAuthGateway implements AuthSessionGateway {
   @override
@@ -384,4 +390,87 @@ void main() {
       expect(runtime.providerOf(syncWorkerToken), OfficialPluginIds.syncCore);
     },
   );
+
+  test('safety risk repository is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeSafetyRepository();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.storageCore,
+              bind: (context, ref) {
+                context.provide(kvStoreToken, const DeferredKvStoreService());
+              },
+            ),
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.safetyCore,
+              bind: (context, ref) {
+                context.provide(safetyRiskRepositoryToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(medicineRiskCheckRepositoryProvider), fake),
+      isTrue,
+    );
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(safetyRiskRepositoryToken),
+      OfficialPluginIds.safetyCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.safetyCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(safetyRiskRepositoryToken),
+      isNull,
+    );
+    Object? error;
+    try {
+      container.read(medicineRiskCheckRepositoryProvider);
+    } catch (e) {
+      error = e;
+    }
+    expect(error, isNotNull);
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(medicineRiskCheckRepositoryProvider), fake),
+      isTrue,
+    );
+  });
+
+  test('default binders register safety repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(safetyRiskRepositoryToken),
+      OfficialPluginIds.safetyCore,
+    );
+  });
 }

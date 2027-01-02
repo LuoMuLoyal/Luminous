@@ -375,4 +375,5 @@ abstract final class OfficialPluginIds {
   static const healthDataCore = 'luminous.health-data-core';
   static const storageCore = 'luminous.storage-core';
   static const syncCore = 'luminous.sync-core';
+  static const safetyCore = 'luminous.safety-core';
 }

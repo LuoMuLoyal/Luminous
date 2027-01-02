@@ -63,7 +63,6 @@ final List<HostPluginModule> builtinRouteHostPluginModules = <HostPluginModule>[
     onActivate: (context) {
       medicineHostPlugin.activate(context);
       context.registerRoutes([
-        ...safety_routes.$appRoutes,
         ...reminder_routes.$appRoutes,
         ...dose_routes.$appRoutes,
         ...scan_routes.$appRoutes,
@@ -76,6 +75,7 @@ final List<HostPluginModule> builtinRouteHostPluginModules = <HostPluginModule>[
     dependsOn: const [OfficialPluginIds.storageCore],
   ),
   _routePlugin(OfficialPluginIds.onboardingCore, onboarding_routes.$appRoutes),
+  _routePlugin(OfficialPluginIds.safetyCore, safety_routes.$appRoutes),
   _routePlugin(OfficialPluginIds.shellCore, shell_routes.$appRoutes),
   _routePlugin(OfficialPluginIds.customizerCore, customizer_routes.$appRoutes),
   _routePlugin(OfficialPluginIds.settingsCore, settings_routes.$appRoutes),

@@ -54,6 +54,7 @@ void main() {
       OfficialPluginIds.healthDataCore,
       OfficialPluginIds.storageCore,
       OfficialPluginIds.syncCore,
+      OfficialPluginIds.safetyCore,
     ]);
     expect(
       items

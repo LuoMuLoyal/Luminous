@@ -313,6 +313,7 @@ flutter:
     - plugins/luminous.assistant-core/
     - plugins/luminous.storage-core/
     - plugins/luminous.sync-core/
+    - plugins/luminous.safety-core/
     - plugins/luminous.auth-core/
     - plugins/luminous.onboarding-core/
     - plugins/luminous.shell-core/

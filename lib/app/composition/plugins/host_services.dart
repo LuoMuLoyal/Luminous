@@ -6,11 +6,17 @@ import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
 import 'package:luminous/core/database/sync/worker.dart';
+import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/safety/data/datasources/check_remote.dart';
+import 'package:luminous/features/safety/data/mappers/check.dart';
+import 'package:luminous/features/safety/data/repositories/check.dart';
+import 'package:luminous/features/safety/domain/repositories/check.dart';
+import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 void _bindStorageService(PluginContext context, Ref ref) {
@@ -36,6 +42,23 @@ class _LazyAuthSessionGateway implements AuthSessionGateway {
 
   @override
   TaskEither<LucentFailure, void> logout() => _delegate.logout();
+}
+
+MedicineRiskCheckRepository _createSafetyRiskRepository(Ref ref) {
+  final client = ref.read(lucentClientProvider);
+  return LucentMedicineRiskCheckRepository(
+    remoteDataSource: MedicineRiskCheckRemoteDataSource(
+      api: client.safety,
+      mapper: const MedicineRiskCheckMapper(),
+    ),
+  );
+}
+
+void _bindSafetyService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    safetyRiskRepositoryToken,
+    () => _createSafetyRiskRepository(ref),
+  );
 }
 
 void _bindSyncService(PluginContext context, Ref ref) {
@@ -76,6 +99,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.syncCore,
       bind: _bindSyncService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.safetyCore,
+      bind: _bindSafetyService,
     ),
     const HostServiceBinding(
       pluginId: OfficialPluginIds.authCore,
