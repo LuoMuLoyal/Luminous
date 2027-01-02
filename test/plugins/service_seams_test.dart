@@ -79,6 +79,9 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/settings/domain/repositories/user_settings.dart';
+import 'package:luminous/features/settings/presentation/providers/data_access.dart'
+    show userSettingsRepositoryProvider, userSettingsRepositoryToken;
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
 import 'package:luminous/features/today/domain/repositories/dashboard.dart';
 import 'package:luminous/features/today/presentation/providers/data_access.dart';
@@ -176,6 +179,9 @@ class _FakeNotificationRepository extends Mock
 class _FakeLegalRepository extends Mock implements LegalRepository {}
 
 class _FakeRecordRepository extends Mock implements RecordRepository {}
+
+class _FakeUserSettingsRepository extends Mock
+    implements UserSettingsRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -2042,6 +2048,83 @@ void main() {
           .read(pluginRuntimeSyncProvider)
           .providerOf(recordRepositoryToken),
       OfficialPluginIds.recordCore,
+    );
+  });
+
+  test(
+    'user settings repository is a replaceable settings-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeUserSettingsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.settingsCore,
+                bind: (context, ref) {
+                  context.provide(userSettingsRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(userSettingsRepositoryProvider), fake),
+        isTrue,
+      );
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(userSettingsRepositoryToken),
+        OfficialPluginIds.settingsCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.settingsCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(userSettingsRepositoryToken),
+        isNull,
+      );
+      expect(
+        () => container.read(userSettingsRepositoryProvider),
+        throwsA(anything),
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(userSettingsRepositoryProvider), fake),
+        isTrue,
+      );
+    },
+  );
+
+  test('default binders register user settings repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(userSettingsRepositoryToken),
+      OfficialPluginIds.settingsCore,
     );
   });
 }

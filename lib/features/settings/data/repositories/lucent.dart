@@ -16,13 +16,22 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'lucent.g.dart';
 
-@riverpod
-UserSettingsRepository userSettingsRepository(Ref ref) {
-  return LucentUserSettingsRepository(
-    api: ref.watch(lucentClientProvider).userSettings,
-    cacheDao: ref.watch(userSettingsDaoProvider),
-  );
+UserSettingsRepository createHostUserSettingsRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final api = watch
+      ? ref.watch(lucentClientProvider).userSettings
+      : ref.read(lucentClientProvider).userSettings;
+  final cacheDao = watch
+      ? ref.watch(userSettingsDaoProvider)
+      : ref.read(userSettingsDaoProvider);
+  return LucentUserSettingsRepository(api: api, cacheDao: cacheDao);
 }
+
+@riverpod
+UserSettingsRepository userSettingsRepository(Ref ref) =>
+    createHostUserSettingsRepository(ref);
 
 /// Lucent-backed implementation of [UserSettingsRepository].
 ///

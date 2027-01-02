@@ -68,6 +68,10 @@ import 'package:luminous/features/safety/data/mappers/check.dart';
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/settings/data/repositories/lucent.dart'
+    show createHostUserSettingsRepository;
+import 'package:luminous/features/settings/presentation/providers/data_access.dart'
+    show userSettingsRepositoryToken;
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
 import 'package:luminous/features/today/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -196,6 +200,13 @@ void _bindNotificationService(PluginContext context, Ref ref) {
     return created;
   });
   context.addDisposer(() => gateway?.dispose());
+}
+
+void _bindSettingsService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    userSettingsRepositoryToken,
+    () => createHostUserSettingsRepository(ref, watch: false),
+  );
 }
 
 void _bindMineService(PluginContext context, Ref ref) {
@@ -362,6 +373,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.legalCore,
       bind: _bindLegalService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.settingsCore,
+      bind: _bindSettingsService,
     ),
   ],
   name: 'hostPluginServiceBinders',

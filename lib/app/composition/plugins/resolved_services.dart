@@ -81,6 +81,11 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
 import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/settings/data/repositories/lucent.dart'
+    show createHostUserSettingsRepository, userSettingsRepositoryProvider;
+import 'package:luminous/features/settings/domain/repositories/user_settings.dart';
+import 'package:luminous/features/settings/presentation/providers/data_access.dart'
+    show userSettingsRepositoryToken;
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
 import 'package:luminous/features/today/domain/repositories/dashboard.dart';
 import 'package:luminous/features/today/presentation/providers/services.dart';
@@ -152,6 +157,26 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved user-settings repository from the active plugin runtime.
+final resolvedUserSettingsRepositoryProvider = Provider<UserSettingsRepository>((
+  ref,
+) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresSettingsPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.settingsCore,
+  );
+  if (!declaresSettingsPlugin) {
+    return createHostUserSettingsRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, userSettingsRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the settings.user_settings_repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedUserSettingsRepository');
 
 /// Resolved record dashboard repository from the active plugin runtime.
 final resolvedRecordRepositoryProvider = Provider<RecordRepository>((ref) {
@@ -587,6 +612,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   recordRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedRecordRepositoryProvider),
+  ),
+  userSettingsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedUserSettingsRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),
