@@ -29,6 +29,8 @@ owner: frontend
 - 每个宿主组件都只归属一个内置插件清单的 `contributes.components`；关闭插件即移除其组件，布局引用按未知 id 降级跳过。
 - 表面可挂组件（`surfaces`）与默认布局由插件清单 `contributes` 驱动：`scripts/plugins/generate_bundled.dart` 生成同步内置目录 `bundled_catalog.generated.dart`，启动时即由 `BundledPluginCatalog` 构建表面目录与组件注册表，不再在 feature catalog 中写死表面定义。
 - `layoutTemplates.isDefault` 声明该表面的默认布局，仅作为无用户布局时的回退，启用/关闭核心插件不会覆盖用户自定义布局。
+- `contributes.settings` 为类型化设置项（boolean / string / number / select，带本地化 title/description/defaultValue/options），在插件设置页按启用插件分组渲染，值经 `PluginSettingsStore` 持久化到 `KvStore`（键 `plugin.<id>.settings.<key>`）。
+- `contributes.assets` 声明插件静态资产（id / path / kind / sha256），`PluginAssetLoader` 相对插件根加载并校验 sha256，拒绝绝对路径、反斜杠与 `..` 越界路径。
 - `contributes.components[].render.engine = a2ui` 的组件由组合根按贡献动态注册，用 A2UI v1.0 引擎渲染（支持内联 `messages` 或相对插件根的 `entry` JSON）；内置描述符优先。
 - 布局/技能/连接器/规则同步直接使用目录已解析的 `contributions`，不再重复解析 `plugin.json`。
 - 清单的 `contributes` 必须被自身 `permissions` 覆盖：布局写 surface、技能/连接器/工具/规则按 scope+resource 匹配，组件贡献要求至少一个 `*.read` 权限；不满足时本地目录拒绝加载该清单。

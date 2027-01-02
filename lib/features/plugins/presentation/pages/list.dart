@@ -22,6 +22,7 @@ import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_connector_sync.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_layout_sync.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_skill_sync.dart';
+import 'package:luminous/features/plugins/presentation/widgets/setting_tiles.dart';
 import 'package:luminous/features/skills/presentation/providers/data_access.dart';
 import 'package:luminous/features/skills/presentation/providers/list.dart';
 import 'package:luminous/l10n/app_localizations.dart';
@@ -43,6 +44,7 @@ class PluginsSettingsPage extends ConsumerWidget {
     final asyncList = ref.watch(pluginsListProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final scheme = Theme.of(context).colorScheme;
+    ref.watch(pluginSettingsRevisionProvider);
 
     return PageScaffold(
       title: l10n.settingsPluginsTitle,
@@ -102,6 +104,14 @@ class PluginsSettingsPage extends ConsumerWidget {
                     ),
                 ],
               ),
+              for (final entry in items)
+                if (entry.enabled &&
+                    entry.directory.contributions.settings.isNotEmpty)
+                  buildPluginSettingsSection(
+                    context: context,
+                    ref: ref,
+                    entry: entry,
+                  ),
             ],
           );
         },

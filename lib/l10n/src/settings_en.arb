@@ -668,6 +668,7 @@
   "settingsPluginsKindBuiltin": "Built-in",
   "settingsPluginsKindDeclarative": "Declarative",
   "settingsPluginsKindServer": "Server",
+  "settingsPluginsSettingUnset": "Not set",
   "settingsRawExportTitle": "Raw health data",
   "settingsRawExportDescription": "Create a JSON file with your profile, health archive, records, reminders, dose logs, health events, and settings. You can save or share it with the system share sheet.",
   "settingsRawExportPrivacy": "The file contains sensitive health information. Store it securely.",
