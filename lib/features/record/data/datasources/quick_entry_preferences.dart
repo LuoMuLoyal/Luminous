@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/record/domain/entities/dashboard.dart';
 import 'package:luminous/features/record/domain/entities/quick_entry_preferences.dart';
 
@@ -40,7 +41,7 @@ class QuickEntryPreferencesController
   }
 
   Future<QuickEntryPreferences> _load() async {
-    final prefs = KvStore.instance;
+    final prefs = ref.watch(kvStoreServiceProvider);
     final dynamicSortEnabled = prefs.get<bool>(
       _kDynamicSortEnabled,
       fallback: false,
@@ -143,77 +144,77 @@ class QuickEntryPreferencesController
   Future<void> setDynamicSortEnabled(bool enabled) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(dynamicSortEnabled: enabled));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kDynamicSortEnabled, enabled);
   }
 
   Future<void> setCustomOrder(List<String> order) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(customOrder: order));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kCustomOrder, order);
   }
 
   Future<void> resetCustomOrder() async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(customOrder: const []));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.remove(_kCustomOrder);
   }
 
   Future<void> setCollapsed(bool collapsed) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(collapsed: collapsed));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kCollapsed, collapsed);
   }
 
   Future<void> setWaterDefault(QuickEntryWaterDefault option) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(waterDefault: option));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kWaterDefaultAmountMl, option.name);
   }
 
   Future<void> setWaterCustomMl(int ml) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(waterCustomMl: ml));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kWaterCustomMl, ml);
   }
 
   Future<void> setWaterBadgeMode(QuickEntryWaterBadgeMode mode) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(waterBadgeMode: mode));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kWaterBadgeMode, mode.name);
   }
 
   Future<void> setSymptomDefaultSeverity(String severity) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(symptomDefaultSeverity: severity));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kSymptomDefaultSeverity, severity);
   }
 
   Future<void> setSymptomEnabledChoices(List<String> choices) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(symptomEnabledChoices: choices));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kSymptomEnabledChoices, choices);
   }
 
   Future<void> setMoodBadgeMode(QuickEntryMoodBadgeMode mode) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(moodBadgeMode: mode));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kMoodBadgeMode, mode.name);
   }
 
   Future<void> setMedicationAutoRecordSingle(bool enabled) async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(medicationAutoRecordSingle: enabled));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kMedicationAutoRecordSingle, enabled);
   }
 
@@ -222,7 +223,7 @@ class QuickEntryPreferencesController
     state = AsyncData(
       current.copyWith(medicationShowAlreadyRecordedHint: enabled),
     );
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(_kMedicationShowAlreadyRecordedHint, enabled);
   }
 
@@ -237,7 +238,7 @@ class QuickEntryPreferencesController
       updated.remove(type);
     }
     state = AsyncData(current.copyWith(customIcons: updated));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(
       _kCustomIcons,
       updated.entries.map((e) => '${e.key}:${e.value}').toList(),
@@ -251,7 +252,7 @@ class QuickEntryPreferencesController
   Future<void> resetAllCustomIcons() async {
     final current = state.asData?.value ?? const QuickEntryPreferences();
     state = AsyncData(current.copyWith(customIcons: const {}));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.remove(_kCustomIcons);
   }
 
@@ -271,7 +272,7 @@ class QuickEntryPreferencesController
     }
 
     state = AsyncData(current.copyWith(frequency: frequency));
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.set(
       '$_kFrequencyPrefix${type.name}',
       frequency[type.name] ?? 0,
@@ -280,7 +281,7 @@ class QuickEntryPreferencesController
 
   Future<void> reset() async {
     state = const AsyncData(QuickEntryPreferences());
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     await prefs.remove(_kDynamicSortEnabled);
     await prefs.remove(_kCustomOrder);
     await prefs.remove(_kCollapsed);

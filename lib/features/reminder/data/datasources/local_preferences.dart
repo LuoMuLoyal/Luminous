@@ -9,26 +9,28 @@ import 'package:luminous/features/reminder/domain/entities/sound.dart';
 /// `MedicineReminderNotificationCoordinator` no longer call
 /// `KvStore.instance` directly.
 class MedicineReminderLocalPreferences {
-  const MedicineReminderLocalPreferences();
+  const MedicineReminderLocalPreferences(this._store);
+
+  final KvStore _store;
 
   // ── Sound preference ───────────────────────────────────────────────────
 
   Future<MedicineReminderSoundPreference> readSound() async {
-    final prefs = KvStore.instance;
+    final prefs = _store;
     return MedicineReminderSoundPreference.fromStorage(
       prefs.getOrNull<String>(PrefKeys.medicineReminderSound),
     );
   }
 
   Future<void> writeSound(MedicineReminderSoundPreference preference) async {
-    final prefs = KvStore.instance;
+    final prefs = _store;
     await prefs.set(PrefKeys.medicineReminderSound, preference.storageValue);
   }
 
   // ── Scheduled notification IDs ─────────────────────────────────────────
 
   Future<List<String>> readScheduledNotificationIds() async {
-    final prefs = KvStore.instance;
+    final prefs = _store;
     return prefs.getOrNull<List<String>>(
           PrefKeys.medicineReminderScheduledNotificationIds,
         ) ??
@@ -36,7 +38,7 @@ class MedicineReminderLocalPreferences {
   }
 
   Future<void> writeScheduledNotificationIds(List<String> ids) async {
-    final prefs = KvStore.instance;
+    final prefs = _store;
     await prefs.set(PrefKeys.medicineReminderScheduledNotificationIds, ids);
   }
 }

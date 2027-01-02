@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/domain/repositories/nav_config.dart';
 
@@ -45,5 +46,5 @@ class CachedNavConfigRepository implements NavConfigRepository {
 /// 经本 feature 的 `presentation/providers/data_access.dart` 再导出访问，
 /// **不直接 import `data/`**。
 final navConfigRepositoryProvider = Provider<NavConfigRepository>(
-  (ref) => CachedNavConfigRepository(KvStore.instance),
+  (ref) => CachedNavConfigRepository(ref.watch(kvStoreServiceProvider)),
 );

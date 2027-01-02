@@ -5,6 +5,7 @@ import 'package:luminous/core/i18n/locale.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/instrumentation.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
+import 'package:luminous/core/providers/storage/preferences_store.dart';
 import 'package:luminous/features/reminder/domain/entities/sound.dart';
 import 'package:luminous/features/reminder/domain/services/notification_planner.dart';
 import 'package:luminous/features/reminder/presentation/providers/data_access.dart';
@@ -20,7 +21,7 @@ class MedicineReminderNotificationCoordinator {
   MedicineReminderNotificationCoordinator({
     required this.gateway,
     required this.planner,
-    this.preferences = const MedicineReminderLocalPreferences(),
+    required this.preferences,
   });
 
   final LocalNotificationGateway gateway;
@@ -124,6 +125,9 @@ MedicineReminderNotificationCoordinator medicineReminderNotificationCoordinator(
   return MedicineReminderNotificationCoordinator(
     gateway: ref.watch(localNotificationGatewayProvider),
     planner: ref.watch(medicineReminderNotificationPlannerProvider),
+    preferences: MedicineReminderLocalPreferences(
+      ref.watch(kvStoreServiceProvider),
+    ),
   );
 }
 

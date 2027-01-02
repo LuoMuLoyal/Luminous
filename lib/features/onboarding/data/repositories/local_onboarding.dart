@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/onboarding/domain/repositories/onboarding.dart';
 
 /// Local [KvStore]-backed onboarding state.
@@ -24,5 +25,5 @@ class LocalOnboardingRepository implements OnboardingRepository {
 /// `presentation/providers/data_access.dart`; it never imports `data/`
 /// directly.
 final onboardingRepositoryProvider = Provider<OnboardingRepository>(
-  (ref) => LocalOnboardingRepository(KvStore.instance),
+  (ref) => LocalOnboardingRepository(ref.watch(kvStoreServiceProvider)),
 );

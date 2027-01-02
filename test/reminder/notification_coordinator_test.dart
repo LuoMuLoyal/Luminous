@@ -12,6 +12,7 @@ import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/auth/domain/entities/session.dart';
+import 'package:luminous/features/reminder/data/datasources/local_preferences.dart';
 import 'package:luminous/features/reminder/data/datasources/remote.dart';
 import 'package:luminous/features/reminder/domain/entities/sound.dart';
 import 'package:luminous/features/reminder/domain/services/notification_planner.dart';
@@ -46,6 +47,7 @@ void main() {
       final coordinator = MedicineReminderNotificationCoordinator(
         gateway: gateway,
         planner: const MedicineReminderNotificationPlanner(),
+        preferences: MedicineReminderLocalPreferences(KvStore.instance),
       );
 
       await coordinator.resync(
@@ -84,6 +86,7 @@ void main() {
       final coordinator = MedicineReminderNotificationCoordinator(
         gateway: gateway,
         planner: const MedicineReminderNotificationPlanner(),
+        preferences: MedicineReminderLocalPreferences(KvStore.instance),
       );
 
       await coordinator.resync(
@@ -119,6 +122,7 @@ void main() {
     final coordinator = MedicineReminderNotificationCoordinator(
       gateway: gateway,
       planner: const MedicineReminderNotificationPlanner(),
+      preferences: MedicineReminderLocalPreferences(KvStore.instance),
     );
 
     await coordinator.resync(

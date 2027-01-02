@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/safety/domain/entities/graph_view_mode.dart';
 
 /// 药品关系图组件的**显示变体偏好**（列表 / 图），按组件 id 分别记住。
@@ -15,14 +16,6 @@ import 'package:luminous/features/safety/domain/entities/graph_view_mode.dart';
 /// 走 KV 偏好与 `quickEntryPreferences` 同一模式：本机、即时、不参与同步。
 /// 代价是换设备不跟随，对一个阅读偏好来说这是可接受的。
 const String _kViewModePrefix = PrefKeys.medicineGraphViewModePrefix;
-
-/// 读取某个组件的变体；未设置时返回列表。
-GraphViewMode graphViewModeOf(String componentId) {
-  final store = KvStore.tryInstance;
-  if (store == null) return const ListMode();
-  final raw = store.getOrNull<String>('$_kViewModePrefix$componentId');
-  return GraphViewMode.fromWire(raw);
-}
 
 /// 当前所有组件的变体偏好。
 ///
@@ -42,8 +35,12 @@ class GraphViewModesNotifier extends Notifier<Map<String, GraphViewMode>> {
     // 而不是让 provider 进入 error 态。组件在 build 里 watch 本 provider，
     // 一旦后者抛错，整张卡片会连同宿主一起挂掉——一个还没就绪的偏好值不该
     // 有能力让界面渲染失败。
-    final store = KvStore.tryInstance;
-    if (store == null) return const {};
+    final KvStore store;
+    try {
+      store = ref.watch(kvStoreServiceProvider);
+    } on Object {
+      return const {};
+    }
 
     final modes = <String, GraphViewMode>{};
     for (final entry in _knownComponentIds) {
@@ -58,7 +55,9 @@ class GraphViewModesNotifier extends Notifier<Map<String, GraphViewMode>> {
 
   Future<void> setMode(String componentId, GraphViewMode mode) async {
     state = {...state, componentId: mode};
-    await KvStore.instance.set('$_kViewModePrefix$componentId', mode.wireValue);
+    await ref
+        .read(kvStoreServiceProvider)
+        .set('$_kViewModePrefix$componentId', mode.wireValue);
   }
 }
 

@@ -114,7 +114,7 @@ abstract class NotificationSettingsControllerCore
     required Future<void> Function(KvStore preferences) update,
   }) async {
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreServiceProvider);
     await update(preferences);
     // medicineReminderNotificationSyncProvider watches this controller and
     // handles reminder rescheduling after the schedule data layer is available.
@@ -161,11 +161,11 @@ abstract class NotificationSettingsControllerCore
           .patchPreferences(patch)
           .run();
       final remote = result.fold((failure) => throw failure, (value) => value);
-      final preferences = KvStore.instance;
+      final preferences = ref.read(kvStoreServiceProvider);
       await _cacheRemote(preferences, remote, userId);
       state = AsyncData(_applyRemote(next, remote));
     } catch (error) {
-      final preferences = KvStore.instance;
+      final preferences = ref.read(kvStoreServiceProvider);
       await _writeRemoteLocal(ScopedPreferences(preferences, userId), current);
       state = AsyncData(current);
       rethrow;
@@ -272,7 +272,7 @@ class NotificationSettingsController extends NotificationSettingsControllerCore
     with NotificationLocalSetters, NotificationRemoteSync {
   @override
   Future<NotificationSettingsState> build() async {
-    final preferences = KvStore.instance;
+    final preferences = ref.watch(kvStoreServiceProvider);
     final auth = ref.watch(authSessionProvider);
     final userId = auth.canAccessProtectedData ? auth.userId : null;
     final scoped = ScopedPreferences(preferences, userId);

@@ -7,6 +7,7 @@ import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/channel.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/auth_guarded.dart';
+import 'package:luminous/core/providers/storage/preferences_store.dart';
 import 'package:luminous/features/dose/presentation/providers/data_access.dart';
 import 'package:luminous/features/health_context/domain/entities/snapshot.dart';
 import 'package:luminous/features/reminder/domain/entities/sound.dart';
@@ -40,16 +41,17 @@ class MedicineReminderDetailData {
 
 class MedicineReminderSoundController
     extends AsyncNotifier<MedicineReminderSoundPreference> {
-  final _prefs = const MedicineReminderLocalPreferences();
+  MedicineReminderLocalPreferences _prefs() =>
+      MedicineReminderLocalPreferences(ref.read(kvStoreServiceProvider));
 
   @override
   Future<MedicineReminderSoundPreference> build() async {
-    return _prefs.readSound();
+    return _prefs().readSound();
   }
 
   Future<void> setSound(MedicineReminderSoundPreference preference) async {
     state = AsyncData(preference);
-    await _prefs.writeSound(preference);
+    await _prefs().writeSound(preference);
   }
 }
 

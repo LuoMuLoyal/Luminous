@@ -7,7 +7,9 @@ import 'package:luminous/core/storage/kv_store.dart';
 /// [SharedPreferences] access out of presentation providers. Keywords are
 /// stored latest-first, deduplicated and capped at [maxKeywords].
 class RecentSearchesLocalPreferences {
-  const RecentSearchesLocalPreferences();
+  const RecentSearchesLocalPreferences(this._store);
+
+  final KvStore _store;
 
   /// Maximum number of recent search keywords kept; the oldest ones are
   /// dropped beyond this cap.
@@ -16,7 +18,7 @@ class RecentSearchesLocalPreferences {
   /// Loads recent search keywords, latest first. Returns an empty list when
   /// nothing has been persisted yet.
   Future<List<String>> load() async {
-    final prefs = KvStore.instance;
+    final prefs = _store;
     return prefs.getOrNull<List<String>>(
           PrefKeys.medicineSearchRecentKeywords,
         ) ??
@@ -28,7 +30,7 @@ class RecentSearchesLocalPreferences {
   /// Returns the updated list (latest first) so callers can keep in-memory
   /// state in sync with storage.
   Future<List<String>> add(String keyword) async {
-    final prefs = KvStore.instance;
+    final prefs = _store;
     final current =
         prefs.getOrNull<List<String>>(PrefKeys.medicineSearchRecentKeywords) ??
         const <String>[];
@@ -40,7 +42,7 @@ class RecentSearchesLocalPreferences {
 
   /// Removes all recent search keywords.
   Future<void> clear() async {
-    final prefs = KvStore.instance;
+    final prefs = _store;
     await prefs.remove(PrefKeys.medicineSearchRecentKeywords);
   }
 }

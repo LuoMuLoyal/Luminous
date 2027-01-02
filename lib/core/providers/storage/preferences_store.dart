@@ -5,3 +5,4 @@
 library;
 
 export 'package:luminous/core/storage/kv_store.dart' show KvStore;
+export 'package:luminous/core/storage/service.dart' show kvStoreServiceProvider;

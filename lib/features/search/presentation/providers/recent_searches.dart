@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/logger/log_level.dart';
+import 'package:luminous/core/providers/storage/preferences_store.dart';
 import 'package:luminous/features/search/presentation/providers/data_access.dart';
 
 /// Notifier that exposes the persisted recent search keywords.
@@ -23,7 +24,9 @@ class RecentSearchesNotifier extends AsyncNotifier<List<String>> {
 
   @override
   Future<List<String>> build() {
-    final load = const RecentSearchesLocalPreferences().load();
+    final load = RecentSearchesLocalPreferences(
+      ref.watch(kvStoreServiceProvider),
+    ).load();
     _pendingLoad = load;
     unawaited(
       load.whenComplete(() {
@@ -58,7 +61,9 @@ class RecentSearchesNotifier extends AsyncNotifier<List<String>> {
   Future<void> addKeyword(String keyword) async {
     await _settleInitialLoad();
     try {
-      final updated = await const RecentSearchesLocalPreferences().add(keyword);
+      final updated = await RecentSearchesLocalPreferences(
+        ref.read(kvStoreServiceProvider),
+      ).add(keyword);
       state = AsyncData(updated);
     } catch (e, st) {
       ref
@@ -71,7 +76,9 @@ class RecentSearchesNotifier extends AsyncNotifier<List<String>> {
   Future<void> clearAll() async {
     await _settleInitialLoad();
     try {
-      await const RecentSearchesLocalPreferences().clear();
+      await RecentSearchesLocalPreferences(
+        ref.read(kvStoreServiceProvider),
+      ).clear();
       state = const AsyncData(<String>[]);
     } catch (e, st) {
       ref

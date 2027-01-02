@@ -60,8 +60,12 @@ class HealthAutoSyncPreference extends _$HealthAutoSyncPreference {
   }
 
   Future<void> _initFromPrefs() async {
-    final prefs = KvStore.instance;
-    state = prefs.get<bool>(PrefKeys.healthAutoSyncEnabled, fallback: false);
+    try {
+      final prefs = ref.read(kvStoreServiceProvider);
+      state = prefs.get<bool>(PrefKeys.healthAutoSyncEnabled, fallback: false);
+    } on Object {
+      state = false;
+    }
   }
 
   Future<void> toggle() async {
@@ -69,7 +73,7 @@ class HealthAutoSyncPreference extends _$HealthAutoSyncPreference {
         HealthAutoSyncAvailability.available) {
       return;
     }
-    final prefs = KvStore.instance;
+    final prefs = ref.read(kvStoreServiceProvider);
     final newValue = !state;
     await prefs.set(PrefKeys.healthAutoSyncEnabled, newValue);
     state = newValue;
