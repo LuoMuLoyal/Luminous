@@ -10,6 +10,8 @@ import 'package:luminous/app/composition/record/record_access.dart'
 import 'package:luminous/app/composition/review/review.dart'
     show createHostReviewRepository;
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
+import 'package:luminous/app/composition/snapshot/legal.dart'
+    show createHostLegalRepository;
 import 'package:luminous/app/composition/snapshot/mine.dart'
     show createHostMineRepository;
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
@@ -37,6 +39,8 @@ import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/legal/presentation/providers/data_access.dart'
+    show legalRepositoryToken;
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
     show medicineWorkspaceRepositoryToken;
 import 'package:luminous/features/mine/presentation/providers/data_access.dart'
@@ -166,6 +170,13 @@ void _bindSafetyService(PluginContext context, Ref ref) {
 
 void _bindShellService(PluginContext context, Ref ref) {
   context.provide(talkerToken, createHostTalker());
+}
+
+void _bindLegalService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    legalRepositoryToken,
+    () => createHostLegalRepository(ref, watch: false),
+  );
 }
 
 void _bindNotificationRepository(PluginContext context, Ref ref) {
@@ -340,6 +351,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.mineCore,
       bind: _bindMineService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.legalCore,
+      bind: _bindLegalService,
     ),
   ],
   name: 'hostPluginServiceBinders',

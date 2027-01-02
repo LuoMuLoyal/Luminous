@@ -10,6 +10,8 @@ import 'package:luminous/app/composition/record/record_access.dart'
 import 'package:luminous/app/composition/review/review.dart'
     show createHostReviewRepository, reviewRepositoryProvider;
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
+import 'package:luminous/app/composition/snapshot/legal.dart'
+    show createHostLegalRepository, legalRepositoryProvider;
 import 'package:luminous/app/composition/snapshot/mine.dart'
     show createHostMineRepository, mineRepositoryProvider;
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
@@ -39,6 +41,9 @@ import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/legal/domain/repositories/documents.dart';
+import 'package:luminous/features/legal/presentation/providers/data_access.dart'
+    show legalRepositoryToken;
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
     show medicineWorkspaceRepositoryToken;
@@ -144,6 +149,22 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved legal documents repository from the active plugin runtime.
+final resolvedLegalRepositoryProvider = Provider<LegalRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresLegalPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.legalCore,
+  );
+  if (!declaresLegalPlugin) {
+    return createHostLegalRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, legalRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the legal.repository service');
+  }
+  return service;
+}, name: 'resolvedLegalRepository');
 
 /// Resolved notification inbox repository from the active plugin runtime.
 final resolvedNotificationRepositoryProvider =
@@ -541,6 +562,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   notificationRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedNotificationRepositoryProvider),
+  ),
+  legalRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedLegalRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),

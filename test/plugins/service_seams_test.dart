@@ -9,6 +9,8 @@ import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
+import 'package:luminous/app/composition/snapshot/legal.dart'
+    show legalRepositoryProvider;
 import 'package:luminous/core/accessibility/settings.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
@@ -34,6 +36,9 @@ import 'package:luminous/core/theme/preference.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/legal/domain/repositories/documents.dart';
+import 'package:luminous/features/legal/presentation/providers/data_access.dart'
+    show legalRepositoryToken;
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
     show medicineWorkspaceRepositoryProvider, medicineWorkspaceRepositoryToken;
@@ -161,6 +166,8 @@ class _FakeMineRepository extends Mock implements MineRepository {}
 
 class _FakeNotificationRepository extends Mock
     implements NotificationRepository {}
+
+class _FakeLegalRepository extends Mock implements LegalRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1891,6 +1898,74 @@ void main() {
           .read(pluginRuntimeSyncProvider)
           .providerOf(notificationRepositoryToken),
       OfficialPluginIds.notificationCore,
+    );
+  });
+
+  test(
+    'legal documents repository is a replaceable legal-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeLegalRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.legalCore,
+                bind: (context, ref) {
+                  context.provide(legalRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(legalRepositoryProvider), fake), isTrue);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(legalRepositoryToken),
+        OfficialPluginIds.legalCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.legalCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(legalRepositoryToken),
+        isNull,
+      );
+      expect(() => container.read(legalRepositoryProvider), throwsA(anything));
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(legalRepositoryProvider), fake), isTrue);
+    },
+  );
+
+  test('default binders register legal repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(legalRepositoryToken),
+      OfficialPluginIds.legalCore,
     );
   });
 }

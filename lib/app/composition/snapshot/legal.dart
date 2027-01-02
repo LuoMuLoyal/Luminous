@@ -21,10 +21,14 @@ String legalDocumentLanguage(Ref ref) {
       : 'zh';
 }
 
-@riverpod
-LegalRepository legalRepository(Ref ref) {
+LegalRepository createHostLegalRepository(Ref ref, {bool watch = true}) {
   return LucentLegalRepository(
-    api: ref.watch(lucentClientProvider).legalDocuments,
+    api: watch
+        ? ref.watch(lucentClientProvider).legalDocuments
+        : ref.read(lucentClientProvider).legalDocuments,
     localeResolver: () => ref.read(legalDocumentLanguageProvider),
   );
 }
+
+@riverpod
+LegalRepository legalRepository(Ref ref) => createHostLegalRepository(ref);
