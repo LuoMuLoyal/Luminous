@@ -11,6 +11,7 @@ import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/network/client/service.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/plugins/runtime.dart';
@@ -98,6 +99,10 @@ void _bindSafetyService(PluginContext context, Ref ref) {
   );
 }
 
+void _bindNetworkService(PluginContext context, Ref ref) {
+  context.provide(networkClientFactoryToken, const HostLucentClientFactory());
+}
+
 void _bindSyncService(PluginContext context, Ref ref) {
   SyncWorker? created;
   context.provideLazy(syncWorkerToken, () {
@@ -152,6 +157,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.modelsCore,
       bind: _bindModelsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.networkCore,
+      bind: _bindNetworkService,
     ),
   ],
   name: 'hostPluginServiceBinders',

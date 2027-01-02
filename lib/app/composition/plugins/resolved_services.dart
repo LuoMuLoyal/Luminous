@@ -8,8 +8,11 @@ import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
+import 'package:luminous/core/i18n/locale.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/network/client/service.dart';
 import 'package:luminous/core/network/client/session_store.dart';
+import 'package:luminous/core/network/client/trace/trace_context.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
@@ -39,6 +42,19 @@ final kvStoreProvider = Provider<KvStore>((ref) {
   }
   return service;
 }, name: 'kvStore');
+
+/// Resolved network client factory from the active plugin runtime.
+final resolvedNetworkClientFactoryProvider = Provider<LucentClientFactory>((
+  ref,
+) {
+  final service = pluginServiceOrNull(ref, networkClientFactoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the network.client_factory service',
+    );
+  }
+  return service;
+}, name: 'resolvedNetworkClientFactory');
 
 /// Resolved local SQLite database from the active plugin runtime.
 final resolvedDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -188,4 +204,20 @@ List<Override> pluginServiceProviderOverrides() => [
   appDatabaseProvider.overrideWith(
     (ref) => ref.watch(resolvedDatabaseProvider),
   ),
+  lucentDioClientProvider.overrideWith((ref) {
+    final factory = ref.watch(resolvedNetworkClientFactoryProvider);
+    final client = factory.create(
+      baseUrl: ref.watch(lucentBaseUrlProvider),
+      sessionStore: ref.watch(lucentSessionStoreProvider),
+      localeResolver: () =>
+          (ref.read(localeControllerProvider).asData?.value ?? AppLocale.system)
+              .acceptLanguage,
+      onTraceId: (id) {
+        TraceContext.lastTraceId = id;
+        ref.read(lastTraceIdProvider.notifier).update(id);
+      },
+    );
+    ref.onDispose(client.dispose);
+    return client;
+  }),
 ];

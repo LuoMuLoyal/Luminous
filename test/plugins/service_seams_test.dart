@@ -12,6 +12,8 @@ import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/network/client/dio_client.dart';
+import 'package:luminous/core/network/client/service.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/storage/kv_store.dart';
@@ -90,6 +92,26 @@ class _MemorySessionStore implements LucentSessionStore {
 }
 
 class _FakeSyncWorker extends Mock implements SyncWorker {}
+
+class _FakeDioClient extends Mock implements LucentDioClient {}
+
+class _FakeNetworkFactory implements LucentClientFactory {
+  _FakeNetworkFactory(this.client);
+
+  final LucentDioClient client;
+  int createCalls = 0;
+
+  @override
+  LucentDioClient create({
+    required String baseUrl,
+    required LucentSessionStore sessionStore,
+    required String Function() localeResolver,
+    required void Function(String traceId) onTraceId,
+  }) {
+    createCalls++;
+    return client;
+  }
+}
 
 class _FakeDatabase extends Mock implements AppDatabase {}
 
@@ -694,6 +716,101 @@ void main() {
     expect(
       container.read(pluginRuntimeSyncProvider).providerOf(databaseToken),
       OfficialPluginIds.storageCore,
+    );
+  });
+
+  test('network client factory is a replaceable plugin service', () async {
+    var current = _entries();
+    final fakeClient = _FakeDioClient();
+    final factory = _FakeNetworkFactory(fakeClient);
+    final fakeSessionStore = _MemorySessionStore();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.storageCore,
+              bind: (context, ref) {
+                context.provide(kvStoreToken, const DeferredKvStoreService());
+              },
+            ),
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.authCore,
+              bind: (context, ref) {
+                context
+                  ..provide(sessionStoreToken, fakeSessionStore)
+                  ..provide(authGatewayToken, _FakeAuthGateway());
+              },
+            ),
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.networkCore,
+              bind: (context, ref) {
+                context.provide(networkClientFactoryToken, factory);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(lucentDioClientProvider), fakeClient),
+      isTrue,
+    );
+    expect(factory.createCalls, 1);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(networkClientFactoryToken),
+      OfficialPluginIds.networkCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.networkCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(networkClientFactoryToken),
+      isNull,
+    );
+    Object? error;
+    try {
+      container.read(lucentDioClientProvider);
+    } catch (e) {
+      error = e;
+    }
+    expect(error, isNotNull);
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(lucentDioClientProvider), fakeClient),
+      isTrue,
+    );
+    expect(factory.createCalls, 2);
+  });
+
+  test('default binders register network client factory lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(networkClientFactoryToken),
+      OfficialPluginIds.networkCore,
     );
   });
 }
