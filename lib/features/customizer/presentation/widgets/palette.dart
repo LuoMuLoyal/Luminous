@@ -109,12 +109,15 @@ class CustomizerPalette extends ConsumerWidget {
     final mounted = placements.map((placement) => placement.id).toSet();
 
     // 每个 surface 可挂、当前还没挂上的组件——这就是跨 tab 的候选集。
+    // Owned 是清单声明的静态归属；实际是否可挂还要看对应插件是否启用
+    // （组件注册表按已启用插件的贡献过滤）。
+    final registry = ref.watch(componentRegistryProvider);
     final groups = <SurfaceId, List<ComponentId>>{};
     for (final definition in catalog.definitions) {
       if (definition.surface == SurfaceId.tab) continue;
       final ids = [
         for (final id in definition.owned)
-          if (!mounted.contains(id)) id,
+          if (!mounted.contains(id) && registry.contains(id)) id,
       ];
       if (ids.isNotEmpty) groups[definition.surface] = ids;
     }

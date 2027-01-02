@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/customizer/presentation/providers/draft.dart';
 import 'package:luminous/features/customizer/presentation/providers/layout_store.dart';
@@ -43,6 +44,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         surfaceCatalogProvider.overrideWithValue(catalog),
+        componentRegistryProvider.overrideWithValue(buildComponentRegistry()),
         fakeLayoutRepositoryOverride(),
       ],
     );
@@ -98,6 +100,37 @@ void main() {
     // 面板要跟着草稿一起变：加完之后这一条必须消失。
     expect(find.text('观察指标'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hides owned components whose plugin is disabled', (
+    tester,
+  ) async {
+    const disabled = ComponentId('cycle.calendar');
+    final disabledCatalog = SurfaceCatalog(const [
+      SurfaceDefinition(
+        surface: surface,
+        owned: [greeting, disabled],
+        defaultLayout: SurfaceLayout(
+          placements: [ComponentPlacement(id: greeting)],
+        ),
+      ),
+    ]);
+    final registry = buildComponentRegistry();
+    registry.unregister(disabled);
+    final container = ProviderContainer(
+      overrides: [
+        surfaceCatalogProvider.overrideWithValue(disabledCatalog),
+        componentRegistryProvider.overrideWithValue(registry),
+        fakeLayoutRepositoryOverride(),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(surfaceLayoutsProvider.future);
+    await container.read(editSessionProvider.notifier).begin(disabledCatalog);
+    container.listen(editSessionProvider, (_, _) {});
+    await pumpPalette(tester, container, disabledCatalog);
+
+    expect(find.text(disabled.value), findsNothing);
   });
 
   testWidgets('a component owned by another surface can be added here', (
