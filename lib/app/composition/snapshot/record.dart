@@ -18,13 +18,17 @@ part 'record.g.dart';
 RecordDashboardViewAssembler recordDashboardViewAssembler(Ref ref) =>
     const RecordDashboardAssembler();
 
-@riverpod
-RecordRepository recordRepository(Ref ref) {
-  final DailyRecordRepository dailyRecordRepo = ref.watch(
-    dailyRecordRepositoryProvider,
-  );
+RecordRepository createHostRecordRepository(Ref ref, {bool watch = true}) {
+  final DailyRecordRepository dailyRecordRepo = watch
+      ? ref.watch(dailyRecordRepositoryProvider)
+      : ref.read(dailyRecordRepositoryProvider);
   return LucentRecordRepository(
     dailyRecordRepo: dailyRecordRepo,
-    viewAssembler: ref.watch(recordDashboardViewAssemblerProvider),
+    viewAssembler: watch
+        ? ref.watch(recordDashboardViewAssemblerProvider)
+        : ref.read(recordDashboardViewAssemblerProvider),
   );
 }
+
+@riverpod
+RecordRepository recordRepository(Ref ref) => createHostRecordRepository(ref);

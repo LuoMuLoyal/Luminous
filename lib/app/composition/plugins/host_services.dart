@@ -14,6 +14,8 @@ import 'package:luminous/app/composition/snapshot/legal.dart'
     show createHostLegalRepository;
 import 'package:luminous/app/composition/snapshot/mine.dart'
     show createHostMineRepository;
+import 'package:luminous/app/composition/snapshot/record.dart'
+    show createHostRecordRepository;
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
     show createHostMedicineWorkspaceRepository;
@@ -53,7 +55,7 @@ import 'package:luminous/features/notification/presentation/providers/data_acces
     show notificationRepositoryToken;
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
-    show recordDailyRepositoryToken;
+    show recordDailyRepositoryToken, recordRepositoryToken;
 import 'package:luminous/features/review/data/repositories/lucent_digest.dart'
     show createHostReviewDigestRepository;
 import 'package:luminous/features/review/presentation/providers/data_access.dart'
@@ -227,10 +229,15 @@ void _bindMedicineService(PluginContext context, Ref ref) {
 }
 
 void _bindRecordService(PluginContext context, Ref ref) {
-  context.provideLazy(
-    recordDailyRepositoryToken,
-    () => createHostDailyRecordRepository(ref, watch: false),
-  );
+  context
+    ..provideLazy(
+      recordDailyRepositoryToken,
+      () => createHostDailyRecordRepository(ref, watch: false),
+    )
+    ..provideLazy(
+      recordRepositoryToken,
+      () => createHostRecordRepository(ref, watch: false),
+    );
 }
 
 void _bindTodayService(PluginContext context, Ref ref) {

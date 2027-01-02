@@ -14,6 +14,8 @@ import 'package:luminous/app/composition/snapshot/legal.dart'
     show createHostLegalRepository, legalRepositoryProvider;
 import 'package:luminous/app/composition/snapshot/mine.dart'
     show createHostMineRepository, mineRepositoryProvider;
+import 'package:luminous/app/composition/snapshot/record.dart'
+    show createHostRecordRepository, recordRepositoryProvider;
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
     show
@@ -62,8 +64,9 @@ import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
+import 'package:luminous/features/record/domain/repositories/record.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
-    show recordDailyRepositoryToken;
+    show recordDailyRepositoryToken, recordRepositoryToken;
 import 'package:luminous/features/review/data/repositories/lucent_digest.dart'
     show createHostReviewDigestRepository;
 import 'package:luminous/features/review/domain/repositories/dashboard.dart';
@@ -149,6 +152,22 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved record dashboard repository from the active plugin runtime.
+final resolvedRecordRepositoryProvider = Provider<RecordRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresRecordPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.recordCore,
+  );
+  if (!declaresRecordPlugin) {
+    return createHostRecordRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, recordRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the record.repository service');
+  }
+  return service;
+}, name: 'resolvedRecordRepository');
 
 /// Resolved legal documents repository from the active plugin runtime.
 final resolvedLegalRepositoryProvider = Provider<LegalRepository>((ref) {
@@ -565,6 +584,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   legalRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedLegalRepositoryProvider),
+  ),
+  recordRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedRecordRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),

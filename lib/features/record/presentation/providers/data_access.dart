@@ -3,6 +3,7 @@ library;
 
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
+import 'package:luminous/features/record/domain/repositories/record.dart';
 
 export 'package:luminous/app/composition/record/record_access.dart';
 export 'package:luminous/app/composition/record/symptom_catalog.dart'
@@ -27,3 +28,7 @@ export 'package:luminous/features/record/presentation/providers/meal_analysis.da
 /// Typed capability token for the daily-record repository.
 const PluginServiceToken<DailyRecordRepository> recordDailyRepositoryToken =
     PluginServiceToken<DailyRecordRepository>('record.daily_repository');
+
+/// Typed capability token for the record dashboard repository.
+const PluginServiceToken<RecordRepository> recordRepositoryToken =
+    PluginServiceToken<RecordRepository>('record.repository');

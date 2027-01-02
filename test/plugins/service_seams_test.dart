@@ -11,6 +11,8 @@ import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/app/composition/snapshot/legal.dart'
     show legalRepositoryProvider;
+import 'package:luminous/app/composition/snapshot/record.dart'
+    show recordRepositoryProvider;
 import 'package:luminous/core/accessibility/settings.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
@@ -57,8 +59,12 @@ import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
+import 'package:luminous/features/record/domain/repositories/record.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
-    show recordDailyRepositoryToken, dailyRecordRepositoryProvider;
+    show
+        recordDailyRepositoryToken,
+        recordRepositoryToken,
+        dailyRecordRepositoryProvider;
 import 'package:luminous/features/review/domain/repositories/dashboard.dart';
 import 'package:luminous/features/review/domain/repositories/digest.dart';
 import 'package:luminous/features/review/domain/repositories/review.dart';
@@ -168,6 +174,8 @@ class _FakeNotificationRepository extends Mock
     implements NotificationRepository {}
 
 class _FakeLegalRepository extends Mock implements LegalRepository {}
+
+class _FakeRecordRepository extends Mock implements RecordRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1966,6 +1974,74 @@ void main() {
           .read(pluginRuntimeSyncProvider)
           .providerOf(legalRepositoryToken),
       OfficialPluginIds.legalCore,
+    );
+  });
+
+  test(
+    'record dashboard repository is a replaceable record-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeRecordRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.recordCore,
+                bind: (context, ref) {
+                  context.provide(recordRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(recordRepositoryProvider), fake), isTrue);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(recordRepositoryToken),
+        OfficialPluginIds.recordCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.recordCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(recordRepositoryToken),
+        isNull,
+      );
+      expect(() => container.read(recordRepositoryProvider), throwsA(anything));
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(recordRepositoryProvider), fake), isTrue);
+    },
+  );
+
+  test('default binders register record dashboard repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(recordRepositoryToken),
+      OfficialPluginIds.recordCore,
     );
   });
 }
