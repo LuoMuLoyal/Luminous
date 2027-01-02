@@ -11,10 +11,7 @@ import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
-import 'package:luminous/features/plugins/domain/entities/plugin.dart'
-    show OfficialPluginIds;
-import 'package:luminous/features/plugins/presentation/providers/list.dart'
-    show pluginEnabledProvider;
+import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';
 import 'package:luminous/features/scan/presentation/utils/box_scan_handlers.dart';
@@ -22,16 +19,18 @@ import 'package:luminous/features/scan/presentation/widgets/box_scan_preview.dar
 import 'package:luminous/features/scan/presentation/widgets/dialogs/recognize_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _ocrScanActionId = 'scan.ocr';
+
 /// Shows a bottom sheet for medicine box recognition method selection,
 /// then launches the camera, processes the photo, and shows the result dialog.
 ///
-/// When the `luminous.ocr` plugin is disabled, skips the OCR tile and goes
-/// straight to the AI recognition path.
+/// When no enabled plugin contributes the `scan.ocr` action, skips the OCR
+/// tile and goes straight to the AI recognition path.
 Future<void> showMedicineBoxScanSheet(BuildContext context) async {
   final l10n = context.l10n;
   final container = ProviderScope.containerOf(context);
   final ocrEnabled = container.read(
-    pluginEnabledProvider(OfficialPluginIds.ocr),
+    pluginActionEnabledProvider(_ocrScanActionId),
   );
   if (!ocrEnabled) {
     await _startPhotoScan(context, MedicineScanMethod.ai);

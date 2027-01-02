@@ -31,6 +31,8 @@ owner: frontend
 - `layoutTemplates.isDefault` 声明该表面的默认布局，仅作为无用户布局时的回退，启用/关闭核心插件不会覆盖用户自定义布局。
 - `contributes.settings` 为类型化设置项（boolean / string / number / select，带本地化 title/description/defaultValue/options），在插件设置页按启用插件分组渲染，值经 `PluginSettingsStore` 持久化到 `KvStore`（键 `plugin.<id>.settings.<key>`）。
 - `contributes.assets` 声明插件静态资产（id / path / kind / sha256），`PluginAssetLoader` 相对插件根加载并校验 sha256，拒绝绝对路径、反斜杠与 `..` 越界路径。
+- `contributes.actions` 声明插件动作能力（id / 本地化 title/description）；`pluginActionsProvider` 只聚合已启用插件的动作，`pluginActionEnabledProvider(id)` 供宿主入口判断（如 `scan.ocr` 驱动药盒 OCR 入口），禁用即撤销。
+- `contributes.routes` 声明插件页面路由（id / path / title / component / public）；`pluginRoutesProvider` 解析已启用插件的路由与其声明式组件，`appRouter` 动态注册为 `GoRoute` 并随启用态撤销，`public` 路由自动加入未登录可访问前缀。
 - `contributes.components[].render.engine = a2ui` 的组件由组合根按贡献动态注册，用 A2UI v1.0 引擎渲染（支持内联 `messages` 或相对插件根的 `entry` JSON）；内置描述符优先。
 - 布局/技能/连接器/规则同步直接使用目录已解析的 `contributions`，不再重复解析 `plugin.json`。
 - 清单的 `contributes` 必须被自身 `permissions` 覆盖：布局写 surface、技能/连接器/工具/规则按 scope+resource 匹配，组件贡献要求至少一个 `*.read` 权限；不满足时本地目录拒绝加载该清单。

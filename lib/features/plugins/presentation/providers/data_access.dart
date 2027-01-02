@@ -4,6 +4,7 @@
 library;
 
 export 'package:luminous/app/composition/plugins/plugin_services.dart';
+export 'package:luminous/features/plugins/data/bundled_catalog.dart';
 export 'package:luminous/features/plugins/data/datasources/plugins_local_catalog.dart';
 export 'package:luminous/features/plugins/data/plugin_assets.dart';
 export 'package:luminous/features/plugins/data/plugin_settings_store.dart';
