@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -268,4 +271,102 @@ void main() {
       expect(controller.state, isEmpty);
     },
   );
+
+  test('package codec validates manifest and accepts inline assets', () async {
+    const codec = ExternalPluginPackageCodec();
+    final manifest = <String, dynamic>{
+      'schemaVersion': 1,
+      'id': 'acme.asset-plugin',
+      'version': '1.0.0',
+      'name': {'zh-CN': '资产插件', 'en-US': 'Asset plugin'},
+      'publisher': {'id': 'acme', 'tier': 'community'},
+      'kind': 'declarative',
+      'host': {'pluginApi': '^1', 'minAppVersion': '0.1.0'},
+      'distribution': {
+        'removable': true,
+        'safetyCritical': false,
+        'defaultEnabled': false,
+      },
+      'permissions': [
+        {'scope': 'demo.read', 'reason': 'demo'},
+      ],
+      'contributes': {
+        'components': [
+          {
+            'id': 'demo.asset_card',
+            'surfaces': ['today'],
+            'render': {'engine': 'a2ui', 'entry': 'a2ui/card.json'},
+          },
+        ],
+        'assets': [
+          {'id': 'card', 'path': 'a2ui/card.json'},
+        ],
+      },
+    };
+    final wrapper = jsonEncode({
+      'manifest': manifest,
+      'assets': {
+        'a2ui/card.json': jsonEncode([
+          {
+            'version': '1.0',
+            'createSurface': {'surfaceId': 's', 'catalogId': 'c'},
+          },
+        ]),
+      },
+    });
+    final parsed = await codec.parse(wrapper);
+    expect(parsed.error, isNull);
+    expect(parsed.package?.directory.id, 'acme.asset-plugin');
+    expect(parsed.package?.directory.publisher, 'acme');
+    expect(parsed.package?.assets.keys, ['a2ui/card.json']);
+
+    final invalid = await codec.parse(
+      jsonEncode({
+        'manifest': {'schemaVersion': 1, 'id': 'acme.broken'},
+      }),
+    );
+    expect(invalid.package, isNull);
+    expect(invalid.error, isNotNull);
+  });
+
+  test('external install validates inline assets and sha256', () async {
+    final container = await _container();
+    final controller = container.read(externalPluginsProvider.notifier);
+    final content = jsonEncode([
+      {'version': '1.0'},
+    ]);
+    final digest = sha256.convert(utf8.encode(content)).toString();
+    final directory = _externalPlugin().copyWith(
+      contributions: _externalPlugin().contributions.copyWith(
+        components: [
+          const PluginComponentContribution(
+            id: 'demo.asset_card',
+            render: {'engine': 'a2ui', 'entry': 'a2ui/card.json'},
+          ),
+        ],
+        assets: [
+          PluginAssetContribution(
+            id: 'card',
+            path: 'a2ui/card.json',
+            kind: 'a2ui',
+            sha256: digest,
+          ),
+        ],
+      ),
+    );
+    expect(
+      await controller.install(directory),
+      ExternalPluginInstallStatus.invalid,
+    );
+    expect(
+      await controller.install(directory, assets: {'a2ui/card.json': '{}'}),
+      ExternalPluginInstallStatus.invalid,
+    );
+    expect(
+      await controller.install(directory, assets: {'a2ui/card.json': content}),
+      ExternalPluginInstallStatus.installed,
+    );
+    final record = controller.state.single;
+    expect(record.assets['a2ui/card.json'], content);
+  });
 }

@@ -337,6 +337,7 @@ abstract class ExternalPluginRecord with _$ExternalPluginRecord {
     required PluginDirectoryItem directory,
     @Default(true) bool enabled,
     @Default(1) int revision,
+    @Default(<String, String>{}) Map<String, String> assets,
     required DateTime installedAt,
   }) = _ExternalPluginRecord;
 

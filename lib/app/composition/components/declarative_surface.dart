@@ -7,6 +7,7 @@ import 'package:luminous/core/composition/a2ui/a2ui.dart';
 import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/features/generative/presentation/providers/surface_state.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/presentation/providers/externals.dart';
 import 'package:luminous/shared/domain/composition/surface.dart';
 
 /// Renders one declarative plugin component through the A2UI v1.0 engine.
@@ -51,7 +52,7 @@ class PluginDeclarativeSurface extends ConsumerWidget {
   }
 }
 
-class _DeclarativeEntryLoader extends StatefulWidget {
+class _DeclarativeEntryLoader extends ConsumerStatefulWidget {
   const _DeclarativeEntryLoader({
     required this.pluginPath,
     required this.pluginId,
@@ -67,11 +68,12 @@ class _DeclarativeEntryLoader extends StatefulWidget {
   final SurfaceId surface;
 
   @override
-  State<_DeclarativeEntryLoader> createState() =>
+  ConsumerState<_DeclarativeEntryLoader> createState() =>
       _DeclarativeEntryLoaderState();
 }
 
-class _DeclarativeEntryLoaderState extends State<_DeclarativeEntryLoader> {
+class _DeclarativeEntryLoaderState
+    extends ConsumerState<_DeclarativeEntryLoader> {
   late Future<List<Object?>> _future;
 
   @override
@@ -97,7 +99,14 @@ class _DeclarativeEntryLoaderState extends State<_DeclarativeEntryLoader> {
       final entry = widget.entry.startsWith('/')
           ? widget.entry.substring(1)
           : widget.entry;
-      final raw = await rootBundle.loadString('$root/$entry');
+      String? raw;
+      for (final record in ref.read(externalPluginsProvider)) {
+        if (record.directory.id == widget.pluginId) {
+          raw = record.assets[entry];
+          break;
+        }
+      }
+      raw ??= await rootBundle.loadString('$root/$entry');
       final decoded = jsonDecode(raw);
       if (decoded is List) return decoded;
       if (decoded is Map && decoded['messages'] is List) {

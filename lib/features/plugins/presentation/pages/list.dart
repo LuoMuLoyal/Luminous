@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:luminous/app/composition/customizer/layout_repository.dart';
@@ -15,6 +17,7 @@ import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/features/connectors/presentation/providers/data_access.dart';
 import 'package:luminous/features/connectors/presentation/providers/list.dart';
 import 'package:luminous/features/customizer/presentation/providers/layout_store.dart';
+import 'package:luminous/features/plugins/domain/entities/composition.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_rules_sync.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
@@ -46,6 +49,9 @@ class PluginsSettingsPage extends ConsumerWidget {
     final asyncList = ref.watch(pluginsListProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final scheme = Theme.of(context).colorScheme;
+    final profile = ref.watch(pluginProfileProvider);
+    final profiles = ref.watch(pluginProfilesProvider);
+    final externalPlugins = ref.watch(externalPluginsProvider);
     ref.watch(pluginSettingsRevisionProvider);
 
     return PageScaffold(
@@ -82,6 +88,25 @@ class PluginsSettingsPage extends ConsumerWidget {
             applicationType: ApplicationType.both,
             sections: [
               SettingsSection(
+                title: Text(l10n.settingsPluginsProfileSectionTitle),
+                tiles: [
+                  SettingsTile.navigation(
+                    key: const Key('settings-plugin-profile-tile'),
+                    title: Text(
+                      _localizedText(profile.name, locale) ?? profile.id,
+                    ),
+                    titleDescription: Text(l10n.settingsPluginsProfileTitle),
+                    description: Text(
+                      _localizedText(profile.description, locale) ??
+                          l10n.settingsPluginsProfileDescription,
+                    ),
+                    onPressed: (_) => unawaited(
+                      _pickProfile(context, ref, profiles, profile.id),
+                    ),
+                  ),
+                ],
+              ),
+              SettingsSection(
                 title: Text(l10n.settingsPluginsSectionTitle),
                 tiles: [
                   for (var i = 0; i < items.length; i++)
@@ -114,6 +139,29 @@ class PluginsSettingsPage extends ConsumerWidget {
                     ref: ref,
                     entry: entry,
                   ),
+              SettingsSection(
+                title: Text(l10n.settingsPluginsExternalSectionTitle),
+                tiles: [
+                  SettingsTile.navigation(
+                    key: const Key('settings-plugin-import'),
+                    title: Text(l10n.settingsPluginsImportAction),
+                    description: Text(l10n.settingsPluginsExternalDescription),
+                    onPressed: (_) =>
+                        unawaited(_importExternalPackage(context, ref)),
+                  ),
+                  for (final record in externalPlugins)
+                    SettingsTile.navigation(
+                      key: Key(
+                        'settings-external-plugin-${record.directory.id}',
+                      ),
+                      title: Text(record.directory.localizedName(locale)),
+                      titleDescription: Text(record.directory.id),
+                      onPressed: (_) => unawaited(
+                        _confirmUninstallExternal(context, ref, record, locale),
+                      ),
+                    ),
+                ],
+              ),
             ],
           );
         },
@@ -165,6 +213,180 @@ class _PluginLeadingIcon extends StatelessWidget {
         height: 29,
         child: Icon(icon, size: 18, color: color),
       ),
+    );
+  }
+}
+
+String? _localizedText(Map<String, String>? values, String locale) {
+  if (values == null || values.isEmpty) return null;
+  final language = locale.split('-').first;
+  return values[locale] ??
+      values['zh-CN'] ??
+      values['en-US'] ??
+      values.entries
+          .where((entry) => entry.key.split('-').first == language)
+          .map((entry) => entry.value)
+          .firstOrNull ??
+      values.values.first;
+}
+
+Future<void> _pickProfile(
+  BuildContext context,
+  WidgetRef ref,
+  Map<String, PluginProfile> profiles,
+  String currentId,
+) async {
+  final l10n = context.l10n;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final selected = await showAppDialog<String>(
+    context: context,
+    maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,
+    builder: (dialogContext) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.settingsPluginsProfilePickerTitle,
+          style: dialogContext.theme.typography.body.lg,
+        ),
+        const SizedBox(height: Spacing.md),
+        for (final entry in profiles.entries) ...[
+          FButton(
+            key: Key('plugin-profile-${entry.key}'),
+            variant: FButtonVariant.ghost,
+            onPress: () => Navigator.of(dialogContext).pop(entry.key),
+            child: Text(
+              '${_localizedText(entry.value.name, locale) ?? entry.key}'
+              '${entry.key == currentId ? ' ✓' : ''}',
+            ),
+          ),
+          if (entry.value.description != null)
+            Padding(
+              padding: const EdgeInsets.only(left: Spacing.md),
+              child: Text(
+                _localizedText(entry.value.description, locale) ?? '',
+                style: dialogContext.theme.typography.body.xs,
+              ),
+            ),
+        ],
+        const SizedBox(height: Spacing.xl),
+        DialogActionRow(
+          actions: [
+            DialogActionButton(
+              label: l10n.commonCancel,
+              variant: FButtonVariant.ghost,
+              onPress: () => Navigator.of(dialogContext).pop(),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+  if (selected == null || !context.mounted) return;
+  await ref.read(pluginProfileSelectionProvider.notifier).select(selected);
+  ref.invalidate(pluginsListProvider);
+  ref.invalidate(skillsListProvider);
+  ref.invalidate(connectorsListProvider);
+  ref.invalidate(surfaceLayoutsProvider);
+}
+
+Future<void> _importExternalPackage(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  try {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const <String>['json'],
+    );
+    if (files.isEmpty) return;
+    final bytes = await files.first.readAsBytes();
+    final parsed = await const ExternalPluginPackageCodec().parse(
+      utf8.decode(bytes),
+    );
+    final package = parsed.package;
+    if (package == null) {
+      if (context.mounted) {
+        await Toast.show(context, l10n.settingsPluginsImportFailed);
+      }
+      return;
+    }
+    final status = await ref
+        .read(externalPluginsProvider.notifier)
+        .install(package.directory, assets: package.assets);
+    if (status == ExternalPluginInstallStatus.installed ||
+        status == ExternalPluginInstallStatus.updated) {
+      ref.invalidate(pluginsListProvider);
+      if (context.mounted) {
+        await Toast.show(
+          context,
+          l10n.settingsPluginsImportSuccess(
+            package.directory.localizedName(locale),
+          ),
+        );
+      }
+    } else {
+      if (context.mounted) {
+        await Toast.show(context, l10n.settingsPluginsImportFailed);
+      }
+    }
+  } catch (_) {
+    if (context.mounted) {
+      await Toast.show(context, l10n.settingsPluginsImportFailed);
+    }
+  }
+}
+
+Future<void> _confirmUninstallExternal(
+  BuildContext context,
+  WidgetRef ref,
+  ExternalPluginRecord record,
+  String locale,
+) async {
+  final l10n = context.l10n;
+  final name = record.directory.localizedName(locale);
+  final confirmed =
+      await showAppDialog<bool>(
+        context: context,
+        maxWidth: LayoutScaleResolver.dialogStandardMaxWidth,
+        builder: (dialogContext) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.settingsPluginsUninstallTitle(name),
+              style: dialogContext.theme.typography.body.lg,
+            ),
+            const SizedBox(height: Spacing.md),
+            Text(l10n.settingsPluginsUninstallMessage),
+            const SizedBox(height: Spacing.xl),
+            DialogActionRow(
+              actions: [
+                DialogActionButton(
+                  label: l10n.commonCancel,
+                  variant: FButtonVariant.ghost,
+                  onPress: () => Navigator.of(dialogContext).pop(false),
+                ),
+                DialogActionButton(
+                  label: l10n.settingsPluginsUninstallAction,
+                  onPress: () => Navigator.of(dialogContext).pop(true),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ) ??
+      false;
+  if (!confirmed || !context.mounted) return;
+  final removed = await ref
+      .read(externalPluginsProvider.notifier)
+      .uninstall(record.directory.id);
+  ref.invalidate(pluginsListProvider);
+  if (context.mounted) {
+    await Toast.show(
+      context,
+      removed
+          ? l10n.settingsPluginsUninstallDone
+          : l10n.settingsPluginsUninstallFailed,
     );
   }
 }

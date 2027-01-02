@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_permissions.dart';
@@ -20,9 +23,10 @@ class ExternalPluginsController extends Notifier<List<ExternalPluginRecord>> {
       state.any((record) => record.directory.id == pluginId);
 
   Future<ExternalPluginInstallStatus> install(
-    PluginDirectoryItem directory,
-  ) async {
-    final status = _validate(directory);
+    PluginDirectoryItem directory, {
+    Map<String, String> assets = const <String, String>{},
+  }) async {
+    final status = _validate(directory, assets);
     if (status != null) return status;
 
     final existingIndex = state.indexWhere(
@@ -33,6 +37,7 @@ class ExternalPluginsController extends Notifier<List<ExternalPluginRecord>> {
       directory: directory,
       enabled: previous?.enabled ?? true,
       revision: (previous?.revision ?? 0) + 1,
+      assets: Map<String, String>.unmodifiable(assets),
       installedAt: previous?.installedAt ?? DateTime.now().toUtc(),
     );
     final next = List<ExternalPluginRecord>.of(state);
@@ -67,7 +72,10 @@ class ExternalPluginsController extends Notifier<List<ExternalPluginRecord>> {
     return true;
   }
 
-  ExternalPluginInstallStatus? _validate(PluginDirectoryItem directory) {
+  ExternalPluginInstallStatus? _validate(
+    PluginDirectoryItem directory,
+    Map<String, String> assets,
+  ) {
     if (BundledPluginCatalog.items.any((item) => item.id == directory.id)) {
       return ExternalPluginInstallStatus.reservedId;
     }
@@ -77,11 +85,27 @@ class ExternalPluginsController extends Notifier<List<ExternalPluginRecord>> {
       return ExternalPluginInstallStatus.invalid;
     }
     final contributions = directory.contributions;
-    if (contributions.assets.isNotEmpty ||
-        contributions.layoutTemplates.isNotEmpty ||
+    if (contributions.layoutTemplates.isNotEmpty ||
         contributions.skills.isNotEmpty ||
         contributions.connectors.isNotEmpty) {
       return ExternalPluginInstallStatus.invalid;
+    }
+    for (final asset in contributions.assets) {
+      final content = assets[asset.path];
+      if (content == null || !_isSafeRelativePath(asset.path)) {
+        return ExternalPluginInstallStatus.invalid;
+      }
+      final expected = asset.sha256?.trim().toLowerCase();
+      if (expected != null && expected.isNotEmpty) {
+        final actual = sha256.convert(utf8.encode(content)).toString();
+        if (actual != expected) return ExternalPluginInstallStatus.invalid;
+      }
+    }
+    for (final component in contributions.components) {
+      final entry = component.render?['entry'];
+      if (entry is String && entry.isNotEmpty && !assets.containsKey(entry)) {
+        return ExternalPluginInstallStatus.invalid;
+      }
     }
     if (pluginContributionPermissionViolations(
       contributions: contributions,
@@ -90,6 +114,14 @@ class ExternalPluginsController extends Notifier<List<ExternalPluginRecord>> {
       return ExternalPluginInstallStatus.invalid;
     }
     return null;
+  }
+
+  bool _isSafeRelativePath(String path) {
+    final backslash = String.fromCharCode(0x5c);
+    if (path.isEmpty || path.startsWith('/') || path.contains(backslash)) {
+      return false;
+    }
+    return path.split('/').every((part) => part.isNotEmpty && part != '..');
   }
 
   Future<void> _persist(List<ExternalPluginRecord> next) async {

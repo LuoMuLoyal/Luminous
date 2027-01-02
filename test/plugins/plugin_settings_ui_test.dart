@@ -1,10 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/storage/kv_store.dart';
-import 'package:luminous/features/plugins/data/plugin_settings_store.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/pages/list.dart';
+import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 
 import '../helpers/kv_test_store.dart';
@@ -146,6 +149,51 @@ void main() {
         KvStore.instance,
       ).read(_pluginId, _directoryItem().contributions.settings[3]),
       12,
+    );
+  });
+
+  testWidgets('switches plugin profile from settings', (tester) async {
+    await pumpPage(tester);
+    expect(find.text('默认组合'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings-plugin-profile-tile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plugin-profile-minimal')));
+    await tester.pumpAndSettle();
+    expect(find.text('精简组合'), findsOneWidget);
+    expect(
+      KvStore.instance.getOrNull<String>(PrefKeys.pluginProfileId),
+      'minimal',
+    );
+  });
+
+  testWidgets('lists and uninstalls an external plugin', (tester) async {
+    final record = ExternalPluginRecord(
+      directory: _directoryItem(),
+      enabled: true,
+      revision: 1,
+      installedAt: DateTime.utc(2027, 1, 1),
+    );
+    await KvStore.instance.set(
+      ExternalPluginStore.storageKey,
+      jsonEncode([record.toJson()]),
+    );
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPage(tester);
+    final tile = find.byKey(const Key('settings-external-plugin-$_pluginId'));
+    expect(tile, findsOneWidget);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('卸载「设置演示」？'), findsOneWidget);
+    await tester.tap(find.text('卸载'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('settings-external-plugin-$_pluginId')),
+      findsNothing,
+    );
+    expect(
+      KvStore.instance.getOrNull<String>(ExternalPluginStore.storageKey),
+      isNot(contains(_pluginId)),
     );
   });
 }

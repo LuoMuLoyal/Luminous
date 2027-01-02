@@ -17,6 +17,8 @@ description: Flutter 客户端的产品事实、架构决策与操作手册，�
 - [覆盖率与弃权](explanation/coverage-and-abstention.md) — 缺失如何表示、覆盖率如何传递、何时弃权
 - [检索与知识底座](explanation/retrieval-and-knowledge-bases.md) — 双图谱、检索范式、确定性入图、命题级溯源
 - [可编排表面](explanation/composable-surfaces.md) — 组件注册、布局持久化、乐观并发、生成式准入
+- [插件架构与边界](explanation/plugin-architecture.md) — 可撤销插件内核、清单贡献、profile/bundle 与可执行插件边界
+
 - [项目治理](explanation/project-governance.md) — 治理机制与阶段总纲
 - [AI 开发工作流](explanation/ai-development-workflow.md) — MCP、app-side AI seam、flag、CI env
 - [动画分级体系](explanation/motion-hierarchy.md) — 动效分层与降级
