@@ -12,8 +12,9 @@ import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
+import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
-import 'package:luminous/features/scan/presentation/providers/data_access.dart';
+import 'package:luminous/features/scan/presentation/providers/ocr.dart';
 import 'package:luminous/features/scan/presentation/utils/box_scan_handlers.dart';
 import 'package:luminous/features/scan/presentation/widgets/box_scan_preview.dart';
 import 'package:luminous/features/scan/presentation/widgets/dialogs/recognize_dialog.dart';
@@ -29,9 +30,9 @@ const _ocrScanActionId = 'scan.ocr';
 Future<void> showMedicineBoxScanSheet(BuildContext context) async {
   final l10n = context.l10n;
   final container = ProviderScope.containerOf(context);
-  final ocrEnabled = container.read(
-    pluginActionEnabledProvider(_ocrScanActionId),
-  );
+  final ocrEnabled =
+      container.read(pluginActionEnabledProvider(_ocrScanActionId)) &&
+      container.read(pluginActionHandlerProvider(_ocrScanActionId)) != null;
   if (!ocrEnabled) {
     await _startPhotoScan(context, MedicineScanMethod.ai);
     return;
@@ -105,9 +106,9 @@ Future<void> _startPhotoScan(
   // photo first.
   if (method == MedicineScanMethod.ocr) {
     final container = ProviderScope.containerOf(context);
-    final modelManager = await container.read(ocrModelManagerProvider.future);
+    final ocrService = container.read(ocrServiceProvider);
 
-    if (!modelManager.isModelAvailable()) {
+    if (!await ocrService.hasModels()) {
       if (!context.mounted) return;
       final shouldDownload = await showModelDownloadDialog(context, l10n);
       if (shouldDownload != true || !context.mounted) return;
@@ -115,7 +116,7 @@ Future<void> _startPhotoScan(
       // Download models with a progress overlay.
       showProcessingOverlay(context, MedicineScanMethod.ocr);
       try {
-        await modelManager.downloadModels();
+        await ocrService.downloadModels();
       } catch (e, st) {
         appTalker.error('OCR model download failed: $e', e, st);
         if (context.mounted) {
@@ -131,9 +132,8 @@ Future<void> _startPhotoScan(
       if (context.mounted) dismissOverlay(context);
     }
 
-    final ocrEngine = await container.read(paddleOcrProvider.future);
     try {
-      await ocrEngine.ensureInitialized();
+      await ocrService.ensureInitialized();
     } catch (e, st) {
       appTalker.warning('OCR engine init failed (ABI pre-check): $e', e, st);
       if (context.mounted) {

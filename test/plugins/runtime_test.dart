@@ -1,0 +1,180 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luminous/app/composition/components/registry.dart';
+import 'package:luminous/core/composition/composition.dart';
+import 'package:luminous/features/plugins/data/bundled_catalog.dart';
+import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
+import 'package:luminous/features/plugins/presentation/providers/list.dart';
+import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
+import 'package:luminous/features/scan/presentation/providers/ocr.dart';
+import 'package:luminous/features/shell/domain/entities/nav_config.dart';
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
+
+List<PluginListEntry> _entries({Set<String> disabled = const <String>{}}) {
+  return [
+    for (final item in BundledPluginCatalog.items)
+      PluginListEntry(
+        directory: item,
+        enabled: item.defaultEnabled && !disabled.contains(item.id),
+      ),
+  ];
+}
+
+List<Override> _overrides({Set<String> disabled = const <String>{}}) {
+  return [
+    ...compositionProviderOverrides(),
+    pluginsListProvider.overrideWith(
+      (ref) async => _entries(disabled: disabled),
+    ),
+  ];
+}
+
+Future<ProviderContainer> _container({
+  Set<String> disabled = const <String>{},
+}) async {
+  final container = ProviderContainer(
+    overrides: _overrides(disabled: disabled),
+  );
+  addTearDown(container.dispose);
+  await container.read(pluginsListProvider.future);
+  return container;
+}
+
+void main() {
+  test('tabs and host routes derive from enabled plugin manifests', () async {
+    final container = await _container();
+    final tabs = container.read(activePluginTabsProvider);
+    expect(tabs.map((entry) => entry.tab.id), [
+      'today',
+      'record',
+      'medicine',
+      'review',
+      'mine',
+      'assistant',
+    ]);
+    expect(tabs.last.tab.defaultVisible, isFalse);
+    expect(container.read(activeTabRegistryProvider).map((tab) => tab.path), [
+      '/',
+      '/record',
+      '/medicine',
+      '/review',
+      '/mine',
+      '/assistant',
+    ]);
+
+    final capabilityPlugins = container
+        .read(pluginBindingsProvider)
+        .routeBindings
+        .map((binding) => binding.pluginId)
+        .toSet();
+    expect(capabilityPlugins, contains(OfficialPluginIds.settingsCore));
+    expect(capabilityPlugins, contains(OfficialPluginIds.authCore));
+    expect(capabilityPlugins, contains(OfficialPluginIds.pluginsCore));
+  });
+
+  test(
+    'disabling a core plugin withdraws its tab, routes and components',
+    () async {
+      final container = await _container(
+        disabled: {OfficialPluginIds.medicineCore},
+      );
+      expect(
+        container.read(activeTabRegistryProvider).map((tab) => tab.id),
+        isNot(contains(const TabId('medicine'))),
+      );
+      expect(
+        container.read(pluginBindingsProvider).tabBuilder('medicine'),
+        isNull,
+      );
+      expect(
+        container
+            .read(pluginBindingsProvider)
+            .routeBindings
+            .map((binding) => binding.pluginId),
+        isNot(contains(OfficialPluginIds.medicineCore)),
+      );
+      expect(
+        container.read(pluginBindingsProvider).routeBindings.length,
+        lessThan(
+          (await _container())
+              .read(pluginBindingsProvider)
+              .routeBindings
+              .length,
+        ),
+      );
+      expect(
+        container
+            .read(componentRegistryProvider)
+            .find(const ComponentId('drug_box.inventory')),
+        isNull,
+      );
+    },
+  );
+
+  test(
+    'disabling the plugin manager plugin withdraws its host route',
+    () async {
+      final container = await _container(
+        disabled: {OfficialPluginIds.pluginsCore},
+      );
+      expect(
+        container
+            .read(pluginBindingsProvider)
+            .routeBindings
+            .map((binding) => binding.pluginId),
+        isNot(contains(OfficialPluginIds.pluginsCore)),
+      );
+    },
+  );
+
+  test('action contribution and host handler are both reversible', () async {
+    final enabled = await _container();
+    expect(enabled.read(pluginActionEnabledProvider('scan.ocr')), isTrue);
+    expect(enabled.read(pluginActionHandlerProvider('scan.ocr')), isNotNull);
+
+    final disabled = await _container(disabled: {OfficialPluginIds.ocr});
+    expect(disabled.read(pluginActionEnabledProvider('scan.ocr')), isFalse);
+    expect(disabled.read(pluginActionHandlerProvider('scan.ocr')), isNull);
+  });
+
+  test('OCR plugin provides a swap-ready capability service', () async {
+    final container = await _container();
+    final runtime = container.read(pluginRuntimeSyncProvider);
+    expect(runtime.providerOf(ocrServiceToken), OfficialPluginIds.ocr);
+    expect(runtime.service(ocrServiceToken), isNotNull);
+
+    final disabled = await _container(disabled: {OfficialPluginIds.ocr});
+    final disabledRuntime = disabled.read(pluginRuntimeSyncProvider);
+    expect(disabledRuntime.providerOf(ocrServiceToken), isNull);
+    expect(disabledRuntime.maybeService(ocrServiceToken), isNull);
+  });
+
+  test(
+    'plugin kernel active set mirrors enabled host plugin modules',
+    () async {
+      final container = await _container();
+      final runtime = container.read(pluginRuntimeSyncProvider);
+      expect(runtime.isActive(OfficialPluginIds.todayCore), isTrue);
+      expect(runtime.isActive(OfficialPluginIds.ocr), isTrue);
+      expect(runtime.isActive(OfficialPluginIds.safetyTip), isFalse);
+
+      final disabled = await _container(
+        disabled: {OfficialPluginIds.todayCore},
+      );
+      final disabledRuntime = disabled.read(pluginRuntimeSyncProvider);
+      expect(disabledRuntime.isActive(OfficialPluginIds.todayCore), isFalse);
+    },
+  );
+
+  test('isolated container without overrides still boots bundled tabs', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(activeTabRegistryProvider), isNotEmpty);
+    expect(
+      container.read(pluginBindingsProvider).tabBuilder('today'),
+      isNotNull,
+    );
+  });
+}

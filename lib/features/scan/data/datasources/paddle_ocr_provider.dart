@@ -6,6 +6,7 @@ import 'package:luminous/core/network/app_log.dart';
 import 'package:luminous/features/scan/data/datasources/ocr_model_manager.dart';
 import 'package:luminous/features/scan/domain/entities/ocr_error.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
+import 'package:luminous/features/scan/domain/services/ocr.dart';
 import 'package:paddle_ocr_native/paddle_ocr_native.dart';
 
 /// Thin wrapper over [PaddleOcr] that converts results to domain types.
@@ -104,3 +105,47 @@ final paddleOcrProvider = FutureProvider<PaddleOcrEngine>((ref) async {
   });
   return engine;
 });
+
+/// Plugin-provided [OcrService] backed by the native PaddleOCR engine.
+class PaddleOcrService implements OcrService {
+  Future<OcrModelManager>? _models;
+  Future<PaddleOcrEngine>? _engine;
+
+  Future<OcrModelManager> _manager() => _models ??= OcrModelManager.create();
+
+  Future<PaddleOcrEngine> _engineInstance() async {
+    final existing = _engine;
+    if (existing != null) return existing;
+    final created = _manager().then(PaddleOcrEngine.new);
+    _engine = created;
+    return created;
+  }
+
+  @override
+  Future<bool> hasModels() async => (await _manager()).isModelAvailable();
+
+  @override
+  Future<void> downloadModels() async {
+    await (await _manager()).downloadModels();
+  }
+
+  @override
+  Future<void> ensureInitialized() async {
+    await (await _engineInstance()).ensureInitialized();
+  }
+
+  @override
+  Future<List<OcrTextBlock>> recognize(String imagePath) async {
+    return (await _engineInstance()).recognize(imagePath);
+  }
+
+  Future<void> dispose() async {
+    final engine = _engine;
+    if (engine == null) return;
+    try {
+      await (await engine).dispose();
+    } catch (e, st) {
+      appLog.warning('PaddleOcrService dispose error: $e', e, st);
+    }
+  }
+}

@@ -139,6 +139,23 @@ abstract class PluginAssetContribution with _$PluginAssetContribution {
 }
 
 @freezed
+abstract class PluginTabContribution with _$PluginTabContribution {
+  const factory PluginTabContribution({
+    required String id,
+    required String path,
+    required Map<String, String> title,
+    String? icon,
+    int? order,
+    @Default(true) bool defaultVisible,
+    @Default(false) bool special,
+    @Default(false) bool public,
+  }) = _PluginTabContribution;
+
+  factory PluginTabContribution.fromJson(Map<String, Object?> json) =>
+      _$PluginTabContributionFromJson(json);
+}
+
+@freezed
 abstract class PluginRouteContribution with _$PluginRouteContribution {
   const factory PluginRouteContribution({
     required String id,
@@ -192,6 +209,7 @@ abstract class PluginContributions with _$PluginContributions {
     List<PluginSettingContribution> settings,
     @Default(<Map<String, Object?>>[]) List<Map<String, Object?>> models,
     @Default(<PluginAssetContribution>[]) List<PluginAssetContribution> assets,
+    @Default(<PluginTabContribution>[]) List<PluginTabContribution> tabs,
     @Default(<PluginRouteContribution>[]) List<PluginRouteContribution> routes,
     @Default(<PluginActionContribution>[])
     List<PluginActionContribution> actions,
@@ -214,6 +232,7 @@ extension PluginContributionsX on PluginContributions {
       settings.isEmpty &&
       models.isEmpty &&
       assets.isEmpty &&
+      tabs.isEmpty &&
       routes.isEmpty &&
       actions.isEmpty;
 
@@ -324,4 +343,21 @@ abstract final class OfficialPluginIds {
   static const medicineCore = 'luminous.medicine-core';
   static const reviewCore = 'luminous.review-core';
   static const mineCore = 'luminous.mine-core';
+  static const assistantCore = 'luminous.assistant-core';
+  static const authCore = 'luminous.auth-core';
+  static const onboardingCore = 'luminous.onboarding-core';
+  static const shellCore = 'luminous.shell-core';
+  static const customizerCore = 'luminous.customizer-core';
+  static const settingsCore = 'luminous.settings-core';
+  static const pluginsCore = 'luminous.plugins-core';
+  static const connectorsCore = 'luminous.connectors-core';
+  static const skillsCore = 'luminous.skills-core';
+  static const runnersCore = 'luminous.runners-core';
+  static const channelsCore = 'luminous.channels-core';
+  static const modelsCore = 'luminous.models-core';
+  static const notificationCore = 'luminous.notification-core';
+  static const legalCore = 'luminous.legal-core';
+  static const clinicCore = 'luminous.clinic-core';
+  static const searchCore = 'luminous.search-core';
+  static const healthDataCore = 'luminous.health-data-core';
 }

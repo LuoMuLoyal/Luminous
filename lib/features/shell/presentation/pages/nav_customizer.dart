@@ -17,6 +17,7 @@ import 'package:luminous/core/widgets/layout/page_scaffold.dart';
 import 'package:luminous/core/widgets/layout/responsive_content_frame.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/domain/services/nav_rules.dart';
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/features/shell/presentation/providers/nav_config.dart';
 import 'package:luminous/features/shell/presentation/providers/nav_draft.dart';
 import 'package:luminous/features/shell/presentation/tab.dart';
@@ -155,11 +156,17 @@ class _NavCustomizerPageState extends ConsumerState<NavCustomizerPage> {
   }
 
   bool _isDirty(NavConfig saved, NavConfig draft) {
+    final definitions = ref.read(activeTabRegistryProvider);
+    final defaultOrder = [for (final tab in definitions) tab.id];
+    final hidden = {
+      for (final tab in definitions)
+        if (!tab.defaultVisible) tab.id,
+    };
     final normalizedSaved = saved.copyWith(
-      tabs: completeNavConfig(saved, shellTabDefaultOrder),
+      tabs: completeNavConfig(saved, defaultOrder, defaultHidden: hidden),
     );
     final normalizedDraft = draft.copyWith(
-      tabs: completeNavConfig(draft, shellTabDefaultOrder),
+      tabs: completeNavConfig(draft, defaultOrder, defaultHidden: hidden),
     );
     return normalizedSaved != normalizedDraft;
   }

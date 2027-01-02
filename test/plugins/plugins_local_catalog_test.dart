@@ -35,6 +35,23 @@ void main() {
       OfficialPluginIds.medicineCore,
       OfficialPluginIds.reviewCore,
       OfficialPluginIds.mineCore,
+      OfficialPluginIds.assistantCore,
+      OfficialPluginIds.authCore,
+      OfficialPluginIds.onboardingCore,
+      OfficialPluginIds.shellCore,
+      OfficialPluginIds.customizerCore,
+      OfficialPluginIds.settingsCore,
+      OfficialPluginIds.pluginsCore,
+      OfficialPluginIds.connectorsCore,
+      OfficialPluginIds.skillsCore,
+      OfficialPluginIds.runnersCore,
+      OfficialPluginIds.channelsCore,
+      OfficialPluginIds.modelsCore,
+      OfficialPluginIds.notificationCore,
+      OfficialPluginIds.legalCore,
+      OfficialPluginIds.clinicCore,
+      OfficialPluginIds.searchCore,
+      OfficialPluginIds.healthDataCore,
     ]);
     expect(
       items
@@ -96,6 +113,7 @@ void main() {
       OfficialPluginIds.medicineCore,
       OfficialPluginIds.reviewCore,
       OfficialPluginIds.mineCore,
+      OfficialPluginIds.assistantCore,
     ]) {
       final item = items.firstWhere((item) => item.id == id);
       expect(item.defaultEnabled, isTrue, reason: '$id 默认开启');
@@ -110,5 +128,7 @@ void main() {
       (item) => item.id == OfficialPluginIds.todayCore,
     );
     expect(todayCore.componentIds, contains('daily.greeting'));
+    expect(todayCore.contributions.tabs.single.id, 'today');
+    expect(todayCore.contributions.tabs.single.path, '/');
   });
 }

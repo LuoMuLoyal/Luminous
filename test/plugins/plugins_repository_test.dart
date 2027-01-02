@@ -94,6 +94,16 @@ lucent.PluginDirectoryResponseItems _directoryItem({
       'assets': <dynamic>[
         {'id': 'layout', 'path': 'layouts/default.json', 'kind': 'layout'},
       ],
+      'tabs': <dynamic>[
+        {
+          'id': 'today',
+          'path': '/',
+          'title': {'zh-CN': '今日', 'en-US': 'Today'},
+          'icon': 'house',
+          'order': 0,
+          'public': true,
+        },
+      ],
       'routes': <dynamic>[
         {
           'id': 'demo.page',
@@ -149,6 +159,9 @@ void main() {
     expect(item.contributions.settings.single.options.single.value, 'a');
     expect(item.contributions.assets.single.id, 'layout');
     expect(item.contributions.assets.single.kind, 'layout');
+    expect(item.contributions.tabs.single.id, 'today');
+    expect(item.contributions.tabs.single.order, 0);
+    expect(item.contributions.tabs.single.public, isTrue);
     expect(item.contributions.routes.single.id, 'demo.page');
     expect(item.contributions.routes.single.path, '/plugin-demo');
     expect(item.contributions.routes.single.public, isTrue);

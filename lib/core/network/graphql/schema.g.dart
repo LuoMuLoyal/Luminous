@@ -249,6 +249,7 @@ class PluginDirectoryResponseItemsContributions {
     required this.rules,
     required this.settings,
     required this.skills,
+    required this.tabs,
     required this.tools,
   });
 
@@ -263,6 +264,7 @@ class PluginDirectoryResponseItemsContributions {
   final List<PluginDirectoryResponseItemsContributionsRules?> rules;
   final List<PluginDirectoryResponseItemsContributionsSettings?> settings;
   final List<PluginDirectoryResponseItemsContributionsSkills?> skills;
+  final List<PluginDirectoryResponseItemsContributionsTabs?> tabs;
   final List<PluginDirectoryResponseItemsContributionsTools?> tools;
 
   factory PluginDirectoryResponseItemsContributions.fromJson(
@@ -348,6 +350,15 @@ class PluginDirectoryResponseItemsContributions {
           (dynamic item) => item == null
               ? null
               : PluginDirectoryResponseItemsContributionsSkills.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
+    tabs: (json['tabs'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsTabs.fromJson(
                   Map<String, dynamic>.from(item as Map),
                 ),
         )
@@ -626,6 +637,43 @@ class PluginDirectoryResponseItemsContributionsSkills {
   );
 }
 
+class PluginDirectoryResponseItemsContributionsTabs {
+  const PluginDirectoryResponseItemsContributionsTabs({
+    this.defaultVisible,
+    this.icon,
+    required this.id,
+    this.order,
+    required this.path,
+    this.public,
+    this.special,
+    required this.title,
+  });
+
+  final bool? defaultVisible;
+  final String? icon;
+  final String id;
+  final int? order;
+  final String path;
+  final bool? public;
+  final bool? special;
+  final Object title;
+
+  factory PluginDirectoryResponseItemsContributionsTabs.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsTabs(
+    defaultVisible: json['defaultVisible'] == null
+        ? null
+        : json['defaultVisible'] as bool,
+    icon: json['icon'] == null ? null : json['icon'] as String,
+    id: json['id'] as String,
+    order: json['order'] == null ? null : json['order'] as int,
+    path: json['path'] as String,
+    public: json['public'] == null ? null : json['public'] as bool,
+    special: json['special'] == null ? null : json['special'] as bool,
+    title: json['title'],
+  );
+}
+
 class PluginDirectoryResponseItemsContributionsTools {
   const PluginDirectoryResponseItemsContributionsTools({
     required this.description,
@@ -843,6 +891,16 @@ abstract final class GraphqlDocuments {
           }
           skills {
             path
+          }
+          tabs {
+            defaultVisible
+            icon
+            id
+            order
+            path
+            public
+            special
+            title
           }
           tools {
             description

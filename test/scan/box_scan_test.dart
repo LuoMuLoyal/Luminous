@@ -10,8 +10,10 @@ import 'package:luminous/app/auth_session_adapter.dart';
 import 'package:luminous/core/composition/plugin_defaults.dart';
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
+import 'package:luminous/features/scan/domain/services/ocr.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';
 import 'package:luminous/features/scan/presentation/providers/entry.dart';
+import 'package:luminous/features/scan/presentation/providers/ocr.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,15 +174,10 @@ void main() {
       ProviderScope(
         overrides: [
           scanRepositoryProvider.overrideWithValue(mockRepo),
-          // Bypass the real OcrModelManager so isModelAvailable() returns true
-          // without touching the file system in widget tests.
-          ocrModelManagerProvider.overrideWithValue(
-            const AsyncValue.data(FakeOcrModelManager(modelsAvailable: true)),
-          ),
-          // Bypass the real PaddleOcr engine (process-wide native singleton)
-          // — the flow is driven by a mock so widget tests never touch the
-          // plugin.
-          paddleOcrProvider.overrideWithValue(AsyncValue.data(mockOcr)),
+          // Capability seam: the OCR plugin normally provides this service;
+          // widget tests inject a fake bound to the mocked engine so native
+          // OCR is never touched.
+          ocrServiceProvider.overrideWithValue(_FakeOcrService(mockOcr)),
           pluginDefaultEnabledProvider.overrideWithValue(
             BundledPluginCatalog.defaultEnabled,
           ),
@@ -512,4 +509,23 @@ class _SignedOutAuthSessionNotifier extends AuthSessionNotifier {
   AuthSessionState build() {
     return const AuthSessionState(isAuthenticated: false, isLoading: false);
   }
+}
+
+class _FakeOcrService implements OcrService {
+  _FakeOcrService(this.engine);
+
+  final MockPaddleOcrEngine engine;
+
+  @override
+  Future<bool> hasModels() async => true;
+
+  @override
+  Future<void> downloadModels() async {}
+
+  @override
+  Future<void> ensureInitialized() => engine.ensureInitialized();
+
+  @override
+  Future<List<OcrTextBlock>> recognize(String imagePath) =>
+      engine.recognize(imagePath);
 }

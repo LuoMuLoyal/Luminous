@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/domain/services/nav_rules.dart';
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/features/shell/presentation/providers/nav_config.dart';
 import 'package:luminous/features/shell/presentation/tab.dart';
 
@@ -25,7 +26,15 @@ class NavDraftController extends Notifier<NavConfig?> {
   /// 凭空出现显得像 bug。
   void begin() {
     final saved = ref.read(navConfigProvider);
-    final completed = completeNavConfig(saved, shellTabDefaultOrder);
+    final definitions = ref.read(activeTabRegistryProvider);
+    final completed = completeNavConfig(
+      saved,
+      [for (final tab in definitions) tab.id],
+      defaultHidden: {
+        for (final tab in definitions)
+          if (!tab.defaultVisible) tab.id,
+      },
+    );
     state = saved.copyWith(tabs: completed);
   }
 
@@ -45,8 +54,16 @@ class NavDraftController extends Notifier<NavConfig?> {
 
   /// 恢复默认并结束草稿（只重置草稿，保存由页面统一提交）。
   Future<void> restoreDefaults() async {
+    final definitions = ref.read(activeTabRegistryProvider);
     state = const NavConfig().copyWith(
-      tabs: completeNavConfig(const NavConfig(), shellTabDefaultOrder),
+      tabs: completeNavConfig(
+        const NavConfig(),
+        [for (final tab in definitions) tab.id],
+        defaultHidden: {
+          for (final tab in definitions)
+            if (!tab.defaultVisible) tab.id,
+        },
+      ),
     );
   }
 
@@ -231,7 +248,9 @@ class NavDraftController extends Notifier<NavConfig?> {
     );
     final resolution = validateNavConfig(
       candidate,
-      knownTabIds: shellTabIds,
+      knownTabIds: {
+        for (final tab in ref.read(activeTabRegistryProvider)) tab.id,
+      },
       isKnownIcon: isKnownTabIcon,
     );
     if (resolution.isAccepted) {
@@ -255,5 +274,17 @@ final navDraftProvider = NotifierProvider<NavDraftController, NavConfig?>(
 final navDraftRowsProvider = Provider<List<ResolvedTab>>((ref) {
   final draft = ref.watch(navDraftProvider);
   if (draft == null) return ref.watch(resolvedNavProvider);
-  return resolveTabs(completeNavConfig(draft, shellTabDefaultOrder));
+  final definitions = ref.watch(activeTabRegistryProvider);
+  return resolveTabs(
+    completeNavConfig(
+      draft,
+      [for (final tab in definitions) tab.id],
+      defaultHidden: {
+        for (final tab in definitions)
+          if (!tab.defaultVisible) tab.id,
+      },
+    ),
+    definitions: definitions,
+    styles: ref.watch(activeTabStylesProvider),
+  );
 });

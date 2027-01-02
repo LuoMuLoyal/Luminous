@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/app/composition/shell/nav_config_sync.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/domain/services/nav_rules.dart';
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/features/shell/presentation/providers/data_access.dart';
 import 'package:luminous/features/shell/presentation/tab.dart';
 
@@ -25,7 +26,9 @@ class NavConfigController extends Notifier<NavConfig> {
     final resolution = validateNavConfig(
       // 校验的是"新配置是否合法"，被拒绝时回退到"当前配置"。
       next,
-      knownTabIds: shellTabIds,
+      knownTabIds: {
+        for (final tab in ref.read(activeTabRegistryProvider)) tab.id,
+      },
       isKnownIcon: isKnownTabIcon,
     );
     if (!resolution.isAccepted) {
@@ -66,8 +69,21 @@ final navConfigProvider = NotifierProvider<NavConfigController, NavConfig>(
 /// "底栏换了顺序、侧栏还是旧顺序"这类只有真机才看得见的偏差。
 final resolvedNavProvider = Provider<List<ResolvedTab>>((ref) {
   final config = ref.watch(navConfigProvider);
-  final completed = completeNavConfig(config, shellTabDefaultOrder);
-  return resolveTabs(completed);
+  final definitions = ref.watch(activeTabRegistryProvider);
+  final defaultOrder = [for (final tab in definitions) tab.id];
+  final completed = completeNavConfig(
+    config,
+    defaultOrder,
+    defaultHidden: {
+      for (final tab in definitions)
+        if (!tab.defaultVisible) tab.id,
+    },
+  );
+  return resolveTabs(
+    completed,
+    definitions: definitions,
+    styles: ref.watch(activeTabStylesProvider),
+  );
 });
 
 /// 底栏 / 侧栏实际渲染的可见 tab。

@@ -1,64 +1,15 @@
 import 'package:go_router/go_router.dart';
-import 'package:luminous/app/composition/plugins/plugin_route_page.dart';
+import 'package:luminous/app/composition/plugins/route_page.dart';
 import 'package:luminous/app/router_helpers.dart';
 import 'package:luminous/core/auth/session_provider.dart';
-import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/router/app_routes.dart';
 import 'package:luminous/core/widgets/common/feedback/route_not_found.dart';
-import 'package:luminous/features/assistant/presentation/pages/page.dart'
-    as assistant_page;
-import 'package:luminous/features/auth/presentation/routes.dart' as auth_routes;
-import 'package:luminous/features/channels/presentation/routes.dart'
-    as channels_routes;
-import 'package:luminous/features/clinic/presentation/routes.dart'
-    as clinic_routes;
-import 'package:luminous/features/connectors/presentation/routes.dart'
-    as connectors_routes;
-import 'package:luminous/features/customizer/presentation/routes.dart'
-    as customizer_routes;
-import 'package:luminous/features/dose/presentation/routes.dart' as dose_routes;
-import 'package:luminous/features/health_data/presentation/routes.dart'
-    as health_data_routes;
-import 'package:luminous/features/legal/presentation/routes.dart'
-    as legal_routes;
-import 'package:luminous/features/medicine/presentation/pages/page.dart';
-import 'package:luminous/features/medicine/presentation/routes.dart'
-    as medicine_routes;
-import 'package:luminous/features/mine/presentation/pages/page.dart';
-import 'package:luminous/features/mine/presentation/routes.dart' as mine_routes;
-import 'package:luminous/features/models/presentation/routes.dart'
-    as models_routes;
-import 'package:luminous/features/notification/presentation/routes.dart'
-    as notification_routes;
 import 'package:luminous/features/onboarding/presentation/providers/data_access.dart';
-import 'package:luminous/features/onboarding/presentation/routes.dart'
-    as onboarding_routes;
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
-import 'package:luminous/features/plugins/presentation/routes.dart'
-    as plugins_routes;
-import 'package:luminous/features/record/presentation/pages/page.dart';
-import 'package:luminous/features/record/presentation/routes.dart'
-    as record_routes;
-import 'package:luminous/features/reminder/presentation/routes.dart'
-    as reminder_routes;
-import 'package:luminous/features/review/presentation/pages/detail.dart';
-import 'package:luminous/features/review/presentation/pages/page.dart';
-import 'package:luminous/features/runners/presentation/routes.dart'
-    as runners_routes;
-import 'package:luminous/features/safety/presentation/routes.dart'
-    as safety_routes;
-import 'package:luminous/features/scan/presentation/routes.dart' as scan_routes;
-import 'package:luminous/features/search/presentation/providers/search_routes.dart'
-    as search_routes;
-import 'package:luminous/features/settings/presentation/routes.dart'
-    as settings_routes;
+import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/shell/presentation/page.dart';
-import 'package:luminous/features/shell/presentation/routes.dart'
-    as shell_routes;
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/features/shell/presentation/tab_branch_container.dart';
-import 'package:luminous/features/skills/presentation/routes.dart'
-    as skills_routes;
-import 'package:luminous/features/today/presentation/pages/page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -114,9 +65,11 @@ const _publicRoutePrefixes = <String>[
 bool isPublicLocation(
   String location, {
   Iterable<String> extraPublicPrefixes = const [],
+  Iterable<String> extraPublicRootRoutes = const [],
 }) =>
     _publicRoutePrefixes.any((prefix) => location.startsWith(prefix)) ||
     extraPublicPrefixes.any(location.startsWith) ||
+    extraPublicRootRoutes.contains(location) ||
     _publicRootRoutes.contains(location);
 
 /// Top-level routes that can be visited while signed out so the user can
@@ -156,10 +109,16 @@ const _publicRootRoutes = <String>[
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final pluginRoutes = ref.watch(pluginRoutesProvider);
+  final pluginTabs = ref.watch(activePluginTabsProvider);
+  final hostRoutes = ref.watch(pluginHostRoutesProvider);
   final publicPluginPrefixes = [
     for (final resolved in pluginRoutes)
       if (resolved.route.public) resolved.route.path,
   ];
+  final publicPluginRootRoutes = {
+    for (final active in pluginTabs)
+      if (active.tab.public) active.tab.path,
+  };
   return GoRouter(
     // First launch opens the onboarding flow before any tab or auth prompt.
     initialLocation: ref.read(onboardingRepositoryProvider).isCompleted
@@ -183,6 +142,7 @@ GoRouter appRouter(Ref ref) {
       final isPublicRoute = isPublicLocation(
         location,
         extraPublicPrefixes: publicPluginPrefixes,
+        extraPublicRootRoutes: publicPluginRootRoutes,
       );
 
       // Public routes (including the main shell tabs) are accessible without
@@ -204,154 +164,48 @@ GoRouter appRouter(Ref ref) {
       onGoHome: (context) => context.go(Routes.home),
     ),
     routes: [
-      StatefulShellRoute(
-        builder: (context, state, navigationShell) =>
-            ShellPage(navigationShell: navigationShell),
-        // Custom branch container: M3 fade-through when switching tabs
-        // (incoming branch fades in + scales up, outgoing fades out), while
-        // keeping IndexedStack semantics (branches stay mounted, non-current
-        // branches stay offstage for finders/tests). See
-        // ShellTabBranchContainer for details.
-        navigatorContainerBuilder: (context, navigationShell, children) =>
-            ShellTabBranchContainer(
-              navigationShell: navigationShell,
-              children: children,
-            ),
-        // Branches load on demand: a branch is built the first time its tab is
-        // opened and stays mounted afterwards, so only that first switch pays the
-        // tab's widget-tree build. `preload: true` on the branches removes that
-        // first-switch cost but builds all five tab trees during startup — tried
-        // and deliberately dropped in favour of a lighter cold start.
-        // Tab roots use `NoTransitionPage` on purpose: the branch switch is
-        // animated by `ShellTabBranchContainer` alone. A `CustomTransitionPage`
-        // here was measured never to play on a tab switch (2026-09-12,
-        // frame-by-frame probe) — the branch's first mount is added at full
-        // opacity and a restored branch reuses its Navigator — so it was dead
-        // configuration that still read as if it owned the tab transition.
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.home,
-                pageBuilder: (context, state) => NoTransitionPage(
-                  key: state.pageKey,
-                  child: const TodayPage(),
-                ),
+      if (pluginTabs.isNotEmpty)
+        StatefulShellRoute(
+          builder: (context, state, navigationShell) =>
+              ShellPage(navigationShell: navigationShell),
+          // Custom branch container: M3 fade-through when switching tabs
+          // (incoming branch fades in + scales up, outgoing fades out), while
+          // keeping IndexedStack semantics (branches stay mounted, non-current
+          // branches stay offstage for finders/tests). See
+          // ShellTabBranchContainer for details.
+          navigatorContainerBuilder: (context, navigationShell, children) =>
+              ShellTabBranchContainer(
+                navigationShell: navigationShell,
+                children: children,
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.record,
-                pageBuilder: (context, state) => NoTransitionPage(
-                  key: state.pageKey,
-                  child: const RecordPage(),
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.medicine,
-                pageBuilder: (context, state) => NoTransitionPage(
-                  key: state.pageKey,
-                  child: const MedicinePage(),
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.review,
-                pageBuilder: (context, state) => NoTransitionPage(
-                  key: state.pageKey,
-                  child: const ReviewPage(),
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.mine,
-                pageBuilder: (context, state) => NoTransitionPage(
-                  key: state.pageKey,
-                  child: const MinePage(),
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.assistant,
-                pageBuilder: (context, state) {
-                  final prompt = state.uri.queryParameters['prompt']?.trim();
-                  return NoTransitionPage(
-                    key: state.pageKey,
-                    child: assistant_page.AssistantPage(
-                      initialPrompt: prompt == null || prompt.isEmpty
-                          ? null
-                          : prompt,
+          // Branches load on demand: a branch is built the first time its tab is
+          // opened and stays mounted afterwards, so only that first switch pays the
+          // tab's widget-tree build. `preload: true` on the branches removes that
+          // first-switch cost but builds all five tab trees during startup — tried
+          // and deliberately dropped in favour of a lighter cold start.
+          // Tab roots use `NoTransitionPage` on purpose: the branch switch is
+          // animated by `ShellTabBranchContainer` alone. A `CustomTransitionPage`
+          // here was measured never to play on a tab switch (2026-09-12,
+          // frame-by-frame probe) — the branch's first mount is added at full
+          // opacity and a restored branch reuses its Navigator — so it was dead
+          // configuration that still read as if it owned the tab transition.
+          branches: [
+            for (final active in pluginTabs)
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: active.tab.path,
+                    pageBuilder: (context, state) => NoTransitionPage(
+                      key: state.pageKey,
+                      child: Builder(builder: active.builder),
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
-      ),
-      // -- full-screen routes (hide tab chrome) --
-      // Generated by go_router_builder from each feature's presentation/routes.dart
-      ...auth_routes.$appRoutes,
-      // `/customize/nav` is static and must win over `/customize/:surface`.
-      ...shell_routes.$appRoutes,
-      ...customizer_routes.$appRoutes,
-      ...record_routes.$appRoutes,
-      ...medicine_routes.$appRoutes,
-      ...safety_routes.$appRoutes,
-      ...reminder_routes.$appRoutes,
-      ...dose_routes.$appRoutes,
-      ...search_routes.$appRoutes,
-      ...mine_routes.$appRoutes,
-      ...settings_routes.$appRoutes,
-      ...connectors_routes.$appRoutes,
-      ...skills_routes.$appRoutes,
-      ...plugins_routes.$appRoutes,
-      ...runners_routes.$appRoutes,
-      ...channels_routes.$appRoutes,
-      ...models_routes.$appRoutes,
-      ...notification_routes.$appRoutes,
-      ...onboarding_routes.$appRoutes,
-      ...scan_routes.$appRoutes,
-      ...health_data_routes.$appRoutes,
-      ...legal_routes.$appRoutes,
-      // -- public shared clinic summary (deep link, no auth required) --
-      ...clinic_routes.$appRoutes,
-      // -- event review detail page (history row tap, requires auth) --
-      GoRoute(
-        path: Routes.reviewDetail,
-        pageBuilder: (context, state) {
-          final eventId = state.pathParameters['eventId'];
-          if (eventId == null) {
-            return slidePage(
-              key: state.pageKey,
-              child: Scaffold(
-                body: Center(
-                  child: Text(context.l10n.commonInvalidLinkMissingEventId),
-                ),
-              ),
-            );
-          }
-          return slidePage(
-            key: state.pageKey,
-            child: ReviewDetailPage(eventId: eventId),
-          );
-        },
-      ),
+          ],
+        ),
+      // -- routes contributed by active builtin host plugins --
+      ...hostRoutes,
       // -- plugin-contributed routes (registered from enabled manifests) --
       for (final resolved in pluginRoutes)
         GoRoute(

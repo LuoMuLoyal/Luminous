@@ -14,6 +14,7 @@ import 'package:luminous/features/scan/domain/services/candidate_merger.dart';
 import 'package:luminous/features/scan/domain/services/candidate_search.dart';
 import 'package:luminous/features/scan/domain/services/medicine_ocr_extractor.dart';
 import 'package:luminous/features/scan/presentation/providers/data_access.dart';
+import 'package:luminous/features/scan/presentation/providers/ocr.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +29,8 @@ Future<List<MedicineMatchResult>> processPhoto(
   final repo = container.read(scanRepositoryProvider);
 
   if (method == MedicineScanMethod.ocr) {
-    final ocrEngine = await container.read(paddleOcrProvider.future);
-    final ocrBlocks = await ocrEngine.recognize(photo.path);
+    final ocrService = container.read(ocrServiceProvider);
+    final ocrBlocks = await ocrService.recognize(photo.path);
     // 候选先按规范化 query 去重（同一批准文号/药名可能从多个文本块重复
     // 提取），减少重复搜索；搜库结果再按稳定药品 id 合并（F-4）。
     final candidates = dedupeCandidates(

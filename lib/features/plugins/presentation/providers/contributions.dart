@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
-import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
+import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 
 /// One route contribution resolved against its owning plugin and component.
 @immutable
@@ -18,15 +18,49 @@ class ResolvedPluginRoute {
   final PluginComponentContribution component;
 }
 
+/// One tab contribution resolved against its owning plugin manifest.
+@immutable
+class ResolvedPluginTab {
+  const ResolvedPluginTab({required this.plugin, required this.tab});
+
+  final PluginDirectoryItem plugin;
+  final PluginTabContribution tab;
+}
+
+/// Enabled plugin tab contributions, validated and ordered by manifest order.
+final pluginTabsProvider = Provider<List<ResolvedPluginTab>>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final indexed = <({int index, ResolvedPluginTab item})>[];
+  final seenIds = <String>{};
+  final seenPaths = <String>{};
+  var index = 0;
+  for (final entry in entries) {
+    if (!entry.enabled) continue;
+    for (final tab in entry.directory.contributions.tabs) {
+      if (!tab.path.startsWith('/') ||
+          tab.path.contains('..') ||
+          !seenIds.add(tab.id) ||
+          !seenPaths.add(tab.path)) {
+        continue;
+      }
+      indexed.add((
+        index: index++,
+        item: ResolvedPluginTab(plugin: entry.directory, tab: tab),
+      ));
+    }
+  }
+  indexed.sort((a, b) {
+    final orderA = a.item.tab.order ?? 1 << 20;
+    final orderB = b.item.tab.order ?? 1 << 20;
+    final byOrder = orderA.compareTo(orderB);
+    return byOrder != 0 ? byOrder : a.index.compareTo(b.index);
+  });
+  return [for (final entry in indexed) entry.item];
+});
+
 /// Enabled plugin route contributions, validated and resolved to a component.
 final pluginRoutesProvider = Provider<List<ResolvedPluginRoute>>((ref) {
-  final asyncEntries = ref.watch(pluginsListProvider);
-  final raw = asyncEntries.asData?.value;
-  final entries =
-      (raw == null ||
-          !raw.any((entry) => !entry.directory.contributions.isEmpty))
-      ? BundledPluginCatalog.entries
-      : raw;
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
   final routes = <ResolvedPluginRoute>[];
   final seenIds = <String>{};
   final seenPaths = <String>{};
@@ -63,13 +97,7 @@ final pluginRoutesProvider = Provider<List<ResolvedPluginRoute>>((ref) {
 final pluginActionsProvider = Provider<Map<String, PluginActionContribution>>((
   ref,
 ) {
-  final asyncEntries = ref.watch(pluginsListProvider);
-  final raw = asyncEntries.asData?.value;
-  final entries =
-      (raw == null ||
-          !raw.any((entry) => !entry.directory.contributions.isEmpty))
-      ? BundledPluginCatalog.entries
-      : raw;
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
   final actions = <String, PluginActionContribution>{};
   for (final entry in entries) {
     if (!entry.enabled) continue;

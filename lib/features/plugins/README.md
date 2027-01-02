@@ -12,14 +12,14 @@ owner: frontend
 
 ## 职责与边界
 
-- 管：插件目录与安装状态、启用确认与权限披露、离线本地目录回退、启用后的 contributes 同步；目录消费 Lucent 下发的完整 `contributions`（组件/布局模板/技能/连接器/工具/规则/设置/模型/资产）与 `network`，本地清单仅作离线回退并校验贡献与权限匹配。
+- 管：插件目录与安装状态、启用确认与权限披露、离线本地目录回退、启用后的 contributes 同步；目录消费 Lucent 下发的完整 `contributions`（组件/布局模板/技能/连接器/工具/规则/设置/模型/资产/tabs/routes/actions）与 `network`，本地清单仅作离线回退并校验贡献与权限匹配；`presentation/providers/runtime.dart` 把启用清单与宿主插件内核同步。
 - 不管：连接器 CRUD（connectors）、技能 CRUD（skills）、表面布局编辑（customizer）。
 
 ## 对外契约
 
 - 路由（presentation/routes.dart）：`/settings/ai/plugins`，由 `lib/app/router.dart` 注册；设置隐私区提供入口。
 - 导出：`presentation/providers/list.dart` 的 `pluginEnabledProvider`；`domain/entities/plugin.dart` 的 `OfficialPluginIds`。
-- 被依赖：scan 读 OCR 插件开关；`app/composition/components/registry.dart` 按已启用插件在清单中声明的 `componentIds` 过滤组件注册表。
+- 被依赖：scan 通过 `scan.ocr` 动作贡献与 `OcrService` 服务 token 消费 OCR 能力；shell 通过 `activePluginTabsProvider` 获取 tab 注册表；`app/composition/components/registry.dart` 按已启用插件在清单中声明的 `componentIds` 过滤组件注册表；`app/router.dart` 挂载 `pluginHostRoutesProvider` 与声明式 `pluginRoutesProvider`。
 
 ## 不变量
 
@@ -32,7 +32,10 @@ owner: frontend
 - `contributes.settings` 为类型化设置项（boolean / string / number / select，带本地化 title/description/defaultValue/options），在插件设置页按启用插件分组渲染，值经 `PluginSettingsStore` 持久化到 `KvStore`（键 `plugin.<id>.settings.<key>`）。
 - `contributes.assets` 声明插件静态资产（id / path / kind / sha256），`PluginAssetLoader` 相对插件根加载并校验 sha256，拒绝绝对路径、反斜杠与 `..` 越界路径。
 - `contributes.actions` 声明插件动作能力（id / 本地化 title/description）；`pluginActionsProvider` 只聚合已启用插件的动作，`pluginActionEnabledProvider(id)` 供宿主入口判断（如 `scan.ocr` 驱动药盒 OCR 入口），禁用即撤销。
-- `contributes.routes` 声明插件页面路由（id / path / title / component / public）；`pluginRoutesProvider` 解析已启用插件的路由与其声明式组件，`appRouter` 动态注册为 `GoRoute` 并随启用态撤销，`public` 路由自动加入未登录可访问前缀。
+- `contributes.tabs` 声明导航 tab（id / path / 本地化 title / icon / order / defaultVisible / special / public）；shell 的 tab 注册表、图标文案、branch 路由与公开前缀均由启用插件实时派生，核心五个 tab 与 assistant 入口都由对应的 `luminous.*-core` 插件贡献。
+- 宿主 feature 以 builtin 插件模块接入：每个插件的 tab 页面、路由表、动作处理器通过 `PluginContext` 注册为可逆效果，随启用态激活/卸载；`app/router.dart` 不再静态 import 各 feature 路由表。
+- `contributes.routes` 声明插件页面路由（id / path / title / component / public）；`pluginRoutesProvider` 解析已启用插件的路由与其声明式组件，`appRouter` 动态注册为 `GoRoute` 并随启用态撤销，`public` 路由自动加入未登录可访问前缀；builtin 路由由 active 宿主动作模块通过 `pluginHostRoutesProvider` 提供。
+- 插件内核（`lib/core/plugins`）提供服务 token / 类型化事件 / 可撤销效果：卸载插件会撤销其服务、事件监听、tab 页面、宿主路由与动作处理器；`luminous.ocr` 以 `OcrService` 能力接缝提供 OCR 实现；其他宿主能力可按同一 token 机制提供与替换。
 - `contributes.components[].render.engine = a2ui` 的组件由组合根按贡献动态注册，用 A2UI v1.0 引擎渲染（支持内联 `messages` 或相对插件根的 `entry` JSON）；内置描述符优先。
 - 布局/技能/连接器/规则同步直接使用目录已解析的 `contributions`，不再重复解析 `plugin.json`。
 - 清单的 `contributes` 必须被自身 `permissions` 覆盖：布局写 surface、技能/连接器/工具/规则按 scope+resource 匹配，组件贡献要求至少一个 `*.read` 权限；不满足时本地目录拒绝加载该清单。

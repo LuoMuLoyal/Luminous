@@ -87,6 +87,8 @@ const List<String> allowedCoreForPresentation = [
   // 组件化组装层：ComponentHost / ComponentId / SurfaceLayout 是纯 UI 数据与渲染，
   // 页面只声明自己是哪个 surface，不直接把 section 列表写在 pages/ 里。
   'lib/core/composition/',
+  // 插件内核：类型化服务/事件/可撤销效果与宿主绑定，纯内存运行时。
+  'lib/core/plugins/',
   // Generated localizations: every page reads its copy from here.
   'lib/l10n/',
   // App-level router seam shared by feature route tables.

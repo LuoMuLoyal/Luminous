@@ -214,6 +214,19 @@ PluginContributions _mapContributions(
           sha256: entry.sha256,
         ),
     ],
+    tabs: [
+      for (final entry in contributions.tabs)
+        PluginTabContribution(
+          id: entry.id,
+          path: entry.path,
+          title: entry.title,
+          icon: entry.icon,
+          order: entry.order,
+          defaultVisible: entry.defaultVisible ?? true,
+          special: entry.special ?? false,
+          public: entry.public ?? false,
+        ),
+    ],
     routes: [
       for (final entry in contributions.routes)
         PluginRouteContribution(

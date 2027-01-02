@@ -310,3 +310,20 @@ flutter:
     - plugins/luminous.review-core/layouts/
     - plugins/luminous.mine-core/
     - plugins/luminous.mine-core/layouts/
+    - plugins/luminous.assistant-core/
+    - plugins/luminous.auth-core/
+    - plugins/luminous.onboarding-core/
+    - plugins/luminous.shell-core/
+    - plugins/luminous.customizer-core/
+    - plugins/luminous.settings-core/
+    - plugins/luminous.plugins-core/
+    - plugins/luminous.connectors-core/
+    - plugins/luminous.skills-core/
+    - plugins/luminous.runners-core/
+    - plugins/luminous.channels-core/
+    - plugins/luminous.models-core/
+    - plugins/luminous.notification-core/
+    - plugins/luminous.legal-core/
+    - plugins/luminous.clinic-core/
+    - plugins/luminous.search-core/
+    - plugins/luminous.health-data-core/

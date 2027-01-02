@@ -286,6 +286,20 @@ class PluginsRemoteDataSource {
               sha256: item.sha256,
             ),
       ],
+      tabs: [
+        for (final item in contributions.tabs)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsTabs(
+              id: item.id,
+              path: item.path,
+              title: _stringMap(item.title),
+              icon: item.icon,
+              order: item.order,
+              defaultVisible: item.defaultVisible,
+              special: item.special,
+              public: item.public,
+            ),
+      ],
       routes: [
         for (final item in contributions.routes)
           if (item != null)

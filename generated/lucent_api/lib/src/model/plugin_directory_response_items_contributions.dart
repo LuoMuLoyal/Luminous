@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_layout_templates.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_tabs.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_assets.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_actions.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_routes.dart';
@@ -46,6 +47,8 @@ class PluginDirectoryResponseItemsContributions {
 
     required this.assets,
 
+    required this.tabs,
+
     required this.routes,
 
     required this.actions,
@@ -79,6 +82,9 @@ class PluginDirectoryResponseItemsContributions {
   @JsonKey(name: r'assets', required: true, includeIfNull: false)
   final List<PluginDirectoryResponseItemsContributionsAssets> assets;
 
+  @JsonKey(name: r'tabs', required: true, includeIfNull: false)
+  final List<PluginDirectoryResponseItemsContributionsTabs> tabs;
+
   @JsonKey(name: r'routes', required: true, includeIfNull: false)
   final List<PluginDirectoryResponseItemsContributionsRoutes> routes;
 
@@ -98,6 +104,7 @@ class PluginDirectoryResponseItemsContributions {
           other.settings == settings &&
           other.models == models &&
           other.assets == assets &&
+          other.tabs == tabs &&
           other.routes == routes &&
           other.actions == actions;
 
@@ -112,6 +119,7 @@ class PluginDirectoryResponseItemsContributions {
       settings.hashCode +
       models.hashCode +
       assets.hashCode +
+      tabs.hashCode +
       routes.hashCode +
       actions.hashCode;
 

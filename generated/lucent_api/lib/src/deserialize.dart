@@ -500,6 +500,7 @@ import 'package:lucent_api/src/model/plugin_directory_response_items_contributio
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_settings.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_settings_options.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_skills.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_tabs.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_tools.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_network.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_permissions.dart';
@@ -2796,6 +2797,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'PluginDirectoryResponseItemsContributionsSkills':
       return PluginDirectoryResponseItemsContributionsSkills.fromJson(
+            value as Map<String, dynamic>,
+          )
+          as ReturnType;
+    case 'PluginDirectoryResponseItemsContributionsTabs':
+      return PluginDirectoryResponseItemsContributionsTabs.fromJson(
             value as Map<String, dynamic>,
           )
           as ReturnType;

@@ -1,32 +1,51 @@
 import 'package:flutter/widgets.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/design/tokens/lucide_icon_bridge.dart';
-import 'package:luminous/core/router/app_routes.dart';
+import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/domain/entities/tab_definition.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 
-/// 注册表里五个 tab 的**路由落点**。
+/// Default tab registry derived from bundled plugin `contributes.tabs`.
 ///
-/// 顺序即 `lib/app/router.dart` 里 `StatefulShellRoute` 的 branch 顺序；
-/// `branchIndex` 必须与实际 branches 列表下标一致，改路由表时同步这里。
-///
-/// 这份表是编译期常量，用户配置改不动它——它回答的是「系统支持哪些 tab」，
-/// 不是「用户挂了哪些 tab」。
-const List<TabDefinition> shellTabRegistry = <TabDefinition>[
-  TabDefinition(id: TabId.today, path: Routes.home, branchIndex: 0),
-  TabDefinition(id: TabId.record, path: Routes.record, branchIndex: 1),
-  TabDefinition(id: TabId.medicine, path: Routes.medicine, branchIndex: 2),
-  TabDefinition(id: TabId.review, path: Routes.review, branchIndex: 3),
-  TabDefinition(id: TabId.mine, path: Routes.mine, branchIndex: 4),
-  TabDefinition(
-    id: TabId.assistant,
-    path: Routes.assistant,
-    branchIndex: 5,
-    defaultVisible: false,
-    isSpecial: true,
-  ),
-];
+/// Runtime navigation uses `activeTabRegistryProvider`, which recomputes the
+/// same list from currently enabled plugins; this synchronous view keeps
+/// isolated shell tests and first-frame lookups deterministic.
+final List<TabDefinition> shellTabRegistry = _deriveBundledTabRegistry();
+
+List<TabDefinition> _deriveBundledTabRegistry() {
+  final collected = <({int index, PluginTabContribution tab})>[];
+  final seenIds = <String>{};
+  final seenPaths = <String>{};
+  var index = 0;
+  for (final entry in BundledPluginCatalog.entries) {
+    if (!entry.enabled) continue;
+    for (final tab in entry.directory.contributions.tabs) {
+      if (!tab.path.startsWith('/') ||
+          tab.path.contains('..') ||
+          !seenIds.add(tab.id) ||
+          !seenPaths.add(tab.path)) {
+        continue;
+      }
+      collected.add((index: index++, tab: tab));
+    }
+  }
+  collected.sort((a, b) {
+    final byOrder = (a.tab.order ?? 1 << 20).compareTo(b.tab.order ?? 1 << 20);
+    return byOrder != 0 ? byOrder : a.index.compareTo(b.index);
+  });
+  return [
+    for (var i = 0; i < collected.length; i++)
+      TabDefinition(
+        id: TabId(collected[i].tab.id),
+        path: collected[i].tab.path,
+        branchIndex: i,
+        defaultVisible: collected[i].tab.defaultVisible,
+        isSpecial: collected[i].tab.special,
+      ),
+  ];
+}
 
 /// 注册表的默认顺序（`completeNavConfig` 用它给新增 tab 定位）。
 final List<TabId> shellTabDefaultOrder = [
@@ -47,6 +66,30 @@ class ShellTabStyle {
     required this.testKey,
     required this.defaultLabel,
   });
+
+  /// Builds runtime style from a manifest tab contribution.
+  factory ShellTabStyle.fromContribution(
+    PluginTabContribution tab, {
+    ShellTabStyle? fallback,
+  }) {
+    final declaredIcon = tab.icon;
+    final resolvedIcon =
+        declaredIcon != null && LucideIconBridge.exists(declaredIcon)
+        ? LucideIconBridge.resolve(declaredIcon, fallback: fallback?.icon)
+        : fallback?.icon;
+    final icon = resolvedIcon ?? SemanticIcons.tabToday;
+    return ShellTabStyle(
+      icon: icon,
+      activeIcon: icon,
+      testKey: tab.id == TabId.review.value
+          ? 'shell-tab-report'
+          : 'shell-tab-${tab.id}',
+      defaultLabel: (l10n) =>
+          _localizedTabTitle(tab.title, l10n.localeName) ??
+          fallback?.defaultLabel(l10n) ??
+          tab.id,
+    );
+  }
 
   final IconData icon;
   final IconData activeIcon;
@@ -98,6 +141,18 @@ class ShellTabStyle {
       defaultLabel: (l10n) => l10n.tabAssistant,
     ),
   };
+}
+
+String? _localizedTabTitle(Map<String, String> title, String localeName) {
+  final exact = title[localeName];
+  if (exact != null) return exact;
+  final language = localeName.split('-').first;
+  for (final entry in title.entries) {
+    if (entry.key == language || entry.key.split('-').first == language) {
+      return entry.value;
+    }
+  }
+  return title['en-US'] ?? (title.isEmpty ? null : title.values.first);
 }
 
 /// 解析完成的 tab：配置 ⊕ 注册表 ⊕ 默认外观，可直接渲染。
@@ -153,11 +208,16 @@ class ResolvedTab {
 ///
 /// 未知 tabId（不在注册表里）直接跳过——**其余 tab 照常渲染**，
 /// 与 `ComponentHost` 跳过未知组件 id 是同一条降级语义。
-List<ResolvedTab> resolveTabs(List<TabPlacement> placements) {
+List<ResolvedTab> resolveTabs(
+  List<TabPlacement> placements, {
+  List<TabDefinition>? definitions,
+  Map<TabId, ShellTabStyle>? styles,
+}) {
+  final registry = definitions ?? shellTabRegistry;
   final result = <ResolvedTab>[];
   for (final placement in placements) {
-    final definition = _definitionOf(placement.tabId);
-    final style = ShellTabStyle.of(placement.tabId);
+    final definition = _definitionOf(placement.tabId, registry);
+    final style = styles?[placement.tabId] ?? ShellTabStyle.of(placement.tabId);
     if (definition == null || style == null) continue;
     result.add(
       ResolvedTab(placement: placement, definition: definition, style: style),
@@ -166,8 +226,8 @@ List<ResolvedTab> resolveTabs(List<TabPlacement> placements) {
   return result;
 }
 
-TabDefinition? _definitionOf(TabId id) {
-  for (final definition in shellTabRegistry) {
+TabDefinition? _definitionOf(TabId id, List<TabDefinition> registry) {
+  for (final definition in registry) {
     if (definition.id == id) return definition;
   }
   return null;

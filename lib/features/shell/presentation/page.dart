@@ -8,6 +8,7 @@ import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
 import 'package:luminous/core/widgets/common/feedback/connectivity_banner.dart';
 import 'package:luminous/features/shell/domain/entities/nav_config.dart';
+import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/features/shell/presentation/providers/nav_config.dart';
 import 'package:luminous/features/shell/presentation/sidebar/desktop.dart';
 import 'package:luminous/features/shell/presentation/tab.dart';
@@ -37,7 +38,8 @@ class ShellPage extends ConsumerWidget {
     final tabs = ref.watch(visibleNavProvider);
     final appearance = ref.watch(navAppearanceProvider);
     final assistantPinned = ref.watch(assistantInVisibleNavProvider);
-    final currentDefinition = shellTabRegistry
+    final tabDefinitions = ref.watch(activeTabRegistryProvider);
+    final currentDefinition = tabDefinitions
         .where((tab) => tab.branchIndex == navigationShell.currentIndex)
         .firstOrNull;
     final hideChrome =

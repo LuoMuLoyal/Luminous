@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luminous/app/composition/components/registry.dart';
-import 'package:luminous/app/composition/plugins/plugin_route_page.dart';
+import 'package:luminous/app/composition/plugins/route_page.dart';
 import 'package:luminous/app/router.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
