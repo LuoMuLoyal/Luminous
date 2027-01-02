@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:json_schema/json_schema.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_compatibility.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_permissions.dart';
 
 /// Loads the in-app `plugins/` index + manifests (offline / Lucent fallback).
 class PluginsLocalCatalog {
@@ -82,6 +83,19 @@ class PluginsLocalCatalog {
       if (!manifestErrors.isValid) {
         throw StateError(
           '$manifestPath failed schema: ${manifestErrors.errors}',
+        );
+      }
+      final contributes = manifestJson['contributes'];
+      final violations = pluginContributionPermissionViolations(
+        contributes: contributes is Map<String, dynamic>
+            ? contributes
+            : const {},
+        permissions: _permissions(manifestJson['permissions']),
+      );
+      if (violations.isNotEmpty) {
+        throw StateError(
+          '$manifestPath declares contributions beyond its permissions: '
+          '${violations.join('; ')}',
         );
       }
 
