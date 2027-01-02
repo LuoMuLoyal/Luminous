@@ -4,6 +4,7 @@ import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
+import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/storage/kv_store.dart';
@@ -63,6 +64,25 @@ final resolvedAuthGatewayProvider = Provider<AuthSessionGateway>((ref) {
   return service;
 }, name: 'resolvedAuthGateway');
 
+/// Resolved offline sync worker from the active plugin runtime.
+final resolvedSyncWorkerProvider = Provider<SyncWorker>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresSyncPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.syncCore,
+  );
+  if (!declaresSyncPlugin) {
+    final worker = createHostSyncWorker(ref);
+    startSyncWorker(worker);
+    ref.onDispose(worker.stop);
+    return worker;
+  }
+  final service = pluginServiceOrNull(ref, syncWorkerToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the sync.worker service');
+  }
+  return service;
+}, name: 'resolvedSyncWorker');
+
 /// Binds core auth/session seams to plugin-provided services in the app root.
 List<Override> pluginServiceProviderOverrides() => [
   lucentSessionStoreProvider.overrideWith(
@@ -70,5 +90,8 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   authSessionGatewayProvider.overrideWith(
     (ref) => ref.watch(resolvedAuthGatewayProvider),
+  ),
+  syncWorkerProvider.overrideWith(
+    (ref) => ref.watch(resolvedSyncWorkerProvider),
   ),
 ];

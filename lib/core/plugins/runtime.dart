@@ -138,6 +138,12 @@ class PluginContext {
     runtime._provide(this, token, service);
   }
 
+  /// Provides a lazily-created service; [create] runs on first resolution and
+  /// is retried after a throw. Unloading removes the entry without resolving.
+  void provideLazy<T>(PluginServiceToken<T> token, T Function() create) {
+    runtime._provideLazy(this, token, create);
+  }
+
   /// Subscribes to a typed event channel until this plugin unloads.
   void listen<T>(PluginEventToken<T> token, void Function(T) listener) {
     final unsubscribe = runtime.events.on(token, listener);
@@ -195,10 +201,25 @@ class PluginActivation {
 }
 
 class _ServiceEntry {
-  _ServiceEntry({required this.pluginId, required this.value});
+  _ServiceEntry.value({required this.pluginId, this.value})
+    : factory = null,
+      _resolved = true;
+
+  _ServiceEntry.lazy({required this.pluginId, required this.factory})
+    : _resolved = false;
 
   final String pluginId;
-  final Object? value;
+  final Object? Function()? factory;
+  Object? value;
+  bool _resolved;
+
+  Object? resolve() {
+    if (_resolved) return value;
+    final resolved = factory!();
+    value = resolved;
+    _resolved = true;
+    return resolved;
+  }
 }
 
 /// Cordis-style plugin kernel: plugin activations, typed services, typed
@@ -299,7 +320,38 @@ class PluginRuntime extends ChangeNotifier {
       );
     }
     final slot = _services.putIfAbsent(token, () => <_ServiceEntry>[]);
-    final entry = _ServiceEntry(pluginId: context.pluginId, value: service);
+    final entry = _ServiceEntry.value(
+      pluginId: context.pluginId,
+      value: service,
+    );
+    _registerServiceEntry(context, token, slot, entry);
+  }
+
+  void _provideLazy<T>(
+    PluginContext context,
+    PluginServiceToken<T> token,
+    T Function() create,
+  ) {
+    if (_activations[context.pluginId]?.context != context) {
+      throw StateError(
+        'Plugin ${context.pluginId} attempted to provide ${token.name} '
+        'outside its active scope',
+      );
+    }
+    final slot = _services.putIfAbsent(token, () => <_ServiceEntry>[]);
+    final entry = _ServiceEntry.lazy(
+      pluginId: context.pluginId,
+      factory: create,
+    );
+    _registerServiceEntry(context, token, slot, entry);
+  }
+
+  void _registerServiceEntry(
+    PluginContext context,
+    PluginServiceToken<dynamic> token,
+    List<_ServiceEntry> slot,
+    _ServiceEntry entry,
+  ) {
     slot.add(entry);
     context.scope.add(() {
       slot.remove(entry);
@@ -326,7 +378,7 @@ class PluginRuntime extends ChangeNotifier {
   T? maybeService<T>(PluginServiceToken<T> token) {
     final slot = _services[token];
     if (slot == null || slot.isEmpty) return null;
-    return slot.last.value as T;
+    return slot.last.resolve() as T?;
   }
 
   /// Current provider value for [token]; throws when missing.

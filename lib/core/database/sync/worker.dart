@@ -9,6 +9,7 @@ import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
+import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
@@ -16,6 +17,10 @@ import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 import '../connection_providers.dart';
 
 part 'worker.g.dart';
+
+/// Typed capability token for the offline pending-sync worker service.
+const PluginServiceToken<SyncWorker> syncWorkerToken =
+    PluginServiceToken<SyncWorker>('sync.worker');
 
 /// Replays pending sync items when network connectivity is restored.
 ///
@@ -33,6 +38,7 @@ class SyncWorker {
     required this.talker,
     Map<String, SyncHandler> handlers = const {},
     Future<List<ConnectivityResult>> Function()? checkConnectivity,
+    this.preferences,
   }) : _handlers = Map.from(handlers),
        _checkConnectivity =
            checkConnectivity ?? Connectivity().checkConnectivity;
@@ -40,6 +46,7 @@ class SyncWorker {
   final PendingSyncDao pendingSyncDao;
   final Dio dio;
   final talker_pkg.Talker talker;
+  final KvStore? preferences;
   final Map<String, SyncHandler> _handlers;
   final Future<List<ConnectivityResult>> Function() _checkConnectivity;
 
@@ -163,8 +170,8 @@ class SyncWorker {
     }
   }
 
-  static bool _isWifiOnlyEnabled() {
-    final preferences = KvStore.tryInstance;
+  bool _isWifiOnlyEnabled() {
+    final preferences = this.preferences ?? KvStore.tryInstance;
     if (preferences == null) return false;
     return preferences.getOrNull<String>(
           PrefKeys.settingsDataStorageSyncPreference,
@@ -341,6 +348,47 @@ class SyncFlushResult {
   bool get shouldRetry => retryable > 0 || error != null;
 }
 
+/// Creates the host sync worker from current app providers.
+///
+/// [watch] is false when called from a lazy plugin service factory outside a
+/// provider build; reads still resolve the same singletons.
+SyncWorker createHostSyncWorker(
+  Ref ref, {
+  KvStore? preferences,
+  bool watch = true,
+}) {
+  final db = watch
+      ? ref.watch(appDatabaseProvider)
+      : ref.read(appDatabaseProvider);
+  final dio =
+      (watch
+              ? ref.watch(lucentDioClientProvider)
+              : ref.read(lucentDioClientProvider))
+          .dio;
+  final talker = watch ? ref.watch(talkerProvider) : ref.read(talkerProvider);
+  return SyncWorker(
+    pendingSyncDao: db.pendingSyncDao,
+    dio: dio,
+    talker: talker,
+    preferences: preferences,
+  );
+}
+
+/// Starts connectivity auto-replay when a Flutter binding is available.
+void startSyncWorker(SyncWorker worker) {
+  // 平台通道只在有 binding 时可用。单元测试、无 UI 的后台容器里没有 binding，
+  // 而 `Connectivity().onConnectivityChanged` 会在订阅回调里直接断言，`try/catch`
+  // 与 `onError` 都拦不住（断言抛在 zone 上）。所以先判断 binding 是否就绪：
+  // 没有就只提供手动 `flush()`，不订阅网络。
+  if (BindingBase.debugBindingType() != null) {
+    unawaited(worker.start());
+  } else {
+    worker.talker.warning(
+      'syncWorker: no Flutter binding, connectivity auto-replay disabled',
+    );
+  }
+}
+
 /// Riverpod provider for [SyncWorker].
 ///
 /// The worker is created lazily and starts listening to connectivity
@@ -348,36 +396,9 @@ class SyncFlushResult {
 /// offline writes.
 @Riverpod(keepAlive: true)
 SyncWorker syncWorker(Ref ref) {
-  final db = ref.watch(appDatabaseProvider);
-  final dio = ref.watch(lucentDioClientProvider).dio;
-  final talker = ref.watch(talkerProvider);
-
-  final worker = SyncWorker(
-    pendingSyncDao: db.pendingSyncDao,
-    dio: dio,
-    talker: talker,
-  );
-
-  // Register handlers — initially empty; repositories register their
-  // own handlers when they come online. This avoids circular dependencies.
-  // See LucentDailyRecordRepository for an example of handler registration.
-
-  // 平台通道只在有 binding 时可用。单元测试、无 UI 的后台容器里没有 binding，
-  // 而 `Connectivity().onConnectivityChanged` 会在订阅回调里直接断言，`try/catch`
-  // 与 `onError` 都拦不住（断言抛在 zone 上）。所以先判断 binding 是否就绪：
-  // 没有就只提供手动 `flush()`，不订阅网络。
-  //
-  // 生产路径第一次访问本 provider 时 binding 一定已初始化（`bootstrap` 里
-  // `WidgetsFlutterBinding.ensureInitialized()` 在 `runApp` 之前）。
-  if (BindingBase.debugBindingType() != null) {
-    unawaited(worker.start());
-  } else {
-    talker.warning(
-      'syncWorker: no Flutter binding, connectivity auto-replay disabled',
-    );
-  }
+  final worker = createHostSyncWorker(ref);
+  startSyncWorker(worker);
   ref.onDispose(worker.stop);
-
   return worker;
 }
 

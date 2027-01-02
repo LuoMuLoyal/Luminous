@@ -7,6 +7,7 @@ import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
@@ -19,6 +20,7 @@ import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../helpers/kv_test_store.dart';
 
@@ -76,6 +78,8 @@ class _MemorySessionStore implements LucentSessionStore {
     this.tokens = tokens;
   }
 }
+
+class _FakeSyncWorker extends Mock implements SyncWorker {}
 
 class _FakeAuthGateway implements AuthSessionGateway {
   @override
@@ -305,4 +309,79 @@ void main() {
       isTrue,
     );
   });
+
+  test(
+    'sync worker is provided by the sync-core plugin and can be replaced',
+    () async {
+      var current = _entries();
+      final fake = _FakeSyncWorker();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.storageCore,
+                bind: (context, ref) {
+                  context.provide(kvStoreToken, const DeferredKvStoreService());
+                },
+              ),
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.syncCore,
+                bind: (context, ref) {
+                  context.provide(syncWorkerToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(syncWorkerProvider), fake), isTrue);
+      expect(
+        container.read(pluginRuntimeSyncProvider).providerOf(syncWorkerToken),
+        OfficialPluginIds.syncCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.syncCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container.read(pluginRuntimeSyncProvider).maybeService(syncWorkerToken),
+        isNull,
+      );
+      Object? error;
+      try {
+        container.read(syncWorkerProvider);
+      } catch (e) {
+        error = e;
+      }
+      expect(error, isNotNull);
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(syncWorkerProvider), fake), isTrue);
+    },
+  );
+
+  test(
+    'default binders register sync worker lazily without resolving it',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => _entries()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      final runtime = container.read(pluginRuntimeSyncProvider);
+      expect(runtime.providerOf(syncWorkerToken), OfficialPluginIds.syncCore);
+    },
+  );
 }

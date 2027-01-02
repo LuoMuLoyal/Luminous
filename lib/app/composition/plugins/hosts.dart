@@ -17,6 +17,11 @@ final List<HostPluginModule> builtinHostPluginModules = <HostPluginModule>[
     id: OfficialPluginIds.storageCore,
     onActivate: (_) {},
   ),
+  CallbackHostPluginModule(
+    id: OfficialPluginIds.syncCore,
+    dependsOn: const [OfficialPluginIds.storageCore],
+    onActivate: (_) {},
+  ),
   todayHostPlugin,
   recordHostPlugin,
   reviewHostPlugin,

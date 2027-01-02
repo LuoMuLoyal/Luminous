@@ -374,4 +374,5 @@ abstract final class OfficialPluginIds {
   static const searchCore = 'luminous.search-core';
   static const healthDataCore = 'luminous.health-data-core';
   static const storageCore = 'luminous.storage-core';
+  static const syncCore = 'luminous.sync-core';
 }

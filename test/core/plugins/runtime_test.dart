@@ -131,6 +131,21 @@ void main() {
     expect(scope.isDisposed, isTrue);
   });
 
+  test('lazy services resolve once and unwind on unload', () {
+    final runtime = PluginRuntime();
+    addTearDown(runtime.dispose);
+    var created = 0;
+    runtime.activate('lazy', (context) {
+      context.provideLazy(_greeting, () => 'lazy-${++created}');
+    });
+    expect(created, 0);
+    expect(runtime.service(_greeting), 'lazy-1');
+    expect(runtime.service(_greeting), 'lazy-1');
+    expect(created, 1);
+    runtime.deactivate('lazy');
+    expect(runtime.maybeService(_greeting), isNull);
+  });
+
   test('emits typed lifecycle events when plugins activate and unload', () {
     final runtime = PluginRuntime();
     addTearDown(runtime.dispose);

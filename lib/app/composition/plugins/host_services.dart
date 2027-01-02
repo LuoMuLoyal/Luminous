@@ -5,6 +5,7 @@ import 'package:luminous/app/auth_session_adapter.dart'
 import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/plugins/runtime.dart';
@@ -37,6 +38,21 @@ class _LazyAuthSessionGateway implements AuthSessionGateway {
   TaskEither<LucentFailure, void> logout() => _delegate.logout();
 }
 
+void _bindSyncService(PluginContext context, Ref ref) {
+  SyncWorker? created;
+  context.provideLazy(syncWorkerToken, () {
+    final worker = createHostSyncWorker(
+      ref,
+      preferences: context.runtime.service(kvStoreToken),
+      watch: false,
+    );
+    startSyncWorker(worker);
+    created = worker;
+    return worker;
+  });
+  context.addDisposer(() => created?.stop());
+}
+
 void _bindAuthServices(PluginContext context, Ref ref) {
   final storage = context.runtime.service(kvStoreToken);
   context
@@ -56,6 +72,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.storageCore,
       bind: _bindStorageService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.syncCore,
+      bind: _bindSyncService,
     ),
     const HostServiceBinding(
       pluginId: OfficialPluginIds.authCore,
