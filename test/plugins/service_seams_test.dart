@@ -34,6 +34,9 @@ import 'package:luminous/core/theme/preference.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
+import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
+    show medicineWorkspaceRepositoryProvider, medicineWorkspaceRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
@@ -125,6 +128,9 @@ class _FakeTodayRepository extends Mock implements TodayRepository {}
 
 class _FakeDailyRecordRepository extends Mock
     implements DailyRecordRepository {}
+
+class _FakeMedicineWorkspaceRepository extends Mock
+    implements MedicineWorkspaceRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1519,4 +1525,84 @@ void main() {
       OfficialPluginIds.recordCore,
     );
   });
+
+  test(
+    'medicine workspace repository is a replaceable medicine-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeMedicineWorkspaceRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.medicineCore,
+                bind: (context, ref) {
+                  context.provide(medicineWorkspaceRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(medicineWorkspaceRepositoryProvider), fake),
+        isTrue,
+      );
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(medicineWorkspaceRepositoryToken),
+        OfficialPluginIds.medicineCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.medicineCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(medicineWorkspaceRepositoryToken),
+        isNull,
+      );
+      expect(
+        () => container.read(medicineWorkspaceRepositoryProvider),
+        throwsA(anything),
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(medicineWorkspaceRepositoryProvider), fake),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'default binders register medicine workspace repository lazily',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => _entries()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(medicineWorkspaceRepositoryToken),
+        OfficialPluginIds.medicineCore,
+      );
+    },
+  );
 }

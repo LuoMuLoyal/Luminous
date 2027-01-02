@@ -50,6 +50,7 @@ owner: frontend
 - `luminous.storage-core` 同时通过 `imageCompressionToken`（`media.image_compression`）提供图片压缩服务；快记/记录编辑/助手/扫描入口改经 `imageCompressionProvider` 按需压缩，数据节省偏好从存储插件服务读取，插件禁用即失效。
 - `luminous.today-core` 通过 `todayRepositoryToken`（`today.repository`）懒提供 `TodayRepository` 今日仪表盘聚合仓库，组合根用 `createHostTodayRepository` 注入各 feature 领域仓库与日志服务，核心 `todayRepositoryProvider` 由插件服务覆盖解析，禁用插件即撤销。
 - `luminous.record-core` 通过 `recordDailyRepositoryToken`（`record.daily_repository`）懒提供 `DailyRecordRepository`，组合根用 `createHostDailyRecordRepository` 注入数据源、DAO、待同步队列与同步 worker；核心 `dailyRecordRepositoryProvider` 由插件服务覆盖解析，禁用插件即撤销。
+- `luminous.medicine-core` 通过 `medicineWorkspaceRepositoryToken`（`medicine.workspace_repository`）懒提供 `MedicineWorkspaceRepository`，组合根注入健康上下文/剂量日志/提醒仓库与工作区 DAO；核心 `medicineWorkspaceRepositoryProvider` 由插件服务覆盖解析，禁用插件即撤销。
 - `luminous.network-core` 通过 `networkClientFactoryToken` 提供 `LucentClientFactory`；`lucentDioClientProvider` 由组合根覆盖为从插件服务取工厂，保留 baseUrl/locale/session 注入并随配置重建客户端，禁用插件后网络 provider 失效。
 - `luminous.storage-core` 同时通过 `databaseToken`（`storage.database`）懒提供 `AppDatabase`，卸载时关闭数据库；`resolvedDatabaseProvider` 从运行时解析并覆盖核心 `appDatabaseProvider`，DAO 与同步 worker 经其访问本地库。
 - `luminous.storage-core` 通过 `kvStoreToken` 提供本地键值存储服务；`kvStoreProvider` 从活跃插件运行时解析该服务，插件设置、布局缓存、生成缓存与设置存储等消费方经服务访问存储，禁用插件即移除服务。宿主模块可用 `HostServiceBinding` 在插件 scope 内注入/替换服务。

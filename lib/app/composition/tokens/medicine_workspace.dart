@@ -34,12 +34,22 @@ ReminderRepository reminderRepository(Ref ref) {
   return ref.watch(medicineReminderRemoteDataSourceProvider);
 }
 
-@riverpod
-MedicineWorkspaceRepository medicineWorkspaceRepository(Ref ref) {
-  final healthRepo = ref.watch(healthContextRepositoryProvider);
-  final doseLogRepository = ref.watch(doseLogRepositoryProvider);
-  final reminderRepository = ref.watch(reminderRepositoryProvider);
-  final workspaceDao = ref.watch(medicineWorkspaceDaoProvider);
+MedicineWorkspaceRepository createHostMedicineWorkspaceRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final healthRepo = watch
+      ? ref.watch(healthContextRepositoryProvider)
+      : ref.read(healthContextRepositoryProvider);
+  final doseLogRepository = watch
+      ? ref.watch(doseLogRepositoryProvider)
+      : ref.read(doseLogRepositoryProvider);
+  final reminderRepository = watch
+      ? ref.watch(reminderRepositoryProvider)
+      : ref.read(reminderRepositoryProvider);
+  final workspaceDao = watch
+      ? ref.watch(medicineWorkspaceDaoProvider)
+      : ref.read(medicineWorkspaceDaoProvider);
   return LucentMedicineWorkspaceRepository(
     healthRepo: healthRepo,
     doseLogRepository: doseLogRepository,
@@ -48,3 +58,7 @@ MedicineWorkspaceRepository medicineWorkspaceRepository(Ref ref) {
     style: const MedicineWorkspaceStyle(),
   );
 }
+
+@riverpod
+MedicineWorkspaceRepository medicineWorkspaceRepository(Ref ref) =>
+    createHostMedicineWorkspaceRepository(ref);

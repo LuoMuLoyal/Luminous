@@ -9,6 +9,11 @@ import 'package:luminous/app/composition/record/record_access.dart'
     show createHostDailyRecordRepository, dailyRecordRepositoryProvider;
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
+import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
+    show
+        createHostMedicineWorkspaceRepository,
+        medicineWorkspaceRepositoryProvider;
+
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/database/connection_providers.dart';
@@ -28,6 +33,9 @@ import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
+import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
+import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
+    show medicineWorkspaceRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
@@ -110,6 +118,28 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved medicine workspace repository from the active plugin runtime.
+final resolvedMedicineWorkspaceRepositoryProvider =
+    Provider<MedicineWorkspaceRepository>((ref) {
+      final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+      final declaresMedicinePlugin = entries.any(
+        (entry) => entry.directory.id == OfficialPluginIds.medicineCore,
+      );
+      if (!declaresMedicinePlugin) {
+        return createHostMedicineWorkspaceRepository(ref);
+      }
+      final service = pluginServiceOrNull(
+        ref,
+        medicineWorkspaceRepositoryToken,
+      );
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the medicine.workspace_repository service',
+        );
+      }
+      return service;
+    }, name: 'resolvedMedicineWorkspaceRepository');
 
 /// Resolved daily-record repository from the active plugin runtime.
 final resolvedDailyRecordRepositoryProvider = Provider<DailyRecordRepository>((
@@ -376,6 +406,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   dailyRecordRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedDailyRecordRepositoryProvider),
+  ),
+  medicineWorkspaceRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedMedicineWorkspaceRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),
