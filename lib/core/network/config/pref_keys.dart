@@ -55,6 +55,9 @@ abstract final class PrefKeys {
   /// 当前选中的插件 profile id（`plugins/profiles/*.json`）。
   static const pluginProfileId = 'plugins.profile.id';
 
+  /// 本地安装的外部插件记录列表（JSON 数组）。
+  static const pluginExternals = 'plugins.external.installed';
+
   // ── Shell / Navigation ─────────────────────────────────────────────────
 
   /// 底部导航的用户配置（`NavConfig.toJson()`）。

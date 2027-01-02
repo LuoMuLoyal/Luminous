@@ -315,6 +315,20 @@ class PluginInstallState {
   final DateTime updatedAt;
 }
 
+/// Local external plugin installation record persisted in the KV store.
+@freezed
+abstract class ExternalPluginRecord with _$ExternalPluginRecord {
+  const factory ExternalPluginRecord({
+    required PluginDirectoryItem directory,
+    @Default(true) bool enabled,
+    @Default(1) int revision,
+    required DateTime installedAt,
+  }) = _ExternalPluginRecord;
+
+  factory ExternalPluginRecord.fromJson(Map<String, Object?> json) =>
+      _$ExternalPluginRecordFromJson(json);
+}
+
 /// Merged directory + install row for the settings list.
 @immutable
 class PluginListEntry {

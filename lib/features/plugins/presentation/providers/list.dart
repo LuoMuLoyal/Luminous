@@ -2,6 +2,7 @@ import 'package:luminous/core/composition/plugin_defaults.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_dependencies.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
+import 'package:luminous/features/plugins/presentation/providers/externals.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -48,15 +49,26 @@ Future<List<PluginListEntry>> pluginsList(Ref ref) async {
   );
   final byId = {for (final install in installs) install.pluginId: install};
   final composition = ref.watch(pluginCompositionProvider);
+  final externals = ref.watch(externalPluginsProvider);
+  final externalById = {
+    for (final record in externals) record.directory.id: record,
+  };
+  final officialIds = {for (final item in directory) item.id};
+  final merged = [
+    ...directory,
+    for (final record in externals)
+      if (!officialIds.contains(record.directory.id)) record.directory,
+  ];
   return resolvePluginDependencies([
-    for (final item in directory)
+    for (final item in merged)
       PluginListEntry(
         directory: item,
         install: byId[item.id],
-        enabled:
-            byId[item.id]?.enabled ??
-            composition.enabledByPlugin[item.id] ??
-            false,
+        enabled: externalById.containsKey(item.id)
+            ? externalById[item.id]!.enabled
+            : byId[item.id]?.enabled ??
+                  composition.enabledByPlugin[item.id] ??
+                  false,
       ),
   ]);
 }

@@ -4,9 +4,11 @@
 library;
 
 export 'package:luminous/app/composition/plugins/composition.dart';
+export 'package:luminous/app/composition/plugins/externals.dart';
 export 'package:luminous/app/composition/plugins/runtime.dart';
 export 'package:luminous/features/plugins/data/bundled_catalog.dart';
 export 'package:luminous/features/plugins/data/datasources/plugins_local_catalog.dart';
+export 'package:luminous/features/plugins/data/externals.dart';
 export 'package:luminous/features/plugins/data/plugin_assets.dart';
 export 'package:luminous/features/plugins/data/plugin_settings_store.dart';
 export 'package:luminous/features/plugins/data/repositories/plugins.dart';

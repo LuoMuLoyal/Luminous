@@ -43,6 +43,7 @@ owner: frontend
 - `luminous.sync-core` 通过 `syncWorkerToken` 提供 `SyncWorker` 服务；宿主绑定以 `provideLazy` 延迟创建 worker 并注入存储插件的 `KvStore` 服务（Wi-Fi-only 偏好），卸载插件时停止连接监听；同步偏好与待同步队列通过核心 `syncWorkerProvider` 的插件服务覆盖解析。
 - `luminous.auth-core` 通过 `sessionStoreToken` 提供 `LucentSessionStore`、通过 `authGatewayToken` 提供 `AuthSessionGateway`；会话存储使用存储插件的 `KvStore` 服务（web 回退也走该服务），`resolvedAuthGatewayProvider` 经惰性工厂解析 feature 实现；核心 auth providers 通过 `pluginServiceProviderOverrides()` 绑定到运行时服务，禁用插件即撤销。
 - `luminous.storage-core` 通过 `kvStoreToken` 提供本地键值存储服务；`kvStoreProvider` 从活跃插件运行时解析该服务，插件设置、布局缓存、生成缓存与设置存储等消费方经服务访问存储，禁用插件即移除服务。宿主模块可用 `HostServiceBinding` 在插件 scope 内注入/替换服务。
+- 外部声明式插件生命周期：`ExternalPluginStore` 持久化外部插件包到 KV（`plugins.external.installed`），`ExternalPluginsController` 提供 install / setEnabled / uninstall；安装校验保留官方 id、declarative 类型、可移除、权限覆盖与禁止路径型资产贡献；外部插件条目并入 `pluginsListProvider`，启用/禁用实时驱动 tab/路由/动作/设置，插件设置页对开关走外部生命周期分支；卸载删除贡献与持久化记录。
 - 新增 profile/bundle 组合层：`plugins/bundles/*.json` 定义有序插件配置行，`plugins/profiles/*.json` 按顺序堆叠 bundle 并附加 patch（可覆盖 enabled、remove 或挂载插件）；`resolvePluginComposition` 在空行表上逐层解析，默认 profile 与全部官方清单 `defaultEnabled` 一致，`pluginProfileSelectionProvider` 把选择持久化到 KV。启动/列表由 `pluginCompositionProvider` 提供的有效启用表驱动，用户安装开关仍为更高优先级。
 - 清单 `dependencies.plugins` 由 `resolvePluginDependencies` 解析为有效启用态：依赖缺失、被禁用或循环依赖的插件不会激活（`luminous.ocr` 依赖 `luminous.medicine-core`）；禁用被依赖插件时其贡献、路由、tab 与服务一并失效。
 - 清单的 `contributes` 必须被自身 `permissions` 覆盖：布局写 surface、技能/连接器/工具/规则按 scope+resource 匹配，组件贡献要求至少一个 `*.read` 权限；不满足时本地目录拒绝加载该清单。

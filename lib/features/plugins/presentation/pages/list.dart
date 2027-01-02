@@ -18,6 +18,7 @@ import 'package:luminous/features/customizer/presentation/providers/layout_store
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_rules_sync.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
+import 'package:luminous/features/plugins/presentation/providers/externals.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_connector_sync.dart';
@@ -188,6 +189,13 @@ Future<void> _setEnabled(
       ref.invalidate(pluginsListProvider);
       return;
     }
+  }
+
+  final externals = ref.read(externalPluginsProvider.notifier);
+  if (externals.contains(entry.directory.id)) {
+    await externals.setEnabled(entry.directory.id, enabled);
+    ref.invalidate(pluginsListProvider);
+    return;
   }
 
   try {
