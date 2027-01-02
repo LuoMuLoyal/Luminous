@@ -309,7 +309,6 @@
   "profileAvatarRowTitle": "头像",
   "profileAvatarTooLarge": "图片太大，请选择 5 MB 以内的图片",
   "profileAvatarSaveFailed": "头像保存失败",
-
   "settingsLocalModelTitle": "端侧模型",
   "settingsLocalModelEntry": "选择模型",
   "settingsLocalModelEntryHint": "在本机运行，对话不离开设备",
@@ -331,7 +330,6 @@
       }
     }
   },
-
   "settingsConnectorsTitle": "连接器",
   "settingsConnectorsSubtitle": "安装与管理 MCP 外部工具",
   "settingsConnectorsDescription": "已安装的连接器可供助手调用。装好后可在能力详情里看到外部工具。",
@@ -365,8 +363,12 @@
   "settingsConnectorsImportPartialToast": "已导入 {imported} 个，跳过 {skipped} 个",
   "@settingsConnectorsImportPartialToast": {
     "placeholders": {
-      "imported": { "type": "int" },
-      "skipped": { "type": "int" }
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
     }
   },
   "settingsConnectorsImportFailedToast": "导入失败",
@@ -429,7 +431,6 @@
   "settingsConnectorsUninstallConfirmMessage": "助手将无法再调用它的工具。",
   "settingsConnectorsUninstallSuccessToast": "已卸载",
   "settingsConnectorsUninstallFailedToast": "卸载失败",
-
   "settingsSkillsTitle": "技能",
   "settingsSkillsSubtitle": "安装与管理助手技能",
   "settingsSkillsDescription": "技能是给助手的提示与工具约束，启用后会出现在能力详情里。",
@@ -474,7 +475,6 @@
   "settingsSkillsUninstallConfirmMessage": "助手将不再使用这条技能。",
   "settingsSkillsUninstallSuccessToast": "已卸载",
   "settingsSkillsUninstallFailedToast": "卸载失败",
-
   "settingsRunnersTitle": "本机 Runner",
   "settingsRunnersSubtitle": "配对电脑上的 lucent-runner",
   "settingsRunnersDescription": "配对后，助手可在你的电脑上读写工作区、按策略执行命令，并转发本机 MCP。",
@@ -492,7 +492,9 @@
   "settingsRunnersPairExpiresLabel": "有效至 {time}",
   "@settingsRunnersPairExpiresLabel": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "settingsRunnersPairDoneAction": "完成",
@@ -557,7 +559,6 @@
   "settingsRunnersUnpairConfirmMessage": "助手将无法再使用这台电脑上的工作区与命令",
   "settingsRunnersUnpairSuccessToast": "已解除配对",
   "settingsRunnersUnpairFailedToast": "解除失败",
-
   "settingsChannelsTitle": "即时消息渠道",
   "settingsChannelsSubtitle": "飞书、钉钉、Telegram 等入站绑定",
   "settingsChannelsSectionTitle": "官方渠道",
@@ -570,7 +571,9 @@
   "settingsChannelsStatusBound": "已绑定 {count} 个",
   "@settingsChannelsStatusBound": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsChannelsDetailTitle": "渠道详情",
@@ -592,14 +595,18 @@
   "settingsChannelsPairExpiresLabel": "有效至 {time}",
   "@settingsChannelsPairExpiresLabel": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "settingsChannelsPairImHint": "在 IM 中发送：",
   "settingsChannelsPairSample": "配对 {code}",
   "@settingsChannelsPairSample": {
     "placeholders": {
-      "code": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   },
   "settingsChannelsPairDoneAction": "完成",
@@ -638,7 +645,9 @@
   "settingsChannelsOutboundSheetHint": "发往 {userId}",
   "@settingsChannelsOutboundSheetHint": {
     "placeholders": {
-      "userId": { "type": "String" }
+      "userId": {
+        "type": "String"
+      }
     }
   },
   "settingsChannelsOutboundTextLabel": "正文",
@@ -647,7 +656,6 @@
   "settingsChannelsOutboundEmptyToast": "请先输入内容",
   "settingsChannelsOutboundDoneToast": "已发送",
   "settingsChannelsOutboundFailedToast": "无法发送",
-
   "settingsPluginsTitle": "插件",
   "settingsPluginsSubtitle": "官方内置能力的启用与关闭",
   "settingsPluginsSectionTitle": "官方",
@@ -660,7 +668,9 @@
   "settingsPluginsEnableConfirmTitle": "启用「{name}」？",
   "@settingsPluginsEnableConfirmTitle": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "settingsPluginsPermissionsIntro": "将使用以下权限：",
@@ -675,5 +685,33 @@
   "settingsRawExportAction": "导出为 JSON",
   "settingsRawExportLoading": "正在生成…",
   "settingsRawExportFailedToast": "生成导出文件失败，请重试",
-  "settingsRawExportShareSubject": "Luminous 健康数据导出"
+  "settingsRawExportShareSubject": "Luminous 健康数据导出",
+  "settingsPluginsProfileSectionTitle": "组合方案",
+  "settingsPluginsProfileTitle": "当前组合",
+  "settingsPluginsProfileDescription": "按 profile 与 bundle 分层决定默认启用的插件。",
+  "settingsPluginsProfilePickerTitle": "选择插件组合",
+  "settingsPluginsExternalSectionTitle": "外部插件",
+  "settingsPluginsExternalDescription": "导入声明式插件包（JSON），可随时禁用或卸载。",
+  "settingsPluginsImportAction": "导入插件包",
+  "settingsPluginsImportSuccess": "已导入「{name}」",
+  "@settingsPluginsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPluginsImportFailed": "插件包无效或无法读取",
+  "settingsPluginsUninstallTitle": "卸载「{name}」？",
+  "@settingsPluginsUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPluginsUninstallMessage": "卸载会移除该插件的界面与本地记录。",
+  "settingsPluginsUninstallAction": "卸载",
+  "settingsPluginsUninstallFailed": "无法卸载插件",
+  "settingsPluginsUninstallDone": "已卸载"
 }

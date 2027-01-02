@@ -309,7 +309,6 @@
   "profileAvatarRowTitle": "Avatar",
   "profileAvatarTooLarge": "Image too large. Choose one under 5 MB.",
   "profileAvatarSaveFailed": "Couldn't save the avatar",
-
   "settingsLocalModelTitle": "On-device model",
   "settingsLocalModelEntry": "Choose a model",
   "settingsLocalModelEntryHint": "Runs on this device; conversations never leave it",
@@ -331,7 +330,6 @@
       }
     }
   },
-
   "settingsConnectorsTitle": "Connectors",
   "settingsConnectorsSubtitle": "Install and manage MCP tools",
   "settingsConnectorsDescription": "Installed connectors are available to the assistant. After install, external tools show up in Capabilities.",
@@ -365,8 +363,12 @@
   "settingsConnectorsImportPartialToast": "Imported {imported}, skipped {skipped}",
   "@settingsConnectorsImportPartialToast": {
     "placeholders": {
-      "imported": { "type": "int" },
-      "skipped": { "type": "int" }
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
     }
   },
   "settingsConnectorsImportFailedToast": "Import failed",
@@ -429,7 +431,6 @@
   "settingsConnectorsUninstallConfirmMessage": "The assistant will no longer be able to call its tools.",
   "settingsConnectorsUninstallSuccessToast": "Uninstalled",
   "settingsConnectorsUninstallFailedToast": "Uninstall failed",
-
   "settingsSkillsTitle": "Skills",
   "settingsSkillsSubtitle": "Install and manage assistant skills",
   "settingsSkillsDescription": "Skills are prompts and tool constraints for the assistant. Enabled ones show up in Capabilities.",
@@ -474,7 +475,6 @@
   "settingsSkillsUninstallConfirmMessage": "The assistant will stop using this skill.",
   "settingsSkillsUninstallSuccessToast": "Uninstalled",
   "settingsSkillsUninstallFailedToast": "Uninstall failed",
-
   "settingsRunnersTitle": "Local Runner",
   "settingsRunnersSubtitle": "Pair a lucent-runner on your computer",
   "settingsRunnersDescription": "Once paired, the assistant can read and write the workspace, run commands by policy, and forward local MCP on your computer.",
@@ -492,7 +492,9 @@
   "settingsRunnersPairExpiresLabel": "Expires {time}",
   "@settingsRunnersPairExpiresLabel": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "settingsRunnersPairDoneAction": "Done",
@@ -557,7 +559,6 @@
   "settingsRunnersUnpairConfirmMessage": "The assistant will lose access to this computer's workspace and commands.",
   "settingsRunnersUnpairSuccessToast": "Unpaired",
   "settingsRunnersUnpairFailedToast": "Couldn't unpair",
-
   "settingsChannelsTitle": "Messaging channels",
   "settingsChannelsSubtitle": "Bind Feishu, DingTalk, Telegram, and more",
   "settingsChannelsSectionTitle": "Official channels",
@@ -570,7 +571,9 @@
   "settingsChannelsStatusBound": "{count} bound",
   "@settingsChannelsStatusBound": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsChannelsDetailTitle": "Channel",
@@ -592,14 +595,18 @@
   "settingsChannelsPairExpiresLabel": "Expires at {time}",
   "@settingsChannelsPairExpiresLabel": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "settingsChannelsPairImHint": "Send in IM:",
   "settingsChannelsPairSample": "pair {code}",
   "@settingsChannelsPairSample": {
     "placeholders": {
-      "code": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   },
   "settingsChannelsPairDoneAction": "Done",
@@ -638,7 +645,9 @@
   "settingsChannelsOutboundSheetHint": "To {userId}",
   "@settingsChannelsOutboundSheetHint": {
     "placeholders": {
-      "userId": { "type": "String" }
+      "userId": {
+        "type": "String"
+      }
     }
   },
   "settingsChannelsOutboundTextLabel": "Message",
@@ -647,7 +656,6 @@
   "settingsChannelsOutboundEmptyToast": "Enter a message first",
   "settingsChannelsOutboundDoneToast": "Sent",
   "settingsChannelsOutboundFailedToast": "Couldn't send",
-
   "settingsPluginsTitle": "Plugins",
   "settingsPluginsSubtitle": "Enable or disable official built-in features",
   "settingsPluginsSectionTitle": "Official",
@@ -660,7 +668,9 @@
   "settingsPluginsEnableConfirmTitle": "Enable {name}?",
   "@settingsPluginsEnableConfirmTitle": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "settingsPluginsPermissionsIntro": "This will use:",
@@ -675,5 +685,33 @@
   "settingsRawExportAction": "Export as JSON",
   "settingsRawExportLoading": "Preparing…",
   "settingsRawExportFailedToast": "Couldn't create the export file. Try again.",
-  "settingsRawExportShareSubject": "Luminous health data export"
+  "settingsRawExportShareSubject": "Luminous health data export",
+  "settingsPluginsProfileSectionTitle": "Composition",
+  "settingsPluginsProfileTitle": "Current profile",
+  "settingsPluginsProfileDescription": "Profiles and bundles decide which plugins are enabled by default.",
+  "settingsPluginsProfilePickerTitle": "Choose plugin composition",
+  "settingsPluginsExternalSectionTitle": "External plugins",
+  "settingsPluginsExternalDescription": "Import declarative plugin packages (JSON), then disable or uninstall them anytime.",
+  "settingsPluginsImportAction": "Import plugin package",
+  "settingsPluginsImportSuccess": "Imported {name}",
+  "@settingsPluginsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPluginsImportFailed": "Plugin package is invalid or unreadable",
+  "settingsPluginsUninstallTitle": "Uninstall {name}?",
+  "@settingsPluginsUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPluginsUninstallMessage": "Uninstalling removes its UI and local records.",
+  "settingsPluginsUninstallAction": "Uninstall",
+  "settingsPluginsUninstallFailed": "Couldn't uninstall plugin",
+  "settingsPluginsUninstallDone": "Uninstalled"
 }
