@@ -43,6 +43,10 @@ import 'package:luminous/features/mine/presentation/providers/data_access.dart'
     show mineRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
+import 'package:luminous/features/notification/data/repositories/lucent.dart'
+    show createHostNotificationRepository;
+import 'package:luminous/features/notification/presentation/providers/data_access.dart'
+    show notificationRepositoryToken;
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
     show recordDailyRepositoryToken;
@@ -162,6 +166,13 @@ void _bindSafetyService(PluginContext context, Ref ref) {
 
 void _bindShellService(PluginContext context, Ref ref) {
   context.provide(talkerToken, createHostTalker());
+}
+
+void _bindNotificationRepository(PluginContext context, Ref ref) {
+  context.provideLazy(
+    notificationRepositoryToken,
+    () => createHostNotificationRepository(ref, watch: false),
+  );
 }
 
 void _bindNotificationService(PluginContext context, Ref ref) {
@@ -305,6 +316,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.notificationCore,
       bind: _bindNotificationService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.notificationCore,
+      bind: _bindNotificationRepository,
     ),
     const HostServiceBinding(
       pluginId: OfficialPluginIds.todayCore,

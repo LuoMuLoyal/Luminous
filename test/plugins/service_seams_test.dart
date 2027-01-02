@@ -42,6 +42,9 @@ import 'package:luminous/features/mine/presentation/providers/data_access.dart'
     show mineRepositoryProvider, mineRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
+import 'package:luminous/features/notification/domain/repositories/notification.dart';
+import 'package:luminous/features/notification/presentation/providers/data_access.dart'
+    show notificationRepositoryProvider, notificationRepositoryToken;
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_dependencies.dart';
@@ -155,6 +158,9 @@ class _FakeReviewDigestRepository extends Mock
     implements ReviewDigestRepository {}
 
 class _FakeMineRepository extends Mock implements MineRepository {}
+
+class _FakeNotificationRepository extends Mock
+    implements NotificationRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1808,6 +1814,83 @@ void main() {
     expect(
       container.read(pluginRuntimeSyncProvider).providerOf(mineRepositoryToken),
       OfficialPluginIds.mineCore,
+    );
+  });
+
+  test(
+    'notification inbox repository is a replaceable plugin service',
+    () async {
+      var current = _entries();
+      final fake = _FakeNotificationRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.notificationCore,
+                bind: (context, ref) {
+                  context.provide(notificationRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(notificationRepositoryProvider), fake),
+        isTrue,
+      );
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(notificationRepositoryToken),
+        OfficialPluginIds.notificationCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.notificationCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(notificationRepositoryToken),
+        isNull,
+      );
+      expect(
+        () => container.read(notificationRepositoryProvider),
+        throwsA(anything),
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(notificationRepositoryProvider), fake),
+        isTrue,
+      );
+    },
+  );
+
+  test('default binders register notification repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(notificationRepositoryToken),
+      OfficialPluginIds.notificationCore,
     );
   });
 }

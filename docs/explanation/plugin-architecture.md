@@ -22,7 +22,7 @@ feature 以 builtin 插件模块接入，声明式插件以数据驱动 UI 与�
   `PluginEventToken`、懒服务 `provideLazy`，以及失败回滚、依赖激活、逆序卸载与生命周期事件。
 - 服务按 token 注册/替换，卸载恢复上一个 provider（或无 provider）；宿主能力如存储、数据库、
   鉴权会话、网络客户端工厂、离线同步、安全规则仓库、模型/助手仓库、产品事件、今日聚合仓库、
-  每日记录仓库、药品工作区仓库、回顾仓库组、我的仪表盘仓库、本地通知、图片压缩、宿主日志与 OCR 均经 builtin 插件服务提供。
+  每日记录仓库、药品工作区仓库、回顾仓库组、我的仪表盘仓库、通知收件箱仓库、本地通知、图片压缩、宿主日志与 OCR 均经 builtin 插件服务提供。
 - 清单 `contributes.services` 声明 plugin 提供的服务 id（要求 `service.provide` 权限覆盖），与代码中
   的 `PluginServiceToken` 对应；`components`、`tabs`、`routes`、`actions`、`settings`、`assets`、
   `skills`、`connectors`、`tools`、`rules`、`layouts` 同样走类型化契约。

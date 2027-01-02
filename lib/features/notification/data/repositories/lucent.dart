@@ -17,13 +17,22 @@ import '../../domain/repositories/notification.dart';
 
 part 'lucent.g.dart';
 
-@riverpod
-NotificationRepository notificationRepository(Ref ref) {
-  return LucentNotificationRepository(
-    api: ref.watch(lucentClientProvider).notifications,
-    dao: ref.watch(notificationPageDaoProvider),
-  );
+NotificationRepository createHostNotificationRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final api = watch
+      ? ref.watch(lucentClientProvider).notifications
+      : ref.read(lucentClientProvider).notifications;
+  final dao = watch
+      ? ref.watch(notificationPageDaoProvider)
+      : ref.read(notificationPageDaoProvider);
+  return LucentNotificationRepository(api: api, dao: dao);
 }
+
+@riverpod
+NotificationRepository notificationRepository(Ref ref) =>
+    createHostNotificationRepository(ref);
 
 /// Lucent-backed implementation of [NotificationRepository].
 ///

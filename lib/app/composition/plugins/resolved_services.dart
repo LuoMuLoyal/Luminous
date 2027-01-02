@@ -47,6 +47,12 @@ import 'package:luminous/features/mine/presentation/providers/data_access.dart'
     show mineRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
+import 'package:luminous/features/notification/data/repositories/lucent.dart'
+    show createHostNotificationRepository, notificationRepositoryProvider;
+import 'package:luminous/features/notification/domain/repositories/notification.dart'
+    as notification_domain;
+import 'package:luminous/features/notification/presentation/providers/data_access.dart'
+    show notificationRepositoryToken;
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
@@ -138,6 +144,25 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved notification inbox repository from the active plugin runtime.
+final resolvedNotificationRepositoryProvider =
+    Provider<notification_domain.NotificationRepository>((ref) {
+      final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+      final declaresNotificationPlugin = entries.any(
+        (entry) => entry.directory.id == OfficialPluginIds.notificationCore,
+      );
+      if (!declaresNotificationPlugin) {
+        return createHostNotificationRepository(ref);
+      }
+      final service = pluginServiceOrNull(ref, notificationRepositoryToken);
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the notification.repository service',
+        );
+      }
+      return service;
+    }, name: 'resolvedNotificationRepository');
 
 /// Resolved Mine dashboard repository from the active plugin runtime.
 final resolvedMineRepositoryProvider = Provider<MineRepository>((ref) {
@@ -513,6 +538,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   mineRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedMineRepositoryProvider),
+  ),
+  notificationRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedNotificationRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),
