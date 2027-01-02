@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/features/customizer/domain/repositories/layout.dart';
+import 'package:luminous/features/plugins/data/datasources/plugins_local_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_layout_sync.dart';
 import 'package:luminous/shared/domain/composition/layout.dart';
@@ -30,27 +31,17 @@ class _FakeLayoutRepository implements LayoutRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const directory = PluginDirectoryItem(
-    id: OfficialPluginIds.todayFocusLayout,
-    name: {'en-US': 'Today focus layout'},
-    description: null,
-    publisher: 'luminous',
-    tier: PluginTier.official,
-    kind: PluginKind.declarative,
-    version: '1.0.0',
-    minAppVersion: '0.1.0',
-    pluginApi: '^1',
-    path: 'plugins/luminous.today-focus-layout/',
-    permissions: [],
-    removable: true,
-    safetyCritical: false,
-    defaultEnabled: false,
-  );
+  Future<PluginDirectoryItem> plugin(String id) async {
+    final items = await PluginsLocalCatalog().loadCompatible(
+      appVersion: '0.1.0',
+    );
+    return items.firstWhere((item) => item.id == id);
+  }
 
   test('enable applies contributed SurfaceLayout from assets', () async {
     final layouts = _FakeLayoutRepository();
     await syncPluginLayoutContributions(
-      directory: directory,
+      directory: await plugin(OfficialPluginIds.todayFocusLayout),
       enabled: true,
       layouts: layouts,
     );
@@ -68,7 +59,7 @@ void main() {
   test('disable does not rewrite layout', () async {
     final layouts = _FakeLayoutRepository();
     await syncPluginLayoutContributions(
-      directory: directory,
+      directory: await plugin(OfficialPluginIds.todayFocusLayout),
       enabled: false,
       layouts: layouts,
     );
@@ -76,28 +67,7 @@ void main() {
   });
 
   test('record quick layout enables the quick-capture template', () async {
-    const recordDirectory = PluginDirectoryItem(
-      id: OfficialPluginIds.recordQuickLayout,
-      name: {'en-US': 'Record quick-capture layout'},
-      description: null,
-      publisher: 'luminous',
-      tier: PluginTier.official,
-      kind: PluginKind.declarative,
-      version: '1.0.0',
-      minAppVersion: '0.1.0',
-      pluginApi: '^1',
-      path: 'plugins/luminous.record-quick-layout/',
-      permissions: [
-        PluginPermission(
-          scope: 'layout.write',
-          reason: 'Apply the quick-capture Record layout',
-          resources: ['record'],
-        ),
-      ],
-      removable: true,
-      safetyCritical: false,
-      defaultEnabled: false,
-    );
+    final recordDirectory = await plugin(OfficialPluginIds.recordQuickLayout);
     final layouts = _FakeLayoutRepository();
 
     await syncPluginLayoutContributions(

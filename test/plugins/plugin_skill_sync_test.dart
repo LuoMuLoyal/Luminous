@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:luminous/features/plugins/data/datasources/plugins_local_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_skill_sync.dart';
 import 'package:luminous/features/skills/domain/entities/skill.dart';
@@ -67,27 +68,16 @@ class _FakeSkillsRepository implements SkillsRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const directory = PluginDirectoryItem(
-    id: OfficialPluginIds.medicationSkill,
-    name: {'en-US': 'Medication coach skill'},
-    description: null,
-    publisher: 'luminous',
-    tier: PluginTier.official,
-    kind: PluginKind.declarative,
-    version: '1.0.0',
-    minAppVersion: '0.1.0',
-    pluginApi: '^1',
-    path: 'plugins/luminous.medication-skill/',
-    permissions: [],
-    removable: true,
-    safetyCritical: false,
-    defaultEnabled: false,
-  );
+  Future<PluginDirectoryItem> plugin(String id) async {
+    final items = await PluginsLocalCatalog().loadCompatible(
+      appVersion: '0.1.0',
+    );
+    return items.firstWhere((item) => item.id == id);
+  }
 
   test('loadPluginSkillContributions parses SKILL.md from assets', () async {
     final contributions = await loadPluginSkillContributions(
-      pluginId: OfficialPluginIds.medicationSkill,
-      pluginRootPath: 'plugins/luminous.medication-skill/',
+      directory: await plugin(OfficialPluginIds.medicationSkill),
     );
     expect(contributions, hasLength(1));
     expect(contributions.single.draft.slug, 'medication-safety-coach');
@@ -99,8 +89,7 @@ void main() {
 
   test('loadPluginSkillContributions loads both dose care skills', () async {
     final contributions = await loadPluginSkillContributions(
-      pluginId: OfficialPluginIds.doseSkills,
-      pluginRootPath: 'plugins/luminous.dose-skills/',
+      directory: await plugin(OfficialPluginIds.doseSkills),
     );
     expect(contributions.map((item) => item.draft.slug).toList(), <String>[
       'refill-coach',
@@ -112,8 +101,7 @@ void main() {
 
   test('loadPluginSkillContributions loads food-drug care skill', () async {
     final contributions = await loadPluginSkillContributions(
-      pluginId: OfficialPluginIds.foodDrugCare,
-      pluginRootPath: 'plugins/luminous.food-drug-care/',
+      directory: await plugin(OfficialPluginIds.foodDrugCare),
     );
     expect(contributions, hasLength(1));
     expect(contributions.single.draft.slug, 'food-drug-coach');
@@ -121,22 +109,7 @@ void main() {
   });
 
   test('dose care skills install together and disable together', () async {
-    const doseDirectory = PluginDirectoryItem(
-      id: OfficialPluginIds.doseSkills,
-      name: {'en-US': 'Dose care skills'},
-      description: null,
-      publisher: 'luminous',
-      tier: PluginTier.official,
-      kind: PluginKind.declarative,
-      version: '1.0.0',
-      minAppVersion: '0.1.0',
-      pluginApi: '^1',
-      path: 'plugins/luminous.dose-skills/',
-      permissions: [],
-      removable: true,
-      safetyCritical: false,
-      defaultEnabled: false,
-    );
+    final doseDirectory = await plugin(OfficialPluginIds.doseSkills);
     final skills = _FakeSkillsRepository();
 
     await syncPluginSkillContributions(
@@ -164,6 +137,7 @@ void main() {
     'syncPluginSkillContributions installs on enable and disables on off',
     () async {
       final skills = _FakeSkillsRepository();
+      final directory = await plugin(OfficialPluginIds.medicationSkill);
 
       await syncPluginSkillContributions(
         directory: directory,

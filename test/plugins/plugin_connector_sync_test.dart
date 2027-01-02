@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/features/connectors/domain/entities/connector.dart';
 import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
+import 'package:luminous/features/plugins/data/datasources/plugins_local_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_connector_sync.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -146,27 +147,16 @@ class _FakeConnectorsRepository implements ConnectorsRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const directory = PluginDirectoryItem(
-    id: OfficialPluginIds.notesConnector,
-    name: {'en-US': 'Notes MCP preset'},
-    description: null,
-    publisher: 'luminous',
-    tier: PluginTier.official,
-    kind: PluginKind.declarative,
-    version: '1.0.0',
-    minAppVersion: '0.1.0',
-    pluginApi: '^1',
-    path: 'plugins/luminous.notes-connector/',
-    permissions: [],
-    removable: true,
-    safetyCritical: false,
-    defaultEnabled: false,
-  );
+  Future<PluginDirectoryItem> plugin(String id) async {
+    final items = await PluginsLocalCatalog().loadCompatible(
+      appVersion: '0.1.0',
+    );
+    return items.firstWhere((item) => item.id == id);
+  }
 
   test('loadPluginConnectorContributions parses preset from assets', () async {
     final contributions = await loadPluginConnectorContributions(
-      pluginId: OfficialPluginIds.notesConnector,
-      pluginRootPath: 'plugins/luminous.notes-connector/',
+      directory: await plugin(OfficialPluginIds.notesConnector),
     );
     expect(contributions, hasLength(1));
     expect(contributions.single.draft.slug, 'notes');
@@ -178,6 +168,7 @@ void main() {
     'syncPluginConnectorContributions creates on enable and disables',
     () async {
       final connectors = _FakeConnectorsRepository();
+      final directory = await plugin(OfficialPluginIds.notesConnector);
 
       await syncPluginConnectorContributions(
         directory: directory,

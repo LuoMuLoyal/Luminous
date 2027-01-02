@@ -12,7 +12,7 @@ owner: frontend
 
 ## 职责与边界
 
-- 管：插件目录与安装状态、启用确认与权限披露、离线本地目录回退、启用后的 contributes 同步；解析清单 `contributes.components` 提供部件归属，组件注册表按已启用插件的贡献过滤。
+- 管：插件目录与安装状态、启用确认与权限披露、离线本地目录回退、启用后的 contributes 同步；目录消费 Lucent 下发的完整 `contributions`（组件/布局模板/技能/连接器/工具/规则/设置/模型/资产）与 `network`，本地清单仅作离线回退并校验贡献与权限匹配。
 - 不管：连接器 CRUD（connectors）、技能 CRUD（skills）、表面布局编辑（customizer）。
 
 ## 对外契约
@@ -27,6 +27,8 @@ owner: frontend
 - 启用带权限的插件先确认；取消则失效列表以恢复开关。成功切换不弹 toast。
 - 启用技能 / 连接器贡献时：缺失则安装或创建，已存在则只打开启用；禁用只关启用，不删用户凭证或技能正文。
 - 每个宿主组件都只归属一个内置插件清单的 `contributes.components`；关闭插件即移除其组件，布局引用按未知 id 降级跳过。
+- `contributes.components[].render.engine = a2ui` 的组件由组合根按贡献动态注册，用 A2UI v1.0 引擎渲染（支持内联 `messages` 或相对插件根的 `entry` JSON）；内置描述符优先。
+- 布局/技能/连接器/规则同步直接使用目录已解析的 `contributions`，不再重复解析 `plugin.json`。
 - 清单的 `contributes` 必须被自身 `permissions` 覆盖：布局写 surface、技能/连接器/工具/规则按 scope+resource 匹配，组件贡献要求至少一个 `*.read` 权限；不满足时本地目录拒绝加载该清单。
 
 ## 依赖禁区

@@ -1,12 +1,9 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:luminous/features/connectors/domain/entities/connector.dart';
 import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
-/// One `contributes.connectors[]` preset from a plugin manifest.
+/// One `contributes.connectors[]` preset resolved from a plugin's contributions.
 class PluginConnectorContribution {
   const PluginConnectorContribution({
     required this.pluginId,
@@ -17,31 +14,20 @@ class PluginConnectorContribution {
   final ConnectorRemoteDraft draft;
 }
 
-/// Loads connector presets declared under a plugin's `contributes.connectors`.
+/// Loads connector presets declared in [directory]'s resolved contributions.
 Future<List<PluginConnectorContribution>> loadPluginConnectorContributions({
-  required String pluginId,
-  required String pluginRootPath,
-  AssetBundle? bundle,
+  required PluginDirectoryItem directory,
 }) async {
-  final assets = bundle ?? rootBundle;
-  final root = _normalizeRoot(pluginRootPath);
-  final manifestJson =
-      jsonDecode(await assets.loadString('$root/plugin.json'))
-          as Map<String, dynamic>;
-  final contributes = manifestJson['contributes'] as Map<String, dynamic>?;
-  final connectors = contributes?['connectors'] as List<dynamic>? ?? const [];
-  if (connectors.isEmpty) return const [];
-
   return [
-    for (final raw in connectors)
+    for (final connector in directory.contributions.connectors)
       PluginConnectorContribution(
-        pluginId: pluginId,
+        pluginId: directory.id,
         draft: ConnectorRemoteDraft(
-          slug: (raw as Map<String, dynamic>)['slug'] as String?,
-          displayName: raw['displayName'] as String,
-          url: raw['url'] as String,
-          authMode: _authMode('${raw['authMode']}'),
-          transport: _transport('${raw['transport'] ?? 'streamableHttp'}'),
+          slug: connector.slug,
+          displayName: connector.displayName,
+          url: connector.url,
+          authMode: _authMode(connector.authMode),
+          transport: _transport(connector.transport ?? 'streamableHttp'),
         ),
       ),
   ];
@@ -55,18 +41,10 @@ Future<void> syncPluginConnectorContributions({
   required PluginDirectoryItem directory,
   required bool enabled,
   required ConnectorsRepository connectors,
-  AssetBundle? bundle,
 }) async {
-  List<PluginConnectorContribution> contributions;
-  try {
-    contributions = await loadPluginConnectorContributions(
-      pluginId: directory.id,
-      pluginRootPath: directory.path,
-      bundle: bundle,
-    );
-  } on Object {
-    return;
-  }
+  final contributions = await loadPluginConnectorContributions(
+    directory: directory,
+  );
   if (contributions.isEmpty) return;
 
   final installedEither = await connectors.listInstalled().run();
@@ -111,8 +89,3 @@ ConnectorTransport _transport(String raw) => switch (raw) {
   'streamableHttp' => ConnectorTransport.streamableHttp,
   _ => ConnectorTransport.unknown,
 };
-
-String _normalizeRoot(String path) {
-  if (path.endsWith('/')) return path.substring(0, path.length - 1);
-  return path;
-}

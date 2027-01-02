@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/services.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/skills/domain/entities/skill.dart';
@@ -20,29 +18,24 @@ class PluginSkillContribution {
   final SkillDraft draft;
 }
 
-/// Loads skill drafts declared under a plugin's `contributes.skills`.
+/// Loads skill drafts declared in [directory]'s resolved contributions.
 Future<List<PluginSkillContribution>> loadPluginSkillContributions({
-  required String pluginId,
-  required String pluginRootPath,
+  required PluginDirectoryItem directory,
   AssetBundle? bundle,
 }) async {
   final assets = bundle ?? rootBundle;
-  final root = _normalizeRoot(pluginRootPath);
-  final manifestJson =
-      jsonDecode(await assets.loadString('$root/plugin.json'))
-          as Map<String, dynamic>;
-  final contributes = manifestJson['contributes'] as Map<String, dynamic>?;
-  final skills = contributes?['skills'] as List<dynamic>? ?? const [];
+  final root = _normalizeRoot(directory.path);
+  final skills = directory.contributions.skills;
   if (skills.isEmpty) return const [];
 
   final out = <PluginSkillContribution>[];
-  for (final raw in skills) {
-    final path = (raw as Map<String, dynamic>)['path'] as String;
+  for (final skill in skills) {
+    final path = skill.path;
     final skillMd = await assets.loadString('$root/$path');
     final parsed = parseSkillPackage(skillMd: skillMd);
     out.add(
       PluginSkillContribution(
-        pluginId: pluginId,
+        pluginId: directory.id,
         relativePath: path,
         draft: parsed.draft,
       ),
@@ -62,8 +55,7 @@ Future<void> syncPluginSkillContributions({
   List<PluginSkillContribution> contributions;
   try {
     contributions = await loadPluginSkillContributions(
-      pluginId: directory.id,
-      pluginRootPath: directory.path,
+      directory: directory,
       bundle: bundle,
     );
   } on Object {

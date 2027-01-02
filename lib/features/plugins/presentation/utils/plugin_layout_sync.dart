@@ -21,37 +21,29 @@ class PluginLayoutContribution {
   final SurfaceLayout layout;
 }
 
-/// Loads layout templates declared under a plugin's `contributes.layoutTemplates`.
+/// Loads layout templates declared in [directory]'s resolved contributions.
 Future<List<PluginLayoutContribution>> loadPluginLayoutContributions({
-  required String pluginId,
-  required String pluginRootPath,
+  required PluginDirectoryItem directory,
   AssetBundle? bundle,
 }) async {
   final assets = bundle ?? rootBundle;
-  final root = _normalizeRoot(pluginRootPath);
-  final manifestJson =
-      jsonDecode(await assets.loadString('$root/plugin.json'))
-          as Map<String, dynamic>;
-  final contributes = manifestJson['contributes'] as Map<String, dynamic>?;
-  final templates =
-      contributes?['layoutTemplates'] as List<dynamic>? ?? const [];
+  final root = _normalizeRoot(directory.path);
+  final templates = directory.contributions.layoutTemplates;
   if (templates.isEmpty) return const [];
 
   final out = <PluginLayoutContribution>[];
-  for (final raw in templates) {
-    final entry = raw as Map<String, dynamic>;
-    final templateId = entry['id'] as String;
-    final surfaceWire = entry['surface'] as String;
-    final path = entry['path'] as String;
-    final surface = SurfaceId.fromWire(surfaceWire);
+  for (final template in templates) {
+    final surface = SurfaceId.fromWire(template.surface);
     if (surface == null) continue;
-    final layoutJson = jsonDecode(await assets.loadString('$root/$path'));
+    final layoutJson = jsonDecode(
+      await assets.loadString('$root/${template.path}'),
+    );
     final layout = SurfaceLayout.fromJson(layoutJson);
     if (layout == null) continue;
     out.add(
       PluginLayoutContribution(
-        pluginId: pluginId,
-        templateId: templateId,
+        pluginId: directory.id,
+        templateId: template.id,
         surface: surface,
         layout: layout,
       ),
@@ -76,8 +68,7 @@ Future<void> syncPluginLayoutContributions({
   List<PluginLayoutContribution> contributions;
   try {
     contributions = await loadPluginLayoutContributions(
-      pluginId: directory.id,
-      pluginRootPath: directory.path,
+      directory: directory,
       bundle: bundle,
     );
   } on Object {
