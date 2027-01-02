@@ -29,10 +29,15 @@ MedicineReminderRemoteDataSource medicineReminderRemoteDataSource(Ref ref) {
 
 /// Provider for [ReminderRepository] — returns the remote data source
 /// which implements the domain interface.
-@riverpod
-ReminderRepository reminderRepository(Ref ref) {
-  return ref.watch(medicineReminderRemoteDataSourceProvider);
+ReminderRepository createHostReminderRepository(Ref ref, {bool watch = true}) {
+  return watch
+      ? ref.watch(medicineReminderRemoteDataSourceProvider)
+      : ref.read(medicineReminderRemoteDataSourceProvider);
 }
+
+@riverpod
+ReminderRepository reminderRepository(Ref ref) =>
+    createHostReminderRepository(ref);
 
 MedicineWorkspaceRepository createHostMedicineWorkspaceRepository(
   Ref ref, {

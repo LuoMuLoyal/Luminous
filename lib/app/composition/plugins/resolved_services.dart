@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/app/composition/health_context/health_context.dart'
+    show createHostHealthContextRepository, healthContextRepositoryProvider;
 import 'package:luminous/app/composition/record/record_access.dart'
     show createHostDailyRecordRepository, dailyRecordRepositoryProvider;
 import 'package:luminous/app/composition/review/review.dart'
@@ -20,7 +22,9 @@ import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
     show
         createHostMedicineWorkspaceRepository,
-        medicineWorkspaceRepositoryProvider;
+        createHostReminderRepository,
+        medicineWorkspaceRepositoryProvider,
+        reminderRepositoryProvider;
 import 'package:luminous/app/composition/tokens/review_dashboard.dart'
     show createHostReviewDashboardRepository, reviewDashboardRepositoryProvider;
 import 'package:luminous/core/analytics/product_event_service.dart';
@@ -52,12 +56,20 @@ import 'package:luminous/features/connectors/data/repositories/connectors.dart'
 import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
 import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
     show connectorsRepositoryToken;
+import 'package:luminous/features/dose/data/datasources/cached.dart'
+    show createHostDoseLogRepository, doseLogRepositoryProvider;
+import 'package:luminous/features/dose/domain/repositories/log.dart';
+import 'package:luminous/features/dose/presentation/providers/data_access.dart'
+    show doseLogRepositoryToken;
+import 'package:luminous/features/health_context/domain/repositories/snapshot.dart';
+import 'package:luminous/features/health_context/presentation/providers/services.dart'
+    show healthContextRepositoryToken;
 import 'package:luminous/features/legal/domain/repositories/documents.dart';
 import 'package:luminous/features/legal/presentation/providers/data_access.dart'
     show legalRepositoryToken;
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
-    show medicineWorkspaceRepositoryToken;
+    show medicineWorkspaceRepositoryToken, reminderRepositoryToken;
 import 'package:luminous/features/mine/domain/repositories/profile.dart';
 import 'package:luminous/features/mine/presentation/providers/data_access.dart'
     show mineRepositoryToken;
@@ -79,6 +91,7 @@ import 'package:luminous/features/record/domain/repositories/daily.dart';
 import 'package:luminous/features/record/domain/repositories/record.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
     show recordDailyRepositoryToken, recordRepositoryToken;
+import 'package:luminous/features/reminder/domain/repositories/reminder.dart';
 import 'package:luminous/features/review/data/repositories/lucent_digest.dart'
     show createHostReviewDigestRepository;
 import 'package:luminous/features/review/domain/repositories/dashboard.dart';
@@ -299,6 +312,61 @@ final resolvedChannelsRepositoryProvider = Provider<ChannelsRepository>((ref) {
   }
   return service;
 }, name: 'resolvedChannelsRepository');
+
+/// Resolved health-context repository from the active plugin runtime.
+final resolvedHealthContextRepositoryProvider =
+    Provider<HealthContextRepository>((ref) {
+      final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+      final declaresHealthDataPlugin = entries.any(
+        (entry) => entry.directory.id == OfficialPluginIds.healthDataCore,
+      );
+      if (!declaresHealthDataPlugin) {
+        return createHostHealthContextRepository(ref);
+      }
+      final service = pluginServiceOrNull(ref, healthContextRepositoryToken);
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the health.context_repository service',
+        );
+      }
+      return service;
+    }, name: 'resolvedHealthContextRepository');
+
+/// Resolved medicine reminder repository from the active plugin runtime.
+final resolvedReminderRepositoryProvider = Provider<ReminderRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresMedicinePlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.medicineCore,
+  );
+  if (!declaresMedicinePlugin) {
+    return createHostReminderRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, reminderRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the medicine.reminder_repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedReminderRepository');
+
+/// Resolved dose-log repository from the active plugin runtime.
+final resolvedDoseLogRepositoryProvider = Provider<DoseLogRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresMedicinePlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.medicineCore,
+  );
+  if (!declaresMedicinePlugin) {
+    return createHostDoseLogRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, doseLogRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the medicine.dose_log_repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedDoseLogRepository');
 
 /// Resolved user-settings repository from the active plugin runtime.
 final resolvedUserSettingsRepositoryProvider = Provider<UserSettingsRepository>((
@@ -760,6 +828,15 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   medicineRelationsRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedMedicineRelationsRepositoryProvider),
+  ),
+  healthContextRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedHealthContextRepositoryProvider),
+  ),
+  reminderRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedReminderRepositoryProvider),
+  ),
+  doseLogRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedDoseLogRepositoryProvider),
   ),
   channelsRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedChannelsRepositoryProvider),

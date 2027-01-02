@@ -31,14 +31,30 @@ HealthContextRemoteDataSource healthContextRemoteDataSource(Ref ref) {
   return HealthContextRemoteDataSource(api: api, dio: dio);
 }
 
-@riverpod
-HealthContextRepository healthContextRepository(Ref ref) {
-  final dataSource = ref.watch(healthContextRemoteDataSourceProvider);
-  final mapper = ref.watch(healthContextMapperProvider);
-  final dao = ref.watch(healthContextDaoProvider);
-  final pendingSyncDao = ref.watch(pendingSyncDaoProvider);
-  final syncWorker = ref.watch(syncWorkerProvider);
-  final dio = ref.watch(lucentDioClientProvider).dio;
+HealthContextRepository createHostHealthContextRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final dataSource = watch
+      ? ref.watch(healthContextRemoteDataSourceProvider)
+      : ref.read(healthContextRemoteDataSourceProvider);
+  final mapper = watch
+      ? ref.watch(healthContextMapperProvider)
+      : ref.read(healthContextMapperProvider);
+  final dao = watch
+      ? ref.watch(healthContextDaoProvider)
+      : ref.read(healthContextDaoProvider);
+  final pendingSyncDao = watch
+      ? ref.watch(pendingSyncDaoProvider)
+      : ref.read(pendingSyncDaoProvider);
+  final syncWorker = watch
+      ? ref.watch(syncWorkerProvider)
+      : ref.read(syncWorkerProvider);
+  final dio =
+      (watch
+              ? ref.watch(lucentDioClientProvider)
+              : ref.read(lucentDioClientProvider))
+          .dio;
   // Register replay handler for health_context entity type.
   // Replays the original HTTP request, then refreshes the cache by
   // fetching the full snapshot from the network.
@@ -69,3 +85,7 @@ HealthContextRepository healthContextRepository(Ref ref) {
     syncWorker: syncWorker,
   );
 }
+
+@riverpod
+HealthContextRepository healthContextRepository(Ref ref) =>
+    createHostHealthContextRepository(ref);

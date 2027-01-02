@@ -299,10 +299,15 @@ class CachedDoseLogDataSource implements DoseLogRepository {
 
 /// Provider for [DoseLogRepository] — returns the cache-first
 /// [CachedDoseLogDataSource] implementation.
-@riverpod
-DoseLogRepository doseLogRepository(Ref ref) {
-  return ref.watch(cachedDoseLogDataSourceProvider);
+DoseLogRepository createHostDoseLogRepository(Ref ref, {bool watch = true}) {
+  return watch
+      ? ref.watch(cachedDoseLogDataSourceProvider)
+      : ref.read(cachedDoseLogDataSourceProvider);
 }
+
+@riverpod
+DoseLogRepository doseLogRepository(Ref ref) =>
+    createHostDoseLogRepository(ref);
 
 @riverpod
 CachedDoseLogDataSource cachedDoseLogDataSource(Ref ref) {

@@ -5,6 +5,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/app/composition/health_context/health_context.dart'
+    show createHostHealthContextRepository;
 import 'package:luminous/app/composition/record/record_access.dart'
     show createHostDailyRecordRepository;
 import 'package:luminous/app/composition/review/review.dart'
@@ -18,7 +20,7 @@ import 'package:luminous/app/composition/snapshot/record.dart'
     show createHostRecordRepository;
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
-    show createHostMedicineWorkspaceRepository;
+    show createHostMedicineWorkspaceRepository, createHostReminderRepository;
 import 'package:luminous/app/composition/tokens/review_dashboard.dart'
     show createHostReviewDashboardRepository;
 import 'package:luminous/core/analytics/product_event_service.dart';
@@ -48,10 +50,16 @@ import 'package:luminous/features/connectors/data/repositories/connectors.dart'
     show createHostConnectorsRepository;
 import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
     show connectorsRepositoryToken;
+import 'package:luminous/features/dose/data/datasources/cached.dart'
+    show createHostDoseLogRepository;
+import 'package:luminous/features/dose/presentation/providers/data_access.dart'
+    show doseLogRepositoryToken;
+import 'package:luminous/features/health_context/presentation/providers/services.dart'
+    show healthContextRepositoryToken;
 import 'package:luminous/features/legal/presentation/providers/data_access.dart'
     show legalRepositoryToken;
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
-    show medicineWorkspaceRepositoryToken;
+    show medicineWorkspaceRepositoryToken, reminderRepositoryToken;
 import 'package:luminous/features/mine/presentation/providers/data_access.dart'
     show mineRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
@@ -264,9 +272,25 @@ void _bindReviewService(PluginContext context, Ref ref) {
 }
 
 void _bindMedicineService(PluginContext context, Ref ref) {
+  context
+    ..provideLazy(
+      medicineWorkspaceRepositoryToken,
+      () => createHostMedicineWorkspaceRepository(ref, watch: false),
+    )
+    ..provideLazy(
+      reminderRepositoryToken,
+      () => createHostReminderRepository(ref, watch: false),
+    )
+    ..provideLazy(
+      doseLogRepositoryToken,
+      () => createHostDoseLogRepository(ref, watch: false),
+    );
+}
+
+void _bindHealthDataService(PluginContext context, Ref ref) {
   context.provideLazy(
-    medicineWorkspaceRepositoryToken,
-    () => createHostMedicineWorkspaceRepository(ref, watch: false),
+    healthContextRepositoryToken,
+    () => createHostHealthContextRepository(ref, watch: false),
   );
 }
 
@@ -440,6 +464,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.pluginsCore,
       bind: _bindPluginsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.healthDataCore,
+      bind: _bindHealthDataService,
     ),
     const HostServiceBinding(
       pluginId: OfficialPluginIds.connectorsCore,

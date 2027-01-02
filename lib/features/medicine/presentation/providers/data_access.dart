@@ -6,6 +6,7 @@ library;
 
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
+import 'package:luminous/features/reminder/domain/repositories/reminder.dart';
 
 export 'package:luminous/app/composition/medicine/workspace.dart';
 export 'package:luminous/features/medicine/data/datasources/medicine_detail_remote.dart';
@@ -17,3 +18,7 @@ medicineWorkspaceRepositoryToken =
     PluginServiceToken<MedicineWorkspaceRepository>(
       'medicine.workspace_repository',
     );
+
+/// Typed capability token for the medicine reminder repository.
+const PluginServiceToken<ReminderRepository> reminderRepositoryToken =
+    PluginServiceToken<ReminderRepository>('medicine.reminder_repository');
