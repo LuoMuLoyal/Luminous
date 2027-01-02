@@ -12,20 +12,21 @@ owner: frontend
 
 ## 职责与边界
 
-- 管：插件目录与安装状态、启用确认与权限披露、离线本地目录回退、启用后的 contributes 同步。
+- 管：插件目录与安装状态、启用确认与权限披露、离线本地目录回退、启用后的 contributes 同步；解析清单 `contributes.components` 提供部件归属，组件注册表按已启用插件的贡献过滤。
 - 不管：连接器 CRUD（connectors）、技能 CRUD（skills）、表面布局编辑（customizer）。
 
 ## 对外契约
 
 - 路由（presentation/routes.dart）：`/settings/ai/plugins`，由 `lib/app/router.dart` 注册；设置隐私区提供入口。
 - 导出：`presentation/providers/list.dart` 的 `pluginEnabledProvider`；`domain/entities/plugin.dart` 的 `OfficialPluginIds`。
-- 被依赖：scan 读 OCR 插件开关；`app/composition/components/registry.dart` 按插件开关注册组件。
+- 被依赖：scan 读 OCR 插件开关；`app/composition/components/registry.dart` 按已启用插件在清单中声明的 `componentIds` 过滤组件注册表。
 
 ## 不变量
 
 - Lucent 目录失败时回退 `PluginsLocalCatalog`；安装列表失败时视为空，沿用 `defaultEnabled`。
 - 启用带权限的插件先确认；取消则失效列表以恢复开关。成功切换不弹 toast。
 - 启用技能 / 连接器贡献时：缺失则安装或创建，已存在则只打开启用；禁用只关启用，不删用户凭证或技能正文。
+- 每个宿主组件都只归属一个内置插件清单的 `contributes.components`；关闭插件即移除其组件，布局引用按未知 id 降级跳过。
 
 ## 依赖禁区
 

@@ -75,7 +75,11 @@ const mineSurfaceDefinition = SurfaceDefinition(
 );
 
 /// Registers every `mine` component into [registry].
-void registerMineComponents(ComponentRegistry registry) {
+void registerMineComponents(
+  ComponentRegistry registry, {
+  bool registerCore = true,
+}) {
+  if (!registerCore) return;
   registry.registerDescriptor(const _SyncBannerComponent());
   registry.registerDescriptor(const _AccountHeroComponent());
   registry.registerDescriptor(const _ProfileAlertsComponent());

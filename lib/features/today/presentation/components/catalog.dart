@@ -79,7 +79,13 @@ const todaySurfaceDefinition = SurfaceDefinition(
 );
 
 /// Registers every `today` component into [registry].
-void registerTodayComponents(ComponentRegistry registry) {
+///
+/// [registerCore] corresponds to the builtin plugin `luminous.today-core`.
+void registerTodayComponents(
+  ComponentRegistry registry, {
+  bool registerCore = true,
+}) {
+  if (!registerCore) return;
   registry.registerDescriptor(const _PreviewBannerComponent());
   registry.registerDescriptor(const _GreetingComponent());
   registry.registerDescriptor(const _PrimarySuggestionComponent());

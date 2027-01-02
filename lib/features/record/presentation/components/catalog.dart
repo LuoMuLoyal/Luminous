@@ -148,16 +148,19 @@ const recordSurfaceDefinition = SurfaceDefinition(
 /// 为 false 时跳过对应描述符，布局里仍引用它们的条目会按未知 id 降级跳过。
 void registerRecordComponents(
   ComponentRegistry registry, {
+  bool registerCore = true,
   bool registerMealKit = true,
 }) {
-  registry.registerDescriptor(const _DateComponent());
-  registry.registerDescriptor(const _QuickEntryComponent());
-  registry.registerDescriptor(const _MiniTrendComponent());
-  registry.registerDescriptor(const _FilterComponent());
-  registry.registerDescriptor(const _TimelineComponent());
-  registry.registerDescriptor(const _CalendarComponent());
-  registry.registerDescriptor(const _NewEntryComponent());
-  registry.registerDescriptor(const _FilterPanelComponent());
+  if (registerCore) {
+    registry.registerDescriptor(const _DateComponent());
+    registry.registerDescriptor(const _QuickEntryComponent());
+    registry.registerDescriptor(const _MiniTrendComponent());
+    registry.registerDescriptor(const _FilterComponent());
+    registry.registerDescriptor(const _TimelineComponent());
+    registry.registerDescriptor(const _CalendarComponent());
+    registry.registerDescriptor(const _NewEntryComponent());
+    registry.registerDescriptor(const _FilterPanelComponent());
+  }
   if (registerMealKit) {
     registry.registerDescriptor(const _MealNutritionComponent());
     registry.registerDescriptor(const _MealMacroComponent());

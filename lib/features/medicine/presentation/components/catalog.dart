@@ -91,7 +91,13 @@ const medicineSurfaceDefinition = SurfaceDefinition(
 );
 
 /// Registers every `medicine` component into [registry].
-void registerMedicineComponents(ComponentRegistry registry) {
+///
+/// [registerCore] corresponds to the builtin plugin `luminous.medicine-core`.
+void registerMedicineComponents(
+  ComponentRegistry registry, {
+  bool registerCore = true,
+}) {
+  if (!registerCore) return;
   registry.registerDescriptor(const _DrugBoxComponent());
   registry.registerDescriptor(const _RecordsComponent());
   registry.registerDescriptor(const _SafetyEngineComponent());

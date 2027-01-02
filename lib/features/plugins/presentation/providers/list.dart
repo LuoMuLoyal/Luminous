@@ -15,6 +15,11 @@ bool builtinPluginDefaultEnabled(String pluginId) {
     OfficialPluginIds.labsKit => false,
     OfficialPluginIds.medsKit => false,
     OfficialPluginIds.cycleKit => false,
+    OfficialPluginIds.todayCore => true,
+    OfficialPluginIds.recordCore => true,
+    OfficialPluginIds.medicineCore => true,
+    OfficialPluginIds.reviewCore => true,
+    OfficialPluginIds.mineCore => true,
     _ => false,
   };
 }
@@ -26,15 +31,29 @@ PluginsLocalCatalog pluginsLocalCatalog(Ref ref) => PluginsLocalCatalog();
 Future<List<PluginListEntry>> pluginsList(Ref ref) async {
   final packageInfo = await ref.watch(packageInfoProvider.future);
   final repository = ref.watch(pluginsRepositoryProvider);
+  final localCatalog = ref.watch(pluginsLocalCatalogProvider);
+
+  List<PluginDirectoryItem> localItems;
+  try {
+    localItems = await localCatalog.loadCompatible(
+      appVersion: packageInfo.version,
+    );
+  } catch (_) {
+    localItems = const [];
+  }
+  final localComponents = {
+    for (final item in localItems) item.id: item.componentIds,
+  };
 
   final directoryEither = await repository
       .listDirectory(appVersion: packageInfo.version)
       .run();
-  final directory = await directoryEither.fold(
-    (_) => ref
-        .watch(pluginsLocalCatalogProvider)
-        .loadCompatible(appVersion: packageInfo.version),
-    (items) async => items,
+  final directory = directoryEither.fold(
+    (_) => localItems,
+    (items) => [
+      for (final item in items)
+        item.withComponentIds(localComponents[item.id] ?? item.componentIds),
+    ],
   );
 
   final installsEither = await repository.listInstalls().run();

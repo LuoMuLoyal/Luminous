@@ -30,6 +30,11 @@ void main() {
       OfficialPluginIds.medsKit,
       OfficialPluginIds.cycleKit,
       OfficialPluginIds.workoutKit,
+      OfficialPluginIds.todayCore,
+      OfficialPluginIds.recordCore,
+      OfficialPluginIds.medicineCore,
+      OfficialPluginIds.reviewCore,
+      OfficialPluginIds.mineCore,
     ]);
     expect(
       items
@@ -85,5 +90,25 @@ void main() {
       expect(item.kind, PluginKind.builtin, reason: '$id 是内建插件');
       expect(item.permissions, isNotEmpty, reason: '$id 声明所需权限');
     }
+    for (final id in [
+      OfficialPluginIds.todayCore,
+      OfficialPluginIds.recordCore,
+      OfficialPluginIds.medicineCore,
+      OfficialPluginIds.reviewCore,
+      OfficialPluginIds.mineCore,
+    ]) {
+      final item = items.firstWhere((item) => item.id == id);
+      expect(item.defaultEnabled, isTrue, reason: '$id 默认开启');
+      expect(item.kind, PluginKind.builtin, reason: '$id 是内建插件');
+      expect(item.permissions, isNotEmpty, reason: '$id 声明所需权限');
+    }
+    final healthKit = items.firstWhere(
+      (item) => item.id == OfficialPluginIds.healthKit,
+    );
+    expect(healthKit.componentIds, contains('calendar.heatmap'));
+    final todayCore = items.firstWhere(
+      (item) => item.id == OfficialPluginIds.todayCore,
+    );
+    expect(todayCore.componentIds, contains('daily.greeting'));
   });
 }

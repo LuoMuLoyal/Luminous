@@ -300,3 +300,8 @@ flutter:
     - plugins/luminous.labs-kit/
     - plugins/luminous.meds-kit/
     - plugins/luminous.cycle-kit/
+    - plugins/luminous.today-core/
+    - plugins/luminous.record-core/
+    - plugins/luminous.medicine-core/
+    - plugins/luminous.review-core/
+    - plugins/luminous.mine-core/

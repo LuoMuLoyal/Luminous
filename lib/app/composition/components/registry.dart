@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:luminous/app/composition/generative/catalog.dart'
     show buildGenerativeCatalog;
@@ -25,7 +26,7 @@ import 'package:luminous/features/plan/presentation/components/catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart'
     show OfficialPluginIds;
 import 'package:luminous/features/plugins/presentation/providers/list.dart'
-    show pluginEnabledProvider;
+    show builtinPluginDefaultEnabled, pluginsListProvider;
 import 'package:luminous/features/record/presentation/components/catalog.dart';
 import 'package:luminous/features/review/presentation/components/catalog.dart';
 import 'package:luminous/features/safety/presentation/components/catalog.dart';
@@ -53,6 +54,11 @@ import 'package:luminous/features/workout/presentation/components/catalog.dart';
 /// 开关在 settings → advanced 的实验开关页（`genUiEnabled`，默认 false）。
 ComponentRegistry buildComponentRegistry({
   bool registerGenerative = false,
+  bool registerTodayCore = true,
+  bool registerRecordCore = true,
+  bool registerMedicineCore = true,
+  bool registerReviewCore = true,
+  bool registerMineCore = true,
   bool registerSafetyTip = true,
   bool registerMedicineGraph = true,
   bool registerHealthKit = true,
@@ -64,8 +70,12 @@ ComponentRegistry buildComponentRegistry({
   bool registerAdherence = true,
 }) {
   final registry = ComponentRegistry();
-  registerTodayComponents(registry);
-  registerRecordComponents(registry, registerMealKit: registerMealKit);
+  registerTodayComponents(registry, registerCore: registerTodayCore);
+  registerRecordComponents(
+    registry,
+    registerCore: registerRecordCore,
+    registerMealKit: registerMealKit,
+  );
   registerWorkoutComponents(
     registry,
     registerWorkoutKit: registerWorkoutKit,
@@ -77,14 +87,18 @@ ComponentRegistry buildComponentRegistry({
   registerCycleComponents(registry, registerCycleKit: registerCycleKit);
   registerPlanComponents(registry, registerMealKit: registerMealKit);
   registerMedsComponents(registry, registerMedsKit: registerMedsKit);
-  registerMedicineComponents(registry);
+  registerMedicineComponents(registry, registerCore: registerMedicineCore);
   registerSafetyComponents(
     registry,
     registerSafetyTip: registerSafetyTip,
     registerMedicineGraph: registerMedicineGraph,
   );
-  registerReviewComponents(registry, registerAdherence: registerAdherence);
-  registerMineComponents(registry);
+  registerReviewComponents(
+    registry,
+    registerCore: registerReviewCore,
+    registerAdherence: registerAdherence,
+  );
+  registerMineComponents(registry, registerCore: registerMineCore);
   if (registerGenerative) {
     registerGenerativeComponents(registry);
   }
@@ -156,38 +170,68 @@ List<Override> compositionProviderOverrides() {
     // 这不违反 `appProviderOverrides` 的约束：那条说的是 overrides **列表**
     // 必须在 `ProviderContainer(overrides: ...)` 时给全，而单个 override 内部
     // 用 `overrideWith` 是允许的（下面的 layout / catalog 就是这样）。
-    componentRegistryProvider.overrideWith(
-      (ref) => buildComponentRegistry(
-        registerGenerative: ref.watch(genUiEnabledProvider),
-        registerSafetyTip: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.safetyTip),
-        ),
-        registerMedicineGraph: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.medicineGraph),
-        ),
-        registerHealthKit: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.healthKit),
-        ),
-        registerMealKit: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.mealKit),
-        ),
-        registerWorkoutKit: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.workoutKit),
-        ),
-        registerLabsKit: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.labsKit),
-        ),
-        registerMedsKit: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.medsKit),
-        ),
-        registerCycleKit: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.cycleKit),
-        ),
-        registerAdherence: ref.watch(
-          pluginEnabledProvider(OfficialPluginIds.adherence),
-        ),
-      ),
-    ),
+    componentRegistryProvider.overrideWith((ref) {
+      final generative = ref.watch(genUiEnabledProvider);
+      final entries = ref.watch(pluginsListProvider).asData?.value;
+      if (entries == null) {
+        return buildComponentRegistry(
+          registerGenerative: generative,
+          registerTodayCore: builtinPluginDefaultEnabled(
+            OfficialPluginIds.todayCore,
+          ),
+          registerRecordCore: builtinPluginDefaultEnabled(
+            OfficialPluginIds.recordCore,
+          ),
+          registerMedicineCore: builtinPluginDefaultEnabled(
+            OfficialPluginIds.medicineCore,
+          ),
+          registerReviewCore: builtinPluginDefaultEnabled(
+            OfficialPluginIds.reviewCore,
+          ),
+          registerMineCore: builtinPluginDefaultEnabled(
+            OfficialPluginIds.mineCore,
+          ),
+          registerSafetyTip: builtinPluginDefaultEnabled(
+            OfficialPluginIds.safetyTip,
+          ),
+          registerMedicineGraph: builtinPluginDefaultEnabled(
+            OfficialPluginIds.medicineGraph,
+          ),
+          registerHealthKit: builtinPluginDefaultEnabled(
+            OfficialPluginIds.healthKit,
+          ),
+          registerMealKit: builtinPluginDefaultEnabled(
+            OfficialPluginIds.mealKit,
+          ),
+          registerWorkoutKit: builtinPluginDefaultEnabled(
+            OfficialPluginIds.workoutKit,
+          ),
+          registerLabsKit: builtinPluginDefaultEnabled(
+            OfficialPluginIds.labsKit,
+          ),
+          registerMedsKit: builtinPluginDefaultEnabled(
+            OfficialPluginIds.medsKit,
+          ),
+          registerCycleKit: builtinPluginDefaultEnabled(
+            OfficialPluginIds.cycleKit,
+          ),
+          registerAdherence: builtinPluginDefaultEnabled(
+            OfficialPluginIds.adherence,
+          ),
+        );
+      }
+      final registry = buildComponentRegistry(registerGenerative: generative);
+      final enabledComponentIds = <String>{
+        for (final entry in entries)
+          if (entry.enabled) ...entry.directory.componentIds,
+      };
+      registry.retainWhere(
+        (id) =>
+            id.value.startsWith('generative.') ||
+            enabledComponentIds.contains(id.value),
+      );
+      return registry;
+    }),
     surfaceCatalogProvider.overrideWith(
       (ref) => buildSurfaceCatalog(
         registerGenerative: ref.watch(genUiEnabledProvider),

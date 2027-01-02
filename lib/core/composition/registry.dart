@@ -57,6 +57,11 @@ final class ComponentRegistry {
     _byId.remove(id.value);
   }
 
+  /// Keeps only components whose id matches [retain].
+  void retainWhere(bool Function(ComponentId id) retain) {
+    _byId.removeWhere((_, component) => !retain(component.id));
+  }
+
   RegisteredComponent? find(ComponentId id) => _byId[id.value];
 
   bool contains(ComponentId id) => _byId.containsKey(id.value);

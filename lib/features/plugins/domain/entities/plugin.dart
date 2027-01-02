@@ -36,6 +36,7 @@ class PluginDirectoryItem {
     required this.safetyCritical,
     required this.defaultEnabled,
     this.description,
+    this.componentIds = const [],
   });
 
   final String id;
@@ -52,6 +53,30 @@ class PluginDirectoryItem {
   final bool removable;
   final bool safetyCritical;
   final bool defaultEnabled;
+
+  /// Component ids declared under `contributes.components` in the manifest.
+  final List<String> componentIds;
+
+  PluginDirectoryItem withComponentIds(List<String> ids) {
+    if (ids.isEmpty) return this;
+    return PluginDirectoryItem(
+      id: id,
+      name: name,
+      description: description,
+      publisher: publisher,
+      tier: tier,
+      kind: kind,
+      version: version,
+      minAppVersion: minAppVersion,
+      pluginApi: pluginApi,
+      path: path,
+      permissions: permissions,
+      removable: removable,
+      safetyCritical: safetyCritical,
+      defaultEnabled: defaultEnabled,
+      componentIds: ids,
+    );
+  }
 
   String localizedName(String locale) =>
       name[locale] ?? name['zh-CN'] ?? name['en-US'] ?? id;
@@ -116,4 +141,9 @@ abstract final class OfficialPluginIds {
   static const labsKit = 'luminous.labs-kit';
   static const medsKit = 'luminous.meds-kit';
   static const cycleKit = 'luminous.cycle-kit';
+  static const todayCore = 'luminous.today-core';
+  static const recordCore = 'luminous.record-core';
+  static const medicineCore = 'luminous.medicine-core';
+  static const reviewCore = 'luminous.review-core';
+  static const mineCore = 'luminous.mine-core';
 }

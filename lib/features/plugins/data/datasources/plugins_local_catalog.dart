@@ -107,6 +107,7 @@ class PluginsLocalCatalog {
               (manifestJson['distribution']
                       as Map<String, dynamic>)['defaultEnabled']
                   as bool,
+          componentIds: _componentIds(manifestJson['contributes']),
         ),
       );
     }
@@ -141,6 +142,17 @@ class PluginsLocalCatalog {
               .map((value) => value as String)
               .toList(growable: false),
         ),
+    ];
+  }
+
+  static List<String> _componentIds(Object? contributes) {
+    if (contributes is! Map<String, dynamic>) return const [];
+    final components = contributes['components'];
+    if (components is! List<dynamic>) return const [];
+    return [
+      for (final raw in components)
+        if (raw is Map<String, dynamic> && raw['id'] is String)
+          raw['id'] as String,
     ];
   }
 

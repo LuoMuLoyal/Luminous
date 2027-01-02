@@ -184,29 +184,32 @@ const reviewSurfaceDefinition = SurfaceDefinition(
 /// Registers every `review` component into [registry].
 void registerReviewComponents(
   ComponentRegistry registry, {
+  bool registerCore = true,
   bool registerAdherence = true,
 }) {
-  registry.registerDescriptor(const _PeriodSwitchComponent());
-  registry.registerDescriptor(const _CoverageStripComponent());
-  registry.registerDescriptor(const _NoteworthyComponent());
-  registry.registerDescriptor(const _RecordGuideComponent());
-  registry.registerDescriptor(const _EventHeaderComponent());
-  registry.registerDescriptor(const _WhatHappenedComponent());
-  registry.registerDescriptor(const _KeyChangesComponent());
-  registry.registerDescriptor(const _CompletedActionsComponent());
-  registry.registerDescriptor(const _NextStepComponent());
-  registry.registerDescriptor(const _TrendComponent());
-  registry.registerDescriptor(const _MultiTrendComponent());
-  registry.registerDescriptor(const _MetricGridComponent());
-  registry.registerDescriptor(const _HistoryComponent());
-  registry.registerDescriptor(const _DigestComponent());
-  registry.registerDescriptor(const _PreviewOverviewComponent());
-  registry.registerDescriptor(const _NoEventExplanationComponent());
-  registry.registerDescriptor(const _StaleBannerComponent());
+  if (registerCore) {
+    registry.registerDescriptor(const _PeriodSwitchComponent());
+    registry.registerDescriptor(const _CoverageStripComponent());
+    registry.registerDescriptor(const _NoteworthyComponent());
+    registry.registerDescriptor(const _RecordGuideComponent());
+    registry.registerDescriptor(const _EventHeaderComponent());
+    registry.registerDescriptor(const _WhatHappenedComponent());
+    registry.registerDescriptor(const _KeyChangesComponent());
+    registry.registerDescriptor(const _CompletedActionsComponent());
+    registry.registerDescriptor(const _NextStepComponent());
+    registry.registerDescriptor(const _TrendComponent());
+    registry.registerDescriptor(const _MultiTrendComponent());
+    registry.registerDescriptor(const _MetricGridComponent());
+    registry.registerDescriptor(const _HistoryComponent());
+    registry.registerDescriptor(const _DigestComponent());
+    registry.registerDescriptor(const _PreviewOverviewComponent());
+    registry.registerDescriptor(const _NoEventExplanationComponent());
+    registry.registerDescriptor(const _StaleBannerComponent());
+    registerReviewPeriodComponents(registry);
+  }
   if (registerAdherence) {
     registry.registerDescriptor(const _AdherenceComponent());
   }
-  registerReviewPeriodComponents(registry);
 }
 
 /// Cold start: no usable coverage and no trend data for the selected range.
