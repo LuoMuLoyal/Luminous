@@ -317,6 +317,7 @@ flutter:
     - plugins/luminous.sync-core/
     - plugins/luminous.safety-core/
     - plugins/luminous.network-core/
+    - plugins/luminous.analytics-core/
     - plugins/luminous.auth-core/
     - plugins/luminous.onboarding-core/
     - plugins/luminous.shell-core/

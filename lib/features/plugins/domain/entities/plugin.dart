@@ -407,4 +407,5 @@ abstract final class OfficialPluginIds {
   static const syncCore = 'luminous.sync-core';
   static const safetyCore = 'luminous.safety-core';
   static const networkCore = 'luminous.network-core';
+  static const analyticsCore = 'luminous.analytics-core';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/database.dart';
@@ -73,6 +74,30 @@ final resolvedDatabaseProvider = Provider<AppDatabase>((ref) {
   }
   return service;
 }, name: 'resolvedDatabase');
+
+/// Resolved product event analytics service from the active plugin runtime.
+final resolvedProductEventServiceProvider = Provider<ProductEventService>((
+  ref,
+) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresAnalyticsPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.analyticsCore,
+  );
+  if (!declaresAnalyticsPlugin) {
+    return createHostProductEventService(
+      api: ref.read(lucentClientProvider).productEvents,
+      pendingSyncDao: ref.read(pendingSyncDaoProvider),
+      syncWorker: ref.read(syncWorkerProvider),
+    );
+  }
+  final service = pluginServiceOrNull(ref, productEventServiceToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the analytics.product_events service',
+    );
+  }
+  return service;
+}, name: 'resolvedProductEventService');
 
 /// Resolved session token store from the active plugin runtime.
 final resolvedSessionStoreProvider = Provider<LucentSessionStore>((ref) {
@@ -205,6 +230,9 @@ List<Override> pluginServiceProviderOverrides() => [
     (ref) => ref.watch(resolvedDatabaseProvider),
   ),
   kvStoreServiceProvider.overrideWith((ref) => ref.watch(kvStoreProvider)),
+  productEventServiceProvider.overrideWith(
+    (ref) => ref.watch(resolvedProductEventServiceProvider),
+  ),
   lucentDioClientProvider.overrideWith((ref) {
     final factory = ref.watch(resolvedNetworkClientFactoryProvider);
     final client = factory.create(

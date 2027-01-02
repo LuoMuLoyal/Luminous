@@ -5,8 +5,10 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
+import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
@@ -99,6 +101,19 @@ void _bindSafetyService(PluginContext context, Ref ref) {
   );
 }
 
+void _bindAnalyticsService(PluginContext context, Ref ref) {
+  context.provideLazy(productEventServiceToken, () {
+    final api = ref.read(lucentClientProvider).productEvents;
+    final pendingSyncDao = ref.read(pendingSyncDaoProvider);
+    final syncWorker = ref.read(syncWorkerProvider);
+    return createHostProductEventService(
+      api: api,
+      pendingSyncDao: pendingSyncDao,
+      syncWorker: syncWorker,
+    );
+  });
+}
+
 void _bindNetworkService(PluginContext context, Ref ref) {
   context.provide(networkClientFactoryToken, const HostLucentClientFactory());
 }
@@ -161,6 +176,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.networkCore,
       bind: _bindNetworkService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.analyticsCore,
+      bind: _bindAnalyticsService,
     ),
   ],
   name: 'hostPluginServiceBinders',

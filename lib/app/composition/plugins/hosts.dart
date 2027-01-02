@@ -31,6 +31,11 @@ final List<HostPluginModule> builtinHostPluginModules = <HostPluginModule>[
     dependsOn: const [OfficialPluginIds.authCore],
     onActivate: (_) {},
   ),
+  CallbackHostPluginModule(
+    id: OfficialPluginIds.analyticsCore,
+    dependsOn: const [OfficialPluginIds.syncCore],
+    onActivate: (_) {},
+  ),
   todayHostPlugin,
   recordHostPlugin,
   reviewHostPlugin,

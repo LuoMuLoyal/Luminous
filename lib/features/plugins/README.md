@@ -44,6 +44,7 @@ owner: frontend
 - `luminous.auth-core` 通过 `sessionStoreToken` 提供 `LucentSessionStore`、通过 `authGatewayToken` 提供 `AuthSessionGateway`；会话存储使用存储插件的 `KvStore` 服务（web 回退也走该服务），`resolvedAuthGatewayProvider` 经惰性工厂解析 feature 实现；核心 auth providers 通过 `pluginServiceProviderOverrides()` 绑定到运行时服务，禁用插件即撤销。
 - 核心偏好控制器（locale/theme/accessibility/developerSettings/featureFlags）改为通过 `kvStoreServiceProvider` 读取与写入；应用组合根把该核心 seam 覆盖到插件存储服务 `kvStoreProvider`，隔离测试默认仍回落进程级 KV。
 - 清单 `contributes.services` 声明插件提供的服务 id 与本地化说明（要求 `service.provide` 权限按 id 覆盖），类型化契约贯通 Lucent 响应、GraphQL/REST 与本地目录；内置插件清单声明 storage.kv/storage.database/auth.*/network.client_factory/sync.worker/scan.ocr/safety.risk_repository/assistant.*/models.repository。
+- `luminous.analytics-core` 通过 `productEventServiceToken` 提供产品事件服务，宿主绑定懒构造 `ProductEventService` 并注册待同步重放 handler；核心 `productEventServiceProvider` 由插件服务覆盖解析，禁用即撤销。
 - `luminous.network-core` 通过 `networkClientFactoryToken` 提供 `LucentClientFactory`；`lucentDioClientProvider` 由组合根覆盖为从插件服务取工厂，保留 baseUrl/locale/session 注入并随配置重建客户端，禁用插件后网络 provider 失效。
 - `luminous.storage-core` 同时通过 `databaseToken`（`storage.database`）懒提供 `AppDatabase`，卸载时关闭数据库；`resolvedDatabaseProvider` 从运行时解析并覆盖核心 `appDatabaseProvider`，DAO 与同步 worker 经其访问本地库。
 - `luminous.storage-core` 通过 `kvStoreToken` 提供本地键值存储服务；`kvStoreProvider` 从活跃插件运行时解析该服务，插件设置、布局缓存、生成缓存与设置存储等消费方经服务访问存储，禁用插件即移除服务。宿主模块可用 `HostServiceBinding` 在插件 scope 内注入/替换服务。

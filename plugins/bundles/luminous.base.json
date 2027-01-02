@@ -93,6 +93,10 @@
     {
       "pluginId": "luminous.network-core",
       "enabled": true
+    },
+    {
+      "pluginId": "luminous.analytics-core",
+      "enabled": true
     }
   ]
 }

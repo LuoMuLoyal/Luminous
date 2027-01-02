@@ -56,6 +56,7 @@ void main() {
       OfficialPluginIds.syncCore,
       OfficialPluginIds.safetyCore,
       OfficialPluginIds.networkCore,
+      OfficialPluginIds.analyticsCore,
     ]);
     expect(
       items

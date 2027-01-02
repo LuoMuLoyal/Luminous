@@ -6,6 +6,7 @@ import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/accessibility/settings.dart';
+import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
 import 'package:luminous/core/config/developer_settings.dart';
@@ -100,6 +101,8 @@ class _MemorySessionStore implements LucentSessionStore {
 class _FakeSyncWorker extends Mock implements SyncWorker {}
 
 class _FakeDioClient extends Mock implements LucentDioClient {}
+
+class _FakeProductEventService extends Mock implements ProductEventService {}
 
 class _FakeNetworkFactory implements LucentClientFactory {
   _FakeNetworkFactory(this.client);
@@ -892,4 +895,81 @@ void main() {
       expect(restored.mode, AppThemeModePreference.dark);
     },
   );
+
+  test('product event analytics is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeProductEventService();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.analyticsCore,
+              bind: (context, ref) {
+                context.provide(productEventServiceToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(productEventServiceProvider), fake),
+      isTrue,
+    );
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(productEventServiceToken),
+      OfficialPluginIds.analyticsCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.analyticsCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(productEventServiceToken),
+      isNull,
+    );
+    Object? error;
+    try {
+      container.read(productEventServiceProvider);
+    } catch (e) {
+      error = e;
+    }
+    expect(error, isNotNull);
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(productEventServiceProvider), fake),
+      isTrue,
+    );
+  });
+
+  test('default binders register analytics product events lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(productEventServiceToken),
+      OfficialPluginIds.analyticsCore,
+    );
+  });
 }

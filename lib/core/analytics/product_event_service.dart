@@ -11,6 +11,7 @@ import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/plugins/runtime.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -55,6 +56,10 @@ String _generateEventId() {
   return 'pe_${DateTime.now().microsecondsSinceEpoch}_'
       '${Random.secure().nextInt(1 << 32)}';
 }
+
+/// Typed capability token for the product event analytics service.
+const PluginServiceToken<ProductEventService> productEventServiceToken =
+    PluginServiceToken<ProductEventService>('analytics.product_events');
 
 /// Records privacy-minimal product events at their actual success boundaries.
 ///
@@ -200,12 +205,11 @@ class ProductEventService {
 /// [RecordBatchRequestEvents] and re-posts it
 /// via the generated API. Decoding round-trips the clientEventId, so retries
 /// stay idempotent.
-@Riverpod(keepAlive: true)
-ProductEventService productEventService(Ref ref) {
-  final pendingSyncDao = ref.watch(pendingSyncDaoProvider);
-  final syncWorker = ref.watch(syncWorkerProvider);
-  final api = ref.watch(lucentClientProvider).productEvents;
-
+ProductEventService createHostProductEventService({
+  required ProductEventsApi api,
+  required PendingSyncDao pendingSyncDao,
+  required SyncWorker syncWorker,
+}) {
   syncWorker.registerHandler(kProductEventSyncEntityType, (entry) async {
     final payload = jsonDecode(entry.payload) as Map<String, dynamic>;
     await api.recordBatch(
@@ -214,8 +218,19 @@ ProductEventService productEventService(Ref ref) {
       ),
     );
   });
-
   return ProductEventService(
+    api: api,
+    pendingSyncDao: pendingSyncDao,
+    syncWorker: syncWorker,
+  );
+}
+
+@Riverpod(keepAlive: true)
+ProductEventService productEventService(Ref ref) {
+  final pendingSyncDao = ref.watch(pendingSyncDaoProvider);
+  final syncWorker = ref.watch(syncWorkerProvider);
+  final api = ref.watch(lucentClientProvider).productEvents;
+  return createHostProductEventService(
     api: api,
     pendingSyncDao: pendingSyncDao,
     syncWorker: syncWorker,
