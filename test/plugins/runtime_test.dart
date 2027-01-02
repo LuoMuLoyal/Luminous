@@ -241,6 +241,62 @@ void main() {
     },
   );
 
+  test('live plugin toggle rebuilds kernel and bindings', () async {
+    var current = _entries();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(activeTabRegistryProvider).map((tab) => tab.path),
+      contains('/'),
+    );
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .isActive(OfficialPluginIds.todayCore),
+      isTrue,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.todayCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(activeTabRegistryProvider).map((tab) => tab.path),
+      isNot(contains('/')),
+    );
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .isActive(OfficialPluginIds.todayCore),
+      isFalse,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.ocr});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(container.read(pluginActionHandlerProvider('scan.ocr')), isNull);
+    expect(
+      container.read(pluginRuntimeSyncProvider).isActive(OfficialPluginIds.ocr),
+      isFalse,
+    );
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .isActive(OfficialPluginIds.todayCore),
+      isTrue,
+    );
+    expect(container.read(pluginActionHandlerProvider('scan.ocr')), isNotNull);
+  });
+
   test('isolated container without overrides still boots bundled tabs', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);

@@ -25,7 +25,8 @@ class ActivePluginTab {
 /// Tab contributions from enabled plugins with a host page or declarative
 /// route matching the tab path.
 final activePluginTabsProvider = Provider<List<ActivePluginTab>>((ref) {
-  final bindings = ref.watch(pluginBindingsProvider);
+  ref.watch(pluginRuntimeRevisionProvider);
+  final bindings = ref.watch(pluginRuntimeSyncProvider).bindings;
   final tabs = ref.watch(pluginTabsProvider);
   final routes = ref.watch(pluginRoutesProvider);
   final resolved = <ActivePluginTab>[];

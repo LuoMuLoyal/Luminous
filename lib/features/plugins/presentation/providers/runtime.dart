@@ -37,48 +37,42 @@ final pluginRuntimeSyncProvider = Provider<PluginRuntime>((ref) {
   return runtime;
 });
 
-/// Revision signal fired when the kernel or its host bindings change.
-class PluginRuntimeSignal extends Notifier<int> {
-  @override
-  int build() {
-    final runtime = ref.watch(pluginRuntimeProvider);
-    void bump() => state = state + 1;
-    runtime.addListener(bump);
-    runtime.bindings.addListener(bump);
-    ref.onDispose(() {
-      runtime.removeListener(bump);
-      runtime.bindings.removeListener(bump);
-    });
-    return 0;
-  }
-}
-
-final pluginRuntimeSignalProvider = NotifierProvider<PluginRuntimeSignal, int>(
-  PluginRuntimeSignal.new,
-);
+/// Opaque revision token that changes whenever the plugin list input changes.
+///
+/// Riverpod suppresses dependent notifications when a provider recomputes to an
+/// identical object. The runtime and its bindings are stable instances mutated
+/// in place, so consumers also watch this revision to rebuild after a live
+/// enable/disable toggle.
+final pluginRuntimeRevisionProvider = Provider<Object>((ref) {
+  ref.watch(pluginsListProvider);
+  return Object();
+});
 
 /// Current host bindings contributed by active builtin plugins.
 final pluginBindingsProvider = Provider<PluginBindings>((ref) {
-  ref.watch(pluginRuntimeSyncProvider);
-  ref.watch(pluginRuntimeSignalProvider);
-  return ref.watch(pluginRuntimeProvider).bindings;
+  ref.watch(pluginRuntimeRevisionProvider);
+  return ref.watch(pluginRuntimeSyncProvider).bindings;
 });
 
 /// Convenience reader for an active plugin-provided service.
 T? pluginServiceOrNull<T>(Ref ref, PluginServiceToken<T> token) {
-  ref.watch(pluginRuntimeSignalProvider);
-  return ref.watch(pluginRuntimeProvider).maybeService(token);
+  ref.watch(pluginRuntimeRevisionProvider);
+  return ref.watch(pluginRuntimeSyncProvider).maybeService(token);
 }
 
 /// Routes contributed by active builtin host plugins.
 final pluginHostRoutesProvider = Provider<List<RouteBase>>((ref) {
-  final bindings = ref.watch(pluginBindingsProvider);
-  return [for (final binding in bindings.routeBindings) ...binding.routes];
+  ref.watch(pluginRuntimeRevisionProvider);
+  final runtime = ref.watch(pluginRuntimeSyncProvider);
+  return [
+    for (final binding in runtime.bindings.routeBindings) ...binding.routes,
+  ];
 });
 
 /// Host action handler bound by an active builtin plugin, if any.
 final pluginActionHandlerProvider =
     Provider.family<PluginActionHandler?, String>((ref, actionId) {
-      final bindings = ref.watch(pluginBindingsProvider);
-      return bindings.actionHandler(actionId);
+      ref.watch(pluginRuntimeRevisionProvider);
+      final runtime = ref.watch(pluginRuntimeSyncProvider);
+      return runtime.bindings.actionHandler(actionId);
     });

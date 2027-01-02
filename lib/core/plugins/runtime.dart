@@ -213,6 +213,7 @@ class PluginRuntime extends ChangeNotifier {
       <String, PluginActivation>{};
   final Map<PluginServiceToken<dynamic>, List<_ServiceEntry>> _services =
       <PluginServiceToken<dynamic>, List<_ServiceEntry>>{};
+  bool _disposing = false;
 
   List<String> get activePluginIds =>
       List<String>.unmodifiable(_activations.keys);
@@ -344,11 +345,19 @@ class PluginRuntime extends ChangeNotifier {
     return slot.last.pluginId;
   }
 
-  void _notify() => notifyListeners();
+  void _notify() {
+    if (!_disposing) notifyListeners();
+  }
 
   @override
   void dispose() {
-    deactivateAll();
+    if (_disposing) return;
+    _disposing = true;
+    for (final pluginId in _activations.keys.toList().reversed) {
+      final activation = _activations.remove(pluginId);
+      activation?.context.scope.dispose();
+    }
+    _services.clear();
     bindings.dispose();
     super.dispose();
   }
