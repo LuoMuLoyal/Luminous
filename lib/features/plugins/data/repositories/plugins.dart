@@ -114,6 +114,9 @@ PluginDirectoryItem _mapDirectoryItem(
       allowedDomains: item.network.allowedDomains,
     ),
     contributions: _mapContributions(item.contributions),
+    dependencies: PluginDependencyDeclaration(
+      plugins: item.dependencies.plugins,
+    ),
   );
 }
 

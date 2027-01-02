@@ -147,6 +147,11 @@ class PluginsRemoteDataSource {
         ),
       ),
       contributions: _toLucentContributions(item.contributions),
+      dependencies: PluginDirectoryResponseItemsDependencies(
+        plugins: item.dependencies.plugins.whereType<String>().toList(
+          growable: false,
+        ),
+      ),
     );
   }
 

@@ -163,6 +163,7 @@ class PluginDirectoryResponseItems {
   const PluginDirectoryResponseItems({
     required this.contributions,
     required this.defaultEnabled,
+    required this.dependencies,
     this.description,
     required this.id,
     required this.kind,
@@ -183,6 +184,7 @@ class PluginDirectoryResponseItems {
 
   final PluginDirectoryResponseItemsContributions contributions;
   final bool defaultEnabled;
+  final PluginDirectoryResponseItemsDependencies dependencies;
   final Object? description;
   final String id;
   final Kind19 kind;
@@ -206,6 +208,9 @@ class PluginDirectoryResponseItems {
           Map<String, dynamic>.from(json['contributions'] as Map),
         ),
         defaultEnabled: json['defaultEnabled'] as bool,
+        dependencies: PluginDirectoryResponseItemsDependencies.fromJson(
+          Map<String, dynamic>.from(json['dependencies'] as Map),
+        ),
         description: json['description'],
         id: json['id'] as String,
         kind: Kind19.fromJson(json['kind']),
@@ -697,6 +702,20 @@ class PluginDirectoryResponseItemsContributionsTools {
   );
 }
 
+class PluginDirectoryResponseItemsDependencies {
+  const PluginDirectoryResponseItemsDependencies({required this.plugins});
+
+  final List<String?> plugins;
+
+  factory PluginDirectoryResponseItemsDependencies.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsDependencies(
+    plugins: (json['plugins'] as List<dynamic>? ?? const [])
+        .map((dynamic item) => item == null ? null : item as String)
+        .toList(growable: false),
+  );
+}
+
 class PluginDirectoryResponseItemsNetwork {
   const PluginDirectoryResponseItemsNetwork({required this.allowedDomains});
 
@@ -913,6 +932,9 @@ abstract final class GraphqlDocuments {
           }
         }
         defaultEnabled
+        dependencies {
+          plugins
+        }
         description
         id
         kind

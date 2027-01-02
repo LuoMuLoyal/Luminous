@@ -16,6 +16,9 @@ class OcrHostPlugin extends HostPluginModule {
   String get id => OfficialPluginIds.ocr;
 
   @override
+  List<String> get dependsOn => const [OfficialPluginIds.medicineCore];
+
+  @override
   void activate(PluginContext context) {
     final service = PaddleOcrService();
     context

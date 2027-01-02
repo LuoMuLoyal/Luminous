@@ -65,6 +65,8 @@ PluginDirectoryItem directoryItemFromManifest({
   required bool defaultEnabled,
   PluginNetworkDeclaration network = const PluginNetworkDeclaration(),
   PluginContributions contributions = PluginContributions.empty,
+  PluginDependencyDeclaration dependencies =
+      const PluginDependencyDeclaration(),
 }) {
   return PluginDirectoryItem(
     id: id,
@@ -83,6 +85,7 @@ PluginDirectoryItem directoryItemFromManifest({
     defaultEnabled: defaultEnabled,
     network: network,
     contributions: contributions,
+    dependencies: dependencies,
   );
 }
 

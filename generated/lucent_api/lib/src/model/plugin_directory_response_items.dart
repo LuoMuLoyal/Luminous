@@ -6,6 +6,7 @@
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_network.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_permissions.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_dependencies.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -56,6 +57,8 @@ class PluginDirectoryResponseItems {
     required this.network,
 
     required this.contributions,
+
+    required this.dependencies,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -126,6 +129,9 @@ class PluginDirectoryResponseItems {
   @JsonKey(name: r'contributions', required: true, includeIfNull: false)
   final PluginDirectoryResponseItemsContributions contributions;
 
+  @JsonKey(name: r'dependencies', required: true, includeIfNull: false)
+  final PluginDirectoryResponseItemsDependencies dependencies;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -147,7 +153,8 @@ class PluginDirectoryResponseItems {
           other.safetyCritical == safetyCritical &&
           other.defaultEnabled == defaultEnabled &&
           other.network == network &&
-          other.contributions == contributions;
+          other.contributions == contributions &&
+          other.dependencies == dependencies;
 
   @override
   int get hashCode =>
@@ -168,7 +175,8 @@ class PluginDirectoryResponseItems {
       safetyCritical.hashCode +
       defaultEnabled.hashCode +
       network.hashCode +
-      contributions.hashCode;
+      contributions.hashCode +
+      dependencies.hashCode;
 
   factory PluginDirectoryResponseItems.fromJson(Map<String, dynamic> json) =>
       _$PluginDirectoryResponseItemsFromJson(json);

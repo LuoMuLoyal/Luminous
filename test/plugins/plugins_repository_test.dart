@@ -69,6 +69,9 @@ lucent.PluginDirectoryResponseItems _directoryItem({
     network: lucent.PluginDirectoryResponseItemsNetwork(
       allowedDomains: const [],
     ),
+    dependencies: lucent.PluginDirectoryResponseItemsDependencies(
+      plugins: ['luminous.medicine-core'],
+    ),
     contributions: lucent.PluginDirectoryResponseItemsContributions.fromJson({
       'components': <dynamic>[],
       'layoutTemplates': <dynamic>[],
@@ -160,6 +163,7 @@ void main() {
     expect(item.contributions.settings.single.options.single.value, 'a');
     expect(item.contributions.assets.single.id, 'layout');
     expect(item.contributions.assets.single.kind, 'layout');
+    expect(item.dependencies.plugins, ['luminous.medicine-core']);
     expect(item.contributions.tabs.single.id, 'today');
     expect(item.contributions.tabs.single.order, 0);
     expect(item.contributions.tabs.single.group?['en-US'], 'Daily');

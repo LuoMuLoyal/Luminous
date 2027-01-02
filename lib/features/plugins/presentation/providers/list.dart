@@ -1,5 +1,6 @@
 import 'package:luminous/core/composition/plugin_defaults.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_dependencies.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -46,14 +47,14 @@ Future<List<PluginListEntry>> pluginsList(Ref ref) async {
     (items) => items,
   );
   final byId = {for (final install in installs) install.pluginId: install};
-  return [
+  return resolvePluginDependencies([
     for (final item in directory)
       PluginListEntry(
         directory: item,
         install: byId[item.id],
         enabled: byId[item.id]?.enabled ?? item.defaultEnabled,
       ),
-  ];
+  ]);
 }
 
 /// Resolved enable flag for host gates (registry / OCR). Falls back to

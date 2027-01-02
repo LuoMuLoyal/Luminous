@@ -65,6 +65,7 @@ void main() {
       'defaultEnabled': distribution['defaultEnabled'] ?? false,
       'network': manifest['network'] ?? {'allowedDomains': []},
       'contributions': contributes,
+      'dependencies': manifest['dependencies'] ?? {'plugins': []},
     });
   }
 

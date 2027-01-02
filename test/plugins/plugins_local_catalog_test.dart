@@ -127,6 +127,8 @@ void main() {
     final todayCore = items.firstWhere(
       (item) => item.id == OfficialPluginIds.todayCore,
     );
+    final ocr = items.firstWhere((item) => item.id == OfficialPluginIds.ocr);
+    expect(ocr.dependencies.plugins, contains(OfficialPluginIds.medicineCore));
     expect(todayCore.componentIds, contains('daily.greeting'));
     expect(todayCore.contributions.tabs.single.id, 'today');
     expect(todayCore.contributions.tabs.single.path, '/');

@@ -90,6 +90,16 @@ class PluginsLocalCatalog {
           ? PluginContributions.fromJson(Map<String, Object?>.from(contributes))
           : PluginContributions.empty;
       final permissions = _permissions(manifestJson['permissions']);
+      final dependenciesRaw = manifestJson['dependencies'];
+      final dependencies =
+          dependenciesRaw is Map && dependenciesRaw['plugins'] is List
+          ? PluginDependencyDeclaration(
+              plugins: [
+                for (final plugin in dependenciesRaw['plugins'] as List)
+                  if (plugin is String && plugin.isNotEmpty) plugin,
+              ],
+            )
+          : const PluginDependencyDeclaration();
       final violations = pluginContributionPermissionViolations(
         contributions: contributions,
         permissions: permissions,
@@ -129,6 +139,7 @@ class PluginsLocalCatalog {
                 )
               : const PluginNetworkDeclaration(),
           contributions: contributions,
+          dependencies: dependencies,
         ),
       );
     }

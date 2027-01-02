@@ -184,6 +184,16 @@ abstract class PluginActionContribution with _$PluginActionContribution {
 }
 
 @freezed
+abstract class PluginDependencyDeclaration with _$PluginDependencyDeclaration {
+  const factory PluginDependencyDeclaration({
+    @Default(<String>[]) List<String> plugins,
+  }) = _PluginDependencyDeclaration;
+
+  factory PluginDependencyDeclaration.fromJson(Map<String, Object?> json) =>
+      _$PluginDependencyDeclarationFromJson(json);
+}
+
+@freezed
 abstract class PluginNetworkDeclaration with _$PluginNetworkDeclaration {
   const factory PluginNetworkDeclaration({
     @Default(<String>[]) List<String> allowedDomains,
@@ -263,6 +273,8 @@ abstract class PluginDirectoryItem with _$PluginDirectoryItem {
     @Default(false) bool defaultEnabled,
     @Default(PluginNetworkDeclaration()) PluginNetworkDeclaration network,
     @Default(PluginContributions()) PluginContributions contributions,
+    @Default(PluginDependencyDeclaration())
+    PluginDependencyDeclaration dependencies,
   }) = _PluginDirectoryItem;
 
   factory PluginDirectoryItem.fromJson(Map<String, Object?> json) =>

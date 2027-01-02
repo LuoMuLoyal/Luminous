@@ -5,6 +5,7 @@ import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_dependencies.dart';
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
@@ -13,13 +14,13 @@ import 'package:luminous/features/shell/domain/entities/nav_config.dart';
 import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 
 List<PluginListEntry> _entries({Set<String> disabled = const <String>{}}) {
-  return [
+  return resolvePluginDependencies([
     for (final item in BundledPluginCatalog.items)
       PluginListEntry(
         directory: item,
         enabled: item.defaultEnabled && !disabled.contains(item.id),
       ),
-  ];
+  ]);
 }
 
 List<Override> _overrides({Set<String> disabled = const <String>{}}) {
@@ -145,6 +146,26 @@ void main() {
             .routeBindings
             .map((binding) => binding.pluginId),
         isNot(contains(OfficialPluginIds.pluginsCore)),
+      );
+    },
+  );
+
+  test(
+    'plugin dependencies disable dependents when a dependency is off',
+    () async {
+      final enabled = await _container();
+      expect(enabled.read(pluginActionEnabledProvider('scan.ocr')), isTrue);
+
+      final disabled = await _container(
+        disabled: {OfficialPluginIds.medicineCore},
+      );
+      expect(disabled.read(pluginActionEnabledProvider('scan.ocr')), isFalse);
+      expect(disabled.read(pluginActionHandlerProvider('scan.ocr')), isNull);
+      expect(
+        disabled
+            .read(pluginRuntimeSyncProvider)
+            .isActive(OfficialPluginIds.ocr),
+        isFalse,
       );
     },
   );
