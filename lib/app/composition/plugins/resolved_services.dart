@@ -13,12 +13,16 @@ import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/i18n/locale.dart';
+import 'package:luminous/core/logger/log_level.dart'
+    show createHostTalker, talkerProvider, talkerToken;
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/contract/client_factory.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/network/client/trace/trace_context.dart';
+import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/storage/service.dart';
+import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/features/models/domain/repositories/models.dart';
@@ -30,6 +34,7 @@ import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
+import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 
 /// Resolved local key-value storage capability from the active plugin runtime.
 final kvStoreProvider = Provider<KvStore>((ref) {
@@ -60,6 +65,63 @@ final resolvedNetworkClientFactoryProvider = Provider<LucentClientFactory>((
   }
   return service;
 }, name: 'resolvedNetworkClientFactory');
+
+/// Resolved host logger from the active plugin runtime.
+final resolvedTalkerProvider = Provider<talker_pkg.Talker>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresShellPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.shellCore,
+  );
+  if (!declaresShellPlugin) {
+    return createHostTalker();
+  }
+  final service = pluginServiceOrNull(ref, talkerToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the core.logger service');
+  }
+  return service;
+}, name: 'resolvedTalker');
+
+/// Resolved local notification gateway from the active plugin runtime.
+final resolvedLocalNotificationGatewayProvider =
+    Provider<LocalNotificationGateway>((ref) {
+      final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+      final declaresNotificationPlugin = entries.any(
+        (entry) => entry.directory.id == OfficialPluginIds.notificationCore,
+      );
+      if (!declaresNotificationPlugin) {
+        final gateway = LocalNotificationGateway();
+        ref.onDispose(gateway.dispose);
+        return gateway;
+      }
+      final service = pluginServiceOrNull(ref, localNotificationGatewayToken);
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the core.local_notifications service',
+        );
+      }
+      return service;
+    }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved image compression capability from the active plugin runtime.
+final imageCompressionProvider = Provider<ImageCompressionService>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresStoragePlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.storageCore,
+  );
+  if (!declaresStoragePlugin) {
+    return const HostImageCompressionService(dataSaverEnabled: _falseDataSaver);
+  }
+  final service = pluginServiceOrNull(ref, imageCompressionToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the media.image_compression service',
+    );
+  }
+  return service;
+}, name: 'imageCompression');
+
+bool _falseDataSaver() => false;
 
 /// Resolved local SQLite database from the active plugin runtime.
 final resolvedDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -110,7 +172,11 @@ final resolvedSessionStoreProvider = Provider<LucentSessionStore>((ref) {
     (entry) => entry.directory.id == OfficialPluginIds.authCore,
   );
   if (!declaresAuthPlugin) {
-    return const SecureLucentSessionStore();
+    return SecureLucentSessionStore(
+      fallbackStore: KvStoreLucentSessionStore(
+        ref.watch(kvStoreServiceProvider),
+      ),
+    );
   }
   final service = pluginServiceOrNull(ref, sessionStoreToken);
   if (service == null) {
@@ -257,6 +323,10 @@ List<Override> pluginServiceProviderOverrides() => [
     (ref) => ref.watch(resolvedDatabaseProvider),
   ),
   kvStoreServiceProvider.overrideWith((ref) => ref.watch(kvStoreProvider)),
+  talkerProvider.overrideWith((ref) => ref.watch(resolvedTalkerProvider)),
+  localNotificationGatewayProvider.overrideWith(
+    (ref) => ref.watch(resolvedLocalNotificationGatewayProvider),
+  ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),
   ),

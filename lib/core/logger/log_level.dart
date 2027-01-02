@@ -1,12 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:luminous/core/logger/sentry_talker_observer.dart';
 import 'package:luminous/core/network/app_log.dart';
+import 'package:luminous/core/plugins/runtime.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 
 export 'package:luminous/core/network/app_log.dart' show LogLevel;
 
 part 'log_level.g.dart';
+
+/// Typed capability token for the host logger service.
+const PluginServiceToken<talker_pkg.Talker> talkerToken =
+    PluginServiceToken<talker_pkg.Talker>('core.logger');
 
 /// Application log severity levels.
 ///
@@ -43,10 +48,12 @@ void _installLogSink() => setAppLogSink(_globalTalker);
 /// ```dart
 /// appTalker.error('Something failed: $e');
 /// ```
-talker_pkg.Talker get appTalker {
+talker_pkg.Talker createHostTalker() {
   _installLogSink();
   return _globalTalker;
 }
+
+talker_pkg.Talker get appTalker => createHostTalker();
 
 /// Riverpod provider that returns the same [_globalTalker] singleton.
 ///

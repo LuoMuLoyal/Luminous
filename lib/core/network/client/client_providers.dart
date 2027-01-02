@@ -6,6 +6,7 @@ import 'package:luminous/core/network/client/base_url.dart';
 import 'package:luminous/core/network/client/dio_client.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/network/client/trace/trace_context.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'client_providers.g.dart';
@@ -38,7 +39,9 @@ String lucentBaseUrl(Ref ref) {
 /// Provides the [LucentSessionStore] for token persistence.
 @Riverpod(keepAlive: true)
 LucentSessionStore lucentSessionStore(Ref ref) {
-  return const SecureLucentSessionStore();
+  return SecureLucentSessionStore(
+    fallbackStore: KvStoreLucentSessionStore(ref.watch(kvStoreServiceProvider)),
+  );
 }
 
 /// Provides the [LucentDioClient] singleton — the root HTTP client for all

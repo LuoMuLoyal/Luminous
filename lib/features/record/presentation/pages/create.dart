@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/feedback/toast.dart';
@@ -14,7 +15,6 @@ import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/providers/instrumentation/data_change_bus.dart';
 import 'package:luminous/core/providers/session/session_snapshot.dart';
 import 'package:luminous/core/router/app_routes.dart';
-import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/core/utils/record_time_format.dart';
 import 'package:luminous/core/widgets/auth/required_dialog.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
@@ -193,9 +193,9 @@ class RecordCreatePage extends HookConsumerWidget {
 
         final rawBytes = await image.readAsBytes();
         if (!context.mounted) return;
-        final compressedBytes = await ImageCompressor.compressForUpload(
-          rawBytes,
-        );
+        final compressedBytes = await ref
+            .read(imageCompressionProvider)
+            .compressForUpload(rawBytes);
         selectedImage.value = PendingDailyRecordImage(
           bytes: compressedBytes,
           fileName: image.name,

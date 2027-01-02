@@ -11,6 +11,7 @@ import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 
@@ -171,7 +172,7 @@ class SyncWorker {
   }
 
   bool _isWifiOnlyEnabled() {
-    final preferences = this.preferences ?? KvStore.tryInstance;
+    final preferences = this.preferences;
     if (preferences == null) return false;
     return preferences.getOrNull<String>(
           PrefKeys.settingsDataStorageSyncPreference,
@@ -366,11 +367,16 @@ SyncWorker createHostSyncWorker(
               : ref.read(lucentDioClientProvider))
           .dio;
   final talker = watch ? ref.watch(talkerProvider) : ref.read(talkerProvider);
+  final store =
+      preferences ??
+      (watch
+          ? ref.watch(kvStoreServiceProvider)
+          : ref.read(kvStoreServiceProvider));
   return SyncWorker(
     pendingSyncDao: db.pendingSyncDao,
     dio: dio,
     talker: talker,
-    preferences: preferences,
+    preferences: store,
   );
 }
 

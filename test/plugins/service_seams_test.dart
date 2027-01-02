@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -17,15 +20,18 @@ import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/i18n/locale.dart';
+import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/contract/client_factory.dart';
 import 'package:luminous/core/network/client/dio_client.dart';
 import 'package:luminous/core/network/client/session_store.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
+import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/core/theme/preference.dart';
+import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/features/models/domain/repositories/models.dart';
@@ -42,6 +48,7 @@ import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 
 import '../helpers/kv_test_store.dart';
 
@@ -107,6 +114,27 @@ class _FakeDioClient extends Mock implements LucentDioClient {}
 class _FakeProductEventService extends Mock implements ProductEventService {}
 
 class _FakeLocalAssistant extends Mock implements LocalAssistant {}
+
+class _FakeLocalNotificationGateway extends Mock
+    implements LocalNotificationGateway {}
+
+class _FakeImageCompressionService implements ImageCompressionService {
+  @override
+  Future<Uint8List> compressForAiRecognition(
+    Uint8List bytes, {
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  }) async => bytes;
+
+  @override
+  Future<Uint8List> compressForUpload(
+    Uint8List bytes, {
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  }) async => bytes;
+}
 
 class _FakeNetworkFactory implements LucentClientFactory {
   _FakeNetworkFactory(this.client);
@@ -844,6 +872,12 @@ void main() {
                   context.provide(kvStoreToken, store);
                 },
               ),
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.shellCore,
+                bind: (context, ref) {
+                  context.provide(talkerToken, createHostTalker());
+                },
+              ),
             ],
           ),
           pluginsListProvider.overrideWith((ref) async => current),
@@ -1048,4 +1082,285 @@ void main() {
       OfficialPluginIds.modelsCore,
     );
   });
+
+  test('host logger is a replaceable shell-core plugin service', () async {
+    var current = _entries();
+    final fake = talker_pkg.Talker();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.shellCore,
+              bind: (context, ref) {
+                context.provide(talkerToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(talkerProvider), fake), isTrue);
+    expect(
+      container.read(pluginRuntimeSyncProvider).providerOf(talkerToken),
+      OfficialPluginIds.shellCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.shellCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(pluginRuntimeSyncProvider).maybeService(talkerToken),
+      isNull,
+    );
+    Object? error;
+    try {
+      container.read(talkerProvider);
+    } catch (e) {
+      error = e;
+    }
+    expect(error, isNotNull);
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(talkerProvider), fake), isTrue);
+  });
+
+  test('default binders register host logger in shell-core', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(pluginRuntimeSyncProvider).providerOf(talkerToken),
+      OfficialPluginIds.shellCore,
+    );
+    expect(
+      identical(
+        container.read(talkerProvider),
+        container.read(pluginRuntimeSyncProvider).service(talkerToken),
+      ),
+      isTrue,
+    );
+  });
+
+  test('local notification gateway is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeLocalNotificationGateway();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.notificationCore,
+              bind: (context, ref) {
+                context.provide(localNotificationGatewayToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(localNotificationGatewayProvider), fake),
+      isTrue,
+    );
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(localNotificationGatewayToken),
+      OfficialPluginIds.notificationCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.notificationCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(localNotificationGatewayToken),
+      isNull,
+    );
+    Object? error;
+    try {
+      container.read(localNotificationGatewayProvider);
+    } catch (e) {
+      error = e;
+    }
+    expect(error, isNotNull);
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(localNotificationGatewayProvider), fake),
+      isTrue,
+    );
+  });
+
+  test(
+    'default notification binder disposes the gateway when unloaded',
+    () async {
+      var current = _entries();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      final gateway = container.read(localNotificationGatewayProvider);
+      expect(gateway, isA<LocalNotificationGateway>());
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(localNotificationGatewayToken),
+        OfficialPluginIds.notificationCore,
+      );
+      final closed = Completer<void>();
+      final subscription = gateway.tapEvents.listen(
+        (_) {},
+        onDone: closed.complete,
+      );
+      addTearDown(subscription.cancel);
+
+      current = _entries(disabled: {OfficialPluginIds.notificationCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(localNotificationGatewayToken),
+        isNull,
+      );
+      await closed.future;
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container.read(localNotificationGatewayProvider),
+        isA<LocalNotificationGateway>(),
+      );
+    },
+  );
+
+  test(
+    'image compression is a replaceable storage-core plugin service',
+    () async {
+      var current = _entries();
+      final fake = _FakeImageCompressionService();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.storageCore,
+                bind: (context, ref) {
+                  context
+                    ..provide(kvStoreToken, const DeferredKvStoreService())
+                    ..provide(imageCompressionToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(imageCompressionProvider), fake), isTrue);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(imageCompressionToken),
+        OfficialPluginIds.storageCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.storageCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(imageCompressionToken),
+        isNull,
+      );
+      Object? error;
+      try {
+        container.read(imageCompressionProvider);
+      } catch (e) {
+        error = e;
+      }
+      expect(error, isNotNull);
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(imageCompressionProvider), fake), isTrue);
+    },
+  );
+
+  test('default binders register image compression in storage-core', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(imageCompressionToken),
+      OfficialPluginIds.storageCore,
+    );
+    expect(
+      container.read(imageCompressionProvider),
+      isA<HostImageCompressionService>(),
+    );
+  });
+
+  test(
+    'default auth session store receives the storage plugin fallback',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => _entries()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      final store = container.read(lucentSessionStoreProvider);
+      expect(store, isA<SecureLucentSessionStore>());
+      expect(
+        (store as SecureLucentSessionStore).fallbackStore,
+        isA<KvStoreLucentSessionStore>(),
+      );
+    },
+  );
 }

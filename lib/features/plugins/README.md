@@ -46,6 +46,8 @@ owner: frontend
 - 清单 `contributes.services` 声明插件提供的服务 id 与本地化说明（要求 `service.provide` 权限按 id 覆盖），类型化契约贯通 Lucent 响应、GraphQL/REST 与本地目录；内置插件清单声明 storage.kv/storage.database/auth.*/network.client_factory/sync.worker/scan.ocr/safety.risk_repository/assistant.*/models.repository。
 - `luminous.models-core` 通过 `localAssistantToken`（`local.assistant`）懒提供 `LocalAssistant` 本地助手运行时，卸载时释放已加载模型；核心 `localAssistantProvider` 由插件服务覆盖解析。
 - `luminous.analytics-core` 通过 `productEventServiceToken` 提供产品事件服务，宿主绑定懒构造 `ProductEventService` 并注册待同步重放 handler；核心 `productEventServiceProvider` 由插件服务覆盖解析，禁用即撤销。
+- `luminous.shell-core` 通过 `talkerToken`（`core.logger`）提供宿主日志服务，`talkerProvider` 由组合根覆盖解析；`luminous.notification-core` 通过 `localNotificationGatewayToken`（`core.local_notifications`）懒提供本地通知网关，卸载时关闭 tap 事件流，核心 `localNotificationGatewayProvider` 由插件服务覆盖解析。
+- `luminous.storage-core` 同时通过 `imageCompressionToken`（`media.image_compression`）提供图片压缩服务；快记/记录编辑/助手/扫描入口改经 `imageCompressionProvider` 按需压缩，数据节省偏好从存储插件服务读取，插件禁用即失效。
 - `luminous.network-core` 通过 `networkClientFactoryToken` 提供 `LucentClientFactory`；`lucentDioClientProvider` 由组合根覆盖为从插件服务取工厂，保留 baseUrl/locale/session 注入并随配置重建客户端，禁用插件后网络 provider 失效。
 - `luminous.storage-core` 同时通过 `databaseToken`（`storage.database`）懒提供 `AppDatabase`，卸载时关闭数据库；`resolvedDatabaseProvider` 从运行时解析并覆盖核心 `appDatabaseProvider`，DAO 与同步 worker 经其访问本地库。
 - `luminous.storage-core` 通过 `kvStoreToken` 提供本地键值存储服务；`kvStoreProvider` 从活跃插件运行时解析该服务，插件设置、布局缓存、生成缓存与设置存储等消费方经服务访问存储，禁用插件即移除服务。宿主模块可用 `HostServiceBinding` 在插件 scope 内注入/替换服务。

@@ -1,8 +1,67 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:luminous/core/logger/log_level.dart';
-import 'package:luminous/core/network/config/pref_keys.dart';
-import 'package:luminous/core/storage/kv_store.dart';
+import 'package:luminous/core/plugins/runtime.dart';
+
+/// Typed capability token for the image compression service.
+const PluginServiceToken<ImageCompressionService> imageCompressionToken =
+    PluginServiceToken<ImageCompressionService>('media.image_compression');
+
+/// Image compression capability consumed by upload flows.
+abstract interface class ImageCompressionService {
+  Future<Uint8List> compressForUpload(
+    Uint8List bytes, {
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  });
+
+  Future<Uint8List> compressForAiRecognition(
+    Uint8List bytes, {
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  });
+}
+
+/// Builtin implementation backed by [ImageCompressor].
+class HostImageCompressionService implements ImageCompressionService {
+  const HostImageCompressionService({required this.dataSaverEnabled});
+
+  final bool Function() dataSaverEnabled;
+
+  @override
+  Future<Uint8List> compressForUpload(
+    Uint8List bytes, {
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  }) {
+    return ImageCompressor.compressForUpload(
+      bytes,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      quality: quality,
+      dataSaver: dataSaverEnabled(),
+    );
+  }
+
+  @override
+  Future<Uint8List> compressForAiRecognition(
+    Uint8List bytes, {
+    int? maxWidth,
+    int? maxHeight,
+    int? quality,
+  }) {
+    return ImageCompressor.compressForAiRecognition(
+      bytes,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      quality: quality,
+      dataSaver: dataSaverEnabled(),
+    );
+  }
+}
 
 /// Image compression utility for upload scenarios.
 ///
@@ -22,9 +81,10 @@ class ImageCompressor {
     int? maxWidth,
     int? maxHeight,
     int? quality,
+    bool dataSaver = false,
   }) async {
     final resolved = resolveUploadParameters(
-      dataSaver: _isDataSaverEnabled(),
+      dataSaver: dataSaver,
       maxWidth: maxWidth,
       maxHeight: maxHeight,
       quality: quality,
@@ -63,9 +123,10 @@ class ImageCompressor {
     int? maxWidth,
     int? maxHeight,
     int? quality,
+    bool dataSaver = false,
   }) async {
     final resolved = resolveRecognitionParameters(
-      dataSaver: _isDataSaverEnabled(),
+      dataSaver: dataSaver,
       maxWidth: maxWidth,
       maxHeight: maxHeight,
       quality: quality,
@@ -93,15 +154,6 @@ class ImageCompressor {
       maxHeight: maxHeight ?? (dataSaver ? 1440 : 1920),
       quality: quality ?? (dataSaver ? 75 : 90),
     );
-  }
-
-  static bool _isDataSaverEnabled() {
-    final preferences = KvStore.tryInstance;
-    if (preferences == null) return false;
-    return preferences.getOrNull<String>(
-          PrefKeys.settingsDataStorageImageQuality,
-        ) ==
-        'dataSaver';
   }
 
   static Future<Uint8List> _compress(

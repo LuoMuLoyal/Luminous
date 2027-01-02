@@ -13,12 +13,16 @@ import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/database.dart';
 import 'package:luminous/core/database/service.dart';
 import 'package:luminous/core/database/sync/worker.dart';
+import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/client/contract/client_factory.dart';
 import 'package:luminous/core/network/client/session_store.dart';
+import 'package:luminous/core/network/config/pref_keys.dart';
+import 'package:luminous/core/notifications/local_notification_gateway.dart';
 import 'package:luminous/core/plugins/host_services.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/core/storage/service.dart';
+import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/features/models/domain/repositories/models.dart';
@@ -36,7 +40,24 @@ void _bindStorageService(PluginContext context, Ref ref) {
   AppDatabase? database;
   context
     ..provide(kvStoreToken, const DeferredKvStoreService())
-    ..provideLazy(databaseToken, () => database ??= AppDatabase());
+    ..provideLazy(databaseToken, () => database ??= AppDatabase())
+    ..provide(
+      imageCompressionToken,
+      HostImageCompressionService(
+        dataSaverEnabled: () {
+          try {
+            return context.runtime
+                    .service(kvStoreToken)
+                    .getOrNull<String>(
+                      PrefKeys.settingsDataStorageImageQuality,
+                    ) ==
+                'dataSaver';
+          } on Object {
+            return false;
+          }
+        },
+      ),
+    );
   context.addDisposer(() {
     final created = database;
     if (created != null) unawaited(created.close());
@@ -113,6 +134,20 @@ void _bindSafetyService(PluginContext context, Ref ref) {
   );
 }
 
+void _bindShellService(PluginContext context, Ref ref) {
+  context.provide(talkerToken, createHostTalker());
+}
+
+void _bindNotificationService(PluginContext context, Ref ref) {
+  LocalNotificationGateway? gateway;
+  context.provideLazy(localNotificationGatewayToken, () {
+    final created = LocalNotificationGateway();
+    gateway = created;
+    return created;
+  });
+  context.addDisposer(() => gateway?.dispose());
+}
+
 void _bindAnalyticsService(PluginContext context, Ref ref) {
   context.provideLazy(productEventServiceToken, () {
     final api = ref.read(lucentClientProvider).productEvents;
@@ -151,7 +186,7 @@ void _bindAuthServices(PluginContext context, Ref ref) {
     ..provide(
       sessionStoreToken,
       SecureLucentSessionStore(
-        fallbackStore: KvStoreLucentSessionStore(store: storage),
+        fallbackStore: KvStoreLucentSessionStore(storage),
       ),
     )
     ..provide(authGatewayToken, _LazyAuthSessionGateway(ref));
@@ -192,6 +227,14 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.analyticsCore,
       bind: _bindAnalyticsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.shellCore,
+      bind: _bindShellService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.notificationCore,
+      bind: _bindNotificationService,
     ),
   ],
   name: 'hostPluginServiceBinders',

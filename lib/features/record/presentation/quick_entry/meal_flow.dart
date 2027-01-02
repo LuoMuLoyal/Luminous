@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:luminous/core/utils/image_compressor.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/features/record/presentation/pages/create.dart';
 import 'package:luminous/features/record/presentation/quick_entry/flows/meal_quick_entry.dart';
 
@@ -29,7 +29,9 @@ final mealQuickImagePickerProvider = Provider<PickMealQuickImage>((ref) {
     }
 
     final rawBytes = await image.readAsBytes();
-    final compressedBytes = await ImageCompressor.compressForUpload(rawBytes);
+    final compressedBytes = await ref
+        .read(imageCompressionProvider)
+        .compressForUpload(rawBytes);
     return MealQuickImage(
       bytes: compressedBytes,
       fileName: image.name,

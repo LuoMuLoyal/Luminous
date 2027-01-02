@@ -4,11 +4,18 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:luminous/core/plugins/runtime.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 part 'local_notification_gateway.g.dart';
+
+/// Typed capability token for the local notification gateway service.
+const PluginServiceToken<LocalNotificationGateway>
+localNotificationGatewayToken = PluginServiceToken<LocalNotificationGateway>(
+  'core.local_notifications',
+);
 
 class LocalNotificationGateway {
   LocalNotificationGateway({FlutterLocalNotificationsPlugin? plugin})
@@ -363,6 +370,11 @@ class LocalNotificationGateway {
     );
 
     return NotificationDetails(android: android, iOS: darwin, macOS: darwin);
+  }
+
+  /// Releases the tap event controller when the owning plugin unloads.
+  void dispose() {
+    unawaited(_tapController.close());
   }
 
   void _ensureTimeZonesInitialized() {

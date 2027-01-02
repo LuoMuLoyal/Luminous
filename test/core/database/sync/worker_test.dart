@@ -555,6 +555,7 @@ void main() {
         pendingSyncDao: mockDao,
         dio: Dio(),
         talker: talker,
+        preferences: store,
         checkConnectivity: () async => [ConnectivityResult.mobile],
       );
       final result = await wifiWorker.flush();
@@ -569,6 +570,7 @@ void main() {
         pendingSyncDao: mockDao,
         dio: Dio(),
         talker: talker,
+        preferences: store,
         checkConnectivity: () async => [ConnectivityResult.wifi],
       );
       await wifiWorker.flush();
@@ -585,6 +587,7 @@ void main() {
         pendingSyncDao: mockDao,
         dio: Dio(),
         talker: talker,
+        preferences: store,
         checkConnectivity: () async => [ConnectivityResult.mobile],
       );
       await worker.flush();

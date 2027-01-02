@@ -97,16 +97,14 @@ const String kSessionPayloadKey = 'session.tokens';
 /// **Web only**: `flutter_secure_storage` has no backend there. Native
 /// platforms use [SecureLucentSessionStore].
 class KvStoreLucentSessionStore implements LucentSessionStore {
-  const KvStoreLucentSessionStore({KvStore? store}) : _storeOverride = store;
+  const KvStoreLucentSessionStore(this._store);
 
   static const String payloadKey = kSessionPayloadKey;
 
   /// Alias of [payloadKey], kept because callers referenced the old key name.
   static const String accessTokenKey = payloadKey;
 
-  final KvStore? _storeOverride;
-
-  KvStore get _store => _storeOverride ?? KvStore.instance;
+  final KvStore _store;
 
   @override
   Future<void> clear() async {
@@ -144,12 +142,21 @@ class KvStoreLucentSessionStore implements LucentSessionStore {
 class SecureLucentSessionStore implements LucentSessionStore {
   const SecureLucentSessionStore({
     FlutterSecureStorage? storage,
-    KvStoreLucentSessionStore? fallbackStore,
-  }) : _storage = storage ?? const FlutterSecureStorage(),
-       _fallbackStore = fallbackStore ?? const KvStoreLucentSessionStore();
+    this.fallbackStore,
+  }) : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
-  final KvStoreLucentSessionStore _fallbackStore;
+  final KvStoreLucentSessionStore? fallbackStore;
+
+  KvStoreLucentSessionStore get _fallback {
+    final fallback = fallbackStore;
+    if (fallback == null) {
+      throw StateError(
+        'SecureLucentSessionStore requires a fallbackStore on web',
+      );
+    }
+    return fallback;
+  }
 
   static const String payloadKey = kSessionPayloadKey;
   static const String accessTokenKey = payloadKey;
@@ -164,7 +171,7 @@ class SecureLucentSessionStore implements LucentSessionStore {
   @override
   Future<void> clear() async {
     if (_useFallback) {
-      await _fallbackStore.clear();
+      await _fallback.clear();
       return;
     }
     await _storage.delete(key: payloadKey);
@@ -173,7 +180,7 @@ class SecureLucentSessionStore implements LucentSessionStore {
   @override
   Future<LucentSessionTokens?> read() async {
     if (_useFallback) {
-      return _fallbackStore.read();
+      return _fallback.read();
     }
     return _readTokens();
   }
@@ -181,7 +188,7 @@ class SecureLucentSessionStore implements LucentSessionStore {
   @override
   Future<String?> readAccessToken() async {
     if (_useFallback) {
-      return _fallbackStore.readAccessToken();
+      return _fallback.readAccessToken();
     }
     return _firstNonEmpty((await _readTokens())?.accessToken);
   }
@@ -189,7 +196,7 @@ class SecureLucentSessionStore implements LucentSessionStore {
   @override
   Future<String?> readRefreshToken() async {
     if (_useFallback) {
-      return _fallbackStore.readRefreshToken();
+      return _fallback.readRefreshToken();
     }
     return _firstNonEmpty((await _readTokens())?.refreshToken);
   }
@@ -197,7 +204,7 @@ class SecureLucentSessionStore implements LucentSessionStore {
   @override
   Future<void> write(LucentSessionTokens tokens) async {
     if (_useFallback) {
-      await _fallbackStore.write(tokens);
+      await _fallback.write(tokens);
       return;
     }
     // One write = one atomic platform call for the whole pair.

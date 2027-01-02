@@ -4,9 +4,9 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/core/network/contract/error_mapper.dart';
-import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/features/assistant/domain/entities/models.dart';
 import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/conversation_local_runtime.dart';
@@ -61,7 +61,9 @@ mixin MessageSending
     var uploadBytes = bytes;
     var uploadType = contentType;
     if (contentType != 'image/gif' && bytes.length > 2 * 1024 * 1024) {
-      uploadBytes = await ImageCompressor.compressForUpload(bytes);
+      uploadBytes = await ref
+          .read(imageCompressionProvider)
+          .compressForUpload(bytes);
       uploadType = 'image/jpeg';
     }
 

@@ -5,9 +5,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/design/design.dart';
 import 'package:luminous/core/l10n/context_l10n.dart';
-import 'package:luminous/core/utils/image_compressor.dart';
 import 'package:luminous/core/widgets/common/dialog/dialog_shell.dart';
 import 'package:luminous/features/scan/domain/entities/scan_result.dart';
 import 'package:luminous/features/scan/domain/services/candidate_merger.dart';
@@ -44,7 +44,9 @@ Future<List<MedicineMatchResult>> processPhoto(
     return mergeSearchResults(results);
   } else {
     final rawBytes = await File(photo.path).readAsBytes();
-    final bytes = await ImageCompressor.compressForAiRecognition(rawBytes);
+    final bytes = await container
+        .read(imageCompressionProvider)
+        .compressForAiRecognition(rawBytes);
     final uploadResult = await repo
         .uploadImage(
           bytes: bytes,

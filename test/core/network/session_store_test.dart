@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/core/network/client/session_store.dart';
+import 'package:luminous/core/storage/kv_store.dart';
 import 'package:mocktail/mocktail.dart';
 import '../../helpers/kv_test_store.dart';
 
@@ -118,8 +119,8 @@ void main() {
     late KvStoreLucentSessionStore store;
 
     setUp(() {
-      store = const KvStoreLucentSessionStore();
       KvTestStore.install(seed: <String, Object>{});
+      store = KvStoreLucentSessionStore(KvStore.instance);
     });
 
     test('read returns null when no tokens stored', () async {
