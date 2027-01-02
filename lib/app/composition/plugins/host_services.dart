@@ -6,6 +6,7 @@ import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
+import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/auth/session_snapshot.dart';
@@ -34,6 +35,7 @@ import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
+import 'package:luminous/features/today/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 
 void _bindStorageService(PluginContext context, Ref ref) {
@@ -148,6 +150,13 @@ void _bindNotificationService(PluginContext context, Ref ref) {
   context.addDisposer(() => gateway?.dispose());
 }
 
+void _bindTodayService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    todayRepositoryToken,
+    () => createHostTodayRepository(ref, watch: false),
+  );
+}
+
 void _bindAnalyticsService(PluginContext context, Ref ref) {
   context.provideLazy(productEventServiceToken, () {
     final api = ref.read(lucentClientProvider).productEvents;
@@ -235,6 +244,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.notificationCore,
       bind: _bindNotificationService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.todayCore,
+      bind: _bindTodayService,
     ),
   ],
   name: 'hostPluginServiceBinders',

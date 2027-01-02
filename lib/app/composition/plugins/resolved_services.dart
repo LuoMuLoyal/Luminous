@@ -6,6 +6,7 @@ import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
+import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/core/analytics/product_event_service.dart';
 import 'package:luminous/core/auth/session_gateway.dart';
 import 'package:luminous/core/database/connection_providers.dart';
@@ -34,6 +35,8 @@ import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
+import 'package:luminous/features/today/domain/repositories/dashboard.dart';
+import 'package:luminous/features/today/presentation/providers/services.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
 
 /// Resolved local key-value storage capability from the active plugin runtime.
@@ -102,6 +105,22 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved Today dashboard repository from the active plugin runtime.
+final resolvedTodayRepositoryProvider = Provider<TodayRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresTodayPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.todayCore,
+  );
+  if (!declaresTodayPlugin) {
+    return createHostTodayRepository(ref, watch: true);
+  }
+  final service = pluginServiceOrNull(ref, todayRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the today.repository service');
+  }
+  return service;
+}, name: 'resolvedTodayRepository');
 
 /// Resolved image compression capability from the active plugin runtime.
 final imageCompressionProvider = Provider<ImageCompressionService>((ref) {
@@ -326,6 +345,9 @@ List<Override> pluginServiceProviderOverrides() => [
   talkerProvider.overrideWith((ref) => ref.watch(resolvedTalkerProvider)),
   localNotificationGatewayProvider.overrideWith(
     (ref) => ref.watch(resolvedLocalNotificationGatewayProvider),
+  ),
+  todayRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedTodayRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),

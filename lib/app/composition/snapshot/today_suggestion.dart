@@ -2,7 +2,7 @@ import 'package:luminous/app/composition/medicine/workspace.dart'
     show reminderRepositoryProvider;
 import 'package:luminous/app/composition/record/record_access.dart';
 import 'package:luminous/app/composition/snapshot/health_context.dart';
-import 'package:luminous/core/network/app_log.dart';
+import 'package:luminous/core/logger/log_level.dart';
 import 'package:luminous/features/dose/data/datasources/cached.dart'
     show doseLogRepositoryProvider;
 import 'package:luminous/features/notification/data/repositories/lucent.dart'
@@ -21,16 +21,29 @@ part 'today_suggestion.g.dart';
 /// aggregation is wired here — every dependency below is a provider that
 /// exposes a domain repository interface. The data provider file re-exports
 /// [todayRepositoryProvider].
-@riverpod
-TodayRepository todayRepository(Ref ref) {
+TodayRepository createHostTodayRepository(Ref ref, {bool watch = false}) {
   return LucentTodayRepository(
     fetchHealthContextSnapshot: () =>
         ref.read(healthContextSnapshotProvider.future),
-    dailyRecordRepository: ref.watch(dailyRecordRepositoryProvider),
-    doseLogRepository: ref.watch(doseLogRepositoryProvider),
-    userSettingsRepository: ref.watch(userSettingsRepositoryProvider),
-    reminderRepository: ref.watch(reminderRepositoryProvider),
-    notificationRepository: ref.watch(notificationRepositoryProvider),
-    talker: appLog,
+    dailyRecordRepository: watch
+        ? ref.watch(dailyRecordRepositoryProvider)
+        : ref.read(dailyRecordRepositoryProvider),
+    doseLogRepository: watch
+        ? ref.watch(doseLogRepositoryProvider)
+        : ref.read(doseLogRepositoryProvider),
+    userSettingsRepository: watch
+        ? ref.watch(userSettingsRepositoryProvider)
+        : ref.read(userSettingsRepositoryProvider),
+    reminderRepository: watch
+        ? ref.watch(reminderRepositoryProvider)
+        : ref.read(reminderRepositoryProvider),
+    notificationRepository: watch
+        ? ref.watch(notificationRepositoryProvider)
+        : ref.read(notificationRepositoryProvider),
+    talker: watch ? ref.watch(talkerProvider) : ref.read(talkerProvider),
   );
 }
+
+@riverpod
+TodayRepository todayRepository(Ref ref) =>
+    createHostTodayRepository(ref, watch: true);

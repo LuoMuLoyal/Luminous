@@ -46,6 +46,9 @@ import 'package:luminous/features/safety/data/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/features/settings/presentation/providers/local_model/services.dart';
+import 'package:luminous/features/today/domain/repositories/dashboard.dart';
+import 'package:luminous/features/today/presentation/providers/data_access.dart';
+import 'package:luminous/features/today/presentation/providers/services.dart';
 import 'package:luminous/shared/domain/failure.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart' as talker_pkg;
@@ -114,6 +117,8 @@ class _FakeDioClient extends Mock implements LucentDioClient {}
 class _FakeProductEventService extends Mock implements ProductEventService {}
 
 class _FakeLocalAssistant extends Mock implements LocalAssistant {}
+
+class _FakeTodayRepository extends Mock implements TodayRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1363,4 +1368,72 @@ void main() {
       );
     },
   );
+
+  test(
+    'today dashboard repository is a replaceable today-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeTodayRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.todayCore,
+                bind: (context, ref) {
+                  context.provide(todayRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(todayRepositoryProvider), fake), isTrue);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(todayRepositoryToken),
+        OfficialPluginIds.todayCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.todayCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(todayRepositoryToken),
+        isNull,
+      );
+      expect(() => container.read(todayRepositoryProvider), throwsA(anything));
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(todayRepositoryProvider), fake), isTrue);
+    },
+  );
+
+  test('default binders register today repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(todayRepositoryToken),
+      OfficialPluginIds.todayCore,
+    );
+  });
 }
