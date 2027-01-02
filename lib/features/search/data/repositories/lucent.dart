@@ -164,11 +164,27 @@ LucentMedicineSearchRepository lucentMedicineSearchRepository(Ref ref) {
   );
 }
 
+MedicineSearchRepository createHostMedicineSearchRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final dataSource = watch
+      ? ref.watch(medicineSearchRemoteDataSourceProvider)
+      : ref.read(medicineSearchRemoteDataSourceProvider);
+  final cacheDao = watch
+      ? ref.watch(searchResultDaoProvider)
+      : ref.read(searchResultDaoProvider);
+  return LucentMedicineSearchRepository(
+    dataSource: dataSource,
+    mapper: MedicineSearchMapper(),
+    cacheDao: cacheDao,
+  );
+}
+
 /// Provider that exposes the repository through the interface.
 @riverpod
-MedicineSearchRepository medicineSearchRepository(Ref ref) {
-  return ref.watch(lucentMedicineSearchRepositoryProvider);
-}
+MedicineSearchRepository medicineSearchRepository(Ref ref) =>
+    createHostMedicineSearchRepository(ref);
 
 @riverpod
 MedicineSearchRemoteDataSource medicineSearchRemoteDataSource(Ref ref) {

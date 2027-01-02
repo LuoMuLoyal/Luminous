@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/components/registry.dart';
+import 'package:luminous/app/composition/customizer/layout_repository.dart'
+    show layoutRepositoryProvider;
 import 'package:luminous/app/composition/health_context/health_context.dart'
     show healthContextRepositoryProvider;
 import 'package:luminous/app/composition/plugins/host_services.dart';
@@ -48,6 +50,9 @@ import 'package:luminous/features/channels/presentation/providers/data_access.da
 import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
 import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
     show connectorsRepositoryProvider, connectorsRepositoryToken;
+import 'package:luminous/features/customizer/domain/repositories/layout.dart';
+import 'package:luminous/features/customizer/presentation/providers/services.dart'
+    show layoutRepositoryToken;
 import 'package:luminous/features/dose/domain/repositories/log.dart';
 import 'package:luminous/features/dose/presentation/providers/data_access.dart'
     show doseLogRepositoryProvider, doseLogRepositoryToken;
@@ -107,6 +112,9 @@ import 'package:luminous/features/safety/data/repositories/relations.dart'
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/relations.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/search/domain/repositories/search.dart';
+import 'package:luminous/features/search/presentation/providers/data_access.dart'
+    show medicineSearchRepositoryProvider, searchRepositoryToken;
 import 'package:luminous/features/settings/domain/repositories/user_settings.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart'
     show userSettingsRepositoryProvider, userSettingsRepositoryToken;
@@ -260,6 +268,11 @@ class _FakeSafetyRepository extends Mock
 
 class _FakeMedicineRelationsRepository extends Mock
     implements MedicineRelationsRepository {}
+
+class _FakeLayoutRepository extends Mock implements LayoutRepository {}
+
+class _FakeMedicineSearchRepository extends Mock
+    implements MedicineSearchRepository {}
 
 class _FakeHealthContextRepository extends Mock
     implements HealthContextRepository {}
@@ -2783,6 +2796,141 @@ void main() {
           .read(pluginRuntimeSyncProvider)
           .providerOf(doseLogRepositoryToken),
       OfficialPluginIds.medicineCore,
+    );
+  });
+
+  test('layout repository is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeLayoutRepository();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.customizerCore,
+              bind: (context, ref) {
+                context.provide(layoutRepositoryToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(layoutRepositoryProvider), fake), isTrue);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(layoutRepositoryToken),
+      OfficialPluginIds.customizerCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.customizerCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(layoutRepositoryToken),
+      isNull,
+    );
+    expect(() => container.read(layoutRepositoryProvider), throwsA(anything));
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(identical(container.read(layoutRepositoryProvider), fake), isTrue);
+
+    final defaultContainer = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(defaultContainer.dispose);
+    await defaultContainer.read(pluginsListProvider.future);
+    expect(
+      defaultContainer
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(layoutRepositoryToken),
+      OfficialPluginIds.customizerCore,
+    );
+  });
+
+  test('medicine search repository is a replaceable plugin service', () async {
+    var current = _entries();
+    final fake = _FakeMedicineSearchRepository();
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        hostPluginServiceBindersProvider.overrideWith(
+          (ref) => [
+            HostServiceBinding(
+              pluginId: OfficialPluginIds.searchCore,
+              bind: (context, ref) {
+                context.provide(searchRepositoryToken, fake);
+              },
+            ),
+          ],
+        ),
+        pluginsListProvider.overrideWith((ref) async => current),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(medicineSearchRepositoryProvider), fake),
+      isTrue,
+    );
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(searchRepositoryToken),
+      OfficialPluginIds.searchCore,
+    );
+
+    current = _entries(disabled: {OfficialPluginIds.searchCore});
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container
+          .read(pluginRuntimeSyncProvider)
+          .maybeService(searchRepositoryToken),
+      isNull,
+    );
+    expect(
+      () => container.read(medicineSearchRepositoryProvider),
+      throwsA(anything),
+    );
+
+    current = _entries();
+    container.invalidate(pluginsListProvider);
+    await container.read(pluginsListProvider.future);
+    expect(
+      identical(container.read(medicineSearchRepositoryProvider), fake),
+      isTrue,
+    );
+
+    final defaultContainer = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(defaultContainer.dispose);
+    await defaultContainer.read(pluginsListProvider.future);
+    expect(
+      defaultContainer
+          .read(pluginRuntimeSyncProvider)
+          .providerOf(searchRepositoryToken),
+      OfficialPluginIds.searchCore,
     );
   });
 }

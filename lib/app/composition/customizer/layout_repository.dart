@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
+import 'package:luminous/core/storage/service.dart';
 import 'package:luminous/features/customizer/data/datasources/layout_cache.dart';
 import 'package:luminous/features/customizer/data/datasources/layout_remote.dart';
 import 'package:luminous/features/customizer/data/repositories/cached_layout.dart';
@@ -16,10 +16,18 @@ import 'package:luminous/features/customizer/domain/repositories/layout.dart';
 /// application 只声明「需要一个 [LayoutRepository]」，谁来实现由这里决定。
 ///
 /// cache-first 读 + 乐观写 + 离线重放都在实现里；这里只回答「用哪一个实现」。
-final layoutRepositoryProvider = Provider<LayoutRepository>((ref) {
-  final remote = LucentLayoutRemote(ref.watch(lucentClientProvider));
-  final syncWorker = ref.watch(syncWorkerProvider);
-  final queue = PendingLayoutSyncQueue(ref.watch(pendingSyncDaoProvider));
+LayoutRepository createHostLayoutRepository(Ref ref, {bool watch = true}) {
+  final remote = LucentLayoutRemote(
+    watch ? ref.watch(lucentClientProvider) : ref.read(lucentClientProvider),
+  );
+  final syncWorker = watch
+      ? ref.watch(syncWorkerProvider)
+      : ref.read(syncWorkerProvider);
+  final queue = PendingLayoutSyncQueue(
+    watch
+        ? ref.watch(pendingSyncDaoProvider)
+        : ref.read(pendingSyncDaoProvider),
+  );
 
   // 重放：联网后把队列里的布局文档推给服务端。`SyncWorker` 负责退避与
   // 永久失败，这里只做一次请求，失败就让它按既有策略重试。
@@ -39,8 +47,16 @@ final layoutRepositoryProvider = Provider<LayoutRepository>((ref) {
   });
 
   return CachedLayoutRepository(
-    cache: LayoutCache(ref.watch(kvStoreProvider)),
+    cache: LayoutCache(
+      watch
+          ? ref.watch(kvStoreServiceProvider)
+          : ref.read(kvStoreServiceProvider),
+    ),
     remote: remote,
     syncQueue: queue,
   );
-});
+}
+
+final layoutRepositoryProvider = Provider<LayoutRepository>(
+  (ref) => createHostLayoutRepository(ref),
+);

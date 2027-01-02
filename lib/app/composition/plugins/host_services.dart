@@ -5,6 +5,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/app/composition/customizer/layout_repository.dart'
+    show createHostLayoutRepository;
 import 'package:luminous/app/composition/health_context/health_context.dart'
     show createHostHealthContextRepository;
 import 'package:luminous/app/composition/record/record_access.dart'
@@ -50,6 +52,8 @@ import 'package:luminous/features/connectors/data/repositories/connectors.dart'
     show createHostConnectorsRepository;
 import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
     show connectorsRepositoryToken;
+import 'package:luminous/features/customizer/presentation/providers/services.dart'
+    show layoutRepositoryToken;
 import 'package:luminous/features/dose/data/datasources/cached.dart'
     show createHostDoseLogRepository;
 import 'package:luminous/features/dose/presentation/providers/data_access.dart'
@@ -94,6 +98,10 @@ import 'package:luminous/features/safety/data/repositories/relations.dart'
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart'
     show medicineRelationsRepositoryToken, safetyRiskRepositoryToken;
+import 'package:luminous/features/search/data/repositories/lucent.dart'
+    show createHostMedicineSearchRepository;
+import 'package:luminous/features/search/presentation/providers/data_access.dart'
+    show searchRepositoryToken;
 import 'package:luminous/features/settings/data/repositories/lucent.dart'
     show createHostUserSettingsRepository;
 import 'package:luminous/features/settings/presentation/providers/data_access.dart'
@@ -235,6 +243,20 @@ void _bindNotificationService(PluginContext context, Ref ref) {
     return created;
   });
   context.addDisposer(() => gateway?.dispose());
+}
+
+void _bindCustomizerService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    layoutRepositoryToken,
+    () => createHostLayoutRepository(ref, watch: false),
+  );
+}
+
+void _bindSearchService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    searchRepositoryToken,
+    () => createHostMedicineSearchRepository(ref, watch: false),
+  );
 }
 
 void _bindPluginsService(PluginContext context, Ref ref) {
@@ -484,6 +506,14 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.channelsCore,
       bind: _bindChannelsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.customizerCore,
+      bind: _bindCustomizerService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.searchCore,
+      bind: _bindSearchService,
     ),
   ],
   name: 'hostPluginServiceBinders',

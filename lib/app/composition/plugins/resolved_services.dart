@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:luminous/app/auth_session_adapter.dart'
     show FeatureAuthSessionGateway;
 import 'package:luminous/app/composition/auth/repository.dart';
+import 'package:luminous/app/composition/customizer/layout_repository.dart'
+    show createHostLayoutRepository, layoutRepositoryProvider;
 import 'package:luminous/app/composition/health_context/health_context.dart'
     show createHostHealthContextRepository, healthContextRepositoryProvider;
 import 'package:luminous/app/composition/record/record_access.dart'
@@ -56,6 +58,9 @@ import 'package:luminous/features/connectors/data/repositories/connectors.dart'
 import 'package:luminous/features/connectors/domain/repositories/connectors.dart';
 import 'package:luminous/features/connectors/presentation/providers/data_access.dart'
     show connectorsRepositoryToken;
+import 'package:luminous/features/customizer/domain/repositories/layout.dart';
+import 'package:luminous/features/customizer/presentation/providers/services.dart'
+    show layoutRepositoryToken;
 import 'package:luminous/features/dose/data/datasources/cached.dart'
     show createHostDoseLogRepository, doseLogRepositoryProvider;
 import 'package:luminous/features/dose/domain/repositories/log.dart';
@@ -116,6 +121,11 @@ import 'package:luminous/features/safety/data/repositories/relations.dart'
 import 'package:luminous/features/safety/domain/repositories/check.dart';
 import 'package:luminous/features/safety/domain/repositories/relations.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/search/data/repositories/lucent.dart'
+    show createHostMedicineSearchRepository, medicineSearchRepositoryProvider;
+import 'package:luminous/features/search/domain/repositories/search.dart';
+import 'package:luminous/features/search/presentation/providers/data_access.dart'
+    show searchRepositoryToken;
 import 'package:luminous/features/settings/data/repositories/lucent.dart'
     show createHostUserSettingsRepository, userSettingsRepositoryProvider;
 import 'package:luminous/features/settings/domain/repositories/user_settings.dart';
@@ -367,6 +377,42 @@ final resolvedDoseLogRepositoryProvider = Provider<DoseLogRepository>((ref) {
   }
   return service;
 }, name: 'resolvedDoseLogRepository');
+
+/// Resolved surface layout repository from the active plugin runtime.
+final resolvedLayoutRepositoryProvider = Provider<LayoutRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresCustomizerPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.customizerCore,
+  );
+  if (!declaresCustomizerPlugin) {
+    return createHostLayoutRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, layoutRepositoryToken);
+  if (service == null) {
+    throw StateError(
+      'No active plugin provides the customizer.layout_repository service',
+    );
+  }
+  return service;
+}, name: 'resolvedLayoutRepository');
+
+/// Resolved medicine search repository from the active plugin runtime.
+final resolvedSearchRepositoryProvider = Provider<MedicineSearchRepository>((
+  ref,
+) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresSearchPlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.searchCore,
+  );
+  if (!declaresSearchPlugin) {
+    return createHostMedicineSearchRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, searchRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the search.repository service');
+  }
+  return service;
+}, name: 'resolvedSearchRepository');
 
 /// Resolved user-settings repository from the active plugin runtime.
 final resolvedUserSettingsRepositoryProvider = Provider<UserSettingsRepository>((
@@ -828,6 +874,12 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   medicineRelationsRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedMedicineRelationsRepositoryProvider),
+  ),
+  layoutRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedLayoutRepositoryProvider),
+  ),
+  medicineSearchRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedSearchRepositoryProvider),
   ),
   healthContextRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedHealthContextRepositoryProvider),
