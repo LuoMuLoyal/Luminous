@@ -1,14 +1,10 @@
-import 'package:luminous/features/plugins/data/bundled_catalog.dart';
+import 'package:luminous/core/composition/plugin_defaults.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'list.g.dart';
-
-bool builtinPluginDefaultEnabled(String pluginId) {
-  return BundledPluginCatalog.defaultEnabled(pluginId);
-}
 
 @riverpod
 PluginsLocalCatalog pluginsLocalCatalog(Ref ref) => PluginsLocalCatalog();
@@ -64,15 +60,16 @@ Future<List<PluginListEntry>> pluginsList(Ref ref) async {
 /// builtin defaults while loading or if the Lucent call fails.
 @riverpod
 bool pluginEnabled(Ref ref, String pluginId) {
+  final fallback = ref.watch(pluginDefaultEnabledProvider);
   final asyncList = ref.watch(pluginsListProvider);
   return asyncList.when(
     data: (entries) {
       for (final entry in entries) {
         if (entry.directory.id == pluginId) return entry.enabled;
       }
-      return builtinPluginDefaultEnabled(pluginId);
+      return fallback(pluginId);
     },
-    loading: () => builtinPluginDefaultEnabled(pluginId),
-    error: (_, _) => builtinPluginDefaultEnabled(pluginId),
+    loading: () => fallback(pluginId),
+    error: (_, _) => fallback(pluginId),
   );
 }

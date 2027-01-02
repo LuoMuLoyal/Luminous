@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// 洞察优先的回顾首屏（移动端约束布局）。
 ///
-/// 组件顺序来自 `reviewSurfaceDefinition`（`components/catalog.dart`），不再在
+/// 组件顺序来自插件清单声明的 review 默认布局（`luminous.review-core`），不再在
 /// 本文件里硬编码：默认布局与组件化之前逐段一致，零视觉变化。
 ///
 /// 六种状态：

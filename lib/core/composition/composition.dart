@@ -18,6 +18,7 @@ export 'package:luminous/shared/domain/composition/size.dart';
 
 export 'descriptor.dart';
 export 'host.dart';
+export 'plugin_defaults.dart';
 export 'registry.dart';
 export 'responsive/grid.dart';
 export 'responsive/viewport.dart';

@@ -221,6 +221,9 @@ List<Override> compositionProviderOverrides() {
         entries: entries,
       );
     }),
+    pluginDefaultEnabledProvider.overrideWithValue(
+      BundledPluginCatalog.defaultEnabled,
+    ),
     defaultLayout.overrideWith((ref, surface) => ref.watch(store(surface))),
     surfaceCustomizerOpenerProvider.overrideWithValue(openSurfaceCustomizer),
     // A `family` override replaces the builder for **every** key: the callback

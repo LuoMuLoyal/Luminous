@@ -146,7 +146,7 @@ v1.0 引入了**双向通道**，这是本 feature 相对 A7b 的最大变化：
 | 同上 | `buildSurfaceCatalog` 是否把这些 id 追加进各 surface 的 `owned` |
 | `isComposableSurface` | 判定依据是同一个 `generativeSurfaces` 清单 |
 
-**两件事必须一起做**：编排页的候选面板只列 `SurfaceDefinition.owned` 里的 id。
+**两件事必须一起做**：编排页的候选面板只列表面目录 `owned`（由插件清单 `surfaces` 派生）里的 id。
 只注册组件而不进 `owned`，组件能用却永远不出现在面板里。测试
 `test/core/composition/genui_flag_test.dart` 把这两条一起断言。
 

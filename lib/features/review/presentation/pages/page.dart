@@ -102,7 +102,7 @@ class ReviewPage extends ConsumerWidget {
     );
 
     // 页面只负责外壳（顶栏 / 滚动 / 下拉刷新）；内容由 review 表面的
-    // 组件按 reviewSurfaceDefinition 自取数据并装配。
+    // 组件按插件清单声明的 review 表面布局自取数据并装配。
     //
     // 桌面端与其余四个 tab 一致走 `DesktopTabShell`：由它提供统一的标题栏与
     // 内容区 maxWidth 约束。此前 review 是唯一一个仍用移动端外壳的 tab，
