@@ -5,6 +5,8 @@
 // ignore_for_file: unused_element
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_layout_templates.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_assets.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_actions.dart';
+import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_routes.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_components.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_connectors.dart';
 import 'package:lucent_api/src/model/plugin_directory_response_items_contributions_rules.dart';
@@ -43,6 +45,10 @@ class PluginDirectoryResponseItemsContributions {
     required this.models,
 
     required this.assets,
+
+    required this.routes,
+
+    required this.actions,
   });
 
   @JsonKey(name: r'components', required: true, includeIfNull: false)
@@ -73,6 +79,12 @@ class PluginDirectoryResponseItemsContributions {
   @JsonKey(name: r'assets', required: true, includeIfNull: false)
   final List<PluginDirectoryResponseItemsContributionsAssets> assets;
 
+  @JsonKey(name: r'routes', required: true, includeIfNull: false)
+  final List<PluginDirectoryResponseItemsContributionsRoutes> routes;
+
+  @JsonKey(name: r'actions', required: true, includeIfNull: false)
+  final List<PluginDirectoryResponseItemsContributionsActions> actions;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -85,7 +97,9 @@ class PluginDirectoryResponseItemsContributions {
           other.rules == rules &&
           other.settings == settings &&
           other.models == models &&
-          other.assets == assets;
+          other.assets == assets &&
+          other.routes == routes &&
+          other.actions == actions;
 
   @override
   int get hashCode =>
@@ -97,7 +111,9 @@ class PluginDirectoryResponseItemsContributions {
       rules.hashCode +
       settings.hashCode +
       models.hashCode +
-      assets.hashCode;
+      assets.hashCode +
+      routes.hashCode +
+      actions.hashCode;
 
   factory PluginDirectoryResponseItemsContributions.fromJson(
     Map<String, dynamic> json,

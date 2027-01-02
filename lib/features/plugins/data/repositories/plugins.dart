@@ -214,6 +214,25 @@ PluginContributions _mapContributions(
           sha256: entry.sha256,
         ),
     ],
+    routes: [
+      for (final entry in contributions.routes)
+        PluginRouteContribution(
+          id: entry.id,
+          path: entry.path,
+          title: entry.title,
+          description: entry.description,
+          component: entry.component,
+          public: entry.public ?? false,
+        ),
+    ],
+    actions: [
+      for (final entry in contributions.actions)
+        PluginActionContribution(
+          id: entry.id,
+          title: entry.title,
+          description: entry.description,
+        ),
+    ],
   );
 }
 

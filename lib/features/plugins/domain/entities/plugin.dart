@@ -139,6 +139,33 @@ abstract class PluginAssetContribution with _$PluginAssetContribution {
 }
 
 @freezed
+abstract class PluginRouteContribution with _$PluginRouteContribution {
+  const factory PluginRouteContribution({
+    required String id,
+    required String path,
+    required Map<String, String> title,
+    Map<String, String>? description,
+    required String component,
+    @Default(false) bool public,
+  }) = _PluginRouteContribution;
+
+  factory PluginRouteContribution.fromJson(Map<String, Object?> json) =>
+      _$PluginRouteContributionFromJson(json);
+}
+
+@freezed
+abstract class PluginActionContribution with _$PluginActionContribution {
+  const factory PluginActionContribution({
+    required String id,
+    required Map<String, String> title,
+    Map<String, String>? description,
+  }) = _PluginActionContribution;
+
+  factory PluginActionContribution.fromJson(Map<String, Object?> json) =>
+      _$PluginActionContributionFromJson(json);
+}
+
+@freezed
 abstract class PluginNetworkDeclaration with _$PluginNetworkDeclaration {
   const factory PluginNetworkDeclaration({
     @Default(<String>[]) List<String> allowedDomains,
@@ -165,6 +192,9 @@ abstract class PluginContributions with _$PluginContributions {
     List<PluginSettingContribution> settings,
     @Default(<Map<String, Object?>>[]) List<Map<String, Object?>> models,
     @Default(<PluginAssetContribution>[]) List<PluginAssetContribution> assets,
+    @Default(<PluginRouteContribution>[]) List<PluginRouteContribution> routes,
+    @Default(<PluginActionContribution>[])
+    List<PluginActionContribution> actions,
   }) = _PluginContributions;
 
   factory PluginContributions.fromJson(Map<String, Object?> json) =>
@@ -183,7 +213,9 @@ extension PluginContributionsX on PluginContributions {
       rules.isEmpty &&
       settings.isEmpty &&
       models.isEmpty &&
-      assets.isEmpty;
+      assets.isEmpty &&
+      routes.isEmpty &&
+      actions.isEmpty;
 
   List<String> get componentIds => [
     for (final component in components) component.id,

@@ -239,23 +239,27 @@ class PluginDirectoryResponseItems {
 
 class PluginDirectoryResponseItemsContributions {
   const PluginDirectoryResponseItemsContributions({
+    required this.actions,
     required this.assets,
     required this.components,
     required this.connectors,
     required this.layoutTemplates,
     required this.models,
+    required this.routes,
     required this.rules,
     required this.settings,
     required this.skills,
     required this.tools,
   });
 
+  final List<PluginDirectoryResponseItemsContributionsActions?> actions;
   final List<PluginDirectoryResponseItemsContributionsAssets?> assets;
   final List<PluginDirectoryResponseItemsContributionsComponents?> components;
   final List<PluginDirectoryResponseItemsContributionsConnectors?> connectors;
   final List<PluginDirectoryResponseItemsContributionsLayoutTemplates?>
   layoutTemplates;
   final List<Object?> models;
+  final List<PluginDirectoryResponseItemsContributionsRoutes?> routes;
   final List<PluginDirectoryResponseItemsContributionsRules?> rules;
   final List<PluginDirectoryResponseItemsContributionsSettings?> settings;
   final List<PluginDirectoryResponseItemsContributionsSkills?> skills;
@@ -264,6 +268,15 @@ class PluginDirectoryResponseItemsContributions {
   factory PluginDirectoryResponseItemsContributions.fromJson(
     Map<String, dynamic> json,
   ) => PluginDirectoryResponseItemsContributions(
+    actions: (json['actions'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsActions.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
     assets: (json['assets'] as List<dynamic>? ?? const [])
         .map(
           (dynamic item) => item == null
@@ -303,6 +316,15 @@ class PluginDirectoryResponseItemsContributions {
     models: (json['models'] as List<dynamic>? ?? const [])
         .map((dynamic item) => item)
         .toList(growable: false),
+    routes: (json['routes'] as List<dynamic>? ?? const [])
+        .map(
+          (dynamic item) => item == null
+              ? null
+              : PluginDirectoryResponseItemsContributionsRoutes.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ),
+        )
+        .toList(growable: false),
     rules: (json['rules'] as List<dynamic>? ?? const [])
         .map(
           (dynamic item) => item == null
@@ -339,6 +361,26 @@ class PluginDirectoryResponseItemsContributions {
                 ),
         )
         .toList(growable: false),
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsActions {
+  const PluginDirectoryResponseItemsContributionsActions({
+    this.description,
+    required this.id,
+    required this.title,
+  });
+
+  final Object? description;
+  final String id;
+  final Object title;
+
+  factory PluginDirectoryResponseItemsContributionsActions.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsActions(
+    description: json['description'],
+    id: json['id'] as String,
+    title: json['title'],
   );
 }
 
@@ -459,6 +501,35 @@ class PluginDirectoryResponseItemsContributionsLayoutTemplates {
     isDefault: json['isDefault'] == null ? null : json['isDefault'] as bool,
     path: json['path'] as String,
     surface: json['surface'] as String,
+  );
+}
+
+class PluginDirectoryResponseItemsContributionsRoutes {
+  const PluginDirectoryResponseItemsContributionsRoutes({
+    required this.component,
+    this.description,
+    required this.id,
+    required this.path,
+    this.public,
+    required this.title,
+  });
+
+  final String component;
+  final Object? description;
+  final String id;
+  final String path;
+  final bool? public;
+  final Object title;
+
+  factory PluginDirectoryResponseItemsContributionsRoutes.fromJson(
+    Map<String, dynamic> json,
+  ) => PluginDirectoryResponseItemsContributionsRoutes(
+    component: json['component'] as String,
+    description: json['description'],
+    id: json['id'] as String,
+    path: json['path'] as String,
+    public: json['public'] == null ? null : json['public'] as bool,
+    title: json['title'],
   );
 }
 
@@ -713,6 +784,11 @@ abstract final class GraphqlDocuments {
       }
       items {
         contributions {
+          actions {
+            description
+            id
+            title
+          }
           assets {
             id
             kind
@@ -741,6 +817,14 @@ abstract final class GraphqlDocuments {
             surface
           }
           models
+          routes {
+            component
+            description
+            id
+            path
+            public
+            title
+          }
           rules {
             id
             path

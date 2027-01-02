@@ -94,6 +94,22 @@ lucent.PluginDirectoryResponseItems _directoryItem({
       'assets': <dynamic>[
         {'id': 'layout', 'path': 'layouts/default.json', 'kind': 'layout'},
       ],
+      'routes': <dynamic>[
+        {
+          'id': 'demo.page',
+          'path': '/plugin-demo',
+          'title': {'zh-CN': '插件页面', 'en-US': 'Plugin page'},
+          'component': 'demo.page_card',
+          'public': true,
+        },
+      ],
+      'actions': <dynamic>[
+        {
+          'id': 'scan.ocr',
+          'title': {'zh-CN': 'OCR 识别', 'en-US': 'OCR scan'},
+          'description': {'zh-CN': '药盒识别', 'en-US': 'Medicine box scan'},
+        },
+      ],
     }),
   );
 }
@@ -133,6 +149,11 @@ void main() {
     expect(item.contributions.settings.single.options.single.value, 'a');
     expect(item.contributions.assets.single.id, 'layout');
     expect(item.contributions.assets.single.kind, 'layout');
+    expect(item.contributions.routes.single.id, 'demo.page');
+    expect(item.contributions.routes.single.path, '/plugin-demo');
+    expect(item.contributions.routes.single.public, isTrue);
+    expect(item.contributions.actions.single.id, 'scan.ocr');
+    expect(item.contributions.actions.single.title['zh-CN'], 'OCR 识别');
   });
 
   test('listInstalls maps revision and enabled', () async {

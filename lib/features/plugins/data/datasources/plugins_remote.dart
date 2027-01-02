@@ -286,6 +286,31 @@ class PluginsRemoteDataSource {
               sha256: item.sha256,
             ),
       ],
+      routes: [
+        for (final item in contributions.routes)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsRoutes(
+              id: item.id,
+              path: item.path,
+              title: _stringMap(item.title),
+              description: item.description == null
+                  ? null
+                  : _stringMap(item.description!),
+              component: item.component,
+              public: item.public,
+            ),
+      ],
+      actions: [
+        for (final item in contributions.actions)
+          if (item != null)
+            PluginDirectoryResponseItemsContributionsActions(
+              id: item.id,
+              title: _stringMap(item.title),
+              description: item.description == null
+                  ? null
+                  : _stringMap(item.description!),
+            ),
+      ],
     );
   }
 
