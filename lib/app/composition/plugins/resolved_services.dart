@@ -61,6 +61,7 @@ import 'package:luminous/features/notification/domain/repositories/notification.
 import 'package:luminous/features/notification/presentation/providers/data_access.dart'
     show notificationRepositoryToken;
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/record/domain/repositories/daily.dart';
@@ -157,6 +158,27 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved executable plugin loader boundary from the active plugin runtime.
+final resolvedExecutablePluginLoaderProvider = Provider<ExecutablePluginLoader>(
+  (ref) {
+    final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+    final declaresPluginsPlugin = entries.any(
+      (entry) => entry.directory.id == OfficialPluginIds.pluginsCore,
+    );
+    if (!declaresPluginsPlugin) {
+      return const FailClosedExecutablePluginLoader();
+    }
+    final service = pluginServiceOrNull(ref, executablePluginLoaderToken);
+    if (service == null) {
+      throw StateError(
+        'No active plugin provides the plugins.executable_loader service',
+      );
+    }
+    return service;
+  },
+  name: 'resolvedExecutablePluginLoader',
+);
 
 /// Resolved user-settings repository from the active plugin runtime.
 final resolvedUserSettingsRepositoryProvider = Provider<UserSettingsRepository>((

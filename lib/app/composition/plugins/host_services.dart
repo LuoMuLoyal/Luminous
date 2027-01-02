@@ -53,7 +53,10 @@ import 'package:luminous/features/notification/data/repositories/lucent.dart'
     show createHostNotificationRepository;
 import 'package:luminous/features/notification/presentation/providers/data_access.dart'
     show notificationRepositoryToken;
+import 'package:luminous/features/plugins/data/executable_loader.dart'
+    show JsExecutablePluginLoader;
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 import 'package:luminous/features/record/presentation/providers/data_access.dart'
     show recordDailyRepositoryToken, recordRepositoryToken;
 import 'package:luminous/features/review/data/repositories/lucent_digest.dart'
@@ -200,6 +203,10 @@ void _bindNotificationService(PluginContext context, Ref ref) {
     return created;
   });
   context.addDisposer(() => gateway?.dispose());
+}
+
+void _bindPluginsService(PluginContext context, Ref ref) {
+  context.provide(executablePluginLoaderToken, JsExecutablePluginLoader());
 }
 
 void _bindSettingsService(PluginContext context, Ref ref) {
@@ -377,6 +384,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.settingsCore,
       bind: _bindSettingsService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.pluginsCore,
+      bind: _bindPluginsService,
     ),
   ],
   name: 'hostPluginServiceBinders',

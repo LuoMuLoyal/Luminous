@@ -41,11 +41,18 @@ feature 以 builtin 插件模块接入，声明式插件以数据驱动 UI 与�
   支持内联文本资产（路径安全、sha256、A2UI `entry` 存在性）。安装、禁用、卸载记录持久化到 KV。
 - 插件设置页提供 profile 选择、插件包导入与外部插件卸载入口。
 
-## 明确边界：不动态加载可执行代码
+## 可执行插件边界（隔离加载器）
 
-- 宿主不下载、不解释、不加载第三方 Dart、Flutter Widget 或原生二进制代码；builtin 插件代码必须随
-  应用构建提交并编译进包体，清单只声明其贡献。
-- 外部插件只支持声明式数据（A2UI、页面路由、tab、动作声明、设置项、内联文本资产）。需要新原生能力
-  时必须发布新的宿主版本并在 builtin 插件模块中实现，再通过清单暴露。
-- server 插件只提供 Lucent 侧 `tools` 元数据，由宿主已编译的处理器派发；当前没有社区市场、签名分发
-  或运行时沙箱。来源与许可记录见仓库 `THIRD_PARTY_NOTICES.md` 与各插件清单。
+- 宿主不加载第三方 Dart、Flutter Widget 或原生二进制代码；builtin 插件代码必须随应用构建提交并
+  编译进包体，清单只声明其贡献。
+- 宿主通过 `luminous.plugins-core` 提供 `plugins.executable_loader` 服务（`ExecutablePluginLoader`）。
+  当前实现 `JsExecutablePluginLoader` 使用 `jsf`（QuickJS）为每个插件创建独立脚本运行时：
+  - 插件源码必须定义 `globalThis.lumenPlugin.<entrypoint>(inputJson)`，调用只跨越 JSON 字符串边界；
+  - 不向插件暴露 fetch、ES module、文件系统或宿主回调；每次调用可配置堆/栈/回调/壁钟超时上限；
+  - 插件禁用/卸载时关闭运行时；加载失败或初始化抛错时销毁运行时并返回拒绝结果；
+  - Web 端与未配置的 Wasm 运行时一律失败关闭（同源浏览器脚本不构成不可信代码沙箱）。
+- 外部 JSON 包安装仍只接受 declarative 数据（A2UI、页面路由、tab、动作声明、设置项、内联文本资产）；
+  `ExternalPluginPackageCodec` 拒绝非 declarative kind、未知包装段与可执行资产扩展名。可执行插件
+  包的签名校验、权限授予与安装生命周期尚未开放给第三方分发。
+- server 插件只提供 Lucent 侧 `tools` 元数据，由宿主已编译的处理器派发；来源与许可记录见仓库
+  `THIRD_PARTY_NOTICES.md` 与各插件清单。

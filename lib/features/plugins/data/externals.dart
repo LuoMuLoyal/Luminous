@@ -93,6 +93,16 @@ class ExternalPluginPackageCodec {
         'package root must be a JSON object',
       );
     }
+    if (decoded.containsKey('manifest')) {
+      for (final key in decoded.keys) {
+        if (key != 'manifest' && key != 'assets') {
+          return ExternalPluginPackageParseResult.failure(
+            'unsupported package section "$key": only inline declarative '
+            'manifest and text assets are loadable',
+          );
+        }
+      }
+    }
     final manifestRaw = decoded['manifest'] ?? decoded;
     if (manifestRaw is! Map) {
       return const ExternalPluginPackageParseResult.failure(
@@ -116,7 +126,14 @@ class ExternalPluginPackageCodec {
             'asset ${entry.key} must be a text string',
           );
         }
-        assets[entry.key.toString()] = entry.value as String;
+        final assetPath = entry.key.toString();
+        if (_isExecutableAssetPath(assetPath)) {
+          return ExternalPluginPackageParseResult.failure(
+            'asset "$assetPath" looks executable: executable plugins are '
+            'disabled on this host',
+          );
+        }
+        assets[assetPath] = entry.value as String;
       }
     }
 
@@ -125,6 +142,13 @@ class ExternalPluginPackageCodec {
     if (!validation.isValid) {
       return ExternalPluginPackageParseResult.failure(
         validation.errors.map((issue) => issue.toString()).join('; '),
+      );
+    }
+    final kind = manifest['kind'];
+    if (kind != 'declarative') {
+      return ExternalPluginPackageParseResult.failure(
+        'plugin kind "$kind" is not loadable as an external package: only '
+        'declarative plugins are supported; executable plugins are disabled',
       );
     }
     return ExternalPluginPackageParseResult.success(
@@ -183,6 +207,27 @@ class ExternalPluginPackageCodec {
       dependencies: PluginDependencyDeclaration.fromJson(
         Map<String, Object?>.from(dependencies),
       ),
+    );
+  }
+
+  static const Set<String> _executableAssetExtensions = {
+    'wasm',
+    'js',
+    'mjs',
+    'cjs',
+    'so',
+    'dll',
+    'dylib',
+    'exe',
+    'bin',
+    'jar',
+  };
+
+  static bool _isExecutableAssetPath(String path) {
+    final dot = path.lastIndexOf('.');
+    if (dot < 0 || dot == path.length - 1) return false;
+    return _executableAssetExtensions.contains(
+      path.substring(dot + 1).toLowerCase(),
     );
   }
 

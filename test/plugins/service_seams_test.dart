@@ -53,8 +53,10 @@ import 'package:luminous/features/notification/domain/repositories/notification.
 import 'package:luminous/features/notification/presentation/providers/data_access.dart'
     show notificationRepositoryProvider, notificationRepositoryToken;
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
+import 'package:luminous/features/plugins/data/executable_loader.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_dependencies.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
 import 'package:luminous/features/plugins/presentation/providers/runtime.dart';
 import 'package:luminous/features/plugins/presentation/providers/services.dart';
@@ -2127,4 +2129,62 @@ void main() {
       OfficialPluginIds.settingsCore,
     );
   });
+
+  test(
+    'executable plugin loader is a fail-closed plugins-core service',
+    () async {
+      var current = _entries();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(executablePluginLoaderToken),
+        OfficialPluginIds.pluginsCore,
+      );
+      final loader = container.read(resolvedExecutablePluginLoaderProvider);
+      expect(loader, isA<JsExecutablePluginLoader>());
+      final webRejected = await JsExecutablePluginLoader(web: true).load(
+        ExecutablePluginPackageRequest(
+          pluginId: 'acme.demo',
+          runtime: ExecutablePluginRuntime.javascript,
+          moduleBytes: executablePluginSourceBytes(
+            'globalThis.lumenPlugin = {};',
+          ),
+        ),
+      );
+      expect(webRejected, isA<ExecutablePluginLoadRejected>());
+
+      current = _entries(disabled: {OfficialPluginIds.pluginsCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(executablePluginLoaderToken),
+        isNull,
+      );
+      expect(
+        () => container.read(resolvedExecutablePluginLoaderProvider),
+        throwsA(anything),
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(executablePluginLoaderToken),
+        OfficialPluginIds.pluginsCore,
+      );
+    },
+  );
 }

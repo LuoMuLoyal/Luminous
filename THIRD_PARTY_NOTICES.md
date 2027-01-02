@@ -60,6 +60,7 @@ checkout.
 | [graphview](https://pub.dev/packages/graphview) | Layered (Sugiyama) layout for the pharmacological relation graph | MIT |
 | [flutter_gen_ai_chat_ui](https://pub.dev/packages/flutter_gen_ai_chat_ui) | Chat transcript rendering in the assistant | MIT |
 | [a2ui_core](https://pub.dev/packages/a2ui_core) / [a2ui_flutter](https://pub.dev/packages/a2ui_flutter) | A2UI message protocol and rendering for the experimental generative surface slot | Apache-2.0 |
+| [jsf](https://pub.dev/packages/jsf) | Isolated QuickJS JavaScript runtime for executable plugin loading boundary | MIT |
 | [flutter_reorderable_grid_view](https://pub.dev/packages/flutter_reorderable_grid_view) | Drag-to-reorder in the surface customizer | MIT |
 | [photo_view](https://pub.dev/packages/photo_view) | Zoomable image viewing for report and scan images | MIT |
 | [fluid_adaptive](https://pub.dev/packages/fluid_adaptive) | Material 3 window size classes driving page padding, card density and max width | MIT |
@@ -191,9 +192,9 @@ MIT License permission notice (applies to the vendored files above):
 <!-- gen:third-party:start -->
 
 本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。
-共 325 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
+共 326 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
 
-许可分布：BSD-3-Clause 156 · MIT 118 · Apache-2.0 29 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
+许可分布：BSD-3-Clause 156 · MIT 119 · Apache-2.0 29 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
 
 **强 copyleft（AGPL / GPL / LGPL）：无。**
 
@@ -365,6 +366,7 @@ MIT License permission notice (applies to the vendored files above):
 | [`isolate_channel`](https://pub.dev/packages/isolate_channel) | 0.6.1 | BSD-3-Clause |
 | [`jni`](https://pub.dev/packages/jni) | 0.14.2 | BSD-3-Clause |
 | [`jpush_flutter`](https://pub.dev/packages/jpush_flutter) | 3.5.8 | MIT |
+| [`jsf`](https://pub.dev/packages/jsf) | 1.2.1 | MIT |
 | [`json_annotation`](https://pub.dev/packages/json_annotation) | 4.12.0 | BSD-3-Clause |
 | [`json_schema`](https://pub.dev/packages/json_schema) | 5.2.2 | MIT |
 | [`json_schema_builder`](https://pub.dev/packages/json_schema_builder) | 0.1.7 | BSD-3-Clause |

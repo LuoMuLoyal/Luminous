@@ -57,10 +57,11 @@ owner: frontend
 - `luminous.legal-core` 通过 `legalRepositoryToken`（`legal.repository`）懒提供 `LegalRepository`，核心 `legalRepositoryProvider` 由插件服务覆盖解析。
 - `luminous.record-core` 同时通过 `recordRepositoryToken`（`record.repository`）懒提供记录仪表盘仓库，核心 `recordRepositoryProvider` 由插件服务覆盖解析。
 - `luminous.settings-core` 通过 `userSettingsRepositoryToken`（`settings.user_settings_repository`）懒提供 `UserSettingsRepository`，核心 provider 由插件服务覆盖解析。
+- `luminous.plugins-core` 通过 `executablePluginLoaderToken`（`plugins.executable_loader`）提供隔离可执行插件加载边界：`JsExecutablePluginLoader` 使用 `jsf` QuickJS 独立运行时、JSON-only 调用、资源上限与失败自动销毁；Web 与未配置 Wasm 运行时失败关闭。
 - `luminous.network-core` 通过 `networkClientFactoryToken` 提供 `LucentClientFactory`；`lucentDioClientProvider` 由组合根覆盖为从插件服务取工厂，保留 baseUrl/locale/session 注入并随配置重建客户端，禁用插件后网络 provider 失效。
 - `luminous.storage-core` 同时通过 `databaseToken`（`storage.database`）懒提供 `AppDatabase`，卸载时关闭数据库；`resolvedDatabaseProvider` 从运行时解析并覆盖核心 `appDatabaseProvider`，DAO 与同步 worker 经其访问本地库。
 - `luminous.storage-core` 通过 `kvStoreToken` 提供本地键值存储服务；`kvStoreProvider` 从活跃插件运行时解析该服务，插件设置、布局缓存、生成缓存与设置存储等消费方经服务访问存储，禁用插件即移除服务。宿主模块可用 `HostServiceBinding` 在插件 scope 内注入/替换服务。
-- 插件设置页提供 profile 选择对话框、JSON 插件包导入入口（按 schema 校验 + 内联文本资产校验）与外部插件卸载确认；外部 A2UI `entry` 资产从已安装记录读取。可执行代码不可动态加载的边界见 [插件架构与边界](../../../docs/explanation/plugin-architecture.md)。
+- 插件设置页提供 profile 选择对话框、JSON 插件包导入入口（按 schema 校验 + 内联文本资产校验）与外部插件卸载确认；外部 A2UI `entry` 资产从已安装记录读取。隔离可执行插件加载边界与外部声明式包校验见 [插件架构与边界](../../../docs/explanation/plugin-architecture.md)。
 - 外部声明式插件生命周期：`ExternalPluginStore` 持久化外部插件包到 KV（`plugins.external.installed`），`ExternalPluginsController` 提供 install / setEnabled / uninstall；安装校验保留官方 id、declarative 类型、可移除、权限覆盖与禁止路径型资产贡献；外部插件条目并入 `pluginsListProvider`，启用/禁用实时驱动 tab/路由/动作/设置，插件设置页对开关走外部生命周期分支；卸载删除贡献与持久化记录。
 - 新增 profile/bundle 组合层：`plugins/bundles/*.json` 定义有序插件配置行，`plugins/profiles/*.json` 按顺序堆叠 bundle 并附加 patch（可覆盖 enabled、remove 或挂载插件）；`resolvePluginComposition` 在空行表上逐层解析，默认 profile 与全部官方清单 `defaultEnabled` 一致，`pluginProfileSelectionProvider` 把选择持久化到 KV。启动/列表由 `pluginCompositionProvider` 提供的有效启用表驱动，用户安装开关仍为更高优先级。
 - 清单 `dependencies.plugins` 由 `resolvePluginDependencies` 解析为有效启用态：依赖缺失、被禁用或循环依赖的插件不会激活（`luminous.ocr` 依赖 `luminous.medicine-core`）；禁用被依赖插件时其贡献、路由、tab 与服务一并失效。

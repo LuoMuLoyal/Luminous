@@ -369,4 +369,57 @@ void main() {
     final record = controller.state.single;
     expect(record.assets['a2ui/card.json'], content);
   });
+
+  test(
+    'external package codec rejects executable packages fail-closed',
+    () async {
+      const codec = ExternalPluginPackageCodec();
+      final manifest = <String, dynamic>{
+        'schemaVersion': 1,
+        'id': 'acme.exec-plugin',
+        'version': '1.0.0',
+        'name': {'zh-CN': '可执行插件', 'en-US': 'Executable plugin'},
+        'publisher': {'id': 'acme', 'tier': 'community'},
+        'kind': 'declarative',
+        'host': {'pluginApi': '^1', 'minAppVersion': '0.1.0'},
+        'distribution': {
+          'removable': true,
+          'safetyCritical': false,
+          'defaultEnabled': false,
+        },
+        'permissions': [
+          {'scope': 'demo.read', 'reason': 'demo'},
+        ],
+        'contributes': {
+          'assets': [
+            {'id': 'code', 'path': 'runtime/main.wasm'},
+          ],
+        },
+      };
+
+      final builtin = await codec.parse(
+        jsonEncode({...manifest, 'kind': 'builtin'}),
+      );
+      expect(builtin.package, isNull);
+      expect(builtin.error, contains('only declarative plugins are supported'));
+
+      final extraSection = await codec.parse(
+        jsonEncode({
+          'manifest': manifest,
+          'executable': {'runtime': 'quickjs'},
+        }),
+      );
+      expect(extraSection.package, isNull);
+      expect(extraSection.error, contains('unsupported package section'));
+
+      final executableAsset = await codec.parse(
+        jsonEncode({
+          'manifest': manifest,
+          'assets': {'runtime/main.wasm': 'not-text-code'},
+        }),
+      );
+      expect(executableAsset.package, isNull);
+      expect(executableAsset.error, contains('looks executable'));
+    },
+  );
 }
