@@ -19,6 +19,7 @@ import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/services/plugin_rules_sync.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
+import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_connector_sync.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_layout_sync.dart';
 import 'package:luminous/features/plugins/presentation/utils/plugin_skill_sync.dart';

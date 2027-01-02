@@ -52,6 +52,7 @@ void main() {
       OfficialPluginIds.clinicCore,
       OfficialPluginIds.searchCore,
       OfficialPluginIds.healthDataCore,
+      OfficialPluginIds.storageCore,
     ]);
     expect(
       items

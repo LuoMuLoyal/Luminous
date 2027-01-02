@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/app/auth_session_adapter.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/i18n/locale.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
 import 'package:luminous/core/notifications/local_notification_gateway.dart';
@@ -52,11 +53,13 @@ class GatewaySleepReminderScheduler
 
 /// Adapts the app key-value store onto the coordinator's id store.
 class KvSleepReminderScheduledIds implements SleepReminderScheduledIdsStore {
-  const KvSleepReminderScheduledIds();
+  const KvSleepReminderScheduledIds(this._store);
+
+  final KvStore _store;
 
   @override
   Future<List<String>> read() async {
-    return KvStore.instance.getOrNull<List<String>>(
+    return _store.getOrNull<List<String>>(
           PrefKeys.settingsNotificationsSleepScheduledNotificationIds,
         ) ??
         const <String>[];
@@ -64,7 +67,7 @@ class KvSleepReminderScheduledIds implements SleepReminderScheduledIdsStore {
 
   @override
   Future<void> write(List<String> ids) {
-    return KvStore.instance.set(
+    return _store.set(
       PrefKeys.settingsNotificationsSleepScheduledNotificationIds,
       ids,
     );
@@ -77,7 +80,7 @@ final sleepReminderNotificationCoordinatorProvider =
         scheduler: GatewaySleepReminderScheduler(
           ref.watch(localNotificationGatewayProvider),
         ),
-        scheduledIds: const KvSleepReminderScheduledIds(),
+        scheduledIds: KvSleepReminderScheduledIds(ref.watch(kvStoreProvider)),
       );
     });
 

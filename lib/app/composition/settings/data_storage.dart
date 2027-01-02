@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
-import 'package:luminous/core/storage/kv_store.dart';
 
 part 'data_storage.freezed.dart';
 
@@ -86,7 +86,7 @@ class DataStorageSettingsController
 
   @override
   Future<DataStorageSettingsState> build() async {
-    final preferences = KvStore.instance;
+    final preferences = ref.watch(kvStoreProvider);
     return DataStorageSettingsState(
       retentionPeriod: DataRetentionPeriod.fromStorage(
         preferences.getOrNull<String>(_retentionKey),
@@ -104,7 +104,7 @@ class DataStorageSettingsController
     final next = (state.asData?.value ?? const DataStorageSettingsState())
         .copyWith(retentionPeriod: period);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreProvider);
     await preferences.set(_retentionKey, period.storageValue);
   }
 
@@ -112,7 +112,7 @@ class DataStorageSettingsController
     final next = (state.asData?.value ?? const DataStorageSettingsState())
         .copyWith(imageQuality: quality);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreProvider);
     await preferences.set(_imageQualityKey, quality.storageValue);
   }
 
@@ -120,13 +120,13 @@ class DataStorageSettingsController
     final next = (state.asData?.value ?? const DataStorageSettingsState())
         .copyWith(syncPreference: pref);
     state = AsyncData(next);
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreProvider);
     await preferences.set(_syncKey, pref.storageValue);
   }
 
   Future<void> reset() async {
     state = const AsyncData(DataStorageSettingsState());
-    final preferences = KvStore.instance;
+    final preferences = ref.read(kvStoreProvider);
     await preferences.remove(_retentionKey);
     await preferences.remove(_imageQualityKey);
     await preferences.remove(_syncKey);

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:luminous/app/composition/plugins/host_services.dart';
 import 'package:luminous/core/plugins/bindings.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
@@ -26,6 +27,12 @@ final pluginRuntimeSyncProvider = Provider<PluginRuntime>((ref) {
   final runtime = ref.watch(pluginRuntimeProvider);
   final modules = ref.watch(hostPluginModulesProvider);
   final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final extraActivators = <String, List<void Function(PluginContext)>>{};
+  for (final binding in ref.watch(hostPluginServiceBindersProvider)) {
+    extraActivators
+        .putIfAbsent(binding.pluginId, () => <void Function(PluginContext)>[])
+        .add((context) => binding.bind(context, ref));
+  }
   syncHostPluginModules(
     runtime: runtime,
     modules: modules,
@@ -33,6 +40,7 @@ final pluginRuntimeSyncProvider = Provider<PluginRuntime>((ref) {
       for (final entry in entries)
         if (entry.enabled) entry.directory.id,
     },
+    extraActivators: extraActivators,
   );
   return runtime;
 });

@@ -367,23 +367,26 @@ class PluginRuntime extends ChangeNotifier {
 ///
 /// Modules leaving the desired set are deactivated in reverse activation
 /// order. New modules activate after their dependencies (recursively) so a
-/// fresh start does not depend on declaration order.
+/// fresh start does not depend on declaration order. [extraActivators] binds
+/// host-provided services into the same plugin effect scope.
 void syncHostPluginModules({
   required PluginRuntime runtime,
   required Iterable<HostPluginModule> modules,
   required Set<String> enabledPluginIds,
+  Map<String, List<void Function(PluginContext)>> extraActivators = const {},
 }) {
   final byId = <String, HostPluginModule>{};
   for (final module in modules) {
     byId[module.id] = module;
   }
+  final allIds = <String>{...byId.keys, ...extraActivators.keys};
   final desired = <String>{
     for (final id in enabledPluginIds)
-      if (byId.containsKey(id)) id,
+      if (allIds.contains(id)) id,
   };
 
   for (final activeId in runtime.activePluginIds.reversed.toList()) {
-    if (byId.containsKey(activeId) && !desired.contains(activeId)) {
+    if (allIds.contains(activeId) && !desired.contains(activeId)) {
       runtime.deactivate(activeId);
     }
   }
@@ -400,22 +403,29 @@ void syncHostPluginModules({
       throw StateError('Plugin dependency cycle at $id');
     }
     final module = byId[id];
-    if (module == null) {
+    final extras =
+        extraActivators[id] ?? const <void Function(PluginContext)>[];
+    if (module == null && extras.isEmpty) {
       throw StateError('Unknown host plugin module $id');
     }
-    for (final dependency in module.dependsOn) {
-      if (byId.containsKey(dependency) && desired.contains(dependency)) {
+    for (final dependency in module?.dependsOn ?? const <String>[]) {
+      if (allIds.contains(dependency) && desired.contains(dependency)) {
         ensure(dependency);
       } else if (!runtime.isActive(dependency)) {
         throw StateError('Plugin $id depends on inactive $dependency');
       }
     }
-    runtime.activateModule(module);
+    runtime.activate(id, (context) {
+      module?.activate(context);
+      for (final extra in extras) {
+        extra(context);
+      }
+    }, dependsOn: module?.dependsOn ?? const <String>[]);
     visiting.remove(id);
     done.add(id);
   }
 
-  for (final module in modules) {
-    if (desired.contains(module.id)) ensure(module.id);
+  for (final id in allIds) {
+    if (desired.contains(id)) ensure(id);
   }
 }

@@ -38,6 +38,7 @@ owner: frontend
 - 插件内核（`lib/core/plugins`）提供服务 token / 类型化事件 / 可撤销效果：卸载插件会撤销其服务、事件监听、tab 页面、宿主路由与动作处理器；`luminous.ocr` 以 `OcrService` 能力接缝提供 OCR 实现；其他宿主能力可按同一 token 机制提供与替换。
 - `contributes.components[].render.engine = a2ui` 的组件由组合根按贡献动态注册，用 A2UI v1.0 引擎渲染（支持内联 `messages` 或相对插件根的 `entry` JSON）；内置描述符优先。
 - 布局/技能/连接器/规则同步直接使用目录已解析的 `contributions`，不再重复解析 `plugin.json`。
+- `luminous.storage-core` 通过 `kvStoreToken` 提供本地键值存储服务；`kvStoreProvider` 从活跃插件运行时解析该服务，插件设置、布局缓存、生成缓存与设置存储等消费方经服务访问存储，禁用插件即移除服务。宿主模块可用 `HostServiceBinding` 在插件 scope 内注入/替换服务。
 - 清单 `dependencies.plugins` 由 `resolvePluginDependencies` 解析为有效启用态：依赖缺失、被禁用或循环依赖的插件不会激活（`luminous.ocr` 依赖 `luminous.medicine-core`）；禁用被依赖插件时其贡献、路由、tab 与服务一并失效。
 - 清单的 `contributes` 必须被自身 `permissions` 覆盖：布局写 surface、技能/连接器/工具/规则按 scope+resource 匹配，组件贡献要求至少一个 `*.read` 权限；不满足时本地目录拒绝加载该清单。
 

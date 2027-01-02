@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/database/connection_providers.dart';
 import 'package:luminous/core/database/sync/worker.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
-import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/customizer/data/datasources/layout_cache.dart';
 import 'package:luminous/features/customizer/data/datasources/layout_remote.dart';
 import 'package:luminous/features/customizer/data/repositories/cached_layout.dart';
@@ -39,7 +39,7 @@ final layoutRepositoryProvider = Provider<LayoutRepository>((ref) {
   });
 
   return CachedLayoutRepository(
-    cache: LayoutCache(KvStore.instance),
+    cache: LayoutCache(ref.watch(kvStoreProvider)),
     remote: remote,
     syncQueue: queue,
   );

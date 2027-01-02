@@ -1,5 +1,5 @@
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
-import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/auth/data/datasources/auth.dart';
 import 'package:luminous/features/auth/data/datasources/oauth_callback_listener.dart';
 import 'package:luminous/features/auth/data/datasources/oauth_pending.dart';
@@ -28,5 +28,5 @@ OAuthLoopbackCallbackListener oauthLoopbackCallbackListener(Ref ref) {
 
 @riverpod
 OAuthPendingStore oauthPendingStore(Ref ref) {
-  return OAuthPendingStore(KvStore.instance);
+  return OAuthPendingStore(ref.watch(kvStoreProvider));
 }

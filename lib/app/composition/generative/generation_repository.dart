@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
-import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/generative/data/datasources/generation_cache.dart';
 import 'package:luminous/features/generative/data/datasources/generation_remote.dart';
 import 'package:luminous/features/generative/data/repositories/cached_generation.dart';
@@ -23,7 +23,7 @@ final generationRemoteProvider = Provider<GenerationRemote>((ref) {
 /// `application/` import `data/` 与 `core/`）。
 final generationRepositoryProvider = Provider<GenerationRepository>((ref) {
   return CachedGenerationRepository(
-    GenerativeMessageCache(KvStore.instance),
+    GenerativeMessageCache(ref.watch(kvStoreProvider)),
     ref.watch(generationRemoteProvider),
   );
 });
@@ -33,5 +33,5 @@ final generationRepositoryProvider = Provider<GenerationRepository>((ref) {
 /// 与 [generationRepositoryProvider] 并列而不是合一：声明与生成结果的生命周期
 /// 相反——清生成结果不动声明，清声明才连带作废结果。
 final slotSpecRepositoryProvider = Provider<SlotSpecRepository>((ref) {
-  return CachedSlotSpecRepository(KvStore.instance);
+  return CachedSlotSpecRepository(ref.watch(kvStoreProvider));
 });

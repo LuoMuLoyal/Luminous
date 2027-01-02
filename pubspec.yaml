@@ -311,6 +311,7 @@ flutter:
     - plugins/luminous.mine-core/
     - plugins/luminous.mine-core/layouts/
     - plugins/luminous.assistant-core/
+    - plugins/luminous.storage-core/
     - plugins/luminous.auth-core/
     - plugins/luminous.onboarding-core/
     - plugins/luminous.shell-core/

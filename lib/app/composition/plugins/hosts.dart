@@ -2,6 +2,8 @@ import 'package:luminous/app/composition/plugins/route_hosts.dart';
 import 'package:luminous/core/plugins/runtime.dart';
 import 'package:luminous/features/assistant/plugin.dart';
 import 'package:luminous/features/mine/plugin.dart';
+import 'package:luminous/features/plugins/domain/entities/plugin.dart'
+    show OfficialPluginIds;
 import 'package:luminous/features/record/plugin.dart';
 import 'package:luminous/features/review/plugin.dart';
 import 'package:luminous/features/scan/plugin.dart';
@@ -11,6 +13,10 @@ import 'package:luminous/features/today/plugin.dart';
 ///
 /// The kernel activates these only while their manifest plugin is enabled.
 final List<HostPluginModule> builtinHostPluginModules = <HostPluginModule>[
+  CallbackHostPluginModule(
+    id: OfficialPluginIds.storageCore,
+    onActivate: (_) {},
+  ),
   todayHostPlugin,
   recordHostPlugin,
   reviewHostPlugin,

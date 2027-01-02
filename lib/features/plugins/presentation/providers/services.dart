@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:luminous/core/storage/kv_store.dart';
-import 'package:luminous/features/plugins/data/plugin_assets.dart';
-import 'package:luminous/features/plugins/data/plugin_settings_store.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
+import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 
 final pluginAssetLoaderProvider = Provider<PluginAssetLoader>(
   (ref) => const PluginAssetLoader(),
@@ -9,7 +8,7 @@ final pluginAssetLoaderProvider = Provider<PluginAssetLoader>(
 );
 
 final pluginSettingsStoreProvider = Provider<PluginSettingsStore>(
-  (ref) => PluginSettingsStore(KvStore.instance),
+  (ref) => PluginSettingsStore(ref.watch(kvStoreProvider)),
   name: 'pluginSettingsStore',
 );
 

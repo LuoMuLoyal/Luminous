@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:llama_native/llama_native.dart';
+import 'package:luminous/app/composition/plugins/resolved_services.dart';
 import 'package:luminous/core/network/client/client_providers.dart';
 import 'package:luminous/core/network/config/pref_keys.dart';
-import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/settings/data/local_model/assistant.dart';
 import 'package:luminous/features/settings/data/local_model/device_memory_probe.dart';
 import 'package:luminous/features/settings/data/local_model/platform_support.dart';
@@ -77,7 +77,9 @@ LocalModelPlatformProbe localModelPlatform(Ref ref) =>
 /// the user to a model they did not pick.
 @riverpod
 ModelSource? selectedModelSource(Ref ref) {
-  final stored = KvStore.instance.getOrNull<String>(PrefKeys.localModelId);
+  final stored = ref
+      .watch(kvStoreProvider)
+      .getOrNull<String>(PrefKeys.localModelId);
   if (stored == null || stored.isEmpty) return null;
   for (final source in availableModels) {
     if (source.id == stored) return source;
@@ -94,7 +96,7 @@ ModelSource? selectedModelSource(Ref ref) {
 /// size are re-read from the host on each run, and persisting them would freeze a
 /// value that is supposed to track the served bytes.
 Future<void> persistSelectedModel(Ref ref, ModelSource source) async {
-  await KvStore.instance.set(PrefKeys.localModelId, source.id);
+  await ref.read(kvStoreProvider).set(PrefKeys.localModelId, source.id);
   ref.invalidate(selectedModelSourceProvider);
 }
 
@@ -115,7 +117,9 @@ DeviceMemoryProbe localModelMemory(Ref ref) => const PlatformMemoryProbe();
 class LocalModelSelection extends _$LocalModelSelection {
   @override
   ModelSource? build() {
-    final stored = KvStore.instance.getOrNull<String>(PrefKeys.localModelId);
+    final stored = ref
+        .watch(kvStoreProvider)
+        .getOrNull<String>(PrefKeys.localModelId);
     if (stored == null || stored.isEmpty) return null;
     for (final source in availableModels) {
       if (source.id == stored) return source;
@@ -128,11 +132,11 @@ class LocalModelSelection extends _$LocalModelSelection {
 
   Future<void> remember(ModelSource source) async {
     state = source;
-    await KvStore.instance.set(PrefKeys.localModelId, source.id);
+    await ref.read(kvStoreProvider).set(PrefKeys.localModelId, source.id);
   }
 
   Future<void> forget() async {
     state = null;
-    await KvStore.instance.set(PrefKeys.localModelId, null);
+    await ref.read(kvStoreProvider).set(PrefKeys.localModelId, null);
   }
 }
