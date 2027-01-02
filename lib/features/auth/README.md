@@ -46,12 +46,16 @@ owner: frontend
 - 不 import 其他 feature;loopback 回调监听由 `data/datasources/oauth_callback_listener.dart` 条件导出(io/stub),Web 编译面不直接依赖 `dart:io`。
 
 ## 陷阱与决策
-- 外部 OIDC 回调有**三种自动来源**,全部汇到同一个 `completeOAuthLogin` 调用,不要为某一种单写分支:
+- 外部 OIDC 回调有**四种自动来源**,全部汇到同一个 `completeOAuthLogin` 调用,不要为某一种单写分支:
   1. **GoRouter query 参数**(`?code=&state=`)——Web 端当前页跳到 `/login/oauth/logto` 或
      `/login/oauth/pocket-id`,由 `useOAuthCallbackHandler` 直接读;
-  2. **深链**(`app_links`)——Android/iOS 由系统浏览器回跳,经 `core/router/deep_link.dart` 的
-     `deepLinkStreamProvider` 广播,按 `path == /login/oauth/{logto,pocket-id}` 过滤;
-  3. **本机 loopback 回调服务器**(`data/datasources/oauth_callback_listener*.dart`)——**仅桌面端**
+  2. **iOS ASWebAuthenticationSession**——经 `com.devluo.luminous/auth_session` 平台通道调用
+     `AuthenticationServices`,系统会话直接返回回调 URL;自定义 scheme 与 HTTPS Universal Link
+     均走同一入口,取消返回 `null`;
+  3. **深链**(`app_links`)——Android Chrome Custom Tabs 或系统浏览器回跳,经
+     `core/router/deep_link.dart` 的 `deepLinkStreamProvider` 广播,按
+     `path == /login/oauth/{logto,pocket-id}` 过滤;
+  4. **本机 loopback 回调服务器**(`data/datasources/oauth_callback_listener*.dart`)——**仅桌面端**
      在未配置 `LUMINOUS_DEEP_LINK_HOST`/`LUMINOUS_DEEP_LINK_SCHEME` 时绑定 `127.0.0.1` 临时端口,
      浏览器自动回跳 `http://127.0.0.1:<port>/login/oauth/{provider}`;移动端必须配置深链,
      未配置时登录页提示应用配置不可用。不要在 UI 暴露手工粘贴回调链接/授权码入口。
@@ -82,4 +86,4 @@ owner: frontend
 - 登录后的跳转一律走 `goAfterLogin(..., fallbackHome: true)`。`return-to` 不是必需的:退出登录与「去登录」链接都落在**裸 `/login`** 上,此时必须回退 `Routes.home`;漏传 `fallbackHome` 会让该调用成为静默空操作,表现为「登录成功却停在登录页」。`app/router.dart` 守卫的 `refresh()` 重定向只是兜底,受会话通知时序影响,不能当作登录后跳转的唯一依据。
 - 外部登录统一经 `OAuthLoginController` 与 `startOAuthLogin`;不要再按厂商拆分支,也不要恢复应用内 WebView 或手工粘贴回退。
 - 决策:会话守卫与 authGuarded 工厂见 ../../../docs/reference/adr/0003-riverpod-generator-and-auth-guard.md;TaskEither 边界见 0005-result-type-and-error-handling.md。
-- 回调策略对齐 RFC 8252:外部用户代理、claimed https 优先、自定义 scheme 兜底、桌面 loopback 仅绑 IPv4 loopback 且登录结束即关闭。iOS `ASWebAuthenticationSession` / Android Custom Tabs 或 Auth Tab 属于更进一步的 in-app browser tab 体验优化;当前 Flutter 侧用 `url_launcher` + `app_links` 保持 Lucent BFF 回调合同,后续替换时不要引入应用内 WebView。
+- 回调策略对齐 RFC 8252:iOS 使用 `ASWebAuthenticationSession`(自定义 scheme 或 iOS 17.4+ HTTPS callback,共享系统浏览器登录态且回调后自动收起);Android 用 `url_launcher` 的 `inAppBrowserView`(Chrome Custom Tabs,失败时回退外部浏览器)并靠 `app_links` 接收深链;桌面 loopback 仅绑 IPv4 loopback 且登录结束即关闭。全程不引入应用内 WebView,也不改 Lucent BFF 回调合同。

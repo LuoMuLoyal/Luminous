@@ -325,11 +325,16 @@ Three rules govern cross-feature imports to prevent coupling. 它们由
 
 - **Providers**: `GET /auth/providers` returns the configured Logto (`oauth`) and Pocket ID
   (`passkey`) entries; the login page renders one button per entry.
-- **System browser**: clicking opens the authorize URL returned by Lucent in the external browser,
-  keeping passkey/WebAuthn flows out of in-app WebViews.
+- **System browser**: clicking opens the authorize URL without an in-app WebView, keeping
+  passkey/WebAuthn flows in the system browser session.
 - **Web**: navigates the current tab to the authorize URL and returns to the same-origin
   `/login/oauth/{logto|pocket-id}` route with `code` and `state`, consumed by
   `useOAuthCallbackHandler`.
+- **iOS**: `ASWebAuthenticationSession` (platform channel
+  `com.devluo.luminous/auth_session`) returns the callback URL directly to Dart for both a
+  custom scheme and an iOS 17.4+ HTTPS Universal Link.
+- **Android**: opens Chrome Custom Tabs (`inAppBrowserView`, falling back to the external
+  browser) and receives the callback through the `app_links` deep link stream.
 - **Native deep link**: Android/iOS require either a claimed `https` App Link / Universal Link
   (`LUMINOUS_DEEP_LINK_HOST`) or the custom scheme (`LUMINOUS_DEEP_LINK_SCHEME`, RFC 8252
   single-slash form such as `com.example.app:/login/oauth/logto`), consumed by `app_links`.

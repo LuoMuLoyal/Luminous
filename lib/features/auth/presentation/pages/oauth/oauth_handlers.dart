@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luminous/core/errors/user_message.dart';
 import 'package:luminous/core/feedback/toast.dart';
@@ -10,6 +12,7 @@ import 'package:luminous/features/auth/presentation/pages/oauth/oauth_navigation
 import 'package:luminous/features/auth/presentation/pages/oauth/oauth_uris.dart';
 import 'package:luminous/features/auth/presentation/providers/oauth/oauth_login.dart';
 import 'package:luminous/features/auth/presentation/providers/shared/data_access.dart';
+import 'package:luminous/features/auth/presentation/widgets/shared/oauth_callback_parser.dart';
 import 'package:luminous/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,9 +76,25 @@ Future<void> startOAuthLogin(
     return;
   }
 
-  final opened = await ref
-      .read(externalUrlLauncherProvider)
-      .openOAuthAuthorize(Uri.parse(authorize.authorizeUrl));
+  final launcher = ref.read(externalUrlLauncherProvider);
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    await _completeSystemAuthSession(
+      context: context,
+      ref: ref,
+      oauthController: oauthController,
+      launcher: launcher,
+      l10n: l10n,
+      authorizeUri: Uri.parse(authorize.authorizeUrl),
+      callbackUri: Uri.parse(callbackUri!),
+      provider: provider,
+      returnTo: returnTo,
+    );
+    return;
+  }
+
+  final opened = await launcher.openOAuthAuthorize(
+    Uri.parse(authorize.authorizeUrl),
+  );
   if (!context.mounted || !opened) {
     if (loopback != null) {
       await oauthController.releaseLoopbackServer(loopback);
@@ -106,6 +125,63 @@ Future<void> startOAuthLogin(
         server: loopback,
       ),
     );
+  }
+}
+
+/// Runs ASWebAuthenticationSession on iOS and completes the login with the
+/// callback URL returned directly by the system session.
+Future<void> _completeSystemAuthSession({
+  required BuildContext context,
+  required WidgetRef ref,
+  required OAuthLoginController oauthController,
+  required ExternalUrlLauncher launcher,
+  required AppLocalizations l10n,
+  required Uri authorizeUri,
+  required Uri callbackUri,
+  required OAuthProviderId provider,
+  required String? returnTo,
+}) async {
+  Uri? result;
+  try {
+    result = await launcher.authenticateOAuth(
+      authorizeUri,
+      callbackUri: callbackUri,
+    );
+  } on PlatformException catch (error) {
+    if (error.code == 'CANCELED') return;
+    if (context.mounted) {
+      await Toast.show(context, l10n.authOAuthBrowserOpenFailed);
+    }
+    return;
+  } catch (_) {
+    if (context.mounted) {
+      await Toast.show(context, l10n.authOAuthBrowserOpenFailed);
+    }
+    return;
+  }
+  if (result == null || !context.mounted) return;
+
+  final callback = OAuthCallbackParser.parse(result.toString(), null);
+  if (callback == null) {
+    await Toast.show(context, l10n.authOAuthCallbackUnavailable);
+    return;
+  }
+  final session = await oauthController.completeOAuthLogin(
+    provider: provider,
+    code: callback.code,
+    state: callback.state,
+  );
+  if (session != null && context.mounted) {
+    goAfterLogin(context, returnTo: returnTo, fallbackHome: true);
+    return;
+  }
+  if (!context.mounted) return;
+  final message = userMessageOrNull(
+    ref.read(oauthLoginProvider).error,
+    l10n: l10n,
+  );
+  if (message != null && context.mounted) {
+    await Toast.show(context, message);
   }
 }
 
