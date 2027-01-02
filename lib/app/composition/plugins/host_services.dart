@@ -10,6 +10,8 @@ import 'package:luminous/app/composition/record/record_access.dart'
 import 'package:luminous/app/composition/review/review.dart'
     show createHostReviewRepository;
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
+import 'package:luminous/app/composition/snapshot/mine.dart'
+    show createHostMineRepository;
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
     show createHostMedicineWorkspaceRepository;
@@ -37,6 +39,8 @@ import 'package:luminous/features/assistant/domain/repositories/assistant.dart';
 import 'package:luminous/features/assistant/presentation/providers/data_access.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
     show medicineWorkspaceRepositoryToken;
+import 'package:luminous/features/mine/presentation/providers/data_access.dart'
+    show mineRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
@@ -168,6 +172,13 @@ void _bindNotificationService(PluginContext context, Ref ref) {
     return created;
   });
   context.addDisposer(() => gateway?.dispose());
+}
+
+void _bindMineService(PluginContext context, Ref ref) {
+  context.provideLazy(
+    mineRepositoryToken,
+    () => createHostMineRepository(ref, watch: false),
+  );
 }
 
 void _bindReviewService(PluginContext context, Ref ref) {
@@ -310,6 +321,10 @@ final hostPluginServiceBindersProvider = Provider<List<HostServiceBinding>>(
     const HostServiceBinding(
       pluginId: OfficialPluginIds.reviewCore,
       bind: _bindReviewService,
+    ),
+    const HostServiceBinding(
+      pluginId: OfficialPluginIds.mineCore,
+      bind: _bindMineService,
     ),
   ],
   name: 'hostPluginServiceBinders',

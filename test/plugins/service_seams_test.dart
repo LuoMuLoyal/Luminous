@@ -37,6 +37,9 @@ import 'package:luminous/features/assistant/presentation/providers/data_access.d
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
     show medicineWorkspaceRepositoryProvider, medicineWorkspaceRepositoryToken;
+import 'package:luminous/features/mine/domain/repositories/profile.dart';
+import 'package:luminous/features/mine/presentation/providers/data_access.dart'
+    show mineRepositoryProvider, mineRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
@@ -150,6 +153,8 @@ class _FakeReviewDashboardRepository extends Mock
 
 class _FakeReviewDigestRepository extends Mock
     implements ReviewDigestRepository {}
+
+class _FakeMineRepository extends Mock implements MineRepository {}
 
 class _FakeLocalNotificationGateway extends Mock
     implements LocalNotificationGateway {}
@@ -1737,6 +1742,72 @@ void main() {
     expect(
       runtime.providerOf(reviewDigestRepositoryToken),
       OfficialPluginIds.reviewCore,
+    );
+  });
+
+  test(
+    'mine dashboard repository is a replaceable mine-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeMineRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.mineCore,
+                bind: (context, ref) {
+                  context.provide(mineRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(mineRepositoryProvider), fake), isTrue);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(mineRepositoryToken),
+        OfficialPluginIds.mineCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.mineCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(mineRepositoryToken),
+        isNull,
+      );
+      expect(() => container.read(mineRepositoryProvider), throwsA(anything));
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(identical(container.read(mineRepositoryProvider), fake), isTrue);
+    },
+  );
+
+  test('default binders register mine repository lazily', () async {
+    final container = ProviderContainer(
+      overrides: [
+        ...compositionProviderOverrides(),
+        ...pluginServiceProviderOverrides(),
+        pluginsListProvider.overrideWith((ref) async => _entries()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(pluginsListProvider.future);
+    expect(
+      container.read(pluginRuntimeSyncProvider).providerOf(mineRepositoryToken),
+      OfficialPluginIds.mineCore,
     );
   });
 }

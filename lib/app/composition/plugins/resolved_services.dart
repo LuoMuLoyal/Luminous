@@ -10,6 +10,8 @@ import 'package:luminous/app/composition/record/record_access.dart'
 import 'package:luminous/app/composition/review/review.dart'
     show createHostReviewRepository, reviewRepositoryProvider;
 import 'package:luminous/app/composition/settings/local_model_assistant.dart';
+import 'package:luminous/app/composition/snapshot/mine.dart'
+    show createHostMineRepository, mineRepositoryProvider;
 import 'package:luminous/app/composition/snapshot/today_suggestion.dart';
 import 'package:luminous/app/composition/tokens/medicine_workspace.dart'
     show
@@ -40,6 +42,9 @@ import 'package:luminous/features/assistant/presentation/providers/data_access.d
 import 'package:luminous/features/medicine/domain/repositories/workspace.dart';
 import 'package:luminous/features/medicine/presentation/providers/data_access.dart'
     show medicineWorkspaceRepositoryToken;
+import 'package:luminous/features/mine/domain/repositories/profile.dart';
+import 'package:luminous/features/mine/presentation/providers/data_access.dart'
+    show mineRepositoryToken;
 import 'package:luminous/features/models/domain/repositories/models.dart';
 import 'package:luminous/features/models/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
@@ -133,6 +138,22 @@ final resolvedLocalNotificationGatewayProvider =
       }
       return service;
     }, name: 'resolvedLocalNotificationGateway');
+
+/// Resolved Mine dashboard repository from the active plugin runtime.
+final resolvedMineRepositoryProvider = Provider<MineRepository>((ref) {
+  final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+  final declaresMinePlugin = entries.any(
+    (entry) => entry.directory.id == OfficialPluginIds.mineCore,
+  );
+  if (!declaresMinePlugin) {
+    return createHostMineRepository(ref);
+  }
+  final service = pluginServiceOrNull(ref, mineRepositoryToken);
+  if (service == null) {
+    throw StateError('No active plugin provides the mine.repository service');
+  }
+  return service;
+}, name: 'resolvedMineRepository');
 
 /// Resolved health-event review repository from the active plugin runtime.
 final resolvedReviewRepositoryProvider = Provider<ReviewRepository>((ref) {
@@ -489,6 +510,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   reviewDigestRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedReviewDigestRepositoryProvider),
+  ),
+  mineRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedMineRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),

@@ -16,8 +16,7 @@ part 'mine.g.dart';
 /// layer receives them as plain callbacks and keeps no knowledge of `Ref`,
 /// `core/auth` or another feature's `data/`.
 
-@riverpod
-MineRepository mineRepository(Ref ref) {
+MineRepository createHostMineRepository(Ref ref, {bool watch = true}) {
   return LucentMineRepository(
     healthContextSnapshot: () => ref.read(healthContextSnapshotProvider.future),
     currentUser: () {
@@ -34,6 +33,11 @@ MineRepository mineRepository(Ref ref) {
         lastLoginAt: user.lastLoginAt,
       );
     },
-    dao: ref.watch(mineDashboardDaoProvider),
+    dao: watch
+        ? ref.watch(mineDashboardDaoProvider)
+        : ref.read(mineDashboardDaoProvider),
   );
 }
+
+@riverpod
+MineRepository mineRepository(Ref ref) => createHostMineRepository(ref);
