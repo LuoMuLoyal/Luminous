@@ -687,12 +687,11 @@
   "settingsRawExportFailedToast": "Couldn't create the export file. Try again.",
   "settingsRawExportShareSubject": "Luminous health data export",
   "settingsPluginsProfileSectionTitle": "Composition",
-  "settingsPluginsProfileTitle": "Current profile",
-  "settingsPluginsProfileDescription": "Profiles and bundles decide which plugins are enabled by default.",
-  "settingsPluginsProfilePickerTitle": "Choose plugin composition",
+  "settingsPluginsProfileDescription": "Choose which plugins are enabled by default.",
+  "settingsPluginsProfilePickerTitle": "Choose a composition",
   "settingsPluginsExternalSectionTitle": "External plugins",
-  "settingsPluginsExternalDescription": "Import declarative plugin packages (JSON), then disable or uninstall them anytime.",
-  "settingsPluginsImportAction": "Import plugin package",
+  "settingsPluginsExternalDescription": "Import a plugin package from a file, then turn it off or remove it anytime.",
+  "settingsPluginsImportAction": "Import plugin package…",
   "settingsPluginsImportSuccess": "Imported {name}",
   "@settingsPluginsImportSuccess": {
     "placeholders": {
@@ -701,7 +700,7 @@
       }
     }
   },
-  "settingsPluginsImportFailed": "Plugin package is invalid or unreadable",
+  "settingsPluginsImportFailed": "Couldn't import plugin package. Check the file format and try again.",
   "settingsPluginsUninstallTitle": "Uninstall {name}?",
   "@settingsPluginsUninstallTitle": {
     "placeholders": {
@@ -710,8 +709,8 @@
       }
     }
   },
-  "settingsPluginsUninstallMessage": "Uninstalling removes its UI and local records.",
+  "settingsPluginsUninstallMessage": "Uninstalling removes its interface and local records. You can't undo this.",
   "settingsPluginsUninstallAction": "Uninstall",
-  "settingsPluginsUninstallFailed": "Couldn't uninstall plugin",
+  "settingsPluginsUninstallFailed": "Couldn't uninstall plugin. Try again later.",
   "settingsPluginsUninstallDone": "Uninstalled"
 }

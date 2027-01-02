@@ -95,7 +95,6 @@ class PluginsSettingsPage extends ConsumerWidget {
                     title: Text(
                       _localizedText(profile.name, locale) ?? profile.id,
                     ),
-                    titleDescription: Text(l10n.settingsPluginsProfileTitle),
                     description: Text(
                       _localizedText(profile.description, locale) ??
                           l10n.settingsPluginsProfileDescription,

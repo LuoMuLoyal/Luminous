@@ -687,12 +687,11 @@
   "settingsRawExportFailedToast": "生成导出文件失败，请重试",
   "settingsRawExportShareSubject": "Luminous 健康数据导出",
   "settingsPluginsProfileSectionTitle": "组合方案",
-  "settingsPluginsProfileTitle": "当前组合",
-  "settingsPluginsProfileDescription": "按 profile 与 bundle 分层决定默认启用的插件。",
-  "settingsPluginsProfilePickerTitle": "选择插件组合",
+  "settingsPluginsProfileDescription": "选择默认启用的插件。",
+  "settingsPluginsProfilePickerTitle": "选择组合方案",
   "settingsPluginsExternalSectionTitle": "外部插件",
-  "settingsPluginsExternalDescription": "导入声明式插件包（JSON），可随时禁用或卸载。",
-  "settingsPluginsImportAction": "导入插件包",
+  "settingsPluginsExternalDescription": "从文件导入插件包，可随时关闭或移除。",
+  "settingsPluginsImportAction": "导入插件包…",
   "settingsPluginsImportSuccess": "已导入「{name}」",
   "@settingsPluginsImportSuccess": {
     "placeholders": {
@@ -701,7 +700,7 @@
       }
     }
   },
-  "settingsPluginsImportFailed": "插件包无效或无法读取",
+  "settingsPluginsImportFailed": "无法导入插件包。请检查文件格式后重试。",
   "settingsPluginsUninstallTitle": "卸载「{name}」？",
   "@settingsPluginsUninstallTitle": {
     "placeholders": {
@@ -710,8 +709,8 @@
       }
     }
   },
-  "settingsPluginsUninstallMessage": "卸载会移除该插件的界面与本地记录。",
+  "settingsPluginsUninstallMessage": "卸载会移除该插件的界面与本地记录，且无法撤销。",
   "settingsPluginsUninstallAction": "卸载",
-  "settingsPluginsUninstallFailed": "无法卸载插件",
+  "settingsPluginsUninstallFailed": "无法卸载插件。请稍后重试。",
   "settingsPluginsUninstallDone": "已卸载"
 }

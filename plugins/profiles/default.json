@@ -6,8 +6,8 @@
     "en-US": "Default composition"
   },
   "description": {
-    "zh-CN": "完整默认 profile：基础层 + 表面层 + 助手层。",
-    "en-US": "Full default profile: base + surfaces + assistant."
+    "zh-CN": "启用所有默认插件，适合日常使用。",
+    "en-US": "Enable all default plugins for everyday use."
   },
   "bundles": [
     "luminous.base",

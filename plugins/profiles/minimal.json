@@ -6,8 +6,8 @@
     "en-US": "Minimal composition"
   },
   "description": {
-    "zh-CN": "基础层 + 表面层，并通过 patch 关闭 OCR、生活方式规则与搜索。",
-    "en-US": "Base + surfaces with OCR, lifestyle rules and search disabled via patches."
+    "zh-CN": "只启用核心功能，关闭 OCR、生活方式规则与搜索。",
+    "en-US": "Enable core features only. OCR, lifestyle rules, and search stay off."
   },
   "bundles": [
     "luminous.base",
