@@ -70,8 +70,11 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
 import 'package:luminous/features/safety/data/datasources/check_remote.dart';
 import 'package:luminous/features/safety/data/mappers/check.dart';
 import 'package:luminous/features/safety/data/repositories/check.dart';
+import 'package:luminous/features/safety/data/repositories/relations.dart'
+    show createHostMedicineRelationsRepository;
 import 'package:luminous/features/safety/domain/repositories/check.dart';
-import 'package:luminous/features/safety/presentation/providers/services.dart';
+import 'package:luminous/features/safety/presentation/providers/services.dart'
+    show medicineRelationsRepositoryToken, safetyRiskRepositoryToken;
 import 'package:luminous/features/settings/data/repositories/lucent.dart'
     show createHostUserSettingsRepository;
 import 'package:luminous/features/settings/presentation/providers/data_access.dart'
@@ -172,10 +175,15 @@ MedicineRiskCheckRepository _createSafetyRiskRepository(Ref ref) {
 }
 
 void _bindSafetyService(PluginContext context, Ref ref) {
-  context.provideLazy(
-    safetyRiskRepositoryToken,
-    () => _createSafetyRiskRepository(ref),
-  );
+  context
+    ..provideLazy(
+      safetyRiskRepositoryToken,
+      () => _createSafetyRiskRepository(ref),
+    )
+    ..provideLazy(
+      medicineRelationsRepositoryToken,
+      () => createHostMedicineRelationsRepository(ref, watch: false),
+    );
 }
 
 void _bindShellService(PluginContext context, Ref ref) {

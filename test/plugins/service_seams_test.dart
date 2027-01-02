@@ -79,7 +79,10 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
         reviewRepositoryProvider,
         reviewRepositoryToken;
 import 'package:luminous/features/safety/data/repositories/check.dart';
+import 'package:luminous/features/safety/data/repositories/relations.dart'
+    show medicineRelationsRepositoryProvider;
 import 'package:luminous/features/safety/domain/repositories/check.dart';
+import 'package:luminous/features/safety/domain/repositories/relations.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/features/settings/domain/repositories/user_settings.dart';
 import 'package:luminous/features/settings/presentation/providers/data_access.dart'
@@ -228,6 +231,9 @@ class _FakeDatabase extends Mock implements AppDatabase {}
 
 class _FakeSafetyRepository extends Mock
     implements MedicineRiskCheckRepository {}
+
+class _FakeMedicineRelationsRepository extends Mock
+    implements MedicineRelationsRepository {}
 
 class _FakeAssistantRepository extends Mock implements AssistantRepository {}
 
@@ -2184,6 +2190,86 @@ void main() {
             .read(pluginRuntimeSyncProvider)
             .providerOf(executablePluginLoaderToken),
         OfficialPluginIds.pluginsCore,
+      );
+    },
+  );
+
+  test(
+    'medicine relations repository is a replaceable safety-core service',
+    () async {
+      var current = _entries();
+      final fake = _FakeMedicineRelationsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          hostPluginServiceBindersProvider.overrideWith(
+            (ref) => [
+              HostServiceBinding(
+                pluginId: OfficialPluginIds.safetyCore,
+                bind: (context, ref) {
+                  context.provide(medicineRelationsRepositoryToken, fake);
+                },
+              ),
+            ],
+          ),
+          pluginsListProvider.overrideWith((ref) async => current),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(medicineRelationsRepositoryProvider), fake),
+        isTrue,
+      );
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(medicineRelationsRepositoryToken),
+        OfficialPluginIds.safetyCore,
+      );
+
+      current = _entries(disabled: {OfficialPluginIds.safetyCore});
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .maybeService(medicineRelationsRepositoryToken),
+        isNull,
+      );
+      expect(
+        () => container.read(medicineRelationsRepositoryProvider),
+        throwsA(anything),
+      );
+
+      current = _entries();
+      container.invalidate(pluginsListProvider);
+      await container.read(pluginsListProvider.future);
+      expect(
+        identical(container.read(medicineRelationsRepositoryProvider), fake),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'default binders register medicine relations repository lazily',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          ...pluginServiceProviderOverrides(),
+          pluginsListProvider.overrideWith((ref) async => _entries()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+      expect(
+        container
+            .read(pluginRuntimeSyncProvider)
+            .providerOf(medicineRelationsRepositoryToken),
+        OfficialPluginIds.safetyCore,
       );
     },
   );

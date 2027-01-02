@@ -27,3 +27,20 @@ class PluginSettingsRevision extends Notifier<int> {
 
 final pluginSettingsRevisionProvider =
     NotifierProvider<PluginSettingsRevision, int>(PluginSettingsRevision.new);
+
+/// Loader used by the external plugin lifecycle to start isolated runtimes.
+final pluginExecutableLoaderProvider = Provider<ExecutablePluginLoader>(
+  (ref) => ref.watch(resolvedExecutablePluginLoaderProvider),
+  name: 'pluginExecutableLoader',
+);
+
+/// Ed25519 trust store configured through `LUMINOUS_PLUGIN_TRUST_KEYS`.
+///
+/// Format: comma-separated `keyId:base64PublicKey` entries. Empty by default,
+/// which makes executable package verification fail closed.
+final pluginSignatureVerifierProvider = Provider<PluginSignatureVerifier>(
+  (ref) => PluginSignatureVerifier.fromCompactString(
+    const String.fromEnvironment('LUMINOUS_PLUGIN_TRUST_KEYS'),
+  ),
+  name: 'pluginSignatureVerifier',
+);

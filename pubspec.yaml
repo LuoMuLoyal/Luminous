@@ -167,6 +167,7 @@ dependencies:
   json_schema: ^5.2.2
   pub_semver: ^2.2.1
   jsf: ^1.2.1
+  cryptography: ^2.9.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

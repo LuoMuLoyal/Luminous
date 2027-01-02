@@ -82,7 +82,12 @@ import 'package:luminous/features/review/presentation/providers/data_access.dart
         reviewDigestRepositoryToken,
         reviewRepositoryToken;
 import 'package:luminous/features/safety/data/repositories/check.dart';
+import 'package:luminous/features/safety/data/repositories/relations.dart'
+    show
+        createHostMedicineRelationsRepository,
+        medicineRelationsRepositoryProvider;
 import 'package:luminous/features/safety/domain/repositories/check.dart';
+import 'package:luminous/features/safety/domain/repositories/relations.dart';
 import 'package:luminous/features/safety/presentation/providers/services.dart';
 import 'package:luminous/features/settings/data/repositories/lucent.dart'
     show createHostUserSettingsRepository, userSettingsRepositoryProvider;
@@ -181,6 +186,28 @@ final resolvedExecutablePluginLoaderProvider = Provider<ExecutablePluginLoader>(
   },
   name: 'resolvedExecutablePluginLoader',
 );
+
+/// Resolved medicine relations repository from the active plugin runtime.
+final resolvedMedicineRelationsRepositoryProvider =
+    Provider<MedicineRelationsRepository>((ref) {
+      final entries = pluginEntriesWithFallback(ref.watch(pluginsListProvider));
+      final declaresSafetyPlugin = entries.any(
+        (entry) => entry.directory.id == OfficialPluginIds.safetyCore,
+      );
+      if (!declaresSafetyPlugin) {
+        return createHostMedicineRelationsRepository(ref);
+      }
+      final service = pluginServiceOrNull(
+        ref,
+        medicineRelationsRepositoryToken,
+      );
+      if (service == null) {
+        throw StateError(
+          'No active plugin provides the safety.relations_repository service',
+        );
+      }
+      return service;
+    }, name: 'resolvedMedicineRelationsRepository');
 
 /// Resolved user-settings repository from the active plugin runtime.
 final resolvedUserSettingsRepositoryProvider = Provider<UserSettingsRepository>((
@@ -639,6 +666,9 @@ List<Override> pluginServiceProviderOverrides() => [
   ),
   userSettingsRepositoryProvider.overrideWith(
     (ref) => ref.watch(resolvedUserSettingsRepositoryProvider),
+  ),
+  medicineRelationsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(resolvedMedicineRelationsRepositoryProvider),
   ),
   productEventServiceProvider.overrideWith(
     (ref) => ref.watch(resolvedProductEventServiceProvider),

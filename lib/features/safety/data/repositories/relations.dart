@@ -90,9 +90,13 @@ class LucentMedicineRelationsRepository implements MedicineRelationsRepository {
   }
 }
 
-@riverpod
-MedicineRelationsRepository medicineRelationsRepository(Ref ref) {
-  final client = ref.watch(lucentClientProvider);
+MedicineRelationsRepository createHostMedicineRelationsRepository(
+  Ref ref, {
+  bool watch = true,
+}) {
+  final client = watch
+      ? ref.watch(lucentClientProvider)
+      : ref.read(lucentClientProvider);
   return LucentMedicineRelationsRepository(
     remote: MedicineRelationsRemoteDataSource(
       api: client.medicines,
@@ -100,3 +104,7 @@ MedicineRelationsRepository medicineRelationsRepository(Ref ref) {
     ),
   );
 }
+
+@riverpod
+MedicineRelationsRepository medicineRelationsRepository(Ref ref) =>
+    createHostMedicineRelationsRepository(ref);

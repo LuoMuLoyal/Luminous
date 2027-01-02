@@ -240,7 +240,3 @@ String _describe(Object error) {
 ExecutablePluginLoader createDefaultExecutablePluginLoader() {
   return JsExecutablePluginLoader();
 }
-
-/// Exposes source bytes conversion for package/asset callers.
-Uint8List executablePluginSourceBytes(String source) =>
-    Uint8List.fromList(utf8.encode(source));

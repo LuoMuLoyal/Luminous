@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 
 part 'plugin.freezed.dart';
 part 'plugin.g.dart';
@@ -330,6 +331,31 @@ class PluginInstallState {
   final DateTime updatedAt;
 }
 
+/// Signed executable module bundled inside an external plugin package.
+@JsonSerializable()
+class ExternalPluginExecutable {
+  const ExternalPluginExecutable({
+    required this.runtime,
+    required this.entrypoint,
+    required this.source,
+    required this.signatureAlgorithm,
+    required this.signatureKeyId,
+    required this.signatureValue,
+  });
+
+  factory ExternalPluginExecutable.fromJson(Map<String, Object?> json) =>
+      _$ExternalPluginExecutableFromJson(json);
+
+  final ExecutablePluginRuntime runtime;
+  final String entrypoint;
+  final String source;
+  final String signatureAlgorithm;
+  final String signatureKeyId;
+  final String signatureValue;
+
+  Map<String, Object?> toJson() => _$ExternalPluginExecutableToJson(this);
+}
+
 /// Local external plugin installation record persisted in the KV store.
 @freezed
 abstract class ExternalPluginRecord with _$ExternalPluginRecord {
@@ -338,6 +364,7 @@ abstract class ExternalPluginRecord with _$ExternalPluginRecord {
     @Default(true) bool enabled,
     @Default(1) int revision,
     @Default(<String, String>{}) Map<String, String> assets,
+    ExternalPluginExecutable? executable,
     required DateTime installedAt,
   }) = _ExternalPluginRecord;
 

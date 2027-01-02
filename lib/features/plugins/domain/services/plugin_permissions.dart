@@ -1,4 +1,5 @@
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 
 /// Returns human-readable permission violations for a plugin's [contributions]
 /// against its declared [permissions].
@@ -99,4 +100,26 @@ String? _rulePackId(String? path) {
   return segment.endsWith('.json')
       ? segment.substring(0, segment.length - '.json'.length)
       : segment;
+}
+
+/// Returns permission violations for executing an external plugin runtime.
+///
+/// Executable plugins must explicitly declare `plugin.execute` for the runtime
+/// they ship (for example `javascript`); an empty resource list is treated as
+/// a wildcard only for trusted builtin manifests, external packages must name
+/// their runtime explicitly.
+List<String> pluginExecutablePermissionViolations({
+  required ExecutablePluginRuntime runtime,
+  required List<PluginPermission> permissions,
+}) {
+  final allowed = permissions.any(
+    (permission) =>
+        permission.scope == 'plugin.execute' &&
+        permission.resources.contains(runtime.name),
+  );
+  if (allowed) return const <String>[];
+  return <String>[
+    'executable runtime ${runtime.name} requires plugin.execute for '
+        '${runtime.name}',
+  ];
 }

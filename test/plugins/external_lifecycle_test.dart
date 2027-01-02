@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -8,10 +9,12 @@ import 'package:fpdart/fpdart.dart';
 import 'package:luminous/app/composition/components/registry.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
 import 'package:luminous/features/plugins/domain/repositories/plugins.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 import 'package:luminous/features/plugins/presentation/providers/contributions.dart';
 import 'package:luminous/features/plugins/presentation/providers/data_access.dart';
 import 'package:luminous/features/plugins/presentation/providers/externals.dart';
 import 'package:luminous/features/plugins/presentation/providers/list.dart';
+import 'package:luminous/features/plugins/presentation/providers/services.dart';
 import 'package:luminous/features/settings/presentation/providers/package_info.dart';
 import 'package:luminous/features/shell/presentation/providers/active_tabs.dart';
 import 'package:luminous/shared/domain/failure.dart';
@@ -132,9 +135,16 @@ class _EmptyPluginsRepository implements PluginsRepository {
   }) => throw UnimplementedError();
 }
 
-List<Override> _overrides() {
+List<Override> _overrides({
+  PluginSignatureVerifier? verifier,
+  ExecutablePluginLoader? executableLoader,
+}) {
   return [
     ...compositionProviderOverrides(),
+    if (verifier != null)
+      pluginSignatureVerifierProvider.overrideWithValue(verifier),
+    if (executableLoader != null)
+      pluginExecutableLoaderProvider.overrideWithValue(executableLoader),
     packageInfoProvider.overrideWith(
       (ref) async => PackageInfo(
         appName: 'Luminous',
@@ -147,11 +157,194 @@ List<Override> _overrides() {
   ];
 }
 
-Future<ProviderContainer> _container() async {
-  final container = ProviderContainer(overrides: _overrides());
+Future<ProviderContainer> _container({
+  PluginSignatureVerifier? verifier,
+  ExecutablePluginLoader? executableLoader,
+}) async {
+  final container = ProviderContainer(
+    overrides: _overrides(
+      verifier: verifier,
+      executableLoader: executableLoader,
+    ),
+  );
   addTearDown(container.dispose);
   await container.read(pluginsListProvider.future);
   return container;
+}
+
+class _FakeExecutableSession implements ExecutablePluginSession {
+  _FakeExecutableSession(this.pluginId);
+
+  @override
+  final String pluginId;
+  bool closed = false;
+  int closeCalls = 0;
+  final List<(String, String)> invocations = <(String, String)>[];
+
+  @override
+  Future<String> invoke(String functionName, String inputJson) async {
+    if (closed) throw StateError('session closed');
+    invocations.add((functionName, inputJson));
+    return '{"function":"$functionName"}';
+  }
+
+  @override
+  Future<void> close() async {
+    closeCalls++;
+    closed = true;
+  }
+}
+
+class _FakeExecutableLoader implements ExecutablePluginLoader {
+  bool reject = false;
+  int loadCalls = 0;
+  final List<ExecutablePluginPackageRequest> requests =
+      <ExecutablePluginPackageRequest>[];
+  final List<_FakeExecutableSession> sessions = <_FakeExecutableSession>[];
+
+  @override
+  Future<ExecutablePluginLoadResult> load(
+    ExecutablePluginPackageRequest request,
+  ) async {
+    loadCalls++;
+    requests.add(request);
+    if (reject) {
+      return const ExecutablePluginLoadRejected('runtime rejected');
+    }
+    final session = _FakeExecutableSession(request.pluginId);
+    sessions.add(session);
+    return ExecutablePluginLoadAccepted(session);
+  }
+}
+
+const String _execSource = '''
+globalThis.lumenPlugin = {
+  activate() { return JSON.stringify({ready: true}); },
+  add(input) {
+    const value = JSON.parse(input);
+    return JSON.stringify({sum: value.a + value.b});
+  }
+};
+''';
+
+Map<String, dynamic> _executableManifest({
+  bool includeExecutePermission = true,
+}) {
+  return <String, dynamic>{
+    'schemaVersion': 1,
+    'id': 'acme.exec-plugin',
+    'version': '1.0.0',
+    'name': {'zh-CN': '可执行演示', 'en-US': 'Executable demo'},
+    'publisher': {'id': 'acme', 'tier': 'community'},
+    'kind': 'declarative',
+    'host': {'pluginApi': '^1', 'minAppVersion': '0.1.0'},
+    'distribution': {
+      'removable': true,
+      'safetyCritical': false,
+      'defaultEnabled': false,
+    },
+    'permissions': [
+      {'scope': 'demo.read', 'reason': 'demo'},
+      if (includeExecutePermission)
+        {
+          'scope': 'plugin.execute',
+          'resources': ['javascript'],
+          'reason': 'run isolated executable module',
+        },
+    ],
+    'contributes': {
+      'components': [
+        {
+          'id': 'demo.exec_card',
+          'surfaces': ['today'],
+          'sizes': ['regular'],
+          'render': {
+            'engine': 'a2ui',
+            'messages': [
+              {
+                'version': '1.0',
+                'createSurface': {'surfaceId': 's', 'catalogId': 'c'},
+              },
+            ],
+          },
+        },
+      ],
+      'actions': [
+        {
+          'id': 'demo.exec_action',
+          'title': {'zh-CN': '执行', 'en-US': 'Run'},
+        },
+      ],
+    },
+  };
+}
+
+Future<({Ed25519 algorithm, KeyPair keyPair})> _newSigningKey() async {
+  final algorithm = Ed25519();
+  final keyPair = await algorithm.newKeyPair();
+  return (algorithm: algorithm, keyPair: keyPair);
+}
+
+Future<PluginSignatureVerifier> _verifierForKey(
+  KeyPair keyPair, {
+  String keyId = 'test-key',
+}) async {
+  final publicKey = await keyPair.extractPublicKey() as SimplePublicKey;
+  return PluginSignatureVerifier(trustedKeys: {keyId: publicKey.bytes});
+}
+
+Future<ExternalPluginPackage> _signedExecutablePackage({
+  required Ed25519 algorithm,
+  required KeyPair keyPair,
+  String keyId = 'test-key',
+  String source = _execSource,
+  String? signatureOverride,
+  bool includeExecutePermission = true,
+  Map<String, dynamic>? manifest,
+}) async {
+  const codec = ExternalPluginPackageCodec();
+  final pluginManifest =
+      manifest ??
+      _executableManifest(includeExecutePermission: includeExecutePermission);
+  final executable = <String, dynamic>{
+    'runtime': 'javascript',
+    'entrypoint': 'activate',
+    'source': source,
+    'signatureAlgorithm': 'ed25519',
+    'signatureKeyId': keyId,
+    'signatureValue': base64Encode(List<int>.filled(64, 0)),
+  };
+  final probe = await codec.parse(
+    jsonEncode({
+      'manifest': pluginManifest,
+      'assets': <String, String>{},
+      'executable': executable,
+    }),
+  );
+  if (probe.package == null) {
+    throw StateError('probe package parse failed: ${probe.error}');
+  }
+  final payload = canonicalPluginPackagePayload(
+    directory: probe.package!.directory,
+    assets: probe.package!.assets,
+    executable: probe.package!.executable!,
+  );
+  final signature =
+      signatureOverride ??
+      base64Encode(
+        (await algorithm.sign(utf8.encode(payload), keyPair: keyPair)).bytes,
+      );
+  final parsed = await codec.parse(
+    jsonEncode({
+      'manifest': pluginManifest,
+      'assets': <String, String>{},
+      'executable': {...executable, 'signatureValue': signature},
+    }),
+  );
+  if (parsed.package == null) {
+    throw StateError('signed package parse failed: ${parsed.error}');
+  }
+  return parsed.package!;
 }
 
 void main() {
@@ -371,7 +564,7 @@ void main() {
   });
 
   test(
-    'external package codec rejects executable packages fail-closed',
+    'external package codec validates executable packages fail-closed',
     () async {
       const codec = ExternalPluginPackageCodec();
       final manifest = <String, dynamic>{
@@ -406,11 +599,20 @@ void main() {
       final extraSection = await codec.parse(
         jsonEncode({
           'manifest': manifest,
-          'executable': {'runtime': 'quickjs'},
+          'native': {'library': 'libplugin.so'},
         }),
       );
       expect(extraSection.package, isNull);
       expect(extraSection.error, contains('unsupported package section'));
+
+      final malformedExecutable = await codec.parse(
+        jsonEncode({
+          'manifest': manifest,
+          'executable': {'runtime': 'quickjs'},
+        }),
+      );
+      expect(malformedExecutable.package, isNull);
+      expect(malformedExecutable.error, contains('executable.entrypoint'));
 
       final executableAsset = await codec.parse(
         jsonEncode({
@@ -422,4 +624,205 @@ void main() {
       expect(executableAsset.error, contains('looks executable'));
     },
   );
+
+  test(
+    'installs, activates, disables, re-enables and uninstalls executable plugin',
+    () async {
+      final key = await _newSigningKey();
+      final verifier = await _verifierForKey(key.keyPair);
+      final loader = _FakeExecutableLoader();
+      final container = await _container(
+        verifier: verifier,
+        executableLoader: loader,
+      );
+      final package = await _signedExecutablePackage(
+        algorithm: key.algorithm,
+        keyPair: key.keyPair,
+      );
+      final controller = container.read(externalPluginsProvider.notifier);
+      expect(
+        await controller.installPackage(package),
+        ExternalPluginInstallStatus.installed,
+      );
+      expect(loader.loadCalls, 1);
+      expect(loader.requests.single.pluginId, 'acme.exec-plugin');
+      expect(controller.hasExecutableSession('acme.exec-plugin'), isTrue);
+      final firstSession = loader.sessions.single;
+      expect(
+        await controller.invokeExecutable('acme.exec-plugin', 'add', '{"a":1}'),
+        '{"function":"add"}',
+      );
+      expect(firstSession.invocations.single, ('add', '{"a":1}'));
+
+      var entries = await container.read(pluginsListProvider.future);
+      expect(
+        entries
+            .firstWhere((item) => item.directory.id == 'acme.exec-plugin')
+            .enabled,
+        isTrue,
+      );
+      expect(
+        container.read(pluginActionEnabledProvider('demo.exec_action')),
+        isTrue,
+      );
+
+      expect(await controller.setEnabled('acme.exec-plugin', false), isTrue);
+      expect(firstSession.closed, isTrue);
+      expect(controller.hasExecutableSession('acme.exec-plugin'), isFalse);
+      entries = await container.read(pluginsListProvider.future);
+      expect(
+        entries
+            .firstWhere((item) => item.directory.id == 'acme.exec-plugin')
+            .enabled,
+        isFalse,
+      );
+      expect(
+        container.read(pluginActionEnabledProvider('demo.exec_action')),
+        isFalse,
+      );
+
+      expect(await controller.setEnabled('acme.exec-plugin', true), isTrue);
+      expect(loader.loadCalls, 2);
+      expect(controller.hasExecutableSession('acme.exec-plugin'), isTrue);
+      final secondSession = loader.sessions.last;
+      expect(secondSession.closed, isFalse);
+      entries = await container.read(pluginsListProvider.future);
+      expect(
+        entries
+            .firstWhere((item) => item.directory.id == 'acme.exec-plugin')
+            .enabled,
+        isTrue,
+      );
+      expect(
+        container.read(pluginActionEnabledProvider('demo.exec_action')),
+        isTrue,
+      );
+
+      expect(await controller.uninstall('acme.exec-plugin'), isTrue);
+      expect(secondSession.closed, isTrue);
+      expect(controller.hasExecutableSession('acme.exec-plugin'), isFalse);
+      entries = await container.read(pluginsListProvider.future);
+      expect(
+        entries.any((item) => item.directory.id == 'acme.exec-plugin'),
+        isFalse,
+      );
+    },
+  );
+
+  test(
+    'rejects executable plugin without valid signature, permission or runtime',
+    () async {
+      final key = await _newSigningKey();
+      final goodVerifier = await _verifierForKey(key.keyPair);
+      final loader = _FakeExecutableLoader();
+      final container = await _container(
+        verifier: goodVerifier,
+        executableLoader: loader,
+      );
+      final controller = container.read(externalPluginsProvider.notifier);
+
+      final untrustedPackage = await _signedExecutablePackage(
+        algorithm: key.algorithm,
+        keyPair: key.keyPair,
+      );
+      final untrustedContainer = await _container(
+        verifier: PluginSignatureVerifier(trustedKeys: const {}),
+        executableLoader: loader,
+      );
+      expect(
+        await untrustedContainer
+            .read(externalPluginsProvider.notifier)
+            .installPackage(untrustedPackage),
+        ExternalPluginInstallStatus.untrustedKey,
+      );
+
+      final invalidSignature = await _signedExecutablePackage(
+        algorithm: key.algorithm,
+        keyPair: key.keyPair,
+        signatureOverride: base64Encode(List<int>.filled(64, 7)),
+      );
+      expect(
+        await controller.installPackage(invalidSignature),
+        ExternalPluginInstallStatus.signatureInvalid,
+      );
+
+      final missingPermission = await _signedExecutablePackage(
+        algorithm: key.algorithm,
+        keyPair: key.keyPair,
+        includeExecutePermission: false,
+      );
+      expect(
+        await controller.installPackage(missingPermission),
+        ExternalPluginInstallStatus.invalid,
+      );
+
+      final signedPackage = await _signedExecutablePackage(
+        algorithm: key.algorithm,
+        keyPair: key.keyPair,
+      );
+      final executable = signedPackage.executable!;
+      final tampered = ExternalPluginExecutable(
+        runtime: executable.runtime,
+        entrypoint: executable.entrypoint,
+        source: '${executable.source}\n// tampered',
+        signatureAlgorithm: executable.signatureAlgorithm,
+        signatureKeyId: executable.signatureKeyId,
+        signatureValue: executable.signatureValue,
+      );
+      expect(
+        await controller.install(
+          signedPackage.directory,
+          assets: signedPackage.assets,
+          executable: tampered,
+        ),
+        ExternalPluginInstallStatus.signatureInvalid,
+      );
+
+      loader.reject = true;
+      expect(
+        await controller.installPackage(signedPackage),
+        ExternalPluginInstallStatus.executableUnavailable,
+      );
+      expect(controller.state, isEmpty);
+      expect(loader.loadCalls, 1);
+    },
+  );
+
+  test('restores persisted executable sessions on startup', () async {
+    final key = await _newSigningKey();
+    final verifier = await _verifierForKey(key.keyPair);
+    final firstLoader = _FakeExecutableLoader();
+    final first = await _container(
+      verifier: verifier,
+      executableLoader: firstLoader,
+    );
+    final package = await _signedExecutablePackage(
+      algorithm: key.algorithm,
+      keyPair: key.keyPair,
+    );
+    expect(
+      await first
+          .read(externalPluginsProvider.notifier)
+          .installPackage(package),
+      ExternalPluginInstallStatus.installed,
+    );
+
+    final secondLoader = _FakeExecutableLoader();
+    final second = await _container(
+      verifier: verifier,
+      executableLoader: secondLoader,
+    );
+    second.read(externalPluginsProvider);
+    await Future<void>.delayed(Duration.zero);
+    await second
+        .read(externalPluginsProvider.notifier)
+        .restoreExecutableSessions();
+    expect(secondLoader.loadCalls, 1);
+    expect(
+      second
+          .read(externalPluginsProvider.notifier)
+          .hasExecutableSession('acme.exec-plugin'),
+      isTrue,
+    );
+  });
 }

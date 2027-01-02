@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:json_schema/json_schema.dart';
 import 'package:luminous/core/storage/kv_store.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
+import 'package:luminous/features/plugins/domain/services/plugin_execution.dart';
 
 /// Persists externally installed declarative plugin packages as JSON in KV.
 class ExternalPluginStore {
@@ -47,10 +48,15 @@ class ExternalPluginStore {
 /// Parsed external plugin package: manifest-derived directory item plus inline
 /// text assets keyed by relative path.
 class ExternalPluginPackage {
-  const ExternalPluginPackage({required this.directory, required this.assets});
+  const ExternalPluginPackage({
+    required this.directory,
+    required this.assets,
+    this.executable,
+  });
 
   final PluginDirectoryItem directory;
   final Map<String, String> assets;
+  final ExternalPluginExecutable? executable;
 }
 
 class ExternalPluginPackageParseResult {
@@ -64,7 +70,8 @@ class ExternalPluginPackageParseResult {
 /// Parses and schema-validates an external plugin package JSON document.
 ///
 /// Accepts either a raw `plugin.json` manifest or a package envelope:
-/// `{ "manifest": {...plugin.json...}, "assets": { "path": "text content" } }`.
+/// `{ "manifest": {...plugin.json...}, "assets": { "path": "text content" }, "executable": {...} }`.
+/// `executable` is optional and must carry source plus Ed25519 signature metadata.
 class ExternalPluginPackageCodec {
   const ExternalPluginPackageCodec();
 
@@ -95,10 +102,10 @@ class ExternalPluginPackageCodec {
     }
     if (decoded.containsKey('manifest')) {
       for (final key in decoded.keys) {
-        if (key != 'manifest' && key != 'assets') {
+        if (key != 'manifest' && key != 'assets' && key != 'executable') {
           return ExternalPluginPackageParseResult.failure(
-            'unsupported package section "$key": only inline declarative '
-            'manifest and text assets are loadable',
+            'unsupported package section "$key": only manifest, text assets '
+            'and an executable module are supported',
           );
         }
       }
@@ -129,8 +136,8 @@ class ExternalPluginPackageCodec {
         final assetPath = entry.key.toString();
         if (_isExecutableAssetPath(assetPath)) {
           return ExternalPluginPackageParseResult.failure(
-            'asset "$assetPath" looks executable: executable plugins are '
-            'disabled on this host',
+            'asset "$assetPath" looks executable: executable code must use '
+            'the signed package executable section',
           );
         }
         assets[assetPath] = entry.value as String;
@@ -148,14 +155,82 @@ class ExternalPluginPackageCodec {
     if (kind != 'declarative') {
       return ExternalPluginPackageParseResult.failure(
         'plugin kind "$kind" is not loadable as an external package: only '
-        'declarative plugins are supported; executable plugins are disabled',
+        'declarative plugins are supported; executable modules use the '
+        'package executable section',
       );
+    }
+    ExternalPluginExecutable? executable;
+    if (decoded.containsKey('manifest') && decoded.containsKey('executable')) {
+      final parsed = _parseExecutable(decoded['executable']);
+      if (parsed.$2 != null) {
+        return ExternalPluginPackageParseResult.failure(parsed.$2!);
+      }
+      executable = parsed.$1;
     }
     return ExternalPluginPackageParseResult.success(
       ExternalPluginPackage(
         directory: _toDirectoryItem(manifest),
         assets: Map<String, String>.unmodifiable(assets),
+        executable: executable,
       ),
+    );
+  }
+
+  static const int maxExecutableSourceBytes = 256 * 1024;
+  static final RegExp _identifier = RegExp(r'^[A-Za-z_$][A-Za-z0-9_$]*$');
+  static const Set<String> _executableKeys = {
+    'runtime',
+    'entrypoint',
+    'source',
+    'signatureAlgorithm',
+    'signatureKeyId',
+    'signatureValue',
+  };
+
+  (ExternalPluginExecutable?, String?) _parseExecutable(Object? raw) {
+    if (raw is! Map) {
+      return (null, 'executable must be a JSON object');
+    }
+    final map = Map<String, dynamic>.from(raw);
+    for (final key in map.keys) {
+      if (!_executableKeys.contains(key)) {
+        return (null, 'unsupported executable field "$key"');
+      }
+    }
+    for (final key in _executableKeys) {
+      if (map[key] is! String || (map[key] as String).isEmpty) {
+        return (null, 'executable.$key must be a non-empty string');
+      }
+    }
+    final runtime = switch (map['runtime'] as String) {
+      'javascript' => ExecutablePluginRuntime.javascript,
+      'wasm' => ExecutablePluginRuntime.wasm,
+      _ => null,
+    };
+    if (runtime == null) {
+      return (null, 'unsupported executable runtime "${map['runtime']}"');
+    }
+    final entrypoint = map['entrypoint'] as String;
+    if (!_identifier.hasMatch(entrypoint)) {
+      return (null, 'executable.entrypoint must be a JavaScript identifier');
+    }
+    final source = map['source'] as String;
+    if (utf8.encode(source).length > maxExecutableSourceBytes) {
+      return (
+        null,
+        'executable.source exceeds $maxExecutableSourceBytes bytes',
+      );
+    }
+    return (
+      ExternalPluginExecutable(
+        runtime: runtime,
+        entrypoint: entrypoint,
+        source: source,
+        signatureAlgorithm: map['signatureAlgorithm'] as String,
+        signatureKeyId: map['signatureKeyId'] as String,
+        signatureValue: map['signatureValue'] as String,
+      ),
+      null,
     );
   }
 

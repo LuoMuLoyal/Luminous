@@ -58,6 +58,8 @@ owner: frontend
 - `luminous.record-core` 同时通过 `recordRepositoryToken`（`record.repository`）懒提供记录仪表盘仓库，核心 `recordRepositoryProvider` 由插件服务覆盖解析。
 - `luminous.settings-core` 通过 `userSettingsRepositoryToken`（`settings.user_settings_repository`）懒提供 `UserSettingsRepository`，核心 provider 由插件服务覆盖解析。
 - `luminous.plugins-core` 通过 `executablePluginLoaderToken`（`plugins.executable_loader`）提供隔离可执行插件加载边界：`JsExecutablePluginLoader` 使用 `jsf` QuickJS 独立运行时、JSON-only 调用、资源上限与失败自动销毁；Web 与未配置 Wasm 运行时失败关闭。
+- 外部可执行插件包：`{manifest, assets, executable}` 的可执行段携带 `runtime=javascript`、`entrypoint`、`source` 与 Ed25519 签名字段；安装要求 `plugin.execute` 权限与信任键（`LUMINOUS_PLUGIN_TRUST_KEYS`）验签，启用创建隔离会话、禁用/卸载关闭、启动恢复会话，拒绝未签名/篡改/无权限/运行时不可用包且不落盘。
+- `luminous.safety-core` 通过 `medicineRelationsRepositoryToken`（`safety.relations_repository`）懒提供药品关系图仓库，核心 `medicineRelationsRepositoryProvider` 由插件服务覆盖解析。
 - `luminous.network-core` 通过 `networkClientFactoryToken` 提供 `LucentClientFactory`；`lucentDioClientProvider` 由组合根覆盖为从插件服务取工厂，保留 baseUrl/locale/session 注入并随配置重建客户端，禁用插件后网络 provider 失效。
 - `luminous.storage-core` 同时通过 `databaseToken`（`storage.database`）懒提供 `AppDatabase`，卸载时关闭数据库；`resolvedDatabaseProvider` 从运行时解析并覆盖核心 `appDatabaseProvider`，DAO 与同步 worker 经其访问本地库。
 - `luminous.storage-core` 通过 `kvStoreToken` 提供本地键值存储服务；`kvStoreProvider` 从活跃插件运行时解析该服务，插件设置、布局缓存、生成缓存与设置存储等消费方经服务访问存储，禁用插件即移除服务。宿主模块可用 `HostServiceBinding` 在插件 scope 内注入/替换服务。

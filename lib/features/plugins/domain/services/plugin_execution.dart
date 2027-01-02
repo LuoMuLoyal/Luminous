@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 /// Runtime family that an isolated executable plugin runs inside.
@@ -82,3 +83,7 @@ final class FailClosedExecutablePluginLoader implements ExecutablePluginLoader {
     return ExecutablePluginLoadRejected(reason);
   }
 }
+
+/// Encodes JavaScript plugin source as UTF-8 bytes for loader requests.
+Uint8List executablePluginSourceBytes(String source) =>
+    Uint8List.fromList(utf8.encode(source));

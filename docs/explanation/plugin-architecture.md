@@ -36,9 +36,15 @@ feature 以 builtin 插件模块接入，声明式插件以数据驱动 UI 与�
 
 ## 外部插件包
 
-- 外部插件是 JSON 声明式包（`plugin.json` 或 `{manifest, assets}` 包装），导入时按
+- 外部插件是 JSON 包（`plugin.json` 或 `{manifest, assets, executable}` 包装），导入时按
   `plugins/schemas/plugin.schema.json` 校验，并校验权限覆盖、保留官方 id、`declarative` + `removable`，
   支持内联文本资产（路径安全、sha256、A2UI `entry` 存在性）。安装、禁用、卸载记录持久化到 KV。
+- 可执行包在 `executable` 段携带 `runtime: javascript`、`entrypoint`、`source` 与 Ed25519 签名字段
+  （`signatureAlgorithm/keyId/value`）；安装前要求 `plugin.execute` 权限覆盖对应运行时，并用
+  `LUMINOUS_PLUGIN_TRUST_KEYS` 配置的 `keyId:base64PublicKey` 信任表校验签名。未配置信任键、未知签名、
+  签名不匹配、缺失权限或运行时拒绝都会失败关闭且不保存安装记录。
+- 可执行插件启用时创建隔离 QuickJS 会话，禁用/卸载时关闭会话；应用启动会恢复已启用可执行插件的
+  会话。运行时通过 `invokeExecutable` 以 JSON 字符串调用插件导出的函数。
 - 插件设置页提供 profile 选择、插件包导入与外部插件卸载入口。
 
 ## 可执行插件边界（隔离加载器）
@@ -51,8 +57,9 @@ feature 以 builtin 插件模块接入，声明式插件以数据驱动 UI 与�
   - 不向插件暴露 fetch、ES module、文件系统或宿主回调；每次调用可配置堆/栈/回调/壁钟超时上限；
   - 插件禁用/卸载时关闭运行时；加载失败或初始化抛错时销毁运行时并返回拒绝结果；
   - Web 端与未配置的 Wasm 运行时一律失败关闭（同源浏览器脚本不构成不可信代码沙箱）。
-- 外部 JSON 包安装仍只接受 declarative 数据（A2UI、页面路由、tab、动作声明、设置项、内联文本资产）；
-  `ExternalPluginPackageCodec` 拒绝非 declarative kind、未知包装段与可执行资产扩展名。可执行插件
-  包的签名校验、权限授予与安装生命周期尚未开放给第三方分发。
+- 外部 JSON 包的 manifest 仍必须是 declarative 数据（A2UI、页面路由、tab、动作声明、设置项、内联文本
+  资产）；`ExternalPluginPackageCodec` 拒绝非 declarative kind、未知包装段与可执行资产扩展名。可执行
+  代码只能通过签名 `executable` 段进入隔离运行时，且 Web 端与未配置信任键的宿主失败关闭；当前没有
+  社区市场或托管签名服务。
 - server 插件只提供 Lucent 侧 `tools` 元数据，由宿主已编译的处理器派发；来源与许可记录见仓库
   `THIRD_PARTY_NOTICES.md` 与各插件清单。

@@ -311,7 +311,7 @@ Future<void> _importExternalPackage(BuildContext context, WidgetRef ref) async {
     }
     final status = await ref
         .read(externalPluginsProvider.notifier)
-        .install(package.directory, assets: package.assets);
+        .installPackage(package);
     if (status == ExternalPluginInstallStatus.installed ||
         status == ExternalPluginInstallStatus.updated) {
       ref.invalidate(pluginsListProvider);

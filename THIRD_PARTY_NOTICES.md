@@ -37,6 +37,7 @@ checkout.
 | [cached_network_image](https://pub.dev/packages/cached_network_image) + [octo_image](https://pub.dev/packages/octo_image) | Image caching and placeholders | MIT |
 | [flutter_image_compress](https://pub.dev/packages/flutter_image_compress) | Client-side image compression | MIT |
 | [crypto](https://pub.dev/packages/crypto) | Hashing primitives | BSD-3-Clause |
+| [cryptography](https://pub.dev/packages/cryptography) | Ed25519 verification for signed executable plugin packages | Apache-2.0 |
 | [clock](https://pub.dev/packages/clock) | Injectable time source | Apache-2.0 |
 
 ## UI, content and media
@@ -192,9 +193,9 @@ MIT License permission notice (applies to the vendored files above):
 <!-- gen:third-party:start -->
 
 本表由 `scripts/docs/third-party.dart` 从 `pubspec.lock` 生成，许可取自各包随包的 `LICENSE`。
-共 326 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
+共 327 个已解析包。上面的分节说明「为什么用它」，本表回答「解析到什么、什么许可」。
 
-许可分布：BSD-3-Clause 156 · MIT 119 · Apache-2.0 29 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
+许可分布：BSD-3-Clause 156 · MIT 119 · Apache-2.0 30 · BSD-3-Clause（Flutter SDK） 8 · BSD-2-Clause 8 · 项目内包（本仓） 4 · MPL-2.0 2。
 
 **强 copyleft（AGPL / GPL / LGPL）：无。**
 
@@ -246,6 +247,7 @@ MIT License permission notice (applies to the vendored files above):
 | [`crop_your_image`](https://pub.dev/packages/crop_your_image) | 2.0.1 | Apache-2.0 |
 | [`cross_file`](https://pub.dev/packages/cross_file) | 0.3.5+5 | BSD-3-Clause |
 | [`crypto`](https://pub.dev/packages/crypto) | 3.0.7 | BSD-3-Clause |
+| [`cryptography`](https://pub.dev/packages/cryptography) | 2.9.0 | Apache-2.0 |
 | [`csslib`](https://pub.dev/packages/csslib) | 1.0.2 | BSD-3-Clause |
 | [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) | 1.1.8 | BSD-3-Clause |
 | [`dart_pubspec_licenses`](https://pub.dev/packages/dart_pubspec_licenses) | 3.0.12 | MIT |
