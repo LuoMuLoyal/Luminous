@@ -154,6 +154,36 @@ SurfaceCatalog buildSurfaceCatalog({bool registerGenerative = false}) {
 ///   domain items (`metric_card` / `trend_chart` / `finding`). `CatalogItem` is
 ///   a `genui` type, so it may only be constructed here — this override is the
 ///   whole reason the feature can stay free of the render engine.
+ComponentRegistry _defaultComponentRegistry(bool generative) {
+  return buildComponentRegistry(
+    registerGenerative: generative,
+    registerTodayCore: builtinPluginDefaultEnabled(OfficialPluginIds.todayCore),
+    registerRecordCore: builtinPluginDefaultEnabled(
+      OfficialPluginIds.recordCore,
+    ),
+    registerMedicineCore: builtinPluginDefaultEnabled(
+      OfficialPluginIds.medicineCore,
+    ),
+    registerReviewCore: builtinPluginDefaultEnabled(
+      OfficialPluginIds.reviewCore,
+    ),
+    registerMineCore: builtinPluginDefaultEnabled(OfficialPluginIds.mineCore),
+    registerSafetyTip: builtinPluginDefaultEnabled(OfficialPluginIds.safetyTip),
+    registerMedicineGraph: builtinPluginDefaultEnabled(
+      OfficialPluginIds.medicineGraph,
+    ),
+    registerHealthKit: builtinPluginDefaultEnabled(OfficialPluginIds.healthKit),
+    registerMealKit: builtinPluginDefaultEnabled(OfficialPluginIds.mealKit),
+    registerWorkoutKit: builtinPluginDefaultEnabled(
+      OfficialPluginIds.workoutKit,
+    ),
+    registerLabsKit: builtinPluginDefaultEnabled(OfficialPluginIds.labsKit),
+    registerMedsKit: builtinPluginDefaultEnabled(OfficialPluginIds.medsKit),
+    registerCycleKit: builtinPluginDefaultEnabled(OfficialPluginIds.cycleKit),
+    registerAdherence: builtinPluginDefaultEnabled(OfficialPluginIds.adherence),
+  );
+}
+
 List<Override> compositionProviderOverrides() {
   final store = storedSurfaceLayoutProvider;
   final defaultLayout = surfaceLayoutProvider;
@@ -173,52 +203,9 @@ List<Override> compositionProviderOverrides() {
     componentRegistryProvider.overrideWith((ref) {
       final generative = ref.watch(genUiEnabledProvider);
       final entries = ref.watch(pluginsListProvider).asData?.value;
-      if (entries == null) {
-        return buildComponentRegistry(
-          registerGenerative: generative,
-          registerTodayCore: builtinPluginDefaultEnabled(
-            OfficialPluginIds.todayCore,
-          ),
-          registerRecordCore: builtinPluginDefaultEnabled(
-            OfficialPluginIds.recordCore,
-          ),
-          registerMedicineCore: builtinPluginDefaultEnabled(
-            OfficialPluginIds.medicineCore,
-          ),
-          registerReviewCore: builtinPluginDefaultEnabled(
-            OfficialPluginIds.reviewCore,
-          ),
-          registerMineCore: builtinPluginDefaultEnabled(
-            OfficialPluginIds.mineCore,
-          ),
-          registerSafetyTip: builtinPluginDefaultEnabled(
-            OfficialPluginIds.safetyTip,
-          ),
-          registerMedicineGraph: builtinPluginDefaultEnabled(
-            OfficialPluginIds.medicineGraph,
-          ),
-          registerHealthKit: builtinPluginDefaultEnabled(
-            OfficialPluginIds.healthKit,
-          ),
-          registerMealKit: builtinPluginDefaultEnabled(
-            OfficialPluginIds.mealKit,
-          ),
-          registerWorkoutKit: builtinPluginDefaultEnabled(
-            OfficialPluginIds.workoutKit,
-          ),
-          registerLabsKit: builtinPluginDefaultEnabled(
-            OfficialPluginIds.labsKit,
-          ),
-          registerMedsKit: builtinPluginDefaultEnabled(
-            OfficialPluginIds.medsKit,
-          ),
-          registerCycleKit: builtinPluginDefaultEnabled(
-            OfficialPluginIds.cycleKit,
-          ),
-          registerAdherence: builtinPluginDefaultEnabled(
-            OfficialPluginIds.adherence,
-          ),
-        );
+      if (entries == null ||
+          !entries.any((e) => e.directory.componentIds.isNotEmpty)) {
+        return _defaultComponentRegistry(generative);
       }
       final registry = buildComponentRegistry(registerGenerative: generative);
       final enabledComponentIds = <String>{

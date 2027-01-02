@@ -88,4 +88,55 @@ void main() {
       );
     },
   );
+
+  test(
+    'falls back to builtin defaults when manifests lack contributions',
+    () async {
+      final items = await PluginsLocalCatalog().loadCompatible(
+        appVersion: '0.1.0',
+      );
+      final container = ProviderContainer(
+        overrides: [
+          ...compositionProviderOverrides(),
+          pluginsListProvider.overrideWith(
+            (ref) async => [
+              for (final item in items)
+                PluginListEntry(
+                  directory: _withoutComponents(item),
+                  enabled: false,
+                ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(pluginsListProvider.future);
+
+      final registry = container.read(componentRegistryProvider);
+      expect(
+        registry.find(const ComponentId('daily.greeting')),
+        isNotNull,
+        reason: '缺少清单贡献信息时按内置默认注册，不能清空整个界面',
+      );
+    },
+  );
+}
+
+PluginDirectoryItem _withoutComponents(PluginDirectoryItem item) {
+  return PluginDirectoryItem(
+    id: item.id,
+    name: item.name,
+    description: item.description,
+    publisher: item.publisher,
+    tier: item.tier,
+    kind: item.kind,
+    version: item.version,
+    minAppVersion: item.minAppVersion,
+    pluginApi: item.pluginApi,
+    path: item.path,
+    permissions: item.permissions,
+    removable: item.removable,
+    safetyCritical: item.safetyCritical,
+    defaultEnabled: item.defaultEnabled,
+  );
 }
