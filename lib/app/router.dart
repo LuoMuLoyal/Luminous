@@ -89,6 +89,22 @@ const _publicRootRoutes = <String>[
   Routes.assistant,
 ];
 
+/// Resolves the initial/home location from active plugin tab contributions.
+///
+/// Falls back to the first enabled tab when the default `/` tab plugin is
+/// disabled, so disabling today-core does not strand startup on a missing route.
+@visibleForTesting
+String resolveInitialLocation({
+  required bool onboardingCompleted,
+  required Iterable<String> enabledTabPaths,
+}) {
+  if (!onboardingCompleted) return Routes.onboarding;
+  final paths = enabledTabPaths.toList(growable: false);
+  if (paths.contains(Routes.home)) return Routes.home;
+  if (paths.isNotEmpty) return paths.first;
+  return Routes.home;
+}
+
 /// The main application router.
 ///
 /// The five main tabs live inside a [StatefulShellRoute] whose custom
@@ -119,11 +135,17 @@ GoRouter appRouter(Ref ref) {
     for (final active in pluginTabs)
       if (active.tab.public) active.tab.path,
   };
+  final enabledTabPaths = [for (final active in pluginTabs) active.tab.path];
+  final homeLocation = resolveInitialLocation(
+    onboardingCompleted: true,
+    enabledTabPaths: enabledTabPaths,
+  );
   return GoRouter(
     // First launch opens the onboarding flow before any tab or auth prompt.
-    initialLocation: ref.read(onboardingRepositoryProvider).isCompleted
-        ? Routes.home
-        : Routes.onboarding,
+    initialLocation: resolveInitialLocation(
+      onboardingCompleted: ref.read(onboardingRepositoryProvider).isCompleted,
+      enabledTabPaths: enabledTabPaths,
+    ),
     // Starts a Sentry route transaction per navigation; dio requests then
     // become child spans carrying the same traceId (Sentry NavigatorObserver
     // is a no-op when Sentry is not initialized, e.g. in tests).
@@ -153,7 +175,7 @@ GoRouter appRouter(Ref ref) {
       }
       // Authenticated users have no reason to stay on auth pages.
       if (session.isAuthenticated && isAuthRoute) {
-        return Routes.home;
+        return homeLocation;
       }
       return null;
     },
@@ -161,7 +183,7 @@ GoRouter appRouter(Ref ref) {
     // "Page Not Found + GoException" 原屏,而是给一个可返回的页面。
     errorBuilder: (context, state) => RouteNotFoundPage(
       location: state.uri.toString(),
-      onGoHome: (context) => context.go(Routes.home),
+      onGoHome: (context) => context.go(homeLocation),
     ),
     routes: [
       if (pluginTabs.isNotEmpty)

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminous/app/composition/components/registry.dart';
+import 'package:luminous/app/router.dart';
 import 'package:luminous/core/composition/composition.dart';
 import 'package:luminous/features/plugins/data/bundled_catalog.dart';
 import 'package:luminous/features/plugins/domain/entities/plugin.dart';
@@ -73,6 +74,37 @@ void main() {
     expect(capabilityPlugins, contains(OfficialPluginIds.settingsCore));
     expect(capabilityPlugins, contains(OfficialPluginIds.authCore));
     expect(capabilityPlugins, contains(OfficialPluginIds.pluginsCore));
+  });
+
+  test('initial location falls back to first enabled plugin tab', () {
+    expect(
+      resolveInitialLocation(
+        onboardingCompleted: false,
+        enabledTabPaths: const ['/record'],
+      ),
+      '/onboarding',
+    );
+    expect(
+      resolveInitialLocation(
+        onboardingCompleted: true,
+        enabledTabPaths: const ['/record', '/medicine'],
+      ),
+      '/record',
+    );
+    expect(
+      resolveInitialLocation(
+        onboardingCompleted: true,
+        enabledTabPaths: const ['/', '/record'],
+      ),
+      '/',
+    );
+    expect(
+      resolveInitialLocation(
+        onboardingCompleted: true,
+        enabledTabPaths: const [],
+      ),
+      '/',
+    );
   });
 
   test('tab contributions carry manifest group metadata', () async {
